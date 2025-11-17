@@ -11,10 +11,9 @@ import {
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Separator } from "@/shared/components/ui/separator";
-import { Package, Phone, Mail, Download, ShoppingCart } from "lucide-react";
+import { Package, Phone, Mail, Download } from "lucide-react";
 import { formatDateWithTimezone } from "@/shared/utils/date";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
-import { useCart } from "@/shared/components/layout/cart-context";
 import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
 
@@ -37,31 +36,17 @@ const STATUS_COLORS = {
 } as const;
 
 const MESSAGES = {
-  reorderSuccess: (count: number) =>
-    `Added ${count} item${count > 1 ? 's' : ''} to cart`,
-  reorderError: "Failed to add items to cart. Please try again.",
   pdfError: "Failed to generate PDF receipt",
   needHelp: "Need Help?",
   helpDescription: "If you have any questions about your order, please contact our support team.",
 } as const;
 
-// OrderProduct remains local as it's specific to this component's structure
-interface OrderProduct {
-  id: string;
-  quantity: number;
-  name?: string;
-  price?: number | string | { toNumber: () => number };
-  // Support both formats from API
-}
-
-// Order interface for modal - extends basic structure
+// Order interface for modal - SaaS model, no products
 interface Order {
   id: string;
   totalAmount: number | string | { toNumber: () => number };
   status: string;
   createdAt: string;
-  orderProducts?: OrderProduct[];
-  orderTherapies?: OrderProduct[]; // Legacy support
 }
 
 interface OrderDetailModalProps {
@@ -92,20 +77,11 @@ const getStatusColor = (status: string) => {
 
 
 export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModalProps) {
-  const { clearCart, addItem } = useCart();
   const router = useRouter();
-  const [isReordering, setIsReordering] = useState(false);
 
   if (!order) return null;
 
-  /**
-   * Calculate order subtotal from product prices
-   */
-  const products = order.orderProducts || order.orderTherapies || [];
-  const subtotal = products.reduce((sum, item) => {
-    const price = extractPrice(item.price);
-    return sum + (price * item.quantity);
-  }, 0);
+  const subtotal = extractPrice(order.totalAmount);
 
   const handleDownloadReceipt = async () => {
     try {
@@ -213,98 +189,8 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
         color: statusColor,
       })
       
-      // Items section header
-      yPosition -= 60
-      page.drawText('PRODUCTS ORDERED', {
-        x: 50,
-        y: yPosition,
-        size: 16,
-        font: boldFont,
-        color: darkGray,
-      })
-      
-      // Table header background
-      yPosition -= 35
-      page.drawRectangle({
-        x: 40,
-        y: yPosition - 5,
-        width: width - 80,
-        height: 25,
-        color: rgb(0.95, 0.95, 0.95),
-        borderColor: lightGray,
-        borderWidth: 1,
-      })
-      
-      // Table headers
-      page.drawText('Product', { x: 60, y: yPosition, size: 11, font: boldFont, color: darkGray })
-      page.drawText('Qty', { x: 380, y: yPosition, size: 11, font: boldFont, color: darkGray })
-      page.drawText('Unit Price', { x: 420, y: yPosition, size: 11, font: boldFont, color: darkGray })
-      page.drawText('Total', { x: 500, y: yPosition, size: 11, font: boldFont, color: darkGray })
-      
-      // Items
-      yPosition -= 25
-      products.forEach((orderProduct, index) => {
-        const priceValue = orderProduct.price || 0
-        const productPrice = typeof priceValue === 'number' ? priceValue : 
-                            typeof priceValue === 'string' ? parseFloat(priceValue) :
-                            typeof priceValue === 'object' && 'toNumber' in priceValue ? priceValue.toNumber() : 0
-        const itemTotal = productPrice * orderProduct.quantity
-        
-        // Alternating row background
-        if (index % 2 === 0) {
-          page.drawRectangle({
-            x: 40,
-            y: yPosition - 5,
-            width: width - 80,
-            height: 25,
-            color: rgb(0.99, 0.99, 0.99),
-            borderColor: rgb(0.95, 0.95, 0.95),
-            borderWidth: 0.5,
-          })
-        }
-        
-        // Product name (truncate if too long)
-        const productName = (orderProduct.name || 'Unknown').length > 35 
-          ? (orderProduct.name || 'Unknown').substring(0, 32) + '...'
-          : (orderProduct.name || 'Unknown')
-        
-        page.drawText(productName, { 
-          x: 60, 
-          y: yPosition, 
-          size: 10, 
-          font: regularFont, 
-          color: darkGray 
-        })
-        
-        page.drawText(orderProduct.quantity.toString(), { 
-          x: 390, 
-          y: yPosition, 
-          size: 10, 
-          font: regularFont, 
-          color: darkGray 
-        })
-        
-        page.drawText(`$${productPrice.toFixed(2)}`, { 
-          x: 440, 
-          y: yPosition, 
-          size: 10, 
-          font: regularFont, 
-          color: darkGray 
-        })
-        
-        page.drawText(`$${itemTotal.toFixed(2)}`, { 
-          x: 500, 
-          y: yPosition, 
-          size: 10, 
-          font: boldFont, 
-          color: primaryBlue 
-        })
-        
-        yPosition -= 25
-      })
-      
       // Summary section
-      yPosition -= 30
+      yPosition -= 60
       
       // Summary box background
       page.drawRectangle({
@@ -318,13 +204,6 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       })
       
       yPosition -= 15
-      const pdfSubtotal = products.reduce((sum, item) => {
-        const priceValue = item.price || 0
-        const price = typeof priceValue === 'number' ? priceValue : 
-                     typeof priceValue === 'string' ? parseFloat(priceValue) :
-                     typeof priceValue === 'object' && 'toNumber' in priceValue ? priceValue.toNumber() : 0
-        return sum + (price * item.quantity)
-      }, 0)
       
       // Subtotal
       page.drawText('Subtotal:', { 
@@ -334,7 +213,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
         font: regularFont, 
         color: mediumGray 
       })
-      page.drawText(`$${pdfSubtotal.toFixed(2)}`, { 
+      page.drawText(`$${subtotal.toFixed(2)}`, { 
         x: 490, 
         y: yPosition, 
         size: 12, 
@@ -488,7 +367,6 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       const receiptData = {
         orderId: order.id,
         date: order.createdAt,
-        items: products,
         total: order.totalAmount
       }
       
@@ -504,40 +382,6 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
     }
   }
 
-  const handleReorder = async () => {
-    setIsReordering(true)
-    
-    try {
-      // Clear the current cart first
-      await clearCart()
-      
-      // Add each product from the order to the cart
-      for (const orderProduct of products) {
-        const productId = orderProduct.id
-        
-        if (productId) {
-          await addItem(productId, orderProduct.quantity)
-        }
-      }
-      
-      // Show success message
-      toast.success(MESSAGES.reorderSuccess(products.length));
-      
-      // Close modal and redirect to checkout
-      onOpenChange(false)
-      router.push('/checkout')
-      
-    } catch (error) {
-      debugLog.error(
-        "Error reordering items",
-        { component: COMPONENT_NAME },
-        error
-      );
-      toast.error(MESSAGES.reorderError);
-    } finally {
-      setIsReordering(false)
-    }
-  }
 
   const handleContactSupport = (method: "phone" | "email") => {
     if (method === "phone") {
@@ -578,41 +422,6 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
 
           <Separator />
 
-          {/* Product Items */}
-          <div className="space-y-4">
-            <h3 className="font-semibold">Products Ordered</h3>
-            <div className="space-y-3">
-              {products.map((orderProduct, index) => {
-                return (
-                  <div key={orderProduct.id || index} className="space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h4 className="font-medium">{orderProduct.name || 'Unknown Product'}</h4>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                          <span>Quantity: {orderProduct.quantity}</span>
-                          <span>Unit Price: ${(() => {
-                            const price = extractPrice(orderProduct.price);
-                            return price.toFixed(2);
-                          })()}</span>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold">
-                          ${(() => {
-                            const price = extractPrice(orderProduct.price);
-                            return (price * orderProduct.quantity).toFixed(2);
-                          })()}
-                        </p>
-                      </div>
-                    </div>
-                    {index < products.length - 1 && <Separator />}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <Separator />
 
           {/* Order Summary */}
           <div className="space-y-3">
@@ -645,23 +454,6 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
             >
               <Download className="h-4 w-4" />
               Download Receipt
-            </Button>
-            <Button 
-              className="flex-1 relative z-10 flex items-center gap-2" 
-              onClick={handleReorder}
-              disabled={isReordering}
-            >
-              {isReordering ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Reordering...
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="h-4 w-4" />
-                  Reorder Items
-                </>
-              )}
             </Button>
           </div>
 

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useCart } from '@/shared/components/layout/cart-context';
 import { useAuth } from '@/features/auth/components/firebase-provider';
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { Card, CardContent } from '@/shared/components/ui/card';
@@ -13,7 +12,6 @@ interface OrderCreatorProps {
 }
 
 export function OrderCreator({ sessionId }: OrderCreatorProps) {
-  const { cartItems, clearCart } = useCart();
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +29,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
 
   useEffect(() => {
     // Don't start order creation until auth is ready and we have a user
-    if (!user || cartItems === undefined) return;
+    if (!user) return;
     
     // Prevent multiple order creation attempts
     if (orderCreationAttempted.current) return;
@@ -42,7 +40,6 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
         debugLog.info("OrderCreator: Starting order creation", {
           component: "OrderCreator",
           sessionId,
-          cartItemsCount: cartItems.length,
           userId: user?.uid
         });
 
@@ -52,37 +49,14 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
           throw new Error("User not authenticated");
         }
 
-        // First check if an order already exists for this session ID
-        // This handles the case where user revisits the success page and cart is already empty
-        let orderRes;
-        
-        if (cartItems.length === 0) {
-          // Cart is empty, check for existing order by calling API with empty therapies array
-          // The API will return existing order if one exists for this stripeSessionId
-          orderRes = await authenticatedFetch("/api/customer/orders/create", {
-            method: "POST",
-            body: JSON.stringify({
-              therapies: [],
-              status: "completed",
-              stripeSessionId: sessionId,
-            }),
-          });
-        } else {
-          // Cart has items, proceed with normal order creation
-          const itemsToProcess = cartItems.map((item) => ({
-            therapyId: item.id,
-            quantity: item.quantity,
-          }));
-
-          orderRes = await authenticatedFetch("/api/customer/orders/create", {
-            method: "POST",
-            body: JSON.stringify({
-              therapies: itemsToProcess,
-              status: "completed",
-              stripeSessionId: sessionId,
-            }),
-          });
-        }
+        // Create order - SaaS model, no products
+        const orderRes = await authenticatedFetch("/api/customer/orders/create", {
+          method: "POST",
+          body: JSON.stringify({
+            status: "completed",
+            stripeSessionId: sessionId,
+          }),
+        });
 
         if (!orderRes.ok) {
           throw new Error(`Order creation failed with status ${orderRes.status}`);
@@ -95,10 +69,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
           throw new Error("No order ID returned from API");
         }
 
-        // Clear cart ONLY after successful order creation
-        if (cartItems.length > 0) {
-          await clearCart();
-        }
+        // Cart removed - SaaS model
 
         debugLog.info("OrderCreator: Order created successfully", {
           component: "OrderCreator",
@@ -124,7 +95,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
     };
 
     createOrder();
-  }, [sessionId, cartItems, user, router, clearCart]);
+  }, [sessionId, user, router, authenticatedFetch]);
 
   const handleRetry = () => {
     setError(null);
@@ -160,7 +131,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
     );
   }
 
-  if (authLoading || !user || cartItems === undefined) {
+  if (authLoading || !user) {
     return (
       <Card className="mb-8">
         <CardContent className="flex items-center justify-center py-12">

@@ -2,13 +2,11 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from '@/features/auth/components/firebase-provider';
-import { useCart } from '@/shared/components/layout/cart-context';
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { Button } from '@/shared/components/ui/button';
 import { debugLog } from '@/shared/utils/debug';
-import type { CartItem } from '@/shared/components/layout/cart-context';
 
 interface RequiredCustomerData {
   name: string;
@@ -24,7 +22,6 @@ interface RequiredCustomerData {
 
 interface ProcessingScreenProps {
   customerData: RequiredCustomerData;
-  cartItems: CartItem[];
   onComplete: (orderId: string) => void;
   onError: (error: string) => void;
 }
@@ -41,12 +38,10 @@ const STATUS_MESSAGES = {
 
 export default function ProcessingScreen({
   customerData,
-  cartItems,
   onComplete,
   onError,
 }: ProcessingScreenProps) {
   const { user, loading: authLoading } = useAuth();
-  const { clearCart } = useCart();
   const { authenticatedFetch } = useAuthenticatedFetch();
   const [status, setStatus] = useState<ProcessingStatus>('processing');
   const [message, setMessage] = useState<string>(STATUS_MESSAGES.processing);
@@ -56,7 +51,7 @@ export default function ProcessingScreen({
 
   useEffect(() => {
     // Don't start order creation until auth is ready and we have a user
-    if (!user || cartItems === undefined) return;
+    if (!user) return;
 
     // Prevent multiple order creation attempts
     if (orderCreationAttempted.current) return;
@@ -68,7 +63,6 @@ export default function ProcessingScreen({
 
         debugLog.info("ProcessingScreen: Starting order creation", {
           component: "ProcessingScreen",
-          cartItemsCount: cartItems.length,
           userId: user?.uid
         });
 
@@ -77,12 +71,8 @@ export default function ProcessingScreen({
           throw new Error("User not authenticated");
         }
 
-        // Prepare order data
+        // Prepare order data - SaaS model, no products
         const orderData = {
-          therapies: cartItems.map(item => ({
-            therapyId: item.id,
-            quantity: item.quantity,
-          })),
           status: 'pending',
           skipPayment: true,
         };
@@ -102,11 +92,6 @@ export default function ProcessingScreen({
 
         if (!orderId) {
           throw new Error("No order ID returned from API");
-        }
-
-        // Clear cart ONLY after successful order creation
-        if (cartItems.length > 0) {
-          await clearCart();
         }
 
         debugLog.info("ProcessingScreen: Order created successfully", {
@@ -142,7 +127,7 @@ export default function ProcessingScreen({
     };
 
     createOrder();
-  }, [cartItems, user, onComplete, onError, clearCart]);
+  }, [user, onComplete, onError, authenticatedFetch]);
 
   const handleRetry = () => {
     setStatus('processing');
@@ -155,7 +140,7 @@ export default function ProcessingScreen({
   };
 
   // Show loading state while auth is loading
-  if (authLoading || !user || cartItems === undefined) {
+  if (authLoading || !user) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
         <Card className="max-w-md w-full mx-4">

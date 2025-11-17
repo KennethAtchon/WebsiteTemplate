@@ -1,7 +1,6 @@
 'use client'
 
 import { useAuth } from '@/features/auth/components/firebase-provider'
-import { useCart } from '@/shared/components/layout/cart-context'
 import { Button } from '@/shared/components/ui/button'
 import { 
   DropdownMenu,
@@ -32,15 +31,13 @@ const ACCOUNT_ROUTE = '/account'
  */
 export default function UserButton() {
   const { user, loading, logout } = useAuth()
-  const { clearCart } = useCart()
   const router = useRouter()
 
   /**
-   * Handles user sign out with cart cleanup and navigation.
+   * Handles user sign out with navigation.
    */
   const handleSignOut = async () => {
     try {
-      await clearCart()
       await logout()
       router.push(HOME_ROUTE)
       debugLog.info('User signed out successfully', 

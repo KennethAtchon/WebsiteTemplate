@@ -12,15 +12,14 @@ async function postHandler(request: Request) {
       customerEmail,
       orderId,
       therapies,
+      products,
       totalAmount,
       address,
       phone,
-      // medicalNotes removed
-      preferredContact,
     } = body;
 
     // Validate required fields
-    if (!customerName || !customerEmail || !orderId || !therapies || !totalAmount) {
+    if (!customerName || !customerEmail || !orderId || !totalAmount) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -32,12 +31,11 @@ async function postHandler(request: Request) {
       customerName,
       customerEmail,
       orderId,
-      therapies,
+      therapies: therapies || [],
+      products: products || [],
       totalAmount,
       address,
       phone,
-      // medicalNotes removed
-      preferredContact,
     });
 
     if (result.success) {

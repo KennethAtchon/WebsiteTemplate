@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,8 +12,6 @@ import {
 } from "@/shared/components/ui/alert-dialog";
 import { Separator } from "@/shared/components/ui/separator";
 import { Package } from "lucide-react";
-import type { CartItem } from "@/shared/components/layout/cart-context";
-import { ProductData } from "@/app/(customer)/cart/types";
 
 // Constants
 const COMPONENT_NAME = "ConfirmationDialog";
@@ -25,8 +22,6 @@ const LABELS = {
   sections: {
     personalInfo: "Personal Information",
     serviceAddress: "Service Address",
-    selectedTherapies: "Selected Therapies",
-    medicalNotes: "Medical Notes",
     nextSteps: "What Happens Next?",
   },
   fields: {
@@ -34,8 +29,6 @@ const LABELS = {
     email: "Email:",
     phone: "Phone:",
     preferredContact: "Preferred Contact:",
-    quantity: "Quantity:",
-    total: "Total:",
   },
   buttons: {
     goBack: "Go Back & Edit",
@@ -66,8 +59,6 @@ interface ConfirmationDialogProps {
     notes: string;
     contactMethod: string;
   };
-  cartItems: CartItem[];
-  getProductDetails: (id: string) => ProductData | undefined;
   isSubmitting: boolean;
 }
 
@@ -76,25 +67,8 @@ export default function ConfirmationDialog({
   onOpenChange,
   onConfirm,
   formData,
-  cartItems,
-  getProductDetails,
   isSubmitting,
 }: ConfirmationDialogProps) {
-  // Memoize cart items with product details to prevent repeated getProductDetails calls
-  const cartItemsWithDetails = useMemo(() => {
-    return cartItems.map(item => ({
-      ...item,
-      product: getProductDetails(item.id)
-    }));
-  }, [cartItems, getProductDetails]);
-
-  // Memoize total amount calculation
-  const totalAmount = useMemo(() => {
-    return cartItemsWithDetails.reduce((sum, item) => {
-      return sum + (item.product ? parseFloat(item.product.price.toString()) * item.quantity : 0);
-    }, 0);
-  }, [cartItemsWithDetails]);
-
   const fullAddress = `${formData.address}, ${formData.city}, ${formData.state} ${formData.zip}`;
 
   return (
@@ -147,51 +121,6 @@ export default function ConfirmationDialog({
               <p className="text-gray-900 font-medium">{fullAddress}</p>
             </div>
           </div>
-
-          <Separator />
-
-          {/* Selected Therapies */}
-          <div className="bg-gray-50 rounded-lg p-4">
-            <h3 className="font-bold text-lg mb-4 text-gray-900">{LABELS.sections.selectedTherapies}</h3>
-            <div className="space-y-3">
-              {cartItemsWithDetails.map((item) => {
-                if (!item.product) return null;
-                return (
-                  <div key={item.id} className="flex justify-between items-center p-3 bg-white rounded-lg border border-gray-200">
-                    <div>
-                      <h4 className="font-semibold text-gray-900">{item.product.name}</h4>
-                      <p className="text-sm text-gray-600">
-                        {LABELS.fields.quantity} {item.quantity} × ${parseFloat(item.product.price.toString()).toFixed(2)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-teal-600">
-                        ${(parseFloat(item.product.price.toString()) * item.quantity).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex justify-between items-center pt-4 mt-4 border-t border-gray-300">
-              <span className="text-xl font-bold text-gray-900">{LABELS.fields.total}</span>
-              <span className="text-2xl font-bold text-teal-600">
-                ${parseFloat(totalAmount.toFixed(2))}
-              </span>
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Medical Notes */}
-          {formData.notes && (
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="font-bold text-lg mb-3 text-gray-900">{LABELS.sections.medicalNotes}</h3>
-              <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                <p className="text-blue-900 font-medium">{formData.notes}</p>
-              </div>
-            </div>
-          )}
 
           {/* Next Steps */}
           <div className="bg-gradient-to-r from-teal-50 to-blue-50 border-2 border-teal-100 p-6 rounded-lg">

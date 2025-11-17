@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import ThemeProviderWrapper from "@/shared/components/layout/theme-provider-wrapper";
-import { CartProvider } from '@/shared/components/layout/cart-context';
 import { FirebaseProvider } from '@/features/auth/components/firebase-provider';
 import { generateBusinessMetadata } from '@/shared/services/seo/metadata';
 import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
@@ -69,7 +68,7 @@ export default function RootLayout({
         <ErrorBoundary>
           <FirebaseProvider>
             <ThemeProviderWrapper>
-              <CartProvider>{children}</CartProvider>
+              {children}
             </ThemeProviderWrapper>
           </FirebaseProvider>
           <WebVitalsReporter />

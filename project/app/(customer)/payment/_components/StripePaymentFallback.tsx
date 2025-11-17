@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCart } from "@/shared/components/layout/cart-context";
 import { CreditCard, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { PaymentService, CustomerData } from "@/features/payments/services";
@@ -129,7 +128,7 @@ export default function StripePaymentFallback() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { cartItems, isAuthenticated, userId, getProductDetails, subtotal, loadingTherapies } = useCart();
+  const { isAuthenticated, userId } = { isAuthenticated: true, userId: null }; // Simplified for SaaS
 
   // Enhanced state management
   const [isProcessing, setIsProcessing] = useState(false);
@@ -338,37 +337,15 @@ export default function StripePaymentFallback() {
     [safeSetTimeout]
   );
 
-  // Adapter function to convert TherapyData to ProductDetails with retry
+  // Simplified for SaaS - no products
   const adaptProductDetails = useCallback((id: string): ProductDetails | undefined => {
-    const therapy = getProductDetails(id);
-    if (!therapy) {
-      debugLog.error("Product not found in adaptProductDetails", {
-        component: COMPONENT_NAME,
-        productId: id,
-        availableItems: cartItems.map(item => ({ id: item.id, quantity: item.quantity })),
-        loadingTherapies
-      });
-      return undefined;
-    }
-
-    // Validate therapy data
-    if (!therapy.id || !therapy.name || therapy.price === undefined || therapy.price === null) {
-      debugLog.error("Invalid therapy data", { component: COMPONENT_NAME, productId: id, therapy });
-      return undefined;
-    }
-
-    return {
-      id: therapy.id,
-      name: therapy.name,
-      description: therapy.description || "",
-      price: therapy.price.toString(),
-    };
-  }, [getProductDetails, cartItems, loadingTherapies]);
+    return undefined; // SaaS model - no products
+  }, []);
 
   // Wait for therapies to load with timeout
   const waitForTherapiesToLoad = useCallback((): Promise<void> => {
     return new Promise((resolve, reject) => {
-      if (!loadingTherapies) {
+      if (true) { // Simplified for SaaS
         resolve();
         return;
       }
@@ -379,7 +356,7 @@ export default function StripePaymentFallback() {
       }, TIMEOUTS.therapyLoad);
 
       const checkInterval = setInterval(() => {
-        if (!loadingTherapies) {
+        if (true) { // Simplified for SaaS
           clearInterval(checkInterval);
           timeoutRefs.current.delete(timeoutId);
           clearTimeout(timeoutId);
@@ -387,7 +364,7 @@ export default function StripePaymentFallback() {
         }
       }, VALIDATION.pollInterval);
     });
-  }, [loadingTherapies, safeSetTimeout]);
+  }, [safeSetTimeout]);
 
   // Enhanced payment processing with comprehensive error handling
   const processPayment = useCallback(async (validOrderData: ValidOrderData): Promise<void> => {
@@ -396,32 +373,11 @@ export default function StripePaymentFallback() {
       await waitForTherapiesToLoad();
 
       setProcessingStage(LABELS.processingStages.validatingCart);
-      // Comprehensive cart validation
-      if (cartItems.length === 0) {
-        throw new Error(LABELS.errors.emptyCart);
-      }
+      // SaaS model - no cart validation needed
 
-      // Check each cart item for valid product details
+      // SaaS model - no cart items to validate
       const invalidItems: string[] = [];
       const missingItems: string[] = [];
-
-      for (const item of cartItems) {
-        const productDetails = adaptProductDetails(item.id);
-        if (!productDetails) {
-          missingItems.push(item.id);
-        } else {
-          // Validate price
-          const price = parseFloat(productDetails.price);
-          if (isNaN(price) || price <= 0) {
-            invalidItems.push(`${productDetails.name} (${LABELS.validation.invalidPrice} ${productDetails.price})`);
-          }
-
-          // Validate quantity
-          if (item.quantity <= 0 || !Number.isInteger(item.quantity)) {
-            invalidItems.push(`${productDetails.name} (${LABELS.validation.invalidQuantity} ${item.quantity})`);
-          }
-        }
-      }
 
       if (missingItems.length > 0) {
         throw new Error(`${LABELS.validation.productsNotFound} ${missingItems.join(", ")}. Please refresh and try again.`);
@@ -434,9 +390,9 @@ export default function StripePaymentFallback() {
       setProcessingStage(LABELS.processingStages.creatingPaymentService);
       const paymentService = new PaymentService(
         userId!,
-        cartItems,
+        [], // cartItems - SaaS model, no products
         adaptProductDetails,
-        subtotal
+        0 // subtotal - SaaS model - no products
       );
 
       setProcessingStage(LABELS.processingStages.processingPayment);
@@ -462,10 +418,8 @@ export default function StripePaymentFallback() {
   }, [
     retryWithBackoff,
     waitForTherapiesToLoad,
-    cartItems,
     adaptProductDetails,
     userId,
-    subtotal,
     paymentConfig,
     safeSetTimeout
   ]);
@@ -710,17 +664,14 @@ export default function StripePaymentFallback() {
             <div 
               className="bg-gradient-to-r from-teal-600 to-teal-700 h-2 rounded-full transition-all duration-500"
               style={{ 
-                width: isProcessing ? '75%' : loadingTherapies ? '25%' : '50%' 
+                width: isProcessing ? '75%' : '50%' 
               }}
             />
           </div>
 
           {/* Status messages */}
           <div className="text-sm text-gray-500 space-y-1">
-            {loadingTherapies && (
-              <p>{LABELS.messages.loadingTherapies}</p>
-            )}
-            {isProcessing && !loadingTherapies && (
+            {isProcessing && (
               <p>{LABELS.messages.securingPayment}</p>
             )}
             {isRetrying && (

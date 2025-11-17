@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from '@/shared/components/ui/button';
-import { CartModal } from "@/shared/components/layout/cart-modal";
 import Image from "next/image";
 import UserButton from "@/features/auth/components/user-button";
 import { useAuth } from '@/features/auth/components/firebase-provider';
@@ -98,7 +97,6 @@ export default function NavBar() {
           ))}
         </nav>
         <div className="flex items-center gap-4">
-          <CartModal />
           <UserButton />
           <MobileMenuButton 
             isOpen={menuOpen}
