@@ -43,25 +43,6 @@ export function safeParseDate(dateString: string | Date | null | undefined): Dat
 }
 
 /**
- * Safe time formatting that won't crash
- * @deprecated Use safeFormatTimeWithTimezone for timezone-aware formatting
- */
-export function safeFormatTime(dateString: string | Date | null | undefined): string {
-  const date = safeParseDate(dateString);
-  if (!date) return FALLBACK_MESSAGES.INVALID_TIME;
-  
-  try {
-    return date.toLocaleTimeString([], { 
-      hour: "2-digit", 
-      minute: "2-digit",
-      hour12: true,
-    });
-  } catch {
-    return FALLBACK_MESSAGES.INVALID_TIME;
-  }
-}
-
-/**
  * Safe time formatting with timezone awareness
  */
 export function safeFormatTimeWithTimezone(

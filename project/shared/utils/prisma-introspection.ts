@@ -113,15 +113,8 @@ async function getPrismaFieldInfo(modelName: string): Promise<{ fields: string[]
 export async function getTableConfigs(): Promise<TableConfig[]> {
   const modelConfigs = [
     { name: "User", apiEndpoint: "/api/users" },
-    { name: "Category", apiEndpoint: "/api/public/categories" },
-    { name: "Order", apiEndpoint: "/api/customer/orders" },
-    { name: "Availability", apiEndpoint: "/api/admin/availabilities" },
-    { name: "TimeSlot", apiEndpoint: "/api/admin/timeslots" },
-    { name: "Appointment", apiEndpoint: "/api/admin/appointments" },
+    { name: "Order", apiEndpoint: "/api/admin/orders" },
     { name: "ContactMessage", apiEndpoint: "/api/shared/contact-messages" },
-    { name: "Consent", apiEndpoint: "/api/admin/consent" },
-    { name: "Review", apiEndpoint: "/api/admin/reviews" },
-    { name: "ReviewHelpfulVote", apiEndpoint: "/api/admin/review-votes" },
   ];
 
   const configs = await Promise.all(modelConfigs.map(async config => {

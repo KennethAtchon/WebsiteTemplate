@@ -37,6 +37,7 @@ model User {
   @@index([firebaseUid])
   @@index([email])
   @@index([role, isActive, isDeleted])
+  @@map("user")
 }
 
 
@@ -58,6 +59,7 @@ model Order {
 
   @@index([userId, createdAt])
   @@index([isDeleted, status, createdAt])
+  @@map("order")
 }
 
 model ContactMessage {
@@ -68,6 +70,8 @@ model ContactMessage {
   subject   String
   message   String
   createdAt DateTime @default(now()) @map("created_at")
+  
+  @@map("contact_message")
 }
 
 
