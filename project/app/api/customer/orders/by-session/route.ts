@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/shared/services/db/prisma';
-import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-
-type OrderTherapyWithTherapy = Prisma.OrderTherapyGetPayload<{
-  include: { therapy: true };
-}>;
 
 // GET order by Stripe session ID to prevent replay attacks
 async function getHandler(request: NextRequest) {
@@ -35,12 +30,6 @@ async function getHandler(request: NextRequest) {
       },
       include: {
         user: true,
-        orderTherapies: { 
-          include: { 
-            therapy: true 
-          } 
-        },
-        Appointments: true,
       },
     });
 
@@ -66,16 +55,7 @@ async function getHandler(request: NextRequest) {
         avatar: "/placeholder-user.jpg",
         initials,
       },
-      orderTherapies: order.orderTherapies.map((ot: OrderTherapyWithTherapy) => ({
-        id: ot.id,
-        quantity: ot.quantity,
-        therapy: {
-          id: ot.therapy.id,
-          name: ot.therapy.name,
-          price: ot.therapy.price,
-          description: ot.therapy.description,
-        }
-      })),
+      orderProducts: [], // Product feature removed
       status: order.status,
       totalAmount: order.totalAmount,
       createdAt: order.createdAt,

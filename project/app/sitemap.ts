@@ -1,5 +1,4 @@
 import { MetadataRoute } from 'next';
-import { prisma } from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]';
@@ -23,12 +22,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/therapies`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
     },
     {
       url: `${BASE_URL}/contact`,
@@ -91,56 +84,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     },
-    // Specific therapy pages
-    {
-      url: `${BASE_URL}/therapies/hydration-therapy`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.9,
-    },
   ];
 
   routes.push(...staticPages);
 
+  // Product and category features removed - only static pages
   try {
-    // Dynamic therapy pages
-    const therapies = await prisma.therapy.findMany({
-      where: {
-        status: 'active',
-      },
-      select: {
-        id: true,
-        name: true,
-        createdAt: true,
-      },
-    });
-
-    const therapyPages = therapies.map((therapy: { id: string; name: string; createdAt: Date }) => ({
-      url: `${BASE_URL}/therapies/${therapy.id}`,
-      lastModified: therapy.createdAt,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    }));
-
-    routes.push(...therapyPages);
-
-    // Category pages
-    const categories = await prisma.category.findMany({
-      select: {
-        id: true,
-        name: true,
-        createdAt: true,
-      },
-    });
-
-    const categoryPages = categories.map((category: { id: string; name: string; createdAt: Date }) => ({
-      url: `${BASE_URL}/therapies/category/${category.id}`,
-      lastModified: category.createdAt,
-      changeFrequency: 'weekly' as const,
-      priority: 0.6,
-    }));
-
-    routes.push(...categoryPages);
+    // Dynamic content removed - products and categories not in schema
   } catch (error) {
     debugLog.error('Error generating sitemap', { service: 'sitemap-generator' }, error);
     // Return at least static pages if database fails

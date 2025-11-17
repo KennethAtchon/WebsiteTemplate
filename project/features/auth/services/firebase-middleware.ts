@@ -26,7 +26,6 @@ export async function requireAuth(request: NextRequest) {
     
     // Detect user's timezone from headers
     const detectedTimezone = request.headers.get('x-timezone')
-
     
     // Find or create database user
     let dbUser = await prisma.user.findUnique({

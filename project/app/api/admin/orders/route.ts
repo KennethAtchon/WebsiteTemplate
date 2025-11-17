@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from '@/shared/services/db/prisma';
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
-import { Appointment } from "@/shared/types";
+// Appointment type removed - not in schema
 import { debugLog } from '@/shared/utils/debug';
 import { orderSearchSchema, validateSearchInput } from '@/shared/utils/search-validation';
 import { withAdminProtection } from '@/shared/middleware/api-route-protection';
@@ -17,7 +17,7 @@ const DEFAULT_AVATAR = '/placeholder-user.jpg';
 
 // Error messages
 const ERROR_MESSAGES = {
-  INVALID_THERAPY_INPUT: 'userId and therapies (array of {therapyId, quantity}) are required',
+  INVALID_PRODUCT_INPUT: 'userId and products (array of {productId, quantity}) are required',
   ORDER_ID_REQUIRED_UPDATE: 'id is required for update',
   ORDER_ID_REQUIRED_DELETE: 'id is required for delete',
   ORDER_NOT_FOUND: 'Order not found',
@@ -31,23 +31,14 @@ const ERROR_MESSAGES = {
 type OrderWithInclude = Prisma.OrderGetPayload<{
   include: {
     user: true;
-    orderTherapies: { include: { therapy: true } };
-    Appointments: true;
   };
 }>;
 
-type OrderTherapyWithTherapy = Prisma.OrderTherapyGetPayload<{
-  include: { therapy: true };
-}>;
-
-interface TherapyInput {
-  therapyId: string;
+interface ProductInput {
+  productId: string;
   quantity: number;
-}
-
-interface TherapyWithPrice {
-  id: string;
-  price: unknown;
+  name?: string;
+  price?: number;
 }
 
 interface FormattedOrder {

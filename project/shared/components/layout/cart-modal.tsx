@@ -35,9 +35,9 @@ const SCROLL_MAX_HEIGHT = "50vh";
 const DEFAULT_IMAGE = "/placeholder.svg";
 
 /**
- * Extended therapy data with cart quantity information.
+ * Extended product data with cart quantity information.
  */
-interface CartItemWithDetails extends TherapyData {
+interface CartItemWithDetails extends ProductData {
   quantity: number;
 }
 

@@ -21,6 +21,7 @@ model User {
   address     String?
   notes       String?  // Generic notes field for any additional information
   cartItems   Json?    @map("cart_items") // Cart sync: stores {id: string, quantity: number}[]
+  timezone    String?  @default("UTC") // User's timezone
   role        String   @default("user") // "user", "admin"
   isActive    Boolean  @default(true)
   isDeleted   Boolean  @default(false) @map("is_deleted")

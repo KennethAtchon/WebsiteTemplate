@@ -114,13 +114,11 @@ export async function getTableConfigs(): Promise<TableConfig[]> {
   const modelConfigs = [
     { name: "User", apiEndpoint: "/api/users" },
     { name: "Category", apiEndpoint: "/api/public/categories" },
-    { name: "Therapy", apiEndpoint: "/api/public/therapies" },
     { name: "Order", apiEndpoint: "/api/customer/orders" },
     { name: "Availability", apiEndpoint: "/api/admin/availabilities" },
     { name: "TimeSlot", apiEndpoint: "/api/admin/timeslots" },
     { name: "Appointment", apiEndpoint: "/api/admin/appointments" },
     { name: "ContactMessage", apiEndpoint: "/api/shared/contact-messages" },
-    { name: "OrderTherapy", apiEndpoint: "/api/order-therapies" },
     { name: "Consent", apiEndpoint: "/api/admin/consent" },
     { name: "Review", apiEndpoint: "/api/admin/reviews" },
     { name: "ReviewHelpfulVote", apiEndpoint: "/api/admin/review-votes" },

@@ -1,22 +1,15 @@
 "use client";
 
-import { CalendarClock, DollarSign, TrendingUp, Users } from "lucide-react";
+import { DollarSign, TrendingUp, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { AppointmentsList } from "@/app/admin/appointments/_components/appointments-list";
 import { RecentOrdersList } from "@/app/admin/orders/_components/recent-orders-list";
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { safeAuthenticatedFetch } from '@/shared/services/api/authenticated-fetch';
 import { useAuth } from '@/features/auth/components/firebase-provider';
 import { debugLog } from '@/shared/utils/debug';
-
-interface AppointmentAnalyticsResponse {
-  totalCompleted: number;
-  appointmentPercentChange: number | null;
-}
 
 interface CustomersCountResponse {
   totalCustomers: number;
@@ -199,13 +192,6 @@ function TabSection({ title, description, icon: Icon, linkHref, linkText, childr
 export function DashboardView() {
   const { user, loading: authLoading } = useAuth();
 
-  const appointmentsData = useMetricData<AppointmentAnalyticsResponse>(
-    "/api/admin/analytics",
-    "appointments analytics",
-    user,
-    authLoading
-  );
-
   const customersData = useMetricData<CustomersCountResponse>(
     "/api/users/customers-count",
     "customers count",
@@ -232,11 +218,11 @@ export function DashboardView() {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
         <p className="text-muted-foreground">
-          Monitor your IV therapy business performance and track key metrics.
+          Monitor your business performance and track key metrics.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <MetricCard
           title="Total Revenue"
           icon={DollarSign}
@@ -245,16 +231,6 @@ export function DashboardView() {
           loading={revenueData.loading}
           error={revenueData.error}
           formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
-        />
-
-        <MetricCard
-          title="Appointments"
-          icon={CalendarClock}
-          value={appointmentsData.data?.totalCompleted ?? 0}
-          change={formatPercentageChange(appointmentsData.data?.appointmentPercentChange ?? null)}
-          loading={appointmentsData.loading}
-          error={appointmentsData.error}
-          formatValue={(value: number) => value.toLocaleString()}
         />
 
         <MetricCard
@@ -277,36 +253,15 @@ export function DashboardView() {
         />
       </div>
 
-      <Tabs defaultValue="appointments" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="appointments">Pending Appointments</TabsTrigger>
-          <TabsTrigger value="orders">Recent Orders</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="appointments">
-          <TabSection
-            title="Pending Appointments"
-            description="Manage upcoming and pending appointments"
-            icon={CalendarClock}
-            linkHref="/admin/appointments"
-            linkText="View All"
-          >
-            <AppointmentsList limit={DASHBOARD_LIST_LIMIT} statusFilter="PENDING" />
-          </TabSection>
-        </TabsContent>
-
-        <TabsContent value="orders">
-          <TabSection
-            title="Recent Orders"
-            description="Review latest customer orders and transactions"
-            icon={DollarSign}
-            linkHref="/admin/orders"
-            linkText="View All"
-          >
-            <RecentOrdersList limit={DASHBOARD_LIST_LIMIT} />
-          </TabSection>
-        </TabsContent>
-      </Tabs>
+      <TabSection
+        title="Recent Orders"
+        description="Review latest customer orders and transactions"
+        icon={DollarSign}
+        linkHref="/admin/orders"
+        linkText="View All"
+      >
+        <RecentOrdersList limit={DASHBOARD_LIST_LIMIT} />
+      </TabSection>
     </div>
   );
 }

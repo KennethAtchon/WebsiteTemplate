@@ -5,15 +5,18 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import React from "react";
-import { Therapy } from "@/shared/types";
 
-type OrderTherapy = Therapy & {
+type OrderProduct = {
+  id?: string;
+  name: string;
   quantity?: number;
+  price?: number;
 };
 
 type Order = {
   id: string;
-  therapies: OrderTherapy[];
+  products?: OrderProduct[];
+  therapies?: OrderProduct[]; // Legacy support
 };
 
 interface OrderProductsModalProps {
@@ -35,16 +38,16 @@ export function OrderProductsModal({
         </DialogHeader>
         {order && (
           <div className="space-y-2">
-            {order.therapies && order.therapies.length > 0 ? (
+            {(order.products || order.therapies || []).length > 0 ? (
               <ul className="divide-y divide-muted">
-                {order.therapies.map((therapy, idx) => (
+                {(order.products || order.therapies || []).map((product, idx) => (
                   <li
-                    key={therapy.id || idx}
+                    key={product.id || idx}
                     className="flex justify-between items-center py-2"
                   >
-                    <span className="font-medium">{therapy.name}</span>
+                    <span className="font-medium">{product.name}</span>
                     <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                      x{therapy.quantity ?? 1}
+                      x{product.quantity ?? 1}
                     </span>
                   </li>
                 ))}

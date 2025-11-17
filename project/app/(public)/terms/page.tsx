@@ -30,7 +30,7 @@ export default function TermsPage() {
             </h1>
 
             <p className="mt-6 text-xl text-gray-700 max-w-2xl mx-auto leading-relaxed">
-              Please read these terms carefully before using our IV therapy services.
+              Please read these terms carefully before using our services.
             </p>
 
             <div className="mt-8 flex items-center justify-center gap-8 text-sm text-gray-600">

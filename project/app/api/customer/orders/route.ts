@@ -1,24 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/shared/services/db/prisma';
-import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
-import { Appointment } from "@/shared/types";
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-
-type OrderTherapyWithTherapy = Prisma.OrderTherapyGetPayload<{
-  include: { therapy: true };
-}>;
-
-interface TherapyInput {
-  therapyId: string;
-  quantity: number;
-}
-
-interface TherapyWithPrice {
-  id: string;
-  price: unknown;
-}
 
 // GET customer orders (PROTECTED - only authenticated customers can view their orders)
 async function getHandler(request: NextRequest) {
@@ -45,12 +29,6 @@ async function getHandler(request: NextRequest) {
         },
         include: {
           user: true,
-          orderTherapies: { 
-            include: { 
-              therapy: true 
-            } 
-          },
-          Appointments: true,
         },
       });
 
@@ -76,23 +54,11 @@ async function getHandler(request: NextRequest) {
           avatar: "/placeholder-user.jpg",
           initials,
         },
-        therapies:
-          order.orderTherapies.length > 0
-            ? order.orderTherapies.map((ot: OrderTherapyWithTherapy) => ({
-                id: ot.therapy.id,
-                name: ot.therapy.name,
-                price: ot.therapy.price,
-                quantity: ot.quantity,
-              }))
-            : [],
+        products: [], // Product feature removed
         status: order.status,
         totalAmount: order.totalAmount.toString(),
         createdAt: order.createdAt,
-        appointments: order.Appointments.map((a: Appointment) => ({
-          id: a.id,
-          appointmentTime: a.startTime,
-          status: a.status,
-        })),
+        appointments: [], // Appointments feature removed
       };
 
       return NextResponse.json({ order: formattedOrder });
@@ -140,15 +106,6 @@ async function getHandler(request: NextRequest) {
         where: whereConditions,
         include: {
           user: true,
-          orderTherapies: {
-            include: {
-              therapy: true
-            },
-            take: 10 // Limit order therapies per order
-          },
-          Appointments: {
-            take: 5 // Limit appointments per order
-          },
         },
         orderBy: {
           createdAt: 'desc',
@@ -176,23 +133,11 @@ async function getHandler(request: NextRequest) {
             avatar: "/placeholder-user.jpg",
             initials,
           },
-          therapies:
-            order.orderTherapies.length > 0
-              ? order.orderTherapies.map((ot: OrderTherapyWithTherapy) => ({
-                  id: ot.therapy.id,
-                  name: ot.therapy.name,
-                  price: ot.therapy.price,
-                  quantity: ot.quantity,
-                }))
-              : [],
+          products: [], // Product feature removed
           status: order.status,
           totalAmount: order.totalAmount.toString(),
           createdAt: order.createdAt,
-          appointments: order.Appointments.map((a: Appointment) => ({
-            id: a.id,
-            appointmentTime: a.startTime,
-            status: a.status,
-          })),
+          appointments: [], // Appointments feature removed
         };
       });
 
@@ -213,55 +158,25 @@ async function getHandler(request: NextRequest) {
 }
 
 // POST customer order (PUBLIC - customers can create orders)
+// Simplified - no product relations
 async function postHandler(request: Request) {
   try {
     const body: {
       userId: string;
-      therapies: TherapyInput[];
+      totalAmount: number;
       status?: string;
       stripeSessionId?: string;
     } = await request.json();
-    const { userId, therapies, status = "pending", stripeSessionId } = body;
+    const { userId, totalAmount, status = "pending", stripeSessionId } = body;
 
-    if (
-      !userId ||
-      !therapies ||
-      !Array.isArray(therapies) ||
-      therapies.some(
-        (t) =>
-          !t.therapyId ||
-          typeof t.therapyId !== "string" ||
-          typeof t.quantity !== "number"
-      )
-    ) {
+    if (!userId || totalAmount === undefined || totalAmount === null) {
       return NextResponse.json(
         {
-          error:
-            "userId and therapies (array of {therapyId, quantity}) are required",
+          error: "userId and totalAmount are required",
         },
         { status: 400 }
       );
     }
-
-    // Calculate totalAmount from therapies
-    const therapyIds = therapies
-      .map((t) => t.therapyId)
-      .filter((id) => id !== undefined && id !== null);
-    const dbTherapies = await prisma.therapy.findMany({
-      where: {
-        id: { in: therapyIds },
-        isDeleted: false // Only allow ordering of active therapies
-      },
-      select: { id: true, price: true },
-    });
-    const priceMap: Record<string, number> = {};
-    dbTherapies.forEach((t: TherapyWithPrice) => {
-      priceMap[t.id] = Number(t.price);
-    });
-    const totalAmount = therapies.reduce(
-      (sum, t) => sum + (priceMap[t.therapyId] || 0) * t.quantity,
-      0
-    );
 
     const order = await prisma.order.create({
       data: {
@@ -269,17 +184,9 @@ async function postHandler(request: Request) {
         totalAmount,
         status,
         stripeSessionId,
-        orderTherapies: {
-          create: therapies.map((t) => ({
-            therapy: { connect: { id: t.therapyId } },
-            quantity: t.quantity,
-          })),
-        },
       },
       include: {
         user: true,
-        orderTherapies: { include: { therapy: true } },
-        Appointments: true,
       },
     });
 
@@ -300,23 +207,11 @@ async function postHandler(request: Request) {
         avatar: "/placeholder-user.jpg",
         initials,
       },
-      therapies:
-        order.orderTherapies.length > 0
-          ? order.orderTherapies.map((ot: OrderTherapyWithTherapy) => ({
-              id: ot.therapy.id,
-              name: ot.therapy.name,
-              price: ot.therapy.price,
-              quantity: ot.quantity,
-            }))
-          : [],
+      therapies: [], // OrderTherapy feature removed
       status: order.status,
       totalAmount: order.totalAmount.toString(),
       createdAt: order.createdAt,
-      appointments: order.Appointments.map((a: Appointment) => ({
-        id: a.id,
-        appointmentTime: a.startTime,
-        status: a.status,
-      })),
+      appointments: [], // Appointments feature removed
     };
 
     return NextResponse.json({ order: formattedOrder });
@@ -328,7 +223,6 @@ async function postHandler(request: Request) {
     );
   }
 }
-
 
 // API Route Protection
 export const GET = withUserProtection(getHandler, {

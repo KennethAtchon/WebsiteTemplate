@@ -14,45 +14,20 @@ async function getHandler() {
       },
     });
 
-    // Check if there are any therapies available
-    const therapyCount = await prisma.therapy.count({
-      where: {
-        status: { not: 'draft' }, // Assuming 'draft' means not available
-        isDeleted: false,
-      },
-    });
-
-    // Check if there are any availability patterns
-    const availabilityCount = await prisma.availability.count({
-      where: {
-        isActive: true,
-      },
-    });
-
-    // Check if there are any available time slots in the future
-    // Note: Available slots are calculated dynamically from Availability rules
-    // Here we check for blocked slots to estimate availability
-    const blockedSlotCount = await prisma.timeSlot.count({
-      where: {
-        startTime: {
-          gte: new Date(),
-        },
-        type: 'BLOCKED',
-      },
-    });
-    
-    // For system health, we consider having some availability patterns as good
-    const futureSlotCount = availabilityCount;
+    // Products, availability, and time slots features removed
+    const productCount = 0;
+    const availabilityCount = 0;
+    const futureSlotCount = 0;
 
     const systemStatus = {
       hasStaff: adminCount > 0,
-      hasTherapies: therapyCount > 0,
-      hasAvailability: availabilityCount > 0,
-      hasFutureSlots: futureSlotCount > 0,
-      canAcceptBookings: adminCount > 0 && availabilityCount > 0 && futureSlotCount > 0,
+      hasProducts: false, // Feature removed
+      hasAvailability: false, // Feature removed
+      hasFutureSlots: false, // Feature removed
+      canAcceptBookings: adminCount > 0, // Simplified - only check for staff
       counts: {
         staff: adminCount,
-        therapies: therapyCount,
+        products: productCount,
         availabilities: availabilityCount,
         futureSlots: futureSlotCount,
       },
@@ -61,16 +36,7 @@ async function getHandler() {
 
     // Identify specific issues
     if (!systemStatus.hasStaff) {
-      systemStatus.issues.push('No staff members available. Please add admin users to accept bookings.');
-    }
-    if (!systemStatus.hasTherapies) {
-      systemStatus.issues.push('No therapies/services available. Please add services to your catalog.');
-    }
-    if (!systemStatus.hasAvailability) {
-      systemStatus.issues.push('No staff availability patterns configured. Please set up working hours.');
-    }
-    if (!systemStatus.hasFutureSlots) {
-      systemStatus.issues.push('No future time slots available. Please generate time slots or update availability.');
+      systemStatus.issues.push('No staff members available. Please add admin users.');
     }
 
     return NextResponse.json({

@@ -15,7 +15,7 @@ async function postHandler(request: Request) {
       totalAmount,
       address,
       phone,
-      medicalNotes,
+      // medicalNotes removed
       preferredContact,
     } = body;
 
@@ -36,7 +36,7 @@ async function postHandler(request: Request) {
       totalAmount,
       address,
       phone,
-      medicalNotes,
+      // medicalNotes removed
       preferredContact,
     });
 

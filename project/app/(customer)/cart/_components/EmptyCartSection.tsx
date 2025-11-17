@@ -6,7 +6,7 @@ import { ShoppingCart, Calendar, Search, Zap, ArrowRight, Heart } from "lucide-r
 import { Input } from "@/shared/components/ui/input";
 import PopularTherapies from "./PopularTherapies";
 
-import { Therapy } from "../types";
+import { Product } from "../types";
 
 // Constants
 const LABELS = {
@@ -37,14 +37,14 @@ const PATHS = {
 interface EmptyCartSectionProps {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  popularTherapies: Therapy[];
-  addToCart: (therapy: Therapy) => void;
+  popularProducts: Product[];
+  addToCart: (product: Product) => void;
 }
 
 const EmptyCartSection: React.FC<EmptyCartSectionProps> = memo(function EmptyCartSection({
   searchTerm,
   setSearchTerm,
-  popularTherapies,
+  popularProducts,
   addToCart,
 }) {
   // Memoize search handler to prevent input recreations
@@ -123,7 +123,7 @@ const EmptyCartSection: React.FC<EmptyCartSectionProps> = memo(function EmptyCar
             </div>
 
             <PopularTherapies
-              therapies={popularTherapies}
+              products={popularProducts}
               addToCart={addToCart}
             />
           </div>

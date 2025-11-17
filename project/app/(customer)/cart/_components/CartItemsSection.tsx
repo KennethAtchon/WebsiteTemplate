@@ -8,7 +8,7 @@ import { ArrowRight, Trash2, ShoppingBag, Calendar, Clock } from "lucide-react";
 import { useCart } from "@/shared/components/layout/cart-context";
 import { debugLog } from "@/shared/utils/debug";
 
-import { Therapy } from "../types";
+import { Product } from "../types";
 
 // Constants
 const COMPONENT_NAMES = {
@@ -41,7 +41,7 @@ const DURATIONS = {
 } as const;
 
 interface CartItemsSectionProps {
-  cartItems: Therapy[];
+  cartItems: Product[];
 }
 
 // Memoized individual cart item to prevent unnecessary rerenders
@@ -49,7 +49,7 @@ const CartItemCard = memo(function CartItemCard({
   item, 
   onRemove 
 }: { 
-  item: Therapy;
+  item: Product;
   onRemove: (id: string) => void;
 }) {
   debugLog.debug("🎯 CartItemCard rendered", {

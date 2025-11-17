@@ -29,14 +29,12 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Check, ChevronDown, Search } from 'lucide-react';
 
-import { TherapySelector } from "./helper/therapy-selector";
 import { Order } from "./orders-list";
 
 // Constants
 const COMPONENT_NAME = "OrderForm";
 const API_ENDPOINTS = {
   USERS: "/api/users",
-  THERAPIES: "/api/public/therapies",
   ORDERS: "/api/admin/orders",
 } as const;
 
@@ -48,8 +46,6 @@ const ORDER_STATUS = {
 
 const ERROR_MESSAGES = {
   CUSTOMER_REQUIRED: "Please select a customer.",
-  QUANTITY_POSITIVE: "Quantity must be at least 1.",
-  THERAPIES_REQUIRED: "Select at least one therapy.",
   SAVE_ERROR: "An error occurred while saving the order.",
 } as const;
 
@@ -68,17 +64,6 @@ type OrderStatus = typeof ORDER_STATUS[keyof typeof ORDER_STATUS];
 
 const orderFormSchema = z.object({
   userId: z.string({ required_error: ERROR_MESSAGES.CUSTOMER_REQUIRED }),
-  therapies: z
-    .array(
-      z.object({
-        therapyId: z.string(),
-        quantity: z.coerce
-          .number()
-          .int()
-          .positive({ message: ERROR_MESSAGES.QUANTITY_POSITIVE }),
-      })
-    )
-    .min(MIN_QUANTITY, { message: ERROR_MESSAGES.THERAPIES_REQUIRED }),
   status: z.string(),
 });
 
@@ -111,8 +96,6 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   // State for users (customers)
   const [users, setUsers] = useState<User[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
-
-  // TherapySelector now handles its own data fetching
 
   // Customer search state
   const [customerSearchTerm, setCustomerSearchTerm] = useState('');
@@ -176,12 +159,6 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
    */
   const getDefaultValues = (): Partial<OrderFormValues> => ({
     userId: order?.userId || "",
-    therapies: order?.therapies
-      ? order.therapies.map((therapy: any) => ({
-          therapyId: therapy.therapyId || therapy.id,
-          quantity: therapy.quantity || MIN_QUANTITY,
-        }))
-      : [],
     status: order?.status || ORDER_STATUS.PENDING,
   });
 
@@ -322,21 +299,6 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                       </div>
                     </PopoverContent>
                   </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField<OrderFormValues>
-              control={form.control}
-              name="therapies"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Therapies</FormLabel>
-                  <TherapySelector
-                    value={Array.isArray(field.value) ? field.value : []}
-                    onChange={field.onChange}
-                  />
                   <FormMessage />
                 </FormItem>
               )}

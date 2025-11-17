@@ -14,7 +14,7 @@ import {
 import { Separator } from "@/shared/components/ui/separator";
 import { Package } from "lucide-react";
 import type { CartItem } from "@/shared/components/layout/cart-context";
-import { TherapyData } from "@/app/admin/orders/_components/helper/therapy-data";
+import { ProductData } from "@/app/(customer)/cart/types";
 
 // Constants
 const COMPONENT_NAME = "ConfirmationDialog";
@@ -67,7 +67,7 @@ interface ConfirmationDialogProps {
     contactMethod: string;
   };
   cartItems: CartItem[];
-  getProductDetails: (id: string) => TherapyData | undefined;
+  getProductDetails: (id: string) => ProductData | undefined;
   isSubmitting: boolean;
 }
 

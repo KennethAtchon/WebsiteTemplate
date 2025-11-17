@@ -6,7 +6,7 @@ import { withAdminProtection } from '@/shared/middleware/api-route-protection';
 // Constants
 const USER_ROLE = 'user';
 const PAID_ORDER_STATUS = 'paid';
-const COMPLETED_APPOINTMENT_STATUS = 'COMPLETED';
+// Appointments feature removed
 const PERCENT_MULTIPLIER = 100;
 const FULL_IMPROVEMENT_PERCENT = 100;
 
@@ -118,36 +118,9 @@ async function getHandler(request: NextRequest) {
       thisMonthConversionRate
     );
 
-    // Completed appointments analytics
-    const totalCompletedAppointments = await prisma.appointment.count({
-      where: { status: COMPLETED_APPOINTMENT_STATUS },
-    });
-
-    const lastMonthCompletedAppointments = await prisma.appointment.count({
-      where: {
-        status: COMPLETED_APPOINTMENT_STATUS,
-        createdAt: {
-          gte: startOfLastMonth,
-          lte: endOfLastMonth,
-        },
-      },
-    });
-
-    const thisMonthCompletedAppointments = await prisma.appointment.count({
-      where: {
-        status: COMPLETED_APPOINTMENT_STATUS,
-        createdAt: {
-          gte: startOfThisMonth,
-          lte: now,
-        },
-      },
-    });
-
-    // Calculate appointment completion percent change
-    const appointmentPercentChange = calculatePercentChange(
-      lastMonthCompletedAppointments,
-      thisMonthCompletedAppointments
-    );
+    // Appointments feature removed - return 0 for compatibility
+    const totalCompletedAppointments = 0;
+    const appointmentPercentChange = null;
 
     return NextResponse.json({
       conversionRate,

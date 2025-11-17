@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
 import { formatDateWithTimezone } from '@/shared/utils/date';
-import { OrderWithDetails, Therapy } from "@/shared/types";
+import { OrderWithDetails } from "@/shared/types";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
@@ -59,9 +59,15 @@ interface OrderAppointment {
 // Extended order type for orders list with component-specific fields
 export interface Order extends Omit<OrderWithDetails, 'totalAmount'> {
   userId: string;
-  therapies: Therapy[];
+  products?: OrderProduct[];
   totalAmount: string | number; // API returns various formats
   appointments?: OrderAppointment[];
+}
+
+interface OrderProduct {
+  name: string;
+  quantity: number;
+  price: number;
 }
 
 interface OrdersListProps {

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'ACME - Professional Services',
     short_name: 'ACME',
-    description: 'Professional IV hydration therapy, vitamin infusions, and wellness treatments delivered by certified medical practitioners.',
+    description: 'Professional services and products delivered by certified practitioners.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
@@ -31,14 +31,14 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Book Appointment',
         short_name: 'Book',
-        description: 'Schedule your IV therapy session',
+        description: 'Schedule your appointment',
         url: '/booking'
       },
       {
-        name: 'Browse Therapies',
-        short_name: 'Therapies',
-        description: 'Explore our IV therapy options',
-        url: '/therapies'
+        name: 'Browse Products',
+        short_name: 'Products',
+        description: 'Explore our product options',
+        url: '/'
       },
       {
         name: 'Contact Us',

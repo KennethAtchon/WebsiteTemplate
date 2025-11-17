@@ -1,14 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/shared/services/db/prisma';
-import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
-import { Appointment } from "@/shared/types";
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-
-type OrderTherapyWithTherapy = Prisma.OrderTherapyGetPayload<{
-  include: { therapy: true };
-}>;
 
 // GET specific customer order (PROTECTED - only authenticated customers can view their orders)
 async function getHandler(
@@ -37,12 +31,6 @@ async function getHandler(
       },
       include: {
         user: true,
-        orderTherapies: { 
-          include: { 
-            therapy: true 
-          } 
-        },
-        Appointments: true,
       },
     });
 
@@ -67,34 +55,15 @@ async function getHandler(
         email: customer.email,
         phone: customer.phone,
         address: customer.address,
-        medicalInfo: customer.medicalInfo,
         avatar: "/placeholder-user.jpg",
         initials,
       },
-      therapies:
-        order.orderTherapies.length > 0
-          ? order.orderTherapies.map((ot: OrderTherapyWithTherapy) => ({
-              id: ot.therapy.id,
-              name: ot.therapy.name,
-              description: ot.therapy.description,
-              price: ot.therapy.price.toString(),
-              duration: ot.therapy.duration,
-              quantity: ot.quantity,
-            }))
-          : [],
+      products: [], // Product feature removed
       status: order.status,
       totalAmount: order.totalAmount.toString(),
       createdAt: order.createdAt,
       stripeSessionId: order.stripeSessionId,
-      appointments: order.Appointments.map((a: Appointment) => ({
-        id: a.id,
-        appointmentTime: a.startTime,
-        endTime: a.endTime,
-        status: a.status,
-        notes: a.notes,
-        serviceName: a.serviceName,
-        staffId: a.staffId,
-      })),
+      appointments: [], // Appointments feature removed
     };
 
     return NextResponse.json({ order: formattedOrder });

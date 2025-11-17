@@ -48,7 +48,7 @@ async function deleteHandler(request: NextRequest) {
         email: `deleted-${user.id}@example.com`,
         phone: null,
         address: null,
-        medicalInfo: Prisma.JsonNull,
+        // medicalInfo field removed
         cartItems: Prisma.JsonNull,
         firebaseUid: null, // Unlink Firebase account
         isActive: false

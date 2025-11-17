@@ -25,7 +25,6 @@ async function getHandler(request: NextRequest) {
         email: true,
         phone: true,
         address: true,
-        medicalInfo: true,
         createdAt: true,
         updatedAt: true
       }
@@ -244,7 +243,6 @@ async function putHandler(request: NextRequest) {
         phone: true,
         address: true,
         timezone: true,
-        medicalInfo: true,
         createdAt: true,
         updatedAt: true
       }

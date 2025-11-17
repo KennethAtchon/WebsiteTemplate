@@ -29,12 +29,13 @@ import {
 import { Star, Edit, Trash2, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 import { formatDateWithTimezone } from '@/shared/utils/date'
 import { debugLog } from '@/shared/utils/debug'
-import type { ReviewStatus } from '@/features/reviews/types/review.types'
+// Review types removed - reviews feature not in schema
+type ReviewStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'FLAGGED'
 
 interface Review {
   id: string
-  therapyId: string
-  therapyName?: string
+  productId: string
+  productName?: string
   rating: number
   title: string | null
   comment: string
@@ -42,6 +43,9 @@ interface Review {
   isVerifiedPurchase: boolean
   createdAt: string
   updatedAt: string
+  // Legacy support
+  therapyId?: string
+  therapyName?: string
 }
 
 const getStatusIcon = (status: ReviewStatus) => {
@@ -224,7 +228,7 @@ export function CustomerReviewsList() {
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
-                    <h4 className="font-medium">{review.therapyName || 'Unknown Therapy'}</h4>
+                    <h4 className="font-medium">{review.productName || review.therapyName || 'Unknown Product'}</h4>
                     <div className="flex items-center gap-2">
                       {/* Star Rating */}
                       <div className="flex">
@@ -362,7 +366,7 @@ export function CustomerReviewsList() {
                 id="edit-comment"
                 value={editComment}
                 onChange={(e) => setEditComment(e.target.value)}
-                placeholder="Share your thoughts about this therapy"
+                placeholder="Share your thoughts about this product"
                 rows={4}
                 maxLength={1000}
               />

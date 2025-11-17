@@ -14,7 +14,6 @@ import { Separator } from "@/shared/components/ui/separator";
 import { Package, Phone, Mail, Download, ShoppingCart } from "lucide-react";
 import { formatDateWithTimezone } from "@/shared/utils/date";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
-import { Therapy } from "@/shared/types";
 import { useCart } from "@/shared/components/layout/cart-context";
 import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
@@ -46,11 +45,10 @@ const MESSAGES = {
   helpDescription: "If you have any questions about your order, please contact our support team.",
 } as const;
 
-// OrderTherapy remains local as it's specific to this component's structure
-interface OrderTherapy {
+// OrderProduct remains local as it's specific to this component's structure
+interface OrderProduct {
   id: string;
   quantity: number;
-  therapy?: Therapy;
   name?: string;
   price?: number | string | { toNumber: () => number };
   // Support both formats from API
@@ -62,7 +60,8 @@ interface Order {
   totalAmount: number | string | { toNumber: () => number };
   status: string;
   createdAt: string;
-  orderTherapies: OrderTherapy[];
+  orderProducts?: OrderProduct[];
+  orderTherapies?: OrderProduct[]; // Legacy support
 }
 
 interface OrderDetailModalProps {
@@ -100,11 +99,11 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
   if (!order) return null;
 
   /**
-   * Calculate order subtotal from therapy prices
+   * Calculate order subtotal from product prices
    */
-  const subtotal = order.orderTherapies.reduce((sum, item) => {
-    const therapy = item.therapy || item;
-    const price = extractPrice(therapy.price || item.price);
+  const products = order.orderProducts || order.orderTherapies || [];
+  const subtotal = products.reduce((sum, item) => {
+    const price = extractPrice(item.price);
     return sum + (price * item.quantity);
   }, 0);
 
@@ -216,7 +215,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       
       // Items section header
       yPosition -= 60
-      page.drawText('THERAPIES ORDERED', {
+      page.drawText('PRODUCTS ORDERED', {
         x: 50,
         y: yPosition,
         size: 16,
@@ -237,20 +236,19 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       })
       
       // Table headers
-      page.drawText('Therapy', { x: 60, y: yPosition, size: 11, font: boldFont, color: darkGray })
+      page.drawText('Product', { x: 60, y: yPosition, size: 11, font: boldFont, color: darkGray })
       page.drawText('Qty', { x: 380, y: yPosition, size: 11, font: boldFont, color: darkGray })
       page.drawText('Unit Price', { x: 420, y: yPosition, size: 11, font: boldFont, color: darkGray })
       page.drawText('Total', { x: 500, y: yPosition, size: 11, font: boldFont, color: darkGray })
       
       // Items
       yPosition -= 25
-      order.orderTherapies.forEach((orderTherapy, index) => {
-        const therapy = orderTherapy.therapy || orderTherapy
-        const priceValue = therapy.price || orderTherapy.price || 0
-        const therapyPrice = typeof priceValue === 'number' ? priceValue : 
+      products.forEach((orderProduct, index) => {
+        const priceValue = orderProduct.price || 0
+        const productPrice = typeof priceValue === 'number' ? priceValue : 
                             typeof priceValue === 'string' ? parseFloat(priceValue) :
                             typeof priceValue === 'object' && 'toNumber' in priceValue ? priceValue.toNumber() : 0
-        const itemTotal = therapyPrice * orderTherapy.quantity
+        const itemTotal = productPrice * orderProduct.quantity
         
         // Alternating row background
         if (index % 2 === 0) {
@@ -265,12 +263,12 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
           })
         }
         
-        // Therapy name (truncate if too long)
-        const therapyName = (therapy.name || orderTherapy.name || 'Unknown').length > 35 
-          ? (therapy.name || orderTherapy.name || 'Unknown').substring(0, 32) + '...'
-          : (therapy.name || orderTherapy.name || 'Unknown')
+        // Product name (truncate if too long)
+        const productName = (orderProduct.name || 'Unknown').length > 35 
+          ? (orderProduct.name || 'Unknown').substring(0, 32) + '...'
+          : (orderProduct.name || 'Unknown')
         
-        page.drawText(therapyName, { 
+        page.drawText(productName, { 
           x: 60, 
           y: yPosition, 
           size: 10, 
@@ -278,7 +276,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
           color: darkGray 
         })
         
-        page.drawText(orderTherapy.quantity.toString(), { 
+        page.drawText(orderProduct.quantity.toString(), { 
           x: 390, 
           y: yPosition, 
           size: 10, 
@@ -286,7 +284,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
           color: darkGray 
         })
         
-        page.drawText(`$${therapyPrice.toFixed(2)}`, { 
+        page.drawText(`$${productPrice.toFixed(2)}`, { 
           x: 440, 
           y: yPosition, 
           size: 10, 
@@ -320,9 +318,8 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       })
       
       yPosition -= 15
-      const pdfSubtotal = order.orderTherapies.reduce((sum, item) => {
-        const therapy = item.therapy || item
-        const priceValue = therapy.price || item.price || 0
+      const pdfSubtotal = products.reduce((sum, item) => {
+        const priceValue = item.price || 0
         const price = typeof priceValue === 'number' ? priceValue : 
                      typeof priceValue === 'string' ? parseFloat(priceValue) :
                      typeof priceValue === 'object' && 'toNumber' in priceValue ? priceValue.toNumber() : 0
@@ -491,7 +488,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       const receiptData = {
         orderId: order.id,
         date: order.createdAt,
-        items: order.orderTherapies,
+        items: products,
         total: order.totalAmount
       }
       
@@ -514,18 +511,17 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       // Clear the current cart first
       await clearCart()
       
-      // Add each therapy from the order to the cart
-      for (const orderTherapy of order.orderTherapies) {
-        const therapy = orderTherapy.therapy || orderTherapy
-        const therapyId = therapy.id || orderTherapy.id
+      // Add each product from the order to the cart
+      for (const orderProduct of products) {
+        const productId = orderProduct.id
         
-        if (therapyId) {
-          await addItem(therapyId, orderTherapy.quantity)
+        if (productId) {
+          await addItem(productId, orderProduct.quantity)
         }
       }
       
       // Show success message
-      toast.success(MESSAGES.reorderSuccess(order.orderTherapies.length));
+      toast.success(MESSAGES.reorderSuccess(products.length));
       
       // Close modal and redirect to checkout
       onOpenChange(false)
@@ -582,27 +578,20 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
 
           <Separator />
 
-          {/* Therapy Items */}
+          {/* Product Items */}
           <div className="space-y-4">
-            <h3 className="font-semibold">Therapies Ordered</h3>
+            <h3 className="font-semibold">Products Ordered</h3>
             <div className="space-y-3">
-              {order.orderTherapies.map((orderTherapy, index) => {
-                const therapy = orderTherapy.therapy || orderTherapy as any
+              {products.map((orderProduct, index) => {
                 return (
-                  <div key={orderTherapy.id} className="space-y-3">
+                  <div key={orderProduct.id || index} className="space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="font-medium">{therapy.name || orderTherapy.name}</h4>
-                        {therapy.description && (
-                          <p className="text-sm text-muted-foreground mt-1">
-                            {therapy.description}
-                          </p>
-                        )}
+                        <h4 className="font-medium">{orderProduct.name || 'Unknown Product'}</h4>
                         <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                          <span>Quantity: {orderTherapy.quantity}</span>
+                          <span>Quantity: {orderProduct.quantity}</span>
                           <span>Unit Price: ${(() => {
-                            const therapy = orderTherapy.therapy || orderTherapy;
-                            const price = extractPrice(therapy.price || orderTherapy.price);
+                            const price = extractPrice(orderProduct.price);
                             return price.toFixed(2);
                           })()}</span>
                         </div>
@@ -610,14 +599,13 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
                       <div className="text-right">
                         <p className="font-semibold">
                           ${(() => {
-                            const therapy = orderTherapy.therapy || orderTherapy;
-                            const price = extractPrice(therapy.price || orderTherapy.price);
-                            return (price * orderTherapy.quantity).toFixed(2);
+                            const price = extractPrice(orderProduct.price);
+                            return (price * orderProduct.quantity).toFixed(2);
                           })()}
                         </p>
                       </div>
                     </div>
-                    {index < order.orderTherapies.length - 1 && <Separator />}
+                    {index < products.length - 1 && <Separator />}
                   </div>
                 )
               })}

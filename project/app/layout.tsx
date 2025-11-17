@@ -15,7 +15,7 @@ import {
   generateEnhancedLocalBusinessSchema,
   DEFAULT_MEDICAL_PROFESSIONALS
 } from '@/shared/services/seo/medical-schema';
-import { ErrorBoundary } from '@/features/appointments/components/shared/ErrorBoundary';
+import { ErrorBoundary } from '@/shared/components/layout/error-boundary';
 import { WebVitalsReporter } from '@/shared/components/analytics/web-vitals-reporter';
 
 // Initialize error handling and monitoring on server side only

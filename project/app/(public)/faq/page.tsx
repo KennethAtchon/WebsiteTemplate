@@ -1,49 +1,55 @@
-import React from "react";
-import { Metadata } from "next";
 import NavBar from '@/shared/components/layout/navbar';
 import FooterCustom from '@/shared/components/layout/footer-custom';
-import { faqCategories } from "./_data/faq-data";
-import FAQHero from "./_components/FAQHero";
-import FAQPageClient from "./_components/FAQPageClient";
-import { generatePageMetadata } from '@/shared/services/seo/metadata';
-import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
-import { generateFAQSchema } from '@/shared/services/seo/structured-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion';
 
-// Flatten all FAQ items for structured data
-const allFAQs = faqCategories.flatMap(category => category.items);
-
-export const metadata: Metadata = generatePageMetadata(
-  "Frequently Asked Questions - IV Therapy FAQ",
-  "Find answers to common questions about IV therapy treatments, safety, benefits, and booking at ACME. Get expert insights on vitamin infusions, hydration therapy, and wellness treatments.",
-  {
-    keywords: [
-      "IV therapy FAQ",
-      "vitamin infusion questions",
-      "hydration therapy FAQ",
-      "IV therapy safety",
-      "vitamin therapy benefits",
-      "IV treatment questions",
-      "wellness therapy FAQ",
-      "IV drip questions"
-    ],
-    canonical: `${process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]'}/faq`,
-  }
-);
-
-const faqSchema = generateFAQSchema(allFAQs);
-
-/**
- * FAQ page component with frequently asked questions and structured data
- * @returns JSX.Element - The complete FAQ page
- */
 export default function FAQPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <StructuredDataStatic data={faqSchema} id="faq" />
       <NavBar />
       <main className="flex-1">
-        <FAQHero />
-        <FAQPageClient />
+        <div className="container mx-auto px-4 py-16">
+          <div className="max-w-3xl mx-auto">
+            <h1 className="text-3xl font-bold mb-8 text-center">Frequently Asked Questions</h1>
+
+            <Card>
+              <CardContent className="p-6">
+                <Accordion type="single" collapsible className="w-full">
+                  <AccordionItem value="item-1">
+                    <AccordionTrigger>What services do you offer?</AccordionTrigger>
+                    <AccordionContent>
+                      We offer a variety of professional services. Please contact us for more information.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="item-2">
+                    <AccordionTrigger>How do I place an order?</AccordionTrigger>
+                    <AccordionContent>
+                      You can browse our products and add them to your cart, then proceed to checkout.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="item-3">
+                    <AccordionTrigger>What payment methods do you accept?</AccordionTrigger>
+                    <AccordionContent>
+                      We accept major credit cards and other payment methods. Payment processing details will be available at checkout.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="item-4">
+                    <AccordionTrigger>How can I track my order?</AccordionTrigger>
+                    <AccordionContent>
+                      You can view your order history in your account dashboard.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="item-5">
+                    <AccordionTrigger>What is your return policy?</AccordionTrigger>
+                    <AccordionContent>
+                      Please contact our support team for information about returns and refunds.
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </main>
       <FooterCustom />
     </div>

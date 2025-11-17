@@ -12,7 +12,7 @@ import { useAuth } from '@/features/auth/components/firebase-provider';
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
 
-import { TherapyData } from "@/app/admin/orders/_components/helper/therapy-data";
+import { ProductData } from "@/app/(customer)/cart/types";
 
 // Constants
 const CART_STORAGE_KEY = "cartItems";
@@ -47,7 +47,7 @@ interface CartContextType {
   clearCart: () => Promise<void>;
   itemCount: number;
   subtotal: number;
-  getProductDetails: (id: string) => TherapyData | undefined;
+  getProductDetails: (id: string) => ProductData | undefined;
   loadingTherapies: boolean;
   // Firebase authentication integration
   isAuthenticated: boolean;
@@ -84,7 +84,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     return [];
   });
 
-  const [therapies, setTherapies] = useState<TherapyData[]>([]);
+  const [therapies, setTherapies] = useState<ProductData[]>([]);
   const [loadingTherapies, setLoadingTherapies] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [hasInitialSync, setHasInitialSync] = useState(false);
@@ -449,7 +449,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     return new Map(therapies.map(therapy => [therapy.id, therapy]));
   }, [therapies]);
 
-  const getProductDetails = useCallback((id: string): TherapyData | undefined => {
+  const getProductDetails = useCallback((id: string): ProductData | undefined => {
     debugLog.debug(`🔍 getProductDetails called`, { component: 'CartContext', productId: id });
     return therapyMap.get(id);
   }, [therapyMap]);

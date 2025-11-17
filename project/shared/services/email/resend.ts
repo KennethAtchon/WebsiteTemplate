@@ -30,7 +30,12 @@ interface OrderEmailData {
   customerName: string;
   customerEmail: string;
   orderId: string;
-  therapies: Array<{
+  therapies?: Array<{
+    name: string;
+    quantity: number;
+    price: string;
+  }>;
+  products?: Array<{
     name: string;
     quantity: number;
     price: string;
@@ -57,8 +62,13 @@ interface AppointmentEmailData {
   zoomPassword?: string;
   zoomMeetingNumber?: string;
   preparationInstructions?: string;
-  // Order/therapy details
+  // Order/product details
   therapies?: Array<{
+    name: string;
+    quantity: number;
+    price: string;
+  }>;
+  products?: Array<{
     name: string;
     quantity: number;
     price: string;
@@ -228,8 +238,9 @@ function populateTemplate(template: string, data: OrderEmailData): string {
   populatedTemplate = populatedTemplate.replace(/\{\{PHONE_SECTION\}\}/g, phoneSection);
   
   // Generate dynamic sections
-  const therapiesList = generateTherapiesList(data.therapies);
+  const therapiesList = generateTherapiesList(data.therapies || data.products);
   populatedTemplate = populatedTemplate.replace(/\{\{THERAPIES_LIST\}\}/g, therapiesList);
+  populatedTemplate = populatedTemplate.replace(/\{\{PRODUCTS_LIST\}\}/g, therapiesList);
   
   const notesSection = generateNotesSection(data.notes);
   populatedTemplate = populatedTemplate.replace(/\{\{NOTES_SECTION\}\}/g, notesSection);
@@ -379,7 +390,10 @@ function generatePhoneSection(phone?: string): string {
 }
 
 
-function generateTherapiesList(therapies: OrderEmailData["therapies"]): string {
+function generateTherapiesList(therapies?: OrderEmailData["therapies"] | OrderEmailData["products"]): string {
+  if (!therapies || therapies.length === 0) {
+    return '<div class="therapy-item"><span>No items</span></div>';
+  }
   return therapies.map(therapy => `
     <div class="therapy-item">
       <div>
@@ -489,7 +503,10 @@ function populateAppointmentTemplate(template: string, data: AppointmentEmailDat
 /**
  * Generate therapies section for appointment email
  */
-function generateTherapiesSection(therapies: Array<{name: string, quantity: number, price: string}>, totalAmount?: string): string {
+function generateTherapiesSection(therapies?: Array<{name: string, quantity: number, price: string}>, totalAmount?: string): string {
+  if (!therapies || therapies.length === 0) {
+    return '';
+  }
   const therapiesList = therapies.map(therapy => `
     <div class="therapy-item">
       <div>
