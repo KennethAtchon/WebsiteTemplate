@@ -1,0 +1,136 @@
+import path from 'path';
+
+export interface FileValidationConfig {
+  maxSizeBytes: number;
+  allowedTypes: string[];
+  allowedMimeTypes: string[];
+}
+
+export interface FileValidationResult {
+  isValid: boolean;
+  errors: string[];
+  sanitizedFilename?: string;
+}
+
+const DEFAULT_CONFIG: FileValidationConfig = {
+  maxSizeBytes: 3 * 1024 * 1024, // 3MB
+  allowedTypes: ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+  allowedMimeTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+};
+
+// File signature magic numbers for validation
+const FILE_SIGNATURES: Record<string, Uint8Array[]> = {
+  'image/jpeg': [
+    new Uint8Array([0xFF, 0xD8, 0xFF])
+  ],
+  'image/png': [
+    new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+  ],
+  'image/gif': [
+    new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x37, 0x61]),
+    new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61])
+  ],
+  'image/webp': [
+    new Uint8Array([0x52, 0x49, 0x46, 0x46]) // RIFF
+  ]
+};
+
+function checkFileSignature(buffer: ArrayBuffer, mimeType: string): boolean {
+  const signatures = FILE_SIGNATURES[mimeType];
+  if (!signatures) return true; // Skip validation for unknown MIME types
+
+  const fileBytes = new Uint8Array(buffer.slice(0, 12));
+
+  return signatures.some(signature => {
+    if (mimeType === 'image/webp') {
+      // For WebP, check RIFF at start and WEBP at offset 8
+      const riffMatch = signature.every((byte, index) => fileBytes[index] === byte);
+      const webpSignature = new Uint8Array([0x57, 0x45, 0x42, 0x50]); // WEBP
+      const webpMatch = webpSignature.every((byte, index) => fileBytes[8 + index] === byte);
+      return riffMatch && webpMatch;
+    }
+
+    return signature.every((byte, index) => fileBytes[index] === byte);
+  });
+}
+
+function sanitizeFilename(filename: string): string {
+  // First replace dangerous characters with underscores (before path.basename removes them)
+  const withReplacedChars = filename.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
+
+  // Then remove directory traversal attempts
+  const baseName = path.basename(withReplacedChars);
+
+  // Ensure filename is not empty and has reasonable length
+  if (!baseName || baseName === '.' || baseName === '..' || baseName.startsWith('.')) {
+    const ext = path.extname(baseName);
+    return ext ? `file${ext}` : 'file';
+  }
+
+  // Limit filename length
+  if (baseName.length > 255) {
+    const ext = path.extname(baseName);
+    const nameWithoutExt = path.basename(baseName, ext);
+    return nameWithoutExt.substring(0, 255 - ext.length) + ext;
+  }
+
+  return baseName;
+}
+
+export async function validateFile(
+  file: File,
+  config: Partial<FileValidationConfig> = {}
+): Promise<FileValidationResult> {
+  const finalConfig = { ...DEFAULT_CONFIG, ...config };
+  const errors: string[] = [];
+
+  // Validate file size
+  if (file.size > finalConfig.maxSizeBytes) {
+    const maxSizeMB = finalConfig.maxSizeBytes / (1024 * 1024);
+    errors.push(`File size exceeds ${maxSizeMB}MB limit`);
+  }
+
+  // Validate MIME type
+  if (!finalConfig.allowedMimeTypes.includes(file.type)) {
+    errors.push(`File type ${file.type} is not allowed. Allowed types: ${finalConfig.allowedMimeTypes.join(', ')}`);
+  }
+
+  // Get file extension from filename
+  const fileExt = path.extname(file.name).toLowerCase();
+  if (!finalConfig.allowedTypes.includes(fileExt)) {
+    errors.push(`File extension ${fileExt} is not allowed. Allowed extensions: ${finalConfig.allowedTypes.join(', ')}`);
+  }
+
+  // Validate file signature matches MIME type (only for known MIME types)
+  if (file.size > 0 && FILE_SIGNATURES[file.type]) {
+    try {
+      const buffer = await file.arrayBuffer();
+      if (!checkFileSignature(buffer, file.type)) {
+        errors.push('File content does not match declared MIME type (potential file spoofing)');
+      }
+    } catch (error) {
+      errors.push('Failed to read file content for signature validation');
+    }
+  }
+
+  // Sanitize filename
+  const sanitizedFilename = sanitizeFilename(file.name);
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+    sanitizedFilename
+  };
+}
+
+export function generateSecureFilename(originalName: string, prefix: string = ''): string {
+  const sanitized = sanitizeFilename(originalName);
+  const ext = path.extname(sanitized);
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(2, 8);
+
+  // Simple sanitization for prefix - just replace dangerous characters
+  const sanitizedPrefix = prefix ? prefix.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') : '';
+  const baseName = sanitizedPrefix ? `${sanitizedPrefix}_${timestamp}_${random}` : `${timestamp}_${random}`;
+  return `${baseName}${ext}`;
+}

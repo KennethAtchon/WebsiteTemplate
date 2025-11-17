@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../lib/generated/prisma"
+  engineType    = "binary"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "debian-openssl-1.1.x"]
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  firebaseUid String?  @unique @map("firebase_uid")
+  name        String
+  email       String   @unique
+  phone       String?
+  address     String?
+  notes       String?  // Generic notes field for any additional information
+  cartItems   Json?    @map("cart_items") // Cart sync: stores {id: string, quantity: number}[]
+  role        String   @default("user") // "user", "admin"
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false) @map("is_deleted")
+  deletedAt   DateTime? @map("deleted_at")
+  lastLogin   DateTime?
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt
+  
+  // Customer relationships
+  Orders       Order[]
+
+  @@index([firebaseUid])
+  @@index([email])
+  @@index([role, isActive, isDeleted])
+}
+
+
+model Order {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id])
+  totalAmount Decimal   @db.Decimal(10, 2) @map("total_amount")
+  status      String?
+  stripeSessionId String? @unique @map("stripe_session_id") // To prevent replay attacks
+  skipPayment Boolean   @default(false) @map("skip_payment") // Mark orders that skip payment
+
+  // Soft delete fields
+  isDeleted   Boolean  @default(false) @map("is_deleted")
+  deletedAt   DateTime? @map("deleted_at")
+  deletedBy   String?  @map("deleted_by") // Admin who deleted it
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([isDeleted, status, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  createdAt DateTime @default(now()) @map("created_at")
+}
+
+

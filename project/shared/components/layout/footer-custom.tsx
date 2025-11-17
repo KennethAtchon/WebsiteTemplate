@@ -1,0 +1,258 @@
+'use client'
+
+import Link from "next/link";
+import { Heart } from "lucide-react";
+import { useState } from "react";
+import { useAuth } from '@/features/auth/components/firebase-provider';
+import { useRouter } from "next/navigation";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
+import { debugLog } from '@/shared/utils/debug';
+
+// Constants - replace these with your business information
+const COMPANY_NAME = "[BUSINESS_NAME]";
+const COMPANY_FULL_NAME = "[BUSINESS_FULL_NAME]";
+const COMPANY_TAGLINE = "[BUSINESS_TAGLINE]";
+const CONTACT_INFO = {
+  address: {
+    street: "[STREET_ADDRESS]",
+    city: "[CITY, STATE ZIP]"
+  },
+  phone: "[PHONE_NUMBER]",
+  email: "[EMAIL]"
+} as const;
+const BUSINESS_HOURS = "[BUSINESS_HOURS]";
+const ADMIN_VERIFY_ENDPOINT = '/api/admin/verify';
+const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
+const SIGN_IN_ROUTE = '/sign-in';
+
+/**
+ * Custom footer component with company information, navigation, and admin access.
+ * Includes contact details, business hours, quick links, and admin verification modal.
+ */
+export default function FooterCustom() {
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [adminCode, setAdminCode] = useState("");
+  const { user } = useAuth();
+  const router = useRouter();
+  const { authenticatedFetch, authenticatedFetchJson } = useAuthenticatedFetch();
+
+  /**
+   * Handles admin button click - checks existing admin access or prompts for authentication.
+   */
+  const handleAdminClick = async () => {
+    if (user) {
+      // Check if user already has admin role
+      try {
+        const response = await authenticatedFetch(ADMIN_VERIFY_ENDPOINT, {
+          method: 'GET'
+        });
+
+        if (response.ok) {
+          // User already has admin access
+          router.push(ADMIN_DASHBOARD_ROUTE);
+        } else {
+          // User doesn't have admin access, show verification modal
+          setIsAdminModalOpen(true);
+        }
+      } catch (error) {
+        debugLog.error('Error checking admin access', 
+          { service: 'footer-custom', operation: 'handleAdminClick' }, 
+          error
+        );
+        // On error, show the modal as fallback
+        setIsAdminModalOpen(true);
+      }
+    } else {
+      // Redirect unauthenticated users to sign-in
+      router.push(SIGN_IN_ROUTE);
+    }
+  };
+
+  /**
+   * Handles admin code submission and verification.
+   */
+  const handleAdminCodeSubmit = async () => {
+    if (!user || !adminCode.trim()) {
+      alert("Please enter a code");
+      return;
+    }
+
+    try {
+      // Verify admin code and set role
+      const result = await authenticatedFetchJson<{ success: boolean; error?: string }>(
+        ADMIN_VERIFY_ENDPOINT, 
+        {
+          method: 'POST',
+          body: JSON.stringify({ adminCode: adminCode.trim() })
+        }
+      );
+      
+      if (result.success) {
+        setIsAdminModalOpen(false);
+        setAdminCode("");
+        // Force token refresh to get new claims
+        await user.getIdToken(true);
+        router.push(ADMIN_DASHBOARD_ROUTE);
+      } else {
+        alert(result.error || "Invalid admin code");
+      }
+    } catch (error) {
+      debugLog.error('Error verifying admin code', 
+        { service: 'footer-custom', operation: 'handleAdminCodeSubmit' }, 
+        error
+      );
+      alert("Error verifying admin code. Please try again.");
+    }
+    
+    setAdminCode("");
+  };
+  
+  return (
+    <footer className="border-t bg-white">
+      <div className="container py-8 md:py-12">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <Heart className="h-6 w-6 text-teal-600" />
+              <span className="text-xl font-bold">{COMPANY_NAME}</span>
+            </div>
+            <p className="mt-4 text-gray-700">
+              {COMPANY_TAGLINE}
+            </p>
+          </div>
+          <div>
+            <h3 className="mb-4 text-lg font-bold">Quick Links</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link
+                  href="/therapies"
+                  className="text-gray-700 hover:text-teal-600"
+                >
+                  IV Therapies
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/about"
+                  className="text-gray-700 hover:text-teal-600"
+                >
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="text-gray-700 hover:text-teal-600">
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="text-gray-700 hover:text-teal-600"
+                >
+                  Contact Us
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="mb-4 text-lg font-bold">Locations</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link
+                  href="/locations/northwest-indiana"
+                  className="text-gray-700 hover:text-teal-600"
+                >
+                  Northwest Indiana
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/locations/chicago"
+                  className="text-gray-700 hover:text-teal-600"
+                >
+                  Chicago
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="mb-4 text-lg font-bold">Contact</h3>
+            <address className="not-italic">
+              <p className="mb-2 text-gray-700">{CONTACT_INFO.address.street}</p>
+              <p className="mb-2 text-gray-700">{CONTACT_INFO.address.city}</p>
+              <p className="mb-2 text-gray-700">
+                <a href={`tel:${CONTACT_INFO.phone.replace(/\D/g, '')}`} className="hover:text-teal-600">
+                  {CONTACT_INFO.phone}
+                </a>
+              </p>
+              <p className="text-gray-700">
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="hover:text-teal-600"
+                >
+                  {CONTACT_INFO.email}
+                </a>
+              </p>
+            </address>
+          </div>
+          <div>
+            <h3 className="mb-4 text-lg font-bold">Hours</h3>
+            <ul className="space-y-2 text-gray-700">
+              <li>{BUSINESS_HOURS}</li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row">
+          <p className="text-center text-gray-700 md:text-left">
+            &copy; {new Date().getFullYear()} Copyright {COMPANY_FULL_NAME}. All Rights Reserved
+          </p>
+          <div className="flex gap-4">
+            <Link href="/privacy" className="text-gray-700 hover:text-teal-600">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="text-gray-700 hover:text-teal-600">
+              Terms of Service
+            </Link>
+            <button 
+              onClick={handleAdminClick}
+              className="text-gray-700 hover:text-teal-600"
+            >
+              Admin
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <Dialog open={isAdminModalOpen} onOpenChange={setIsAdminModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Admin Access</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              Please enter the admin code to access the admin dashboard.
+            </p>
+            <Input
+              type="password"
+              placeholder="Enter admin code"
+              value={adminCode}
+              onChange={(e) => setAdminCode(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAdminCodeSubmit()}
+            />
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setIsAdminModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleAdminCodeSubmit}>
+                Access Admin
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </footer>
+  );
+}

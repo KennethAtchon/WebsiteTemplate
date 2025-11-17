@@ -1,0 +1,391 @@
+import { z } from "zod";
+
+/**
+ * Comprehensive API Request Validation Schemas
+ *
+ * This file contains validation schemas for all API endpoints to ensure
+ * data integrity, security, and business rule compliance as required by ticket #18.
+ */
+
+// Base validation schemas
+const currencyAmountSchema = z.number()
+  .positive("Amount must be positive")
+  .multipleOf(0.01, "Amount must have at most 2 decimal places")
+  .max(999999.99, "Amount cannot exceed $999,999.99")
+  .refine(
+    (value) => Number.isFinite(value) && value > 0,
+    "Amount must be a finite positive number"
+  );
+
+const quantitySchema = z.number()
+  .int("Quantity must be an integer")
+  .min(1, "Quantity must be at least 1")
+  .max(100, "Quantity cannot exceed 100");
+
+const uuidSchema = z.string()
+  .uuid("Must be a valid UUID")
+  .refine(
+    (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value),
+    "Invalid UUID format"
+  );
+
+const phoneNumberSchema = z.string()
+  .min(10, "Phone number must be at least 10 digits")
+  .max(17, "Phone number cannot exceed 17 characters")
+  .regex(/^[\+]?[\d\s\-\.\(\)]+$/, "Invalid phone number format")
+  .transform((val) => val.replace(/\D/g, ''))
+  .refine((val) => val.length >= 10 && val.length <= 15, "Phone number must be 10-15 digits");
+
+const emailSchema = z.string()
+  .email("Invalid email format")
+  .max(255, "Email must be less than 255 characters")
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email must be a valid format")
+  .refine(
+    (email) => {
+      // Additional business rules for email
+      const domain = email.split('@')[1];
+      return domain && domain.length > 2 && !domain.includes('..');
+    },
+    "Invalid email domain"
+  );
+
+const notesSchema = z.string()
+  .max(2000, "Notes cannot exceed 2000 characters")
+  .optional()
+  .transform(val => val?.trim() || undefined);
+
+const nameSchema = z.string()
+  .min(1, "Name is required")
+  .max(100, "Name cannot exceed 100 characters")
+  .regex(/^[a-zA-Z\s\-'\.]+$/, "Name can only contain letters, spaces, hyphens, apostrophes, and periods")
+  .trim();
+
+// Status enums
+const orderStatusSchema = z.enum([
+  'pending',
+  'confirmed',
+  'processing',
+  'completed',
+  'cancelled',
+  'refunded'
+], {
+  errorMap: () => ({ message: "Invalid order status" })
+});
+
+const appointmentStatusSchema = z.enum([
+  'PENDING',
+  'CONFIRMED',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+  'NO_SHOW'
+], {
+  errorMap: () => ({ message: "Invalid appointment status" })
+});
+
+// Date/time validation with business rules
+const futureDateTimeSchema = z.string()
+  .datetime("Must be a valid ISO datetime")
+  .refine(
+    (dateStr) => {
+      const date = new Date(dateStr);
+      const now = new Date();
+      return date > now;
+    },
+    "Date must be in the future"
+  )
+  .refine(
+    (dateStr) => {
+      const date = new Date(dateStr);
+      const maxFuture = new Date();
+      maxFuture.setFullYear(maxFuture.getFullYear() + 2); // Max 2 years in future
+      return date <= maxFuture;
+    },
+    "Date cannot be more than 2 years in the future"
+  );
+
+const timezoneSchema = z.string()
+  .min(1, "Timezone is required")
+  .refine(
+    (tz) => {
+      try {
+        Intl.DateTimeFormat(undefined, { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    "Invalid timezone format. Must be a valid IANA timezone identifier"
+  );
+
+// Order Creation Validation
+export const createOrderSchema = z.object({
+  therapies: z.array(
+    z.object({
+      therapyId: uuidSchema,
+      quantity: quantitySchema
+    })
+  )
+    .min(1, "At least one therapy must be specified")
+    .max(20, "Cannot order more than 20 different therapies"),
+
+  status: orderStatusSchema.optional().default('pending'),
+
+  stripeSessionId: z.string()
+    .min(1, "Stripe session ID is required")
+    .regex(/^cs_[a-zA-Z0-9_]+$/, "Invalid Stripe session ID format")
+    .optional(),
+
+  skipPayment: z.boolean().optional().default(true),
+
+  notes: notesSchema
+}).refine(
+  (data) => {
+    // Business rule: calculate total quantity
+    const totalQuantity = data.therapies.reduce((sum, t) => sum + t.quantity, 0);
+    return totalQuantity <= 200; // Max 200 total items
+  },
+  {
+    message: "Total quantity of all therapies cannot exceed 200",
+    path: ["therapies"]
+  }
+);
+
+// Order Update Validation
+export const updateOrderSchema = z.object({
+  id: uuidSchema,
+  status: orderStatusSchema.optional(),
+  therapies: z.array(
+    z.object({
+      therapyId: uuidSchema,
+      quantity: quantitySchema
+    })
+  ).optional(),
+  notes: notesSchema
+}).refine(
+  (data) => {
+    if (data.therapies) {
+      const totalQuantity = data.therapies.reduce((sum, t) => sum + t.quantity, 0);
+      return totalQuantity <= 200;
+    }
+    return true;
+  },
+  {
+    message: "Total quantity of all therapies cannot exceed 200",
+    path: ["therapies"]
+  }
+);
+
+// User Profile Update Validation
+export const updateProfileSchema = z.object({
+  name: nameSchema.optional(),
+  email: emailSchema.optional(),
+  phone: phoneNumberSchema.optional(),
+  address: z.string()
+    .max(500, "Address cannot exceed 500 characters")
+    .optional()
+    .transform(val => val?.trim() || undefined),
+  timezone: timezoneSchema.optional(),
+  medicalInfo: z.object({
+    notes: z.string()
+      .max(1000, "Medical notes cannot exceed 1000 characters")
+      .nullable()
+      .optional()
+      .transform(val => val?.trim() || null),
+    preferredContactMethod: z.enum(['email', 'phone', 'text'])
+      .optional()
+  }).optional()
+});
+
+// Appointment Creation Validation (for admin endpoints)
+export const createAppointmentSchema = z.object({
+  customerId: uuidSchema,
+  staffId: uuidSchema,
+  serviceName: z.string()
+    .min(1, "Service name is required")
+    .max(200, "Service name cannot exceed 200 characters")
+    .trim(),
+  serviceDescription: z.string()
+    .max(1000, "Service description cannot exceed 1000 characters")
+    .optional()
+    .transform(val => val?.trim() || undefined),
+  startTime: futureDateTimeSchema,
+  duration: z.number()
+    .int("Duration must be an integer")
+    .min(15, "Duration must be at least 15 minutes")
+    .max(480, "Duration cannot exceed 8 hours"),
+  customerTimezone: timezoneSchema,
+  notes: notesSchema,
+  orderId: uuidSchema.optional()
+});
+
+// Appointment Update Validation
+export const updateAppointmentSchema = z.object({
+  id: uuidSchema,
+  status: appointmentStatusSchema.optional(),
+  startTime: futureDateTimeSchema.optional(),
+  duration: z.number()
+    .int("Duration must be an integer")
+    .min(15, "Duration must be at least 15 minutes")
+    .max(480, "Duration cannot exceed 8 hours")
+    .optional(),
+  notes: notesSchema,
+  serviceName: z.string()
+    .min(1, "Service name is required")
+    .max(200, "Service name cannot exceed 200 characters")
+    .trim()
+    .optional(),
+  serviceDescription: z.string()
+    .max(1000, "Service description cannot exceed 1000 characters")
+    .optional()
+    .transform(val => val?.trim() || undefined)
+});
+
+// File Upload Validation
+export const fileUploadSchema = z.object({
+  file: z.object({
+    name: z.string()
+      .min(1, "Filename is required")
+      .max(255, "Filename cannot exceed 255 characters")
+      .regex(/^[^<>:"/\\|?*]+$/, "Filename contains invalid characters"),
+    size: z.number()
+      .int("File size must be an integer")
+      .min(1, "File cannot be empty")
+      .max(10 * 1024 * 1024, "File cannot exceed 10MB"), // 10MB limit
+    type: z.string()
+      .regex(/^[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_.]*$/, "Invalid MIME type")
+  }),
+  category: z.enum(['therapy_image', 'profile_avatar', 'document'], {
+    errorMap: () => ({ message: "Invalid file category" })
+  }).optional().default('document')
+});
+
+// Contact Message Validation
+export const contactMessageSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  phone: phoneNumberSchema.optional(),
+  subject: z.string()
+    .min(1, "Subject is required")
+    .max(200, "Subject cannot exceed 200 characters")
+    .trim(),
+  message: z.string()
+    .min(10, "Message must be at least 10 characters")
+    .max(5000, "Message cannot exceed 5000 characters")
+    .trim(),
+  category: z.enum(['general', 'support', 'booking', 'billing'], {
+    errorMap: () => ({ message: "Invalid message category" })
+  }).optional().default('general')
+});
+
+// Time Slot Creation Validation
+export const createTimeSlotSchema = z.object({
+  staffId: uuidSchema,
+  startTime: futureDateTimeSchema,
+  endTime: futureDateTimeSchema,
+  type: z.enum(['AVAILABLE', 'BLOCKED', 'BOOKED'], {
+    errorMap: () => ({ message: "Invalid time slot type" })
+  }),
+  reason: z.string()
+    .max(500, "Reason cannot exceed 500 characters")
+    .optional()
+    .transform(val => val?.trim() || undefined)
+}).refine(
+  (data) => {
+    const start = new Date(data.startTime);
+    const end = new Date(data.endTime);
+    return end > start;
+  },
+  {
+    message: "End time must be after start time",
+    path: ["endTime"]
+  }
+).refine(
+  (data) => {
+    const start = new Date(data.startTime);
+    const end = new Date(data.endTime);
+    const diffHours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+    return diffHours <= 8; // Max 8 hour slots
+  },
+  {
+    message: "Time slot cannot exceed 8 hours",
+    path: ["endTime"]
+  }
+);
+
+// Currency/Financial Validation Helpers
+export const validateCurrencyAmount = (amount: number, context: string): boolean => {
+  if (!Number.isFinite(amount)) {
+    throw new Error(`${context}: Amount must be a finite number`);
+  }
+  if (amount <= 0) {
+    throw new Error(`${context}: Amount must be positive`);
+  }
+  if (Math.round(amount * 100) !== amount * 100) {
+    throw new Error(`${context}: Amount cannot have more than 2 decimal places`);
+  }
+  if (amount > 999999.99) {
+    throw new Error(`${context}: Amount cannot exceed $999,999.99`);
+  }
+  return true;
+};
+
+export const sanitizeFinancialData = (data: any) => {
+  if (typeof data.totalAmount === 'number') {
+    data.totalAmount = Math.round(data.totalAmount * 100) / 100; // Round to 2 decimal places
+  }
+  return data;
+};
+
+/**
+ * Generic validation helper with enhanced error reporting
+ */
+export function validateInput<T>(
+  schema: z.ZodSchema<T>,
+  input: unknown,
+  context: string
+): { success: true; data: T } | { success: false; error: string; details?: any } {
+  try {
+    const data = schema.parse(input);
+    return { success: true, data };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const formattedErrors = error.errors.map(e => ({
+        field: e.path.join('.'),
+        message: e.message,
+        code: e.code
+      }));
+
+      // Log validation failure for security monitoring
+      console.warn(`[VALIDATION] Failed validation in ${context}:`, {
+        context,
+        errors: formattedErrors,
+        inputType: typeof input,
+        timestamp: new Date().toISOString()
+      });
+
+      const errorMessage = error.errors.map(e =>
+        e.path.length > 0 ? `${e.path.join('.')}: ${e.message}` : e.message
+      ).join(', ');
+
+      return {
+        success: false,
+        error: errorMessage,
+        details: formattedErrors
+      };
+    }
+
+    console.error(`[VALIDATION] Unexpected validation error in ${context}:`, error);
+    return { success: false, error: "Invalid input format" };
+  }
+}
+
+// Type exports for use in API endpoints
+export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
+export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
+export type FileUploadInput = z.infer<typeof fileUploadSchema>;
+export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
+export type CreateTimeSlotInput = z.infer<typeof createTimeSlotSchema>;
