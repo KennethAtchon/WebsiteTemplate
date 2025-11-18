@@ -1,4 +1,4 @@
-import { cn } from '@/shared/utils/utils';
+import { cn } from '@/shared/utils/helpers/utils';
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (

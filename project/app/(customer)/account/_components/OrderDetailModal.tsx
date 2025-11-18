@@ -12,7 +12,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Separator } from "@/shared/components/ui/separator";
 import { Package, Phone, Mail, Download } from "lucide-react";
-import { formatDateWithTimezone } from "@/shared/utils/date";
+import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";

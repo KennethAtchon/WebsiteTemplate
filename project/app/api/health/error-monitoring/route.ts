@@ -4,9 +4,9 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getErrorMetrics } from '@/shared/utils/global-error-handler';
-import { getApplicationHealthDetailed } from '@/shared/utils/app-initialization';
-import { withStandardErrorHandling } from '@/shared/utils/api-error-wrapper';
+import { getErrorMetrics } from '@/shared/utils/error-handling/global-error-handler';
+import { getApplicationHealthDetailed } from '@/shared/utils/system/app-initialization';
+import { withStandardErrorHandling } from '@/shared/utils/error-handling/api-error-wrapper';
 import { withPublicProtection } from '@/shared/middleware/api-route-protection';
 
 async function handler(request: NextRequest): Promise<NextResponse> {

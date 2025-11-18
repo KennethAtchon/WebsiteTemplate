@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { getTableConfigs, generateExpectedParams, type TableConfig } from '@/shared/utils/prisma-introspection';
+import { getTableConfigs, generateExpectedParams, type TableConfig } from '@/shared/utils/system/prisma-introspection';
 import { debugLog } from '@/shared/utils/debug';
 
 /**

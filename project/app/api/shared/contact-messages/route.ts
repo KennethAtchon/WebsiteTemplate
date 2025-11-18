@@ -6,8 +6,8 @@ import {
   createPaginatedResponse,
   createSearchConditions,
   createDateRangeConditions
-} from '@/shared/utils/pagination';
-import { contactMessageSchema, validateInput } from '@/shared/utils/api-validation';
+} from '@/shared/utils/helpers/pagination';
+import { contactMessageSchema, validateInput } from '@/shared/utils/validation/api-validation';
 import { withGetProtection, withMutationProtection } from '@/shared/middleware/api-route-protection';
 import { requireAdmin } from '@/features/auth/services/firebase-middleware';
 

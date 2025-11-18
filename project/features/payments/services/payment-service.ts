@@ -1,7 +1,6 @@
 import { authenticatedFetch } from '@/shared/services/api/authenticated-fetch';
 import { debugLog } from "@/shared/utils/debug";
-import { createProductCheckout } from './stripe-checkout';
-import { createLineItemsFromCart, createSuccessUrlWithParams, CartItem, ProductDetails } from './cart-utils';
+import { createProductCheckout, CheckoutLineItem } from './stripe-checkout';
 
 const SERVICE_NAME = "payment-service";
 
@@ -26,19 +25,16 @@ export interface PaymentServiceOptions {
 
 export class PaymentService {
   private readonly userId: string;
-  private readonly cartItems: CartItem[];
-  private readonly getProductDetails: (id: string) => ProductDetails | undefined;
+  private readonly lineItems: CheckoutLineItem[];
   private readonly subtotal: number;
 
   constructor(
     userId: string,
-    cartItems: CartItem[],
-    getProductDetails: (id: string) => ProductDetails | undefined,
+    lineItems: CheckoutLineItem[],
     subtotal: number
   ) {
     this.userId = userId;
-    this.cartItems = cartItems;
-    this.getProductDetails = getProductDetails;
+    this.lineItems = lineItems;
     this.subtotal = subtotal;
   }
 
@@ -68,37 +64,26 @@ export class PaymentService {
       return { error: new Error('Missing customer or authentication data') };
     }
 
-    if (this.cartItems.length === 0) {
-      return { error: new Error('No items in cart') };
+    if (this.lineItems.length === 0) {
+      return { error: new Error('No items to purchase') };
     }
 
     try {
       // Update customer profile first
       await this.updateCustomerProfile(customerData);
 
-      // Create line items from cart
-      const lineItems = createLineItemsFromCart(this.cartItems, this.getProductDetails);
-
-      // Create success URL with customer params
+      // Create success URL with session ID placeholder
       const baseSuccessUrl = options.successUrl || `${window.location.origin}/payment/success`;
-      const successUrl = createSuccessUrlWithParams(baseSuccessUrl, {
-        name: customerData.name,
-        email: customerData.email,
-        phone: customerData.phone,
-        address: `${customerData.address}, ${customerData.city}, ${customerData.state} ${customerData.zip}`,
-        notes: customerData.notes,
-        contactMethod: customerData.contactMethod,
-      });
+      const successUrl = `${baseSuccessUrl}?session_id={CHECKOUT_SESSION_ID}`;
 
       // Create checkout session
-      const result = await createProductCheckout(this.userId, lineItems, {
+      const result = await createProductCheckout(this.userId, this.lineItems, {
         success_url: successUrl,
         cancel_url: options.cancelUrl || `${window.location.origin}/payment/cancel`,
         collect_shipping_address: options.collectShippingAddress || false,
         allow_promotion_codes: options.allowPromotionCodes || false,
         metadata: {
           userId: this.userId,
-          cartItems: JSON.stringify(this.cartItems),
           orderData: JSON.stringify(customerData),
           totalAmount: this.subtotal.toString(),
           customerName: customerData.name,

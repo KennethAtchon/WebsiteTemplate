@@ -6,7 +6,7 @@
  * All logging automatically sanitizes PII data for GDPR compliance and security
  */
 
-import { sanitizeObject, sanitizeString, safeConsole } from './pii-sanitization';
+import { sanitizeObject, sanitizeString, safeConsole } from '../security/pii-sanitization';
 
 const DEBUG_ENABLED = process.env.NEXT_PUBLIC_DEBUG === "true";
 

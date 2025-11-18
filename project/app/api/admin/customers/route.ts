@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
-import { customerSearchSchema, validateSearchInput } from '@/shared/utils/search-validation';
+import { customerSearchSchema, validateSearchInput } from '@/shared/utils/validation/search-validation';
 import { withAdminProtection } from '@/shared/middleware/api-route-protection';
 
 /**

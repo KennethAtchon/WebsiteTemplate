@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CreditCard, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { PaymentService, CustomerData } from "@/features/payments/services";
-import { ProductDetails } from "@/features/payments/services/cart-utils";
+import { CheckoutLineItem } from "@/features/payments/services/stripe-checkout";
 import { debugLog } from "@/shared/utils/debug";
 
 // Constants
@@ -56,7 +56,6 @@ const LABELS = {
     initializing: "Initializing...",
     validatingOrderData: "Validating order data...",
     waitingForTherapies: "Waiting for therapies to load...",
-    validatingCart: "Validating cart items...",
     creatingPaymentService: "Creating payment service...",
     processingPayment: "Processing payment...",
     paymentComplete: "Payment completed successfully!",
@@ -66,10 +65,9 @@ const LABELS = {
     missingCustomerInfo: "Missing required customer information",
     invalidEmail: "Invalid email address format",
     invalidZip: "Invalid ZIP code format",
-    emptyCart: "Cart is empty. Please add items before checkout.",
     networkError: "Network connection error. Please check your internet connection.",
     timeoutError: "Request timed out. This may be due to slow network or server issues.",
-    unavailableItems: "Some items in your cart are no longer available.",
+    unavailableItems: "Some items are no longer available.",
     paymentServiceError: "Payment service error. Please try again.",
     unexpectedError: "An unexpected error occurred",
     therapyTimeout: "Timeout waiting for therapies to load",
@@ -86,7 +84,7 @@ const LABELS = {
     invalidEmail: "Invalid email:",
     invalidZip: "Invalid ZIP:",
     productsNotFound: "Products not found:",
-    invalidItems: "Invalid items in cart:",
+    invalidItems: "Invalid items:",
     invalidPrice: "invalid price:",
     invalidQuantity: "invalid quantity:",
   },
@@ -269,7 +267,7 @@ export default function StripePaymentFallback() {
       }
 
       // Payment-specific errors
-      if (error.message.includes("Product not found") || error.message.includes("cart")) {
+      if (error.message.includes("Product not found")) {
         return {
           message: LABELS.errors.unavailableItems,
           type: "validation",
@@ -337,9 +335,10 @@ export default function StripePaymentFallback() {
     [safeSetTimeout]
   );
 
-  // Simplified for SaaS - no products
-  const adaptProductDetails = useCallback((id: string): ProductDetails | undefined => {
-    return undefined; // SaaS model - no products
+  // Simplified for SaaS - no products, create empty line items
+  const createLineItems = useCallback((): CheckoutLineItem[] => {
+    // SaaS model - return empty array or create a single service line item if needed
+    return [];
   }, []);
 
   // Wait for therapies to load with timeout
@@ -372,26 +371,16 @@ export default function StripePaymentFallback() {
       setProcessingStage(LABELS.processingStages.waitingForTherapies);
       await waitForTherapiesToLoad();
 
-      setProcessingStage(LABELS.processingStages.validatingCart);
-      // SaaS model - no cart validation needed
-
-      // SaaS model - no cart items to validate
-      const invalidItems: string[] = [];
-      const missingItems: string[] = [];
-
-      if (missingItems.length > 0) {
-        throw new Error(`${LABELS.validation.productsNotFound} ${missingItems.join(", ")}. Please refresh and try again.`);
-      }
-
-      if (invalidItems.length > 0) {
-        throw new Error(`${LABELS.validation.invalidItems} ${invalidItems.join(", ")}`);
-      }
-
       setProcessingStage(LABELS.processingStages.creatingPaymentService);
+      const lineItems = createLineItems();
+      
+      if (lineItems.length === 0) {
+        throw new Error('No items to purchase');
+      }
+
       const paymentService = new PaymentService(
         userId!,
-        [], // cartItems - SaaS model, no products
-        adaptProductDetails,
+        lineItems,
         0 // subtotal - SaaS model - no products
       );
 
@@ -418,7 +407,7 @@ export default function StripePaymentFallback() {
   }, [
     retryWithBackoff,
     waitForTherapiesToLoad,
-    adaptProductDetails,
+    createLineItems,
     userId,
     paymentConfig,
     safeSetTimeout

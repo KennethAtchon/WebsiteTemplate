@@ -5,7 +5,7 @@ import {
   MoreHorizontalIcon,
 } from "lucide-react";
 
-import { cn } from '@/shared/utils/utils';
+import { cn } from '@/shared/utils/helpers/utils';
 import { Button, buttonVariants } from '@/shared/components/ui/button';
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {

@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
-import { formatDateWithTimezone } from '@/shared/utils/date';
+import { formatDateWithTimezone } from '@/shared/utils/helpers/date';
 import { OrderWithDetails } from "@/shared/types";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';

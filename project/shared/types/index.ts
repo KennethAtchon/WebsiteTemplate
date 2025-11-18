@@ -16,7 +16,7 @@ export {
   
   // Helper functions
   generateUserInitials,
-} from '@/shared/utils/mock';
+} from '@/shared/utils/config/mock';
 
 // Additional commonly used derived types
 export interface CustomerSummary {

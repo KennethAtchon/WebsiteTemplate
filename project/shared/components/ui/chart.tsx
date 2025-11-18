@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
-import { cn } from '@/shared/utils/utils';
+import { cn } from '@/shared/utils/helpers/utils';
 
 // Safe sanitization that works in both server and client environments
 function safeSanitize(content: string): string {

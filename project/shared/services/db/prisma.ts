@@ -1,7 +1,7 @@
 import { PrismaClient, Prisma } from "@/infrastructure/database/lib/generated/prisma";
-import { encrypt, decrypt } from "@/shared/utils/encryption";
-import { APP_ENV } from "@/shared/utils/envUtil";
-import debugLog from "@/shared/utils/debug";
+import { encrypt, decrypt } from "@/shared/utils/security/encryption";
+import { APP_ENV } from "@/shared/utils/config/envUtil";
+import debugLog from "@/shared/utils/debug/debug";
 
 
 declare global {

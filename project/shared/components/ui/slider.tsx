@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 
-import { cn } from '@/shared/utils/utils';
+import { cn } from '@/shared/utils/helpers/utils';
 
 function Slider({
   className,

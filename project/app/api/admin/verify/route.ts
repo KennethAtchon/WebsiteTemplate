@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
 import { adminAuth } from '@/shared/services/firebase/admin';
 import { prisma } from '@/shared/services/db/prisma';
-import { ADMIN_SPECIAL_CODE_HASH } from '@/shared/utils/envUtil';
-import { debugLog } from '@/shared/utils/debug';
+import { ADMIN_SPECIAL_CODE_HASH } from '@/shared/utils/config/envUtil';
+import { debugLog } from '@/shared/utils/debug/debug';
 import { requireAdmin } from '@/features/auth/services/firebase-middleware';
 import { withAdminProtection, withUserProtection } from '@/shared/middleware/api-route-protection';
 

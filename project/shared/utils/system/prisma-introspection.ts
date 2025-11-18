@@ -1,4 +1,4 @@
-import debugLog from '@/shared/utils/debug';
+import debugLog from '@/shared/utils/debug/debug';
 
 export interface TableConfig {
   name: string;

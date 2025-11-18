@@ -1,5 +1,5 @@
 import * as r2 from "./r2";
-import { APP_ENV } from "@/shared/utils/envUtil";
+import { APP_ENV } from "@/shared/utils/config/envUtil";
 
 const TESTING_PREFIX = "testing";
 

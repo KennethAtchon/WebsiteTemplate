@@ -40,7 +40,7 @@ type NavigationLink = {
 
 /**
  * Main navigation bar component with responsive design and user authentication.
- * Features mobile menu, cart integration, and dynamic navigation based on auth state.
+ * Features mobile menu and dynamic navigation based on auth state.
  */
 export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);

@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Input } from '../ui/input';
 import { Check, ChevronDown, Search, Loader2, Package } from 'lucide-react';
-import { cn } from '@/shared/utils/utils';
+import { cn } from '@/shared/utils/helpers/utils';
 import { debugLog } from '@/shared/utils/debug';
 
 interface OrderSummary {

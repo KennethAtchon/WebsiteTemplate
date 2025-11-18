@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sanitizeApiResponse, containsPII, safeLogError } from '@/shared/utils/pii-sanitization';
+import { sanitizeApiResponse, containsPII, safeLogError } from '@/shared/utils/security/pii-sanitization';
 
 export function withPIIProtection(handler: (req: NextRequest) => Promise<NextResponse>) {
   return async (req: NextRequest): Promise<NextResponse> => {

@@ -5,7 +5,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Badge } from "@/shared/components/ui/badge";
 import { MapPin, Home, AlertCircle, CheckCircle } from "lucide-react";
-import { validateField, formatZipCode } from "@/shared/utils/checkout-validation";
+import { validateField, formatZipCode } from "@/shared/utils/validation/checkout-validation";
 
 // Constants
 const COMPONENT_NAME = "AddressInformationForm";

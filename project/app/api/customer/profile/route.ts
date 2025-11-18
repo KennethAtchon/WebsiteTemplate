@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/shared/services/db/prisma'
 import { adminAuth } from "@/shared/services/firebase/admin"
-import { safeLogError } from '@/shared/utils/pii-sanitization'
-import { updateProfileSchema, validateInput } from '@/shared/utils/api-validation'
+import { safeLogError } from '@/shared/utils/security/pii-sanitization'
+import { updateProfileSchema, validateInput } from '@/shared/utils/validation/api-validation'
 import { debugLog } from '@/shared/utils/debug'
 import { requireAuth } from '@/features/auth/services/firebase-middleware'
 import { withUserProtection } from '@/shared/middleware/api-route-protection';

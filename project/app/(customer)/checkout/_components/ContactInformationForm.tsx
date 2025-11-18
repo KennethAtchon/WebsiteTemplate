@@ -6,7 +6,7 @@ import { Label } from "@/shared/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Badge } from "@/shared/components/ui/badge";
 import { User, Mail, Phone, MessageSquare, AlertCircle, CheckCircle } from "lucide-react";
-import { validateField, formatPhoneNumber } from "@/shared/utils/checkout-validation";
+import { validateField, formatPhoneNumber } from "@/shared/utils/validation/checkout-validation";
 
 // Constants
 const COMPONENT_NAME = "ContactInformationForm";

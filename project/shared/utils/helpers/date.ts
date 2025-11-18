@@ -1,6 +1,6 @@
 import { format, formatISO, parseISO, isValid } from "date-fns";
 import { formatInTimeZone, toZonedTime } from "date-fns-tz";
-import { debugLog } from "@/shared/utils/debug";
+import { debugLog } from "@/shared/utils/debug/debug";
 import { TimeService } from "@/shared/services/timezone/TimeService";
 
 const DEFAULT_FORMAT = "MMM dd, yyyy";

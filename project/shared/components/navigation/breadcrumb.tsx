@@ -25,7 +25,6 @@ const pathLabels: Record<string, string> = {
   'contact': 'Contact',
   'faq': 'FAQ',
   'booking': 'Book Appointment',
-  'cart': 'Shopping Cart',
   'checkout': 'Checkout',
   'account': 'My Account',
   'locations': 'Locations',

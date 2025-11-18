@@ -1,6 +1,6 @@
 import { prisma } from '@/shared/services/db/prisma';
 import { NextResponse, NextRequest } from "next/server";
-import { safeLogError } from '@/shared/utils/pii-sanitization';
+import { safeLogError } from '@/shared/utils/security/pii-sanitization';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 

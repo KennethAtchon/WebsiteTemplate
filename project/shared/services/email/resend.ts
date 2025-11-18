@@ -7,7 +7,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { debugLog } from "@/shared/utils/debug";
-import { externalServiceFetch } from "@/shared/utils/safe-fetch";
+import { externalServiceFetch } from "@/shared/utils/helpers/safe-fetch";
 
 const SENDING_EMAIL = process.env.RESEND_FROM_EMAIL || "[FROM_EMAIL]";
 const REPLY_TO_EMAIL = process.env.RESEND_REPLY_TO_EMAIL || "[REPLY_TO_EMAIL]";

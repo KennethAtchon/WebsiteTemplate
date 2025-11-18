@@ -69,8 +69,6 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
           throw new Error("No order ID returned from API");
         }
 
-        // Cart removed - SaaS model
-
         debugLog.info("OrderCreator: Order created successfully", {
           component: "OrderCreator",
           orderId

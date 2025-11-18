@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { reportError, withTimeout, ErrorCategory } from './global-error-handler';
-import debugLog from './debug';
+import debugLog from '../debug/debug';
 
 // Standard HTTP status codes
 export const HTTP_STATUS = {

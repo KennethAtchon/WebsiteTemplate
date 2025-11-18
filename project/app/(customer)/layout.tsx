@@ -7,7 +7,7 @@ interface CustomerLayoutProps {
 }
 
 /**
- * Layout component for customer-facing pages (account, booking, cart, etc.)
+ * Layout component for customer-facing pages (account, booking, etc.)
  * Provides basic main wrapper with theme-aware background
  */
 export default function CustomerLayout({ children }: CustomerLayoutProps) {

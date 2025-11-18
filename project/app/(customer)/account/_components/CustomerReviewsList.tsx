@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/shared/components/ui/alert-dialog'
 import { Star, Edit, Trash2, AlertCircle, CheckCircle, Clock } from 'lucide-react'
-import { formatDateWithTimezone } from '@/shared/utils/date'
+import { formatDateWithTimezone } from '@/shared/utils/helpers/date'
 import { debugLog } from '@/shared/utils/debug'
 // Review types removed - reviews feature not in schema
 type ReviewStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'FLAGGED'

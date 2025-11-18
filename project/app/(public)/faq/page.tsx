@@ -24,7 +24,7 @@ export default function FAQPage() {
                   <AccordionItem value="item-2">
                     <AccordionTrigger>How do I place an order?</AccordionTrigger>
                     <AccordionContent>
-                      You can browse our products and add them to your cart, then proceed to checkout.
+                      You can proceed directly to checkout to place an order.
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="item-3">

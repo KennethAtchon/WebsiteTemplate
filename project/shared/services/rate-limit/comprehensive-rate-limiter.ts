@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "./rate-limit-redis";
 import { debugLog } from "@/shared/utils/debug";
-import { systemLogger } from "@/shared/utils/system-logger";
+import { systemLogger } from "@/shared/utils/system/system-logger";
 
 // Rate limit configurations for different endpoint types
 export const RATE_LIMIT_CONFIGS = {

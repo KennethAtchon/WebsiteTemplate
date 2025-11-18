@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group';
 import { Textarea } from '@/shared/components/ui/textarea';
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
-import { validateContactField, formatContactPhoneNumber, validateContactForm } from "@/shared/utils/contact-validation";
+import { validateContactField, formatContactPhoneNumber, validateContactForm } from "@/shared/utils/validation/contact-validation";
 
 const CONTACT_SUBJECTS = {
   GENERAL: "general",

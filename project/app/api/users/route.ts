@@ -6,8 +6,8 @@ import {
   parsePaginationParams,
   createPaginatedResponse,
   createSearchConditions
-} from '@/shared/utils/pagination';
-import { userSearchSchema, validateSearchInput } from '@/shared/utils/search-validation';
+} from '@/shared/utils/helpers/pagination';
+import { userSearchSchema, validateSearchInput } from '@/shared/utils/validation/search-validation';
 import { withGetProtection, withMutationProtection } from '@/shared/middleware/api-route-protection';
 
 /**

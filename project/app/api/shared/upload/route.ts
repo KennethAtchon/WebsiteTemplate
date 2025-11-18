@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { storage } from "@/shared/services/storage";
-import { validateFile, generateSecureFilename } from "@/shared/utils/file-validation";
+import { validateFile, generateSecureFilename } from "@/shared/utils/validation/file-validation";
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 

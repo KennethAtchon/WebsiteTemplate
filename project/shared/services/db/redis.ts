@@ -1,6 +1,6 @@
 import Redis from "ioredis";
 import { debugLog } from "@/shared/utils/debug";
-import { systemLogger } from "@/shared/utils/system-logger";
+import { systemLogger } from "@/shared/utils/system/system-logger";
 
 const REDIS_RETRY_BASE_DELAY = 50;
 const REDIS_RETRY_MAX_DELAY = 2000;

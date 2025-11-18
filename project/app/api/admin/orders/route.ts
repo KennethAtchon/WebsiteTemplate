@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from '@/shared/services/db/prisma';
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import { debugLog } from '@/shared/utils/debug';
-import { orderSearchSchema, validateSearchInput } from '@/shared/utils/search-validation';
+import { orderSearchSchema, validateSearchInput } from '@/shared/utils/validation/search-validation';
 import { withAdminProtection } from '@/shared/middleware/api-route-protection';
 
 // Constants

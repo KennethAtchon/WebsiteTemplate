@@ -12,8 +12,8 @@ import {
   R2_BUCKET_NAME,
   R2_PUBLIC_URL,
   APP_ENV,
-} from '@/shared/utils/envUtil';
-import { debugLog } from "@/shared/utils/debug";
+} from '@/shared/utils/config/envUtil';
+import { debugLog } from "@/shared/utils/debug/debug";
 
 if (
   !R2_ACCOUNT_ID ||

@@ -4,7 +4,7 @@
  * to prevent process crashes and ensure reliable operation
  */
 
-import debugLog from '@/shared/utils/debug';
+import debugLog from '@/shared/utils/debug/debug';
 
 // Error severity levels
 export enum ErrorSeverity {

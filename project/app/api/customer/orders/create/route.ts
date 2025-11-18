@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/shared/services/db/prisma'
 import debugLog from '@/shared/utils/debug'
-import { validateCurrencyAmount, sanitizeFinancialData } from '@/shared/utils/api-validation'
+import { validateCurrencyAmount, sanitizeFinancialData } from '@/shared/utils/validation/api-validation'
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 import { sendOrderConfirmationEmail } from '@/shared/services/email/resend';
