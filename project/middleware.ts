@@ -1,27 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAllowedCorsOrigins, IS_PRODUCTION } from '@/shared/utils/config/envUtil';
 
 /**
  * CORS configuration with strict origin validation
  */
-const getAllowedOrigins = (): string[] => {
-  if (process.env.APP_ENV === 'development') {
-    // In development, allow localhost with various ports
-    return [
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://127.0.0.1:3000',
-      'http://127.0.0.1:3001'
-    ];
-  }
-
-  // In production, use environment variable for allowed origins
-  const origins = process.env.CORS_ALLOWED_ORIGINS?.split(',').map(origin => origin.trim()) || [
-    'https://acme.com',
-    'https://backup.acme.com',
-    'https://acme-production.up.railway.app'
-  ];
-  return origins;
-};
+const getAllowedOrigins = getAllowedCorsOrigins;
 
 /**
  * Validates if the origin is allowed for CORS requests
@@ -138,7 +121,7 @@ export async function middleware(request: NextRequest) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   // Force HTTPS (only in production)
-  if (process.env.NODE_ENV === 'production') {
+  if (IS_PRODUCTION) {
     response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
 

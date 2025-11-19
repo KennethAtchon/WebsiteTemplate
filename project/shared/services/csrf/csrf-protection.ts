@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { randomBytes, createHmac } from 'crypto';
 import { debugLog } from '@/shared/utils/debug';
+import { CSRF_SECRET } from '@/shared/utils/config/envUtil';
 
 /**
  * CSRF Protection Service
@@ -8,12 +9,7 @@ import { debugLog } from '@/shared/utils/debug';
  * by generating and validating CSRF tokens for state-changing operations
  */
 
-const CSRF_SECRET = process.env.CSRF_SECRET;
-if (!CSRF_SECRET) {
-  throw new Error('CSRF_SECRET environment variable is required for security. Please set it in your environment configuration.');
-}
-// Type assertion after runtime check
-const csrfSecret = CSRF_SECRET as string;
+const csrfSecret = CSRF_SECRET;
 const TOKEN_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
 interface CSRFTokenData {

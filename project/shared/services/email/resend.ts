@@ -9,8 +9,10 @@ import * as path from "path";
 import { debugLog } from "@/shared/utils/debug";
 import { externalServiceFetch } from "@/shared/services/api/safe-fetch";
 
-const SENDING_EMAIL = process.env.RESEND_FROM_EMAIL || "[FROM_EMAIL]";
-const REPLY_TO_EMAIL = process.env.RESEND_REPLY_TO_EMAIL || "[REPLY_TO_EMAIL]";
+import { RESEND_FROM_EMAIL, RESEND_REPLY_TO_EMAIL, RESEND_API_KEY, DEBUG_ENABLED } from '@/shared/utils/config/envUtil';
+
+const SENDING_EMAIL = RESEND_FROM_EMAIL;
+const REPLY_TO_EMAIL = RESEND_REPLY_TO_EMAIL;
 const BUSINESS_NAME = "[BUSINESS_NAME]";
 const RESEND_API_URL = "https://api.resend.com/emails";
 const ORDER_ID_DISPLAY_LENGTH = 8;
@@ -78,13 +80,6 @@ interface AppointmentEmailData {
 }
 
 export async function sendEmail(options: EmailOptions) {
-  const RESEND_API_KEY = process.env.RESEND_API_KEY;
-
-  // if (isDebugMode()) {
-  //   debugLog.info("Debug mode - Email would be sent", { service: "resend" }, options);
-  //   return { success: true, id: "dev-mode" };
-  // }
-
   debugLog.info("Checking RESEND_API_KEY", { service: "resend" }, {
     hasKey: !!RESEND_API_KEY,
     keyLength: RESEND_API_KEY?.length || 0,
@@ -377,7 +372,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
  * Helper functions for template generation
  */
 function isDebugMode(): boolean {
-  return process.env.NEXT_PUBLIC_DEBUG === "true";
+  return DEBUG_ENABLED;
 }
 
 function generatePhoneSection(phone?: string): string {

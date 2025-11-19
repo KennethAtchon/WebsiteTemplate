@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { applyRateLimit, determineRateLimitType, getRateLimitHeaders, type RateLimitType } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
 import { requireCSRFToken } from '@/shared/services/csrf/csrf-protection';
-import { requireAuth, requireAdmin, getAuthUser } from '@/features/auth/services/firebase-middleware';
+import { requireAuth, requireAdmin } from '@/features/auth/services/firebase-middleware';
 import { getSessionId } from '@/shared/services/session/session-manager';
 import { debugLog } from '@/shared/utils/debug';
+import { getAllowedCorsOrigins, APP_ENV } from '@/shared/utils/config/envUtil';
 
 export interface ProtectionOptions {
   /** Skip rate limiting for this route */
@@ -235,23 +236,7 @@ function addSecurityHeaders(
  * Gets allowed CORS origins based on environment
  */
 function getAllowedOrigins(): string[] {
-  if (process.env.APP_ENV === 'development') {
-    // In development, allow localhost with various ports
-    return [
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://127.0.0.1:3000',
-      'http://127.0.0.1:3001'
-    ];
-  }
-
-  // In production, use environment variable for allowed origins
-  const origins = process.env.CORS_ALLOWED_ORIGINS?.split(',').map(origin => origin.trim()) || [
-    'https://acme.com',
-    'https://backup.acme.com',
-    'https://acme-production.up.railway.app'
-  ];
-  return origins;
+  return getAllowedCorsOrigins();
 }
 
 /**

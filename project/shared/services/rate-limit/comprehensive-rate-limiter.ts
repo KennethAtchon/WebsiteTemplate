@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "./rate-limit-redis";
 import { debugLog } from "@/shared/utils/debug";
 import { systemLogger } from "@/shared/utils/system/system-logger";
+import { getSessionId } from "@/shared/services/session/session-manager";
 
 // Rate limit configurations for different endpoint types
 export const RATE_LIMIT_CONFIGS = {
@@ -361,16 +362,10 @@ function getRateLimitKey(request: NextRequest): string {
     }
   }
 
-  // Try to get session ID from headers
-  const sessionId = request.headers.get('x-session-id');
-  if (sessionId && sessionId !== 'undefined' && sessionId !== 'null') {
+  // Get session ID using session manager (checks headers and cookies)
+  const sessionId = getSessionId(request);
+  if (sessionId) {
     return `session:${sessionId}`;
-  }
-
-  // Try to get session ID from cookies
-  const cookieSessionId = request.cookies.get('session-id')?.value;
-  if (cookieSessionId && cookieSessionId !== 'undefined' && cookieSessionId !== 'null') {
-    return `session:${cookieSessionId}`;
   }
 
   // Fallback to IP-based limiting

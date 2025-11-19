@@ -2,6 +2,7 @@ import { PrismaClient, Prisma } from "@/infrastructure/database/lib/generated/pr
 import { encrypt, decrypt } from "@/shared/utils/security/encryption";
 import { APP_ENV } from "@/shared/utils/config/envUtil";
 import debugLog from "@/shared/utils/debug/debug";
+import { sanitizeObject } from "@/shared/utils/security/pii-sanitization";
 
 
 declare global {
@@ -316,28 +317,8 @@ function handleSlowQuery(model: string, operation: string, duration: number, arg
 
 function sanitizeArgs(args: any): any {
   if (!args) return args;
-
-  // Remove sensitive fields
-  const sensitiveFields = ['password', 'token', 'secret', 'key'];
-
-  const sanitizeObject = (obj: any): any => {
-    if (typeof obj !== 'object' || obj === null) return obj;
-
-    const result: any = Array.isArray(obj) ? [] : {};
-
-    for (const [key, value] of Object.entries(obj)) {
-      if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
-        result[key] = '[REDACTED]';
-      } else if (typeof value === 'object' && value !== null) {
-        result[key] = sanitizeObject(value);
-      } else {
-        result[key] = value;
-      }
-    }
-
-    return result;
-  };
-
+  
+  // Use centralized PII sanitization
   return sanitizeObject({ ...args });
 }
 

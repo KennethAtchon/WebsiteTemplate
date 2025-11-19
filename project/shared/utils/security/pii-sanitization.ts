@@ -7,6 +7,8 @@
  * Addresses Ticket #20: PII Data Exposure in Logs and API Responses
  */
 
+import { IS_PRODUCTION } from '../config/envUtil';
+
 export interface SanitizationConfig {
   preserveLength?: boolean; // Keep original length with asterisks
   showFirst?: number; // Show first N characters
@@ -237,20 +239,6 @@ function getFieldRedaction(fieldName: string, value: string): string {
 }
 
 /**
- * Safe logging function that automatically sanitizes data
- */
-export function safeLog(level: 'log' | 'info' | 'warn' | 'error', message: string, data?: any): void {
-  const sanitizedData = data ? sanitizeObject(data) : undefined;
-  const sanitizedMessage = sanitizeString(message);
-
-  if (sanitizedData !== undefined) {
-    console[level](sanitizedMessage, sanitizedData);
-  } else {
-    console[level](sanitizedMessage);
-  }
-}
-
-/**
  * Safe error logging with stack trace sanitization
  */
 export function safeLogError(message: string, error: any, context?: any): void {
@@ -269,22 +257,6 @@ export function safeLogError(message: string, error: any, context?: any): void {
 }
 
 /**
- * Middleware for sanitizing API responses before sending to client
- */
-export function sanitizeApiResponse(data: any): any {
-  return sanitizeObject(data);
-}
-
-/**
- * Utility to check if a string contains potential PII
- */
-export function containsPII(text: string): boolean {
-  if (!text || typeof text !== 'string') return false;
-
-  return Object.values(PII_PATTERNS).some(pattern => pattern.test(text));
-}
-
-/**
  * Configuration for production vs development logging
  */
 export const LOGGING_CONFIG = {
@@ -294,7 +266,7 @@ export const LOGGING_CONFIG = {
     maxDepth: 3,
   },
   development: {
-    sanitizeAll: process.env.NODE_ENV === 'production',
+    sanitizeAll: IS_PRODUCTION,
     preserveStructure: true,
     maxDepth: 5,
   }
@@ -302,12 +274,3 @@ export const LOGGING_CONFIG = {
 
 // Export default sanitization function
 export const sanitize = sanitizeObject;
-
-// Export safe console methods
-export const safeConsole = {
-  log: (message: string, data?: any) => safeLog('log', message, data),
-  info: (message: string, data?: any) => safeLog('info', message, data),
-  warn: (message: string, data?: any) => safeLog('warn', message, data),
-  error: (message: string, data?: any) => safeLog('error', message, data),
-  errorWithStack: safeLogError,
-};

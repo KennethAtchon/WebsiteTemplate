@@ -207,23 +207,3 @@ export async function requireAdmin(request: NextRequest): Promise<AdminAuthResul
     return handleAuthError(error);
   }
 }
-
-/**
- * Gets the authenticated Firebase user without requiring database user lookup
- * Returns null if authentication fails (non-throwing)
- */
-export async function getAuthUser(request: NextRequest) {
-  try {
-    const token = getTokenFromRequest(request);
-    
-    if (!token) {
-      return null
-    }
-
-    const decodedToken = await adminAuth.verifyIdToken(token)
-    return decodedToken
-  } catch (error) {
-    debugLog.error("Error getting auth user", { service: "auth-middleware" }, error);
-    return null;
-  }
-}

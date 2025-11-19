@@ -20,7 +20,7 @@ const ENCRYPTION_ERRORS = {
  * Get and validate encryption key from environment
  */
 function getEncryptionKey(): string {
-  const key = process.env.ENCRYPTION_KEY;
+  const key = ENCRYPTION_KEY;
   if (!key) {
     throw new Error(ENCRYPTION_ERRORS.MISSING_KEY);
   }

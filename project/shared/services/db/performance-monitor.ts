@@ -7,6 +7,7 @@
 
 import { PrismaClient, Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import debugLog from "@/shared/utils/debug";
+import { sanitizeObject } from "@/shared/utils/security/pii-sanitization";
 
 interface QueryMetrics {
   model: string;
@@ -252,34 +253,11 @@ class DatabasePerformanceMonitor {
   }
 
   /**
-   * Sanitizes query arguments for logging
+   * Sanitizes query arguments for logging using centralized PII sanitization
    */
   private sanitizeArgs(args: any): any {
     if (!args) return args;
-
-    // Remove sensitive fields
-    const sensitiveFields = ['password', 'token', 'secret', 'key'];
-    const sanitized = { ...args };
-
-    const sanitizeObject = (obj: any): any => {
-      if (typeof obj !== 'object' || obj === null) return obj;
-
-      const result: any = Array.isArray(obj) ? [] : {};
-
-      for (const [key, value] of Object.entries(obj)) {
-        if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
-          result[key] = '[REDACTED]';
-        } else if (typeof value === 'object' && value !== null) {
-          result[key] = sanitizeObject(value);
-        } else {
-          result[key] = value;
-        }
-      }
-
-      return result;
-    };
-
-    return sanitizeObject(sanitized);
+    return sanitizeObject({ ...args });
   }
 
   /**

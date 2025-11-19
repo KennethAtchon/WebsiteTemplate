@@ -6,12 +6,11 @@
  * All logging automatically sanitizes PII data for GDPR compliance and security
  */
 
-import { sanitizeObject, sanitizeString, safeConsole } from '../security/pii-sanitization';
-
-const DEBUG_ENABLED = process.env.NEXT_PUBLIC_DEBUG === "true";
+import { sanitizeObject, sanitizeString } from '../security/pii-sanitization';
+import { DEBUG_ENABLED, LOG_LEVEL } from '../config/envUtil';
 
 const getLogLevel = (): LogLevel => {
-  return (process.env.NEXT_PUBLIC_LOG_LEVEL as LogLevel) || 'debug';
+  return LOG_LEVEL;
 };
 
 // Log level hierarchy for filtering

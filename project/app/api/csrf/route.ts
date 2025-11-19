@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCSRFTokenResponse } from '@/shared/services/csrf/csrf-protection';
 import { withPublicProtection } from '@/shared/middleware/api-route-protection';
-import { getOrCreateSessionId } from '@/shared/services/session/session-manager';
+import { getSessionId, getOrCreateSessionId } from '@/shared/services/session/session-manager';
 import { debugLog } from '@/shared/utils/debug';
+import { shouldUseSecureCookies } from '@/shared/utils/config/envUtil';
 
 /**
  * CSRF Token API
@@ -11,7 +12,8 @@ import { debugLog } from '@/shared/utils/debug';
 
 async function getHandler(request: NextRequest) {
   try {
-    // Get or create a session ID for this request
+    // Check if session ID already exists (before creating a new one)
+    const existingSessionId = getSessionId(request);
     const sessionId = getOrCreateSessionId(request);
 
     const tokenData = getCSRFTokenResponse(sessionId);
@@ -25,10 +27,10 @@ async function getHandler(request: NextRequest) {
     });
 
     // Set session ID in cookie if it was newly created
-    if (!request.headers.get('X-Session-ID') && !request.cookies.get('session-id')) {
+    if (!existingSessionId) {
       response.cookies.set('session-id', sessionId, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: shouldUseSecureCookies(),
         sameSite: 'strict',
         maxAge: 24 * 60 * 60 // 24 hours
       });

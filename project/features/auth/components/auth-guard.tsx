@@ -117,24 +117,11 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
 
         try {
           // Check Firebase custom claims first (no API call needed)
-          // Custom claims are in the ID token, but we need to get a fresh token
-          // to ensure we have the latest claims
-          const idToken = await user.getIdToken(true) // Force refresh to get latest claims
-          
-          // Decode the token to check custom claims
-          // Firebase tokens are base64url encoded JWTs
-          const base64Url = idToken.split('.')[1]
-          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
-          const jsonPayload = decodeURIComponent(
-            atob(base64)
-              .split('')
-              .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-              .join('')
-          )
-          const decodedToken = JSON.parse(jsonPayload)
+          // getIdTokenResult() returns the decoded token with claims already parsed
+          const tokenResult = await user.getIdTokenResult(true) // Force refresh to get latest claims
           
           // Check if user has admin role in custom claims
-          if (decodedToken.role === 'admin') {
+          if (tokenResult.claims.role === 'admin') {
             debugLog.info('Admin verification successful via custom claims', {
               service: 'auth-guard',
               userId: user.uid,
