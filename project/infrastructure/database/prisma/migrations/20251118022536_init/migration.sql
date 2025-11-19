@@ -7,7 +7,6 @@ CREATE TABLE "user" (
     "phone" TEXT,
     "address" TEXT,
     "notes" TEXT,
-    "cart_items" JSONB,
     "timezone" TEXT DEFAULT 'UTC',
     "role" TEXT NOT NULL DEFAULT 'user',
     "isActive" BOOLEAN NOT NULL DEFAULT true,

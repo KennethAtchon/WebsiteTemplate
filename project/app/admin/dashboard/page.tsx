@@ -1,5 +1,5 @@
 import React from "react";
-import { DashboardView } from "@/app/admin/_components/dashboard-view";
+import { DashboardView } from "@/app/admin/dashboard/_components/dashboard-view";
 
 /**
  * Admin dashboard page component

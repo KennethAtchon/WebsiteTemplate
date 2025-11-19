@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { RecentOrdersList } from "@/app/admin/orders/_components/recent-orders-list";
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { safeAuthenticatedFetch } from '@/shared/services/api/authenticated-fetch';
+import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { useAuth } from '@/features/auth/components/firebase-provider';
 import { debugLog } from '@/shared/utils/debug';
 
@@ -70,41 +70,37 @@ function useMetricData<T>(
     let isMounted = true;
     setState(prev => ({ ...prev, loading: true, error: null }));
 
-    safeAuthenticatedFetch<T>(endpoint)
-      .then(({ data, error }) => {
+    authenticatedFetchJson<T>(endpoint)
+      .then((data) => {
         if (!isMounted) return;
 
-        if (error) {
-          debugLog.error(`Failed to fetch ${serviceName} data`, {
-            service: 'dashboard-view',
-            endpoint,
-            userId: user.uid
-          }, error);
+        debugLog.info(`Successfully fetched ${serviceName} data`, {
+          service: 'dashboard-view',
+          endpoint,
+          userId: user.uid
+        });
 
-          setState(prev => ({
-            ...prev,
-            loading: false,
-            error,
-          }));
-        } else if (data) {
-          debugLog.info(`Successfully fetched ${serviceName} data`, {
-            service: 'dashboard-view',
-            endpoint,
-            userId: user.uid
-          });
+        setState({
+          data,
+          loading: false,
+          error: null,
+        });
+      })
+      .catch((error) => {
+        if (!isMounted) return;
 
-          setState({
-            data,
-            loading: false,
-            error: null,
-          });
-        } else {
-          setState(prev => ({
-            ...prev,
-            loading: false,
-            error: "No data received",
-          }));
-        }
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
+        debugLog.error(`Failed to fetch ${serviceName} data`, {
+          service: 'dashboard-view',
+          endpoint,
+          userId: user.uid
+        }, error);
+
+        setState(prev => ({
+          ...prev,
+          loading: false,
+          error: errorMessage,
+        }));
       });
 
     return () => {

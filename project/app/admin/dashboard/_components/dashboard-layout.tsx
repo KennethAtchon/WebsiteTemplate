@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from '@/features/auth/components/firebase-provider';
+import { usePathname } from "next/navigation";
 import UserButton from "@/features/auth/components/user-button";
 import {
   CalendarClock,
@@ -19,10 +18,8 @@ import {
 } from "lucide-react";
 
 import { Button } from '@/shared/components/ui/button';
-import { HelpModal } from "@/app/admin/_components/HelpModal";
+import { HelpModal } from "@/app/admin/dashboard/_components/HelpModal";
 import { Dialog } from '@/shared/components/ui/dialog';
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { debugLog } from '@/shared/utils/debug';
 
 interface AdminNavItem {
   href: string
@@ -226,64 +223,20 @@ interface DashboardLayoutProps {
 interface LayoutState {
   helpOpen: boolean
   mobileNavOpen: boolean
-  isCheckingAuth: boolean
 }
 
 const INITIAL_LAYOUT_STATE: LayoutState = {
   helpOpen: false,
   mobileNavOpen: false,
-  isCheckingAuth: true,
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [layoutState, setLayoutState] = useState<LayoutState>(INITIAL_LAYOUT_STATE)
   const pathname = usePathname()
-  const { user, loading } = useAuth()
-  const router = useRouter()
-  const { authenticatedFetch } = useAuthenticatedFetch()
 
   const updateLayoutState = (updates: Partial<LayoutState>) => {
     setLayoutState(prev => ({ ...prev, ...updates }))
   }
-
-  useEffect(() => {
-    const checkAdminAccess = async () => {
-      if (loading) return
-
-      if (!user) {
-        debugLog.info('No user found, redirecting to home', { service: 'dashboard-layout' })
-        router.push('/')
-        return
-      }
-
-      try {
-        const response = await authenticatedFetch('/api/admin/verify')
-
-        if (response.ok) {
-          debugLog.info('Admin access verified', {
-            service: 'dashboard-layout',
-            userId: user.uid
-          })
-          updateLayoutState({ isCheckingAuth: false })
-        } else {
-          debugLog.warn('Admin verification failed', {
-            service: 'dashboard-layout',
-            status: response.status,
-            userId: user.uid
-          })
-          router.push('/')
-        }
-      } catch (error) {
-        debugLog.error('Error checking admin status', {
-          service: 'dashboard-layout',
-          userId: user.uid
-        }, error)
-        router.push('/')
-      }
-    }
-
-    checkAdminAccess()
-  }, [loading, user, router])
 
   useEffect(() => {
     updateLayoutState({ mobileNavOpen: false })
@@ -297,17 +250,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       bodyStyle.overflow = "unset"
     }
   }, [layoutState.mobileNavOpen])
-
-  if (loading || layoutState.isCheckingAuth) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto" />
-          <p className="text-sm text-muted-foreground">Loading admin dashboard...</p>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="flex min-h-screen relative overflow-x-hidden">

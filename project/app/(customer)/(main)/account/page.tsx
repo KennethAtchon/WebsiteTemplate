@@ -1,7 +1,6 @@
 'use client'
 
 import { useAuth } from '@/features/auth/components/firebase-provider'
-import { useRouter } from 'next/navigation'
 import NavBar from '@/shared/components/layout/navbar'
 import FooterCustom from '@/shared/components/layout/footer-custom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
@@ -9,28 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui
 import { User, Package, Star } from 'lucide-react'
 
 export default function AccountPage() {
-  const { user, loading } = useAuth()
-  const router = useRouter()
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col">
-        <NavBar />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
-            <p className="text-sm text-muted-foreground mt-4">Loading...</p>
-          </div>
-        </main>
-        <FooterCustom />
-      </div>
-    )
-  }
-
-  if (!user) {
-    router.push('/sign-in')
-    return null
-  }
+  const { user } = useAuth()
 
   return (
     <div className="flex min-h-screen flex-col">

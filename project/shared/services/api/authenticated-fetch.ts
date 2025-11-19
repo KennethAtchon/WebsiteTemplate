@@ -1,14 +1,14 @@
 import { auth } from "@/shared/services/firebase/config";
 import { debugLog } from "@/shared/utils/debug";
 import { clientSessionManager } from "@/shared/services/session/session-manager";
+import { safeFetch, SafeFetchOptions } from "@/shared/services/api/safe-fetch";
 
 const DEFAULT_HEADERS = {
   "Content-Type": "application/json",
 } as const;
 
 const HTTP_STATUS_ERROR_PREFIX = "HTTP";
-const MAX_RETRY_ATTEMPTS = 2;
-const INITIAL_RETRY_DELAY = 1000; // 1 second
+const DEFAULT_TIMEOUT = 10000; // 10 seconds
 
 // CSRF token cache
 let csrfTokenCache: { token: string; expires: Date } | null = null;
@@ -69,124 +69,114 @@ function needsCSRFToken(method: string): boolean {
   return !['GET', 'HEAD', 'OPTIONS'].includes(upperMethod);
 }
 
-/**
- * Checks if an error is retryable (5xx server errors)
- */
-function isRetryableError(status: number): boolean {
-  return status >= 500 && status <= 504;
-}
 
 /**
- * Sleep for a given duration
+ * Custom retry condition that doesn't retry on auth/CSRF errors
  */
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+function shouldRetryAuthenticatedRequest(error: Error): boolean {
+  // Don't retry on auth errors
+  if (error.message.includes("not authenticated") || 
+      error.message.includes("User not authenticated")) {
+    return false;
+  }
+
+  // Don't retry on CSRF errors
+  if (error.message.includes("CSRF token")) {
+    return false;
+  }
+
+  // Retry on network errors, timeouts, and 5xx server errors
+  return true;
 }
 
 /**
  * Wrapper around fetch that automatically includes Firebase authentication token
- * Includes automatic retry logic for 5xx server errors
+ * Uses safe-fetch internally for timeout and retry logic
  */
 export async function authenticatedFetch(
   url: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  let lastError: Error | null = null;
+  const user = auth.currentUser;
 
-  for (let attempt = 0; attempt <= MAX_RETRY_ATTEMPTS; attempt++) {
+  if (!user) {
+    throw new Error("User not authenticated");
+  }
+
+  const token = await user.getIdToken();
+  const sessionId = clientSessionManager.getSessionId();
+
+  const headers = {
+    ...DEFAULT_HEADERS,
+    Authorization: `Bearer ${token}`,
+    'X-Session-ID': sessionId,
+    ...options.headers,
+  } as Record<string, string>;
+
+  // Add CSRF token for state-changing requests
+  const method = options.method || 'GET';
+  const needsToken = needsCSRFToken(method);
+
+  if (needsToken) {
     try {
-      const user = auth.currentUser;
-
-      if (!user) {
-        throw new Error("User not authenticated");
-      }
-
-      const token = await user.getIdToken();
-      const sessionId = clientSessionManager.getSessionId();
-
-      const headers = {
-        ...DEFAULT_HEADERS,
-        Authorization: `Bearer ${token}`,
-        'X-Session-ID': sessionId,
-        ...options.headers,
-      } as Record<string, string>;
-
-      // Add CSRF token for state-changing requests
-      const method = options.method || 'GET';
-      const needsToken = needsCSRFToken(method);
-      console.log('CSRF DEBUG: needsCSRFToken check:', { method, needsToken });
-
-      if (needsToken) {
-        console.log('CSRF DEBUG: Fetching CSRF token for method:', method);
-        try {
-          const csrfToken = await getCSRFToken(sessionId);
-          console.log('CSRF DEBUG: Got CSRF token, length:', csrfToken?.length || 0);
-          debugLog.debug('Adding CSRF token to request', { service: 'auth-fetch' }, {
-            tokenLength: csrfToken?.length || 0,
-            hasToken: !!csrfToken,
-            method: options.method || 'GET'
-          });
-          headers['X-CSRF-Token'] = csrfToken;
-          console.log('CSRF DEBUG: Added CSRF token to headers');
-        } catch (error) {
-          console.log('CSRF DEBUG: Failed to get CSRF token:', error);
-          debugLog.error("Failed to get CSRF token", { service: "auth-fetch" }, error);
-          throw new Error("Failed to get CSRF token");
-        }
-      } else {
-        console.log('CSRF DEBUG: Skipping CSRF token for method:', method);
-      }
-
-      const response = await fetch(url, {
-        ...options,
-        headers,
-        credentials: 'include',
+      const csrfToken = await getCSRFToken(sessionId);
+      debugLog.debug('Adding CSRF token to request', { service: 'auth-fetch' }, {
+        tokenLength: csrfToken?.length || 0,
+        hasToken: !!csrfToken,
+        method: options.method || 'GET'
       });
-
-      // Handle CSRF token invalidation
-      if (response.status === 403) {
-        try {
-          const errorData = await response.clone().json();
-          if (errorData.code === 'CSRF_TOKEN_INVALID') {
-            clearCSRFToken();
-            throw new Error("CSRF token invalid. Please retry your request.");
-          }
-        } catch (parseError) {
-          // If we can't parse the error, continue with original response
-        }
-      }
-
-      // Retry on 5xx errors
-      if (!response.ok && isRetryableError(response.status)) {
-        if (attempt < MAX_RETRY_ATTEMPTS) {
-          const delay = INITIAL_RETRY_DELAY * Math.pow(2, attempt);
-          debugLog.warn(`Request failed with ${response.status}, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRY_ATTEMPTS})`, { service: 'auth-fetch' });
-          await sleep(delay);
-          continue; // Retry
-        }
-      }
-
-      return response;
+      headers['X-CSRF-Token'] = csrfToken;
     } catch (error) {
-      lastError = error instanceof Error ? error : new Error(String(error));
-
-      // Don't retry on auth errors or CSRF errors
-      if (lastError.message.includes("not authenticated") ||
-          lastError.message.includes("CSRF token")) {
-        throw lastError;
-      }
-
-      // Retry on network errors
-      if (attempt < MAX_RETRY_ATTEMPTS) {
-        const delay = INITIAL_RETRY_DELAY * Math.pow(2, attempt);
-        debugLog.warn(`Request error, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRY_ATTEMPTS})`, { service: 'auth-fetch' }, error);
-        await sleep(delay);
-        continue;
-      }
+      debugLog.error("Failed to get CSRF token", { service: "auth-fetch" }, error);
+      throw new Error("Failed to get CSRF token");
     }
   }
 
-  throw lastError || new Error("Request failed after retries");
+  // Use safe-fetch with custom retry logic
+  const safeFetchOptions: SafeFetchOptions = {
+    ...options,
+    headers,
+    credentials: 'include',
+    timeout: DEFAULT_TIMEOUT,
+    retryAttempts: 2,
+    retryOn: (error: Error) => shouldRetryAuthenticatedRequest(error),
+    validateResponse: (response: Response) => {
+      // Allow all responses through - we'll handle CSRF errors after
+      return true;
+    },
+    logRequests: true,
+  };
+
+  try {
+    const response = await safeFetch(url, safeFetchOptions);
+
+    // Handle CSRF token invalidation after response
+    if (response.status === 403) {
+      try {
+        const errorData = await response.clone().json();
+        if (errorData.code === 'CSRF_TOKEN_INVALID') {
+          clearCSRFToken();
+          throw new Error("CSRF token invalid. Please retry your request.");
+        }
+      } catch (parseError) {
+        // If we can't parse the error, continue with original response
+      }
+    }
+
+    return response;
+  } catch (error) {
+    const err = error instanceof Error ? error : new Error(String(error));
+    
+    // Don't retry on auth errors or CSRF errors (safe-fetch already respects retryOn)
+    // But we still need to throw them immediately
+    if (err.message.includes("not authenticated") ||
+        err.message.includes("CSRF token")) {
+      throw err;
+    }
+
+    // Re-throw other errors (safe-fetch already handled retries)
+    throw err;
+  }
 }
 
 /**
@@ -204,25 +194,6 @@ export async function authenticatedFetchJson<T = unknown>(
   }
   
   return response.json() as Promise<T>;
-}
-
-/**
- * Hook-friendly authenticated fetch for use in React components
- */
-export async function safeAuthenticatedFetch<T = unknown>(
-  url: string, 
-  options: RequestInit = {}
-): Promise<{ data: T | null; error: string | null }> {
-  try {
-    const data = await authenticatedFetchJson<T>(url, options);
-    return { data, error: null };
-  } catch (error) {
-    debugLog.error("Authenticated fetch error", { service: "auth-fetch" }, error);
-    return { 
-      data: null, 
-      error: error instanceof Error ? error.message : "Unknown error" 
-    };
-  }
 }
 
 /**

@@ -1,7 +1,8 @@
 import type React from "react";
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { DashboardLayout } from "@/app/admin/_components/dashboard-layout";
+import { DashboardLayout } from "@/app/admin/dashboard/_components/dashboard-layout";
+import { AuthGuard } from "@/features/auth/components/auth-guard";
 
 const ADMIN_TITLE = "IV Business Admin Dashboard";
 const ADMIN_DESCRIPTION = "Admin dashboard for managing IV business appointments, orders, and customers";
@@ -16,5 +17,9 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
-  return <DashboardLayout>{children}</DashboardLayout>;
+  return (
+    <AuthGuard authType="admin">
+      <DashboardLayout>{children}</DashboardLayout>
+    </AuthGuard>
+  );
 }

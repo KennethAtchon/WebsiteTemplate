@@ -27,7 +27,6 @@ project/
 │   ├── (auth)/                   # Authentication routes (sign-in, sign-up)
 │   ├── (customer)/               # Customer-facing routes
 │   │   ├── account/              # User account management
-│   │   ├── cart/                 # Shopping cart
 │   │   ├── checkout/             # Checkout process
 │   │   └── payment/              # Payment handling (success/cancel)
 │   ├── (public)/                 # Public pages
@@ -154,14 +153,13 @@ project/
 - **Payment Service** (`features/payments/services/payment-service.ts`)
   - Creates Stripe checkout sessions
   - Handles customer profile updates
-  - Manages cart items and line items
+  - Manages line items
   - Processes payment redirects
 
 #### Payment Flow
-1. Customer adds items to cart (stored in user's `cartItems` JSON field)
-2. Customer proceeds to checkout
-3. Payment service creates Stripe checkout session
-4. Customer redirected to Stripe hosted checkout
+1. Customer proceeds to checkout
+2. Payment service creates Stripe checkout session
+3. Customer redirected to Stripe hosted checkout
 5. On success, order created in database
 6. Order confirmation email sent
 
@@ -214,7 +212,6 @@ project/
 - Account settings
 
 #### Shopping Features
-- Shopping cart (stored in user's database record)
 - Checkout process
 - Payment processing
 - Order tracking
@@ -250,7 +247,6 @@ model User {
   phone       String?
   address     String?
   notes       String?
-  cartItems   Json?    // Cart sync: stores {id: string, quantity: number}[]
   timezone    String?  @default("UTC")
   role        String   @default("user") // "user", "admin"
   isActive    Boolean  @default(true)

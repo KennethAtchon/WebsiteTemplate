@@ -171,7 +171,7 @@ async function postHandler(request: NextRequest) {
  */
 async function getHandler(request: NextRequest) {
   try {
-    const adminSession = await requireAdmin(request, { includeDbUserId: true });
+    const adminSession = await requireAdmin(request);
     if (adminSession instanceof NextResponse) {
       return adminSession;
     }
