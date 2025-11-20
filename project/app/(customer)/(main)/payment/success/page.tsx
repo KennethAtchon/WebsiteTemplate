@@ -2,6 +2,23 @@
  * Payment Success Page - Modern SaaS Design
  * 
  * Success page after subscription checkout completion.
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This page is for SUBSCRIPTION payments only.
+ * 
+ * When a subscription checkout completes:
+ *   - Firebase Extension automatically creates subscription in Firestore
+ *   - Firebase Extension sets custom claims (stripeRole)
+ *   - NO Order record is created in Prisma (by design)
+ * 
+ * For one-time purchases:
+ *   - Use OrderCreator component to create Order in Prisma
+ *   - One-time orders are tracked separately from subscriptions
+ * 
+ * Separation:
+ *   - Subscriptions → Firestore (this page, no OrderCreator needed)
+ *   - One-time Orders → Prisma (use OrderCreator component)
  */
 
 "use client";

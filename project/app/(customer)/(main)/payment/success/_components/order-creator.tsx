@@ -1,3 +1,26 @@
+/**
+ * OrderCreator Component - Creates Orders for ONE-TIME PURCHASES only
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This component creates Orders in Prisma for ONE-TIME purchases only.
+ * 
+ * DO NOT use this component for subscriptions:
+ *   - Subscriptions are handled by Firebase Stripe Extension → stored in Firestore
+ *   - Subscription checkout: /api/subscriptions/checkout
+ *   - Subscription success page: /payment/success (without OrderCreator)
+ *   - Subscriptions are automatically created in Firestore by Firebase Extension
+ * 
+ * Use this component for:
+ *   - One-time product purchases
+ *   - One-time service payments
+ *   - Any non-recurring payment that needs an Order record
+ * 
+ * Separation of concerns:
+ *   - Subscriptions → Firestore (via Firebase Extension, no OrderCreator needed)
+ *   - One-time Orders → Prisma (this component)
+ */
+
 "use client";
 
 import { useEffect, useState, useRef } from 'react';

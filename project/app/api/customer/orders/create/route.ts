@@ -7,7 +7,25 @@ import { requireAuth } from '@/features/auth/services/firebase-middleware';
 import { sendOrderConfirmationEmail } from '@/shared/services/email/resend';
 
 /**
- * Creates an order directly without product relations
+ * Creates an order for ONE-TIME PURCHASES only
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This function creates Orders in Prisma for ONE-TIME purchases only.
+ * 
+ * DO NOT use this for subscriptions:
+ *   - Subscriptions are handled by Firebase Stripe Extension → stored in Firestore
+ *   - Subscriptions checkout: /api/subscriptions/checkout
+ *   - Subscriptions view: /admin/subscriptions (queries Firestore)
+ * 
+ * Use this for:
+ *   - One-time product purchases
+ *   - One-time service payments
+ *   - Any non-recurring payment
+ * 
+ * Separation of concerns:
+ *   - Subscriptions → Firestore (via Firebase Extension)
+ *   - One-time Orders → Prisma (this function)
  */
 async function createOrder(data: {
   userId: string;
@@ -23,6 +41,7 @@ async function createOrder(data: {
       status: data.status,
       stripeSessionId: data.stripeSessionId,
       skipPayment: data.skipPayment ?? false,
+      // orderType defaults to "one_time" in schema (subscriptions are in Firestore)
     },
     include: {
       user: {
@@ -129,7 +148,21 @@ async function sendOrderConfirmationEmailAsync(order: any, userId: string) {
 
 /**
  * POST /api/customer/orders/create
- * Creates a new order for an authenticated customer.
+ * Creates a new order for ONE-TIME PURCHASES only.
+ *
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This route is for ONE-TIME purchases only. Do NOT use for subscriptions.
+ * 
+ * For subscriptions:
+ *   - Use: /api/subscriptions/checkout
+ *   - Subscriptions are stored in Firestore (not Prisma)
+ *   - View subscriptions: /admin/subscriptions
+ * 
+ * For one-time purchases:
+ *   - Use: This route
+ *   - Orders are stored in Prisma
+ *   - View orders: /admin/orders
  *
  * @param {Object} body - Order creation data with totalAmount and optional payment info
  * @returns {Object} Created order

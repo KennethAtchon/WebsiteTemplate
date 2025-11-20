@@ -3,6 +3,21 @@
  * 
  * GET: List all subscriptions with filtering and pagination
  * Queries Firestore subscriptions collection managed by Firebase Stripe Extension
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This route queries Firestore for SUBSCRIPTIONS only.
+ * 
+ * For one-time orders:
+ *   - Use: /api/admin/orders (queries Prisma)
+ *   - Orders are stored in Prisma for one-time purchases
+ * 
+ * Separation:
+ *   - Subscriptions → Firestore (this route, managed by Firebase Extension)
+ *   - One-time Orders → Prisma (/api/admin/orders)
+ * 
+ * Subscriptions are automatically synced from Stripe to Firestore via Firebase Extension.
+ * No manual sync needed - Firebase Extension handles all subscription lifecycle events.
  */
 
 import { NextRequest, NextResponse } from 'next/server';

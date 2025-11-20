@@ -8,8 +8,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 import { prisma } from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
+import { withGetProtection } from '@/shared/middleware/api-route-protection';
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
   if (authResult instanceof NextResponse) {
     return authResult;
@@ -80,4 +81,10 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+// API Route Protection
+export const GET = withGetProtection(getHandler, {
+  requireAuth: 'user',
+  rateLimitType: 'customer'
+});
 

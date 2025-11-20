@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { debugLog } from '@/shared/utils/debug';
+import { withPublicProtection } from '@/shared/middleware/api-route-protection';
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.text();
     const webVitalData = JSON.parse(body);
@@ -47,7 +48,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Handle OPTIONS for CORS if needed
-export async function OPTIONS() {
+async function optionsHandler() {
   return new NextResponse(null, { status: 200 });
 }
+
+// API Route Protection
+export const POST = withPublicProtection(postHandler, {
+  rateLimitType: 'public'
+});
+
+export const OPTIONS = withPublicProtection(optionsHandler, {
+  skipRateLimit: true
+});

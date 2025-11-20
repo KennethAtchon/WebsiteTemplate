@@ -53,7 +53,20 @@ interface FormattedOrder {
 
 /**
  * GET /api/admin/orders
- * Retrieves paginated orders (Admin only).
+ * Retrieves paginated ONE-TIME ORDERS (Admin only).
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This route queries Prisma Orders, which track ONE-TIME purchases only.
+ * 
+ * For subscriptions:
+ *   - Use: /api/admin/subscriptions (queries Firestore)
+ *   - Subscriptions are managed by Firebase Stripe Extension in Firestore
+ *   - Subscriptions are NOT stored in Prisma Orders
+ * 
+ * Separation:
+ *   - One-time Orders → Prisma (this route)
+ *   - Subscriptions → Firestore (/api/admin/subscriptions)
  */
 async function getHandler(request: NextRequest) {
   try {

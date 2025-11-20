@@ -1,10 +1,27 @@
+/**
+ * Customer Orders API Route - ONE-TIME PURCHASES only
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This route handles ONE-TIME ORDERS only (stored in Prisma).
+ * 
+ * For subscriptions:
+ *   - Subscriptions are stored in Firestore (not Prisma)
+ *   - View subscriptions: Use useSubscription hook or /account/subscription page
+ *   - Subscriptions are managed by Firebase Stripe Extension
+ * 
+ * Separation:
+ *   - One-time Orders → Prisma (this route)
+ *   - Subscriptions → Firestore (managed by Firebase Extension)
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import prisma from '@/shared/services/db/prisma';
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 
-// GET customer orders (PROTECTED - only authenticated customers can view their orders)
+// GET customer orders (PROTECTED - only authenticated customers can view their ONE-TIME orders)
 async function getHandler(request: NextRequest) {
   try {
     // Get authenticated user
@@ -157,8 +174,9 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// POST customer order (PUBLIC - customers can create orders)
-// Simplified - no product relations
+// POST customer order - Creates ONE-TIME ORDER only
+// ARCHITECTURE: This creates Orders in Prisma for one-time purchases.
+// DO NOT use for subscriptions (subscriptions are in Firestore via Firebase Extension)
 async function postHandler(request: Request) {
   try {
     const body: {

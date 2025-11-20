@@ -41,6 +41,31 @@ model User {
 }
 
 
+// ============================================================================
+// ARCHITECTURE: Orders vs Subscriptions - Clean Separation
+// ============================================================================
+// 
+// ORDERS (Prisma/PostgreSQL):
+//   - Purpose: Track ONE-TIME PURCHASES only (e.g., one-time products, services)
+//   - Storage: PostgreSQL via Prisma
+//   - When created: When a one-time payment succeeds
+//   - Admin view: /admin/orders (queries Prisma)
+//   - DO NOT use for subscriptions (subscriptions are in Firestore)
+//
+// SUBSCRIPTIONS (Firestore):
+//   - Purpose: Track RECURRING BILLING and subscription lifecycle
+//   - Storage: Firestore (managed by Firebase Stripe Extension)
+//   - When created: Automatically by Firebase Extension when subscription checkout completes
+//   - Admin view: /admin/subscriptions (queries Firestore)
+//   - Source of truth for subscription status, billing, access control
+//
+// SEPARATION OF CONCERNS:
+//   - Subscriptions → Firestore (via Firebase Extension)
+//   - One-time Orders → Prisma (this model)
+//   - No duplication, no sync issues, clear responsibilities
+//
+// ============================================================================
+
 model Order {
   id          String    @id @default(uuid())
   userId      String    @map("user_id")
@@ -50,7 +75,10 @@ model Order {
   stripeSessionId String? @unique @map("stripe_session_id") // To prevent replay attacks
   skipPayment Boolean   @default(false) @map("skip_payment") // Mark orders that skip payment
   
-  orderType         String    @default("one_time") @map("order_type") // "one_time" | "subscription"
+  // IMPORTANT: This field is ONLY for one-time purchases
+  // Subscriptions are NOT tracked here - they're in Firestore (see architecture comment above)
+  // If you need to track subscription payments, query Firestore subscriptions instead
+  orderType         String    @default("one_time") @map("order_type") // "one_time" only (subscriptions are in Firestore)
 
   // Soft delete fields
   isDeleted   Boolean  @default(false) @map("is_deleted")

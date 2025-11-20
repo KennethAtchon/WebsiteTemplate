@@ -3,6 +3,22 @@
  * 
  * Creates a Stripe checkout session for subscription purchases via Firebase Extension.
  * Creates a Firestore document that triggers the Firebase Stripe Extension.
+ * 
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This route handles SUBSCRIPTIONS only. Subscriptions are stored in Firestore
+ * (managed by Firebase Stripe Extension), NOT in Prisma Orders.
+ * 
+ * - Subscriptions → Firestore (this route)
+ * - One-time Orders → Prisma (/api/customer/orders/create)
+ * 
+ * When a subscription checkout completes:
+ *   1. Firebase Extension creates subscription in Firestore
+ *   2. Firebase Extension sets custom claims (stripeRole)
+ *   3. NO Order record is created in Prisma (by design)
+ * 
+ * To view subscriptions: Query Firestore at /admin/subscriptions
+ * To view one-time orders: Query Prisma at /admin/orders
  */
 
 import { NextRequest, NextResponse } from 'next/server';
