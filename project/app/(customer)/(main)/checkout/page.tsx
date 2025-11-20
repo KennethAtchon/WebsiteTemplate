@@ -1,7 +1,7 @@
 /**
- * Checkout Page
+ * Checkout Page - Modern SaaS Design
  * 
- * Subscription checkout page with tier selection and Stripe integration.
+ * Subscription checkout page with modern SaaS styling and clear tier selection.
  */
 
 "use client";
@@ -13,12 +13,12 @@ import FooterCustom from '@/shared/components/layout/footer-custom';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Alert, AlertDescription } from '@/shared/components/ui/alert';
-import { CreditCard, ArrowLeft, Check, Loader2 } from 'lucide-react';
+import { Badge } from '@/shared/components/ui/badge';
+import { CreditCard, ArrowLeft, Check, Loader2, Shield, Sparkles, Zap, ArrowRight, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth/components/firebase-provider';
 import { SUBSCRIPTION_TIER_CONFIG, SUBSCRIPTION_TIERS, SubscriptionTier } from '@/shared/constants/subscription.constants';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
-import { createCheckoutSession } from '@/features/payments/services/stripe-checkout';
 
 export default function CheckoutPage() {
   const searchParams = useSearchParams();
@@ -38,7 +38,6 @@ export default function CheckoutPage() {
     if (tierParam && Object.values(SUBSCRIPTION_TIERS).includes(tierParam)) {
       setTier(tierParam);
     } else {
-      // Redirect to pricing if no tier specified
       router.push('/pricing');
     }
   }, [searchParams, user, router]);
@@ -53,16 +52,12 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
-      // Create subscription checkout session via API
       const response = await authenticatedFetchJson<{ url: string }>('/api/subscriptions/checkout', {
         method: 'POST',
-        body: JSON.stringify({
-          tier,
-        }),
+        body: JSON.stringify({ tier }),
       });
 
       if (response.url) {
-        // Redirect to Stripe checkout
         window.location.href = response.url;
       } else {
         setError('Failed to create checkout session');
@@ -77,11 +72,11 @@ export default function CheckoutPage() {
 
   if (!tier) {
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
         <NavBar />
         <main className="flex-1">
-          <div className="container mx-auto flex items-center justify-center px-4 py-16">
-            <Loader2 className="h-8 w-8 animate-spin" />
+          <div className="container mx-auto flex items-center justify-center px-4 py-24">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         </main>
         <FooterCustom />
@@ -93,159 +88,251 @@ export default function CheckoutPage() {
   const trialDays = parseInt(process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || '14');
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
       <NavBar />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-16">
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-8">
-              <Button variant="ghost" asChild>
-                <Link href="/pricing">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Pricing
-                </Link>
-              </Button>
+        <div className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
+          {/* Header */}
+          <div className="mb-8">
+            <Button variant="ghost" asChild className="mb-6">
+              <Link href="/pricing">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Pricing
+              </Link>
+            </Button>
+            <div className="space-y-2">
+              <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
+                Complete Your Subscription
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                You're just one step away from accessing all features
+              </p>
             </div>
+          </div>
 
-            <h1 className="mb-8 text-3xl font-bold">Checkout</h1>
+          {error && (
+            <Alert variant="destructive" className="mb-6 border-2">
+              <AlertDescription className="font-medium">{error}</AlertDescription>
+            </Alert>
+          )}
 
-            {error && (
-              <Alert variant="destructive" className="mb-6">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* Order Summary */}
-              <Card>
+          <div className="grid gap-8 lg:grid-cols-3">
+            {/* Main Checkout Card */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Selected Plan */}
+              <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
                 <CardHeader>
-                  <CardTitle>Subscription Summary</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">Plan</span>
-                      <span className="text-lg font-semibold">{tierConfig.name}</span>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-2xl mb-2">{tierConfig.name} Plan</CardTitle>
+                      <CardDescription className="text-base">
+                        {tierConfig.billingCycle === 'monthly' ? 'Billed monthly' : 'Billed annually'}
+                      </CardDescription>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Billing Cycle</span>
-                      <span className="capitalize">{tierConfig.billingCycle}</span>
-                    </div>
+                    <Badge className="bg-primary text-primary-foreground px-4 py-1.5 text-sm">
+                      Selected
+                    </Badge>
                   </div>
-
-                  <div className="space-y-2 border-t pt-4">
-                    <div className="flex items-center justify-between">
-                      <span>Monthly Price</span>
-                      <span className="text-xl font-bold">${tierConfig.price.toFixed(2)}</span>
-                    </div>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Price Display */}
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-5xl font-bold">${tierConfig.price}</span>
+                    <span className="text-xl text-muted-foreground">/month</span>
                     {trialDays > 0 && (
-                      <div className="flex items-center gap-2 text-sm text-green-600">
-                        <Check className="h-4 w-4" />
-                        <span>{trialDays}-day free trial</span>
-                      </div>
+                      <Badge variant="secondary" className="ml-auto">
+                        <Sparkles className="h-3 w-3 mr-1" />
+                        {trialDays}-day trial
+                      </Badge>
                     )}
                   </div>
 
-                  <div className="space-y-2 border-t pt-4">
-                    <p className="text-sm font-medium">What's included:</p>
-                    <ul className="space-y-1 text-sm text-muted-foreground">
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-primary" />
-                        {tierConfig.features.maxCalculationsPerMonth === -1 
-                          ? 'Unlimited calculations' 
-                          : `${tierConfig.features.maxCalculationsPerMonth.toLocaleString()} calculations/month`}
+                  {/* Features List */}
+                  <div className="space-y-3 pt-4 border-t">
+                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                      What's Included
+                    </p>
+                    <ul className="space-y-3">
+                      <li className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                        </div>
+                        <span className="text-sm">
+                          <span className="font-semibold">
+                            {tierConfig.features.maxCalculationsPerMonth === -1 
+                              ? 'Unlimited' 
+                              : tierConfig.features.maxCalculationsPerMonth.toLocaleString()}
+                          </span> calculations per month
+                        </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-primary" />
-                        {tierConfig.features.calculationTypes.length} calculator types
+                      <li className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                        </div>
+                        <span className="text-sm">
+                          <span className="font-semibold">{tierConfig.features.calculationTypes.length}</span> calculator types
+                        </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-primary" />
-                        Export to {tierConfig.features.exportFormats.join(', ').toUpperCase()}
+                      <li className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                        </div>
+                        <span className="text-sm">
+                          Export to <span className="font-semibold">{tierConfig.features.exportFormats.join(', ').toUpperCase()}</span>
+                        </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-primary" />
-                        {tierConfig.features.supportLevel} support
+                      <li className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                        </div>
+                        <span className="text-sm">
+                          <span className="font-semibold capitalize">{tierConfig.features.supportLevel}</span> support
+                        </span>
                       </li>
                       {tierConfig.features.apiAccess && (
-                        <li className="flex items-center gap-2">
-                          <Check className="h-4 w-4 text-primary" />
-                          API Access
+                        <li className="flex items-start gap-3">
+                          <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                            <Check className="h-3.5 w-3.5 text-primary" />
+                          </div>
+                          <span className="text-sm">
+                            <span className="font-semibold">API Access</span> included
+                          </span>
+                        </li>
+                      )}
+                      {tierConfig.features.customBranding && (
+                        <li className="flex items-start gap-3">
+                          <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
+                            <Check className="h-3.5 w-3.5 text-primary" />
+                          </div>
+                          <span className="text-sm">
+                            <span className="font-semibold">Custom Branding</span> available
+                          </span>
                         </li>
                       )}
                     </ul>
                   </div>
+                </CardContent>
+              </Card>
 
-                  <div className="border-t pt-4">
-                    <div className="flex items-center justify-between font-bold text-lg">
-                      <span>Total</span>
-                      <span>
-                        {trialDays > 0 ? (
-                          <>
-                            <span className="text-muted-foreground line-through">${tierConfig.price.toFixed(2)}</span>
-                            <span className="ml-2">$0.00</span>
-                            <span className="ml-2 text-sm font-normal text-green-600">(first {trialDays} days)</span>
-                          </>
-                        ) : (
-                          `$${tierConfig.price.toFixed(2)}`
-                        )}
-                      </span>
+              {/* Security & Trust */}
+              <Card className="border-2">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/10">
+                      <Shield className="h-6 w-6 text-green-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold">Secure Payment Processing</p>
+                      <p className="text-sm text-muted-foreground">
+                        Your payment is processed securely by Stripe. We never store your card details.
+                      </p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
+            </div>
 
-              {/* Payment Information */}
-              <Card>
+            {/* Order Summary Sidebar */}
+            <div className="lg:col-span-1">
+              <Card className="sticky top-24 border-2">
                 <CardHeader>
-                  <CardTitle>Payment Information</CardTitle>
-                  <CardDescription>
-                    Secure payment processing powered by Stripe
-                  </CardDescription>
+                  <CardTitle>Order Summary</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <Alert>
-                    <AlertDescription>
-                      {trialDays > 0 ? (
-                        <>
-                          You'll start with a <strong>{trialDays}-day free trial</strong>. Your card will be charged ${tierConfig.price.toFixed(2)}/month after the trial ends. You can cancel anytime.
-                        </>
-                      ) : (
-                        <>
-                          You'll be charged ${tierConfig.price.toFixed(2)}/month. You can cancel anytime.
-                        </>
-                      )}
-                    </AlertDescription>
-                  </Alert>
-
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">
-                      By clicking "Subscribe", you agree to our Terms of Service and Privacy Policy.
-                    </p>
+                <CardContent className="space-y-6">
+                  {/* Pricing Breakdown */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Plan</span>
+                      <span className="font-medium">{tierConfig.name}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Billing</span>
+                      <span className="font-medium capitalize">{tierConfig.billingCycle}</span>
+                    </div>
+                    {trialDays > 0 && (
+                      <div className="flex items-center justify-between text-sm pt-2 border-t">
+                        <span className="text-muted-foreground">Trial Period</span>
+                        <Badge variant="secondary" className="bg-green-500/10 text-green-700">
+                          {trialDays} days free
+                        </Badge>
+                      </div>
+                    )}
                   </div>
 
+                  {/* Total */}
+                  <div className="space-y-2 border-t pt-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-semibold">Total</span>
+                      <div className="text-right">
+                        {trialDays > 0 ? (
+                          <div className="space-y-1">
+                            <div className="text-2xl font-bold">$0.00</div>
+                            <div className="text-sm text-muted-foreground line-through">
+                              ${tierConfig.price.toFixed(2)}/month
+                            </div>
+                            <div className="text-xs text-green-600 font-medium">
+                              First {trialDays} days free
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-2xl font-bold">${tierConfig.price.toFixed(2)}</div>
+                        )}
+                      </div>
+                    </div>
+                    {trialDays > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        After trial: ${tierConfig.price.toFixed(2)}/month
+                      </p>
+                    )}
+                  </div>
+
+                  {/* CTA Button */}
                   <Button
-                    className="w-full"
-                    size="lg"
+                    className="w-full h-12 text-base font-semibold shadow-lg hover:shadow-xl transition-all"
                     onClick={handleCheckout}
                     disabled={isProcessing}
+                    size="lg"
                   >
                     {isProcessing ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                         Processing...
                       </>
                     ) : (
                       <>
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        Subscribe to {tierConfig.name}
+                        <Lock className="mr-2 h-5 w-5" />
+                        Subscribe Securely
+                        <ArrowRight className="ml-2 h-5 w-5" />
                       </>
                     )}
                   </Button>
 
-                  <p className="text-center text-xs text-muted-foreground">
-                    🔒 Secure checkout powered by Stripe
-                  </p>
+                  {/* Trust Indicators */}
+                  <div className="space-y-3 pt-4 border-t">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="h-4 w-4 text-green-600" />
+                      <span>Cancel anytime</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="h-4 w-4 text-green-600" />
+                      <span>14-day money-back guarantee</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check className="h-4 w-4 text-green-600" />
+                      <span>No hidden fees</span>
+                    </div>
+                  </div>
+
+                  {/* Payment Methods */}
+                  <div className="pt-4 border-t">
+                    <p className="text-xs text-muted-foreground mb-2">Accepted payment methods:</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className="text-xs">Visa</Badge>
+                      <Badge variant="outline" className="text-xs">Mastercard</Badge>
+                      <Badge variant="outline" className="text-xs">Amex</Badge>
+                      <Badge variant="outline" className="text-xs">Stripe</Badge>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </div>

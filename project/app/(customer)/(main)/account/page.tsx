@@ -9,6 +9,7 @@ import { Calculator, CreditCard, TrendingUp, User, Package, Settings } from 'luc
 import { SubscriptionManagement } from './_components/SubscriptionManagement'
 import { UsageDashboard } from './_components/UsageDashboard'
 import { CalculatorInterface } from './_components/CalculatorInterface'
+import { ProfileEditor } from './_components/ProfileEditor'
 
 export default function AccountPage() {
   const { user } = useAuth()
@@ -104,29 +105,7 @@ export default function AccountPage() {
             </TabsContent>
 
             <TabsContent value="profile" className="space-y-6 mt-6">
-              <Card className="border-2">
-                <CardHeader>
-                  <CardTitle className="text-2xl flex items-center gap-2">
-                    <Settings className="h-5 w-5" />
-                    Profile Settings
-                  </CardTitle>
-                  <CardDescription>
-                    Manage your account information and preferences
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-4">
-                    <div className="rounded-lg border bg-muted/30 p-4">
-                      <p className="text-sm font-medium text-muted-foreground mb-1">Display Name</p>
-                      <p className="text-lg font-semibold">{user?.displayName || 'Not set'}</p>
-                    </div>
-                    <div className="rounded-lg border bg-muted/30 p-4">
-                      <p className="text-sm font-medium text-muted-foreground mb-1">Email Address</p>
-                      <p className="text-lg font-semibold">{user?.email || 'Not set'}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <ProfileEditor />
             </TabsContent>
           </Tabs>
         </div>

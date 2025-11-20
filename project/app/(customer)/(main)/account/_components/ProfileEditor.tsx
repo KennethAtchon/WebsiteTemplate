@@ -1,27 +1,27 @@
+/**
+ * Profile Editor - Modern SaaS Design
+ * 
+ * Modern profile editing component with improved UX and SaaS styling.
+ */
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/features/auth/components/firebase-provider";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
-import { User, Phone, Heart, Loader2, Save } from "lucide-react";
+import { User, Phone, MapPin, FileText, Loader2, Save, CheckCircle2, AlertCircle, Shield } from "lucide-react";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
+import { Badge } from "@/shared/components/ui/badge";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
-// Constants
 const COMPONENT_NAME = "ProfileEditor";
 const API_ENDPOINT = "/api/customer/profile";
-const FORM_FIELDS = {
-  name: "name",
-  email: "email",
-  phone: "phone",
-  address: "address",
-  notes: "notes",
-} as const;
 
 const MESSAGES = {
   success: "Profile updated successfully!",
@@ -30,14 +30,6 @@ const MESSAGES = {
   emailChangeNote: "Changing your email will update your login credentials.",
   oauthEmailNote: "Email cannot be changed for Google/OAuth accounts. Please update through your OAuth provider.",
   notesPrivacy: "This information helps us provide you with better service. All information is kept confidential.",
-} as const;
-
-const PLACEHOLDERS = {
-  name: "Enter your full name",
-  email: "Enter your email address",
-  phone: "Enter your phone number",
-  address: "Enter your full address",
-  notes: "Enter any additional notes or preferences here...",
 } as const;
 
 interface Profile {
@@ -71,6 +63,7 @@ export function ProfileEditor() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
   const fetchProfile = useCallback(async () => {
     if (!user) return;
@@ -88,16 +81,12 @@ export function ProfileEditor() {
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : MESSAGES.fetchError;
-      debugLog.error(
-        "Failed to fetch profile",
-        { component: COMPONENT_NAME },
-        err
-      );
+      debugLog.error("Failed to fetch profile", { component: COMPONENT_NAME }, err);
       setError(errorMessage);
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, authenticatedFetchJson]);
 
   useEffect(() => {
     if (user) {
@@ -107,6 +96,8 @@ export function ProfileEditor() {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    setSuccess(false);
+    setError("");
   };
 
   const handleSave = async () => {
@@ -114,6 +105,7 @@ export function ProfileEditor() {
 
     setSaving(true);
     setError("");
+    setSuccess(false);
 
     try {
       const requestData: any = {
@@ -123,7 +115,6 @@ export function ProfileEditor() {
         notes: formData.notes || null,
       };
 
-      // Only include email for non-OAuth users
       if (!isOAuthUser) {
         requestData.email = formData.email;
       }
@@ -134,14 +125,14 @@ export function ProfileEditor() {
       });
 
       setProfile(data.profile);
+      setSuccess(true);
       toast.success(MESSAGES.success);
+      
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : MESSAGES.updateError;
-      debugLog.error(
-        "Failed to update profile",
-        { component: COMPONENT_NAME },
-        err
-      );
+      debugLog.error("Failed to update profile", { component: COMPONENT_NAME }, err);
       setError(errorMessage);
     } finally {
       setSaving(false);
@@ -150,7 +141,6 @@ export function ProfileEditor() {
 
   const hasChanges = () => {
     if (!profile) return false;
-
     return (
       formData.name !== (profile.name || "") ||
       (!isOAuthUser && formData.email !== (profile.email || "")) ||
@@ -162,9 +152,10 @@ export function ProfileEditor() {
 
   if (loading) {
     return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+      <Card className="border-2">
+        <CardContent className="py-16 text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Loading profile...</p>
         </CardContent>
       </Card>
     );
@@ -172,10 +163,13 @@ export function ProfileEditor() {
 
   if (error && !profile) {
     return (
-      <Card>
+      <Card className="border-2">
         <CardContent className="py-12 text-center">
-          <p className="text-lg text-red-600">Error: {error}</p>
-          <Button onClick={fetchProfile} className="mt-4">
+          <Alert variant="destructive" className="mb-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+          <Button onClick={fetchProfile}>
             Try Again
           </Button>
         </CardContent>
@@ -184,47 +178,86 @@ export function ProfileEditor() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
-          Profile Information
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {error && (
-          <div className="bg-destructive/10 border border-destructive/20 text-destructive p-3 rounded-lg">
-            {error}
+    <div className="space-y-6">
+      {/* Header Card */}
+      <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                  <User className="h-5 w-5 text-primary" />
+                </div>
+                Profile Settings
+              </CardTitle>
+              <CardDescription className="mt-2">
+                Manage your account information and preferences
+              </CardDescription>
+            </div>
+            {isOAuthUser && (
+              <Badge variant="secondary">OAuth Account</Badge>
+            )}
           </div>
-        )}
+        </CardHeader>
+      </Card>
 
-        <div className="grid gap-4">
-          {/* Basic Information */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-              Basic Information
-            </h3>
+      {/* Main Form Card */}
+      <Card className="border-2">
+        <CardContent className="p-6 space-y-8">
+          {success && (
+            <Alert className="border-green-500/50 bg-green-500/10">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <AlertDescription className="text-green-700 font-medium">
+                Profile updated successfully!
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          {/* Basic Information Section */}
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
+                <User className="h-4 w-4 text-primary" />
+                Basic Information
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Your primary account details
+              </p>
+            </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name" className="text-sm font-medium">
+                  Full Name
+                </Label>
                 <Input
                   id="name"
                   value={formData.name}
-                  onChange={(e) => handleInputChange(FORM_FIELDS.name, e.target.value)}
-                  placeholder={PLACEHOLDERS.name}
+                  onChange={(e) => handleInputChange("name", e.target.value)}
+                  placeholder="Enter your full name"
+                  className="h-11"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email" className="text-sm font-medium">
+                  Email Address
+                </Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
-                  onChange={(e) => handleInputChange(FORM_FIELDS.email, e.target.value)}
-                  placeholder={PLACEHOLDERS.email}
+                  onChange={(e) => handleInputChange("email", e.target.value)}
+                  placeholder="Enter your email"
                   disabled={isOAuthUser}
+                  className="h-11"
                 />
                 <p className="text-xs text-muted-foreground">
                   {isOAuthUser ? MESSAGES.oauthEmailNote : MESSAGES.emailChangeNote}
@@ -233,93 +266,140 @@ export function ProfileEditor() {
             </div>
           </div>
 
-          {/* Contact Information */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-              <Phone className="h-4 w-4" />
-              Contact Information
-            </h3>
-            
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => handleInputChange(FORM_FIELDS.phone, e.target.value)}
-                placeholder={PLACEHOLDERS.phone}
-              />
+          {/* Contact Information Section */}
+          <div className="space-y-6 border-t pt-6">
+            <div>
+              <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
+                <Phone className="h-4 w-4 text-primary" />
+                Contact Information
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                How we can reach you
+              </p>
             </div>
+            
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-sm font-medium">
+                  Phone Number
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
+                  placeholder="(123) 456-7890"
+                  className="h-11"
+                />
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
-              <Textarea
-                id="address"
-                value={formData.address}
-                onChange={(e) => handleInputChange(FORM_FIELDS.address, e.target.value)}
-                placeholder={PLACEHOLDERS.address}
-                rows={3}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="address" className="text-sm font-medium flex items-center gap-2">
+                  <MapPin className="h-3 w-3" />
+                  Address
+                </Label>
+                <Textarea
+                  id="address"
+                  value={formData.address}
+                  onChange={(e) => handleInputChange("address", e.target.value)}
+                  placeholder="Enter your full address"
+                  rows={3}
+                  className="resize-none"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Additional Notes */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-              <Heart className="h-4 w-4" />
-              Additional Information
-            </h3>
+          {/* Additional Notes Section */}
+          <div className="space-y-6 border-t pt-6">
+            <div>
+              <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                Additional Information
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Share any preferences or notes
+              </p>
+            </div>
             
             <div className="space-y-2">
-              <Label htmlFor="notes">
+              <Label htmlFor="notes" className="text-sm font-medium">
                 Notes & Preferences
               </Label>
               <Textarea
                 id="notes"
                 value={formData.notes}
-                onChange={(e) => handleInputChange(FORM_FIELDS.notes, e.target.value)}
-                placeholder={PLACEHOLDERS.notes}
-                rows={4}
+                onChange={(e) => handleInputChange("notes", e.target.value)}
+                placeholder="Enter any additional notes or preferences..."
+                rows={5}
+                className="resize-none"
               />
               <p className="text-xs text-muted-foreground">
                 {MESSAGES.notesPrivacy}
               </p>
             </div>
           </div>
-        </div>
 
-        {/* Save Button */}
-        <div className="flex items-center justify-between pt-4 border-t">
-          <div className="text-sm text-muted-foreground">
-            {profile && (
-              <>Last updated: {profile.updatedAt ? new Date(profile.updatedAt).toLocaleDateString() : "N/A"}</>
-            )}
+          {/* Action Bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-6">
+            <div className="text-sm text-muted-foreground">
+              {profile && (
+                <span>Last updated: {profile.updatedAt ? new Date(profile.updatedAt).toLocaleDateString() : "N/A"}</span>
+              )}
+            </div>
+            <Button
+              onClick={handleSave}
+              disabled={saving || !hasChanges()}
+              className="min-w-[140px] h-11 font-semibold shadow-sm hover:shadow-md transition-all"
+              size="lg"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Changes
+                </>
+              )}
+            </Button>
           </div>
-          <Button
-            onClick={handleSave}
-            disabled={saving || !hasChanges()}
-            className="flex items-center gap-2"
-          >
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            {saving ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
+        </CardContent>
+      </Card>
 
-        {/* Privacy Notice */}
-        <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg text-sm">
-          <h4 className="font-medium mb-2">Privacy & Security</h4>
-          <ul className="text-muted-foreground space-y-1">
-            <li>• Your personal information is encrypted and secure</li>
-            <li>• Information is only shared with authorized personnel</li>
-            <li>• You can update or delete your information at any time</li>
-            <li>• We comply with all privacy regulations</li>
-          </ul>
-        </div>
-      </CardContent>
-    </Card>
+      {/* Privacy Notice Card */}
+      <Card className="border-2 bg-muted/30">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <Shield className="h-5 w-5 text-primary" />
+            </div>
+            <div className="flex-1">
+              <h4 className="font-semibold mb-2">Privacy & Security</h4>
+              <ul className="text-sm text-muted-foreground space-y-1.5">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>Your personal information is encrypted and secure</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>Information is only shared with authorized personnel</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>You can update or delete your information at any time</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
+                  <span>We comply with all privacy regulations</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
