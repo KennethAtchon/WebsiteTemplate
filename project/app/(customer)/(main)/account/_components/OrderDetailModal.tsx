@@ -19,10 +19,10 @@ import { debugLog } from "@/shared/utils/debug";
 
 // Constants
 const COMPONENT_NAME = "OrderDetailModal";
-const COMPANY_NAME = "ACME";
-const COMPANY_TAGLINE = "Professional Services";
-const SUPPORT_EMAIL = "support@acme.com";
-const SUPPORT_PHONE = "(219) 213-9100";
+const COMPANY_NAME = "CalcPro";
+const COMPANY_TAGLINE = "Professional Calculator Suite";
+const SUPPORT_EMAIL = "support@calcpro.com";
+const SUPPORT_PHONE = "+1 (555) 123-4567";
 const DEFAULT_PRICE = 0;
 const TAX_LABEL = "Included";
 const ORDER_ID_DISPLAY_LENGTH = 8;
@@ -293,7 +293,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
       })
       
       // Thank you message
-      page.drawText('Thank you for choosing ACME!', {
+      page.drawText('Thank you for choosing CalcPro!', {
         x: 50,
         y: yPosition,
         size: 16,
@@ -301,7 +301,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
         color: primaryBlue,
       })
       
-      page.drawText('We appreciate your business and trust in our professional therapeutic services.', {
+      page.drawText('We appreciate your business and trust in our professional calculator services.', {
         x: 50,
         y: yPosition - 25,
         size: 11,
@@ -319,7 +319,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
         color: darkGray,
       })
       
-      page.drawText('Email: support@acme.com', {
+      page.drawText('Email: support@calcpro.com', {
         x: 50,
         y: yPosition - 20,
         size: 10,
@@ -327,7 +327,7 @@ export function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModal
         color: mediumGray,
       })
       
-      page.drawText('Phone: (219) 213-9100', {
+      page.drawText('Phone: +1 (555) 123-4567', {
         x: 50,
         y: yPosition - 35,
         size: 10,

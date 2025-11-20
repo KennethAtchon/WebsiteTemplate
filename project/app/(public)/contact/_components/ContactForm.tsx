@@ -13,8 +13,9 @@ import { validateContactField, formatContactPhoneNumber, validateContactForm } f
 
 const CONTACT_SUBJECTS = {
   GENERAL: "general",
-  APPOINTMENT: "appointment",
-  THERAPY: "therapy",
+  SUBSCRIPTION: "subscription",
+  BILLING: "billing",
+  TECHNICAL: "technical",
   OTHER: "other",
 } as const;
 
@@ -295,15 +296,21 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               </Label>
             </div>
             <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.APPOINTMENT} id="appointment" />
-              <Label htmlFor="appointment" className="text-base font-normal">
-                Appointment Question
+              <RadioGroupItem value={CONTACT_SUBJECTS.SUBSCRIPTION} id="subscription" />
+              <Label htmlFor="subscription" className="text-base font-normal">
+                Subscription Question
               </Label>
             </div>
             <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.THERAPY} id="therapy" />
-              <Label htmlFor="therapy" className="text-base font-normal">
-                IV Therapy Information
+              <RadioGroupItem value={CONTACT_SUBJECTS.BILLING} id="billing" />
+              <Label htmlFor="billing" className="text-base font-normal">
+                Billing & Payment
+              </Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value={CONTACT_SUBJECTS.TECHNICAL} id="technical" />
+              <Label htmlFor="technical" className="text-base font-normal">
+                Technical Support
               </Label>
             </div>
             <div className="flex items-center space-x-2">

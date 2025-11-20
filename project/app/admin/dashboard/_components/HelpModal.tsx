@@ -9,11 +9,11 @@ interface HelpItem {
 const HELP_ITEMS: HelpItem[] = [
   {
     section: "Dashboard",
-    description: "View a summary of your business, including key metrics and recent activity."
+    description: "View a summary of your business, including subscription metrics, revenue, and recent activity."
   },
   {
-    section: "Appointments",
-    description: "Manage and schedule appointments. Click on an appointment to view or edit its details."
+    section: "Subscriptions",
+    description: "Manage customer subscriptions, view analytics, and track subscription metrics."
   },
   {
     section: "Orders",
@@ -21,7 +21,7 @@ const HELP_ITEMS: HelpItem[] = [
   },
   {
     section: "Customers",
-    description: "View and manage your customer list. Click a customer to see their profile and order history."
+    description: "View and manage your customer list. Click a customer to see their profile, subscription, and order history."
   },
   {
     section: "Contact Messages",

@@ -13,9 +13,9 @@ const STATE_MAX_LENGTH = 2;
 const ZIP_MAX_LENGTH = 10; // Allows for 12345-1234 format
 
 const LABELS = {
-  title: "Address Information",
+  title: "Billing Address",
   stepIndicator: "Step 2 of 3",
-  description: "Please provide your address for our records and appointment scheduling.",
+  description: "Please provide your billing address for subscription payments.",
   required: "*",
   fields: {
     address: "Street Address",

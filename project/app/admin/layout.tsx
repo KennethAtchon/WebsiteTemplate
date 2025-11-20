@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { DashboardLayout } from "@/app/admin/dashboard/_components/dashboard-layout";
 import { AuthGuard } from "@/features/auth/components/auth-guard";
 
-const ADMIN_TITLE = "IV Business Admin Dashboard";
-const ADMIN_DESCRIPTION = "Admin dashboard for managing IV business appointments, orders, and customers";
+const ADMIN_TITLE = "CalcPro Admin Dashboard";
+const ADMIN_DESCRIPTION = "Admin dashboard for managing subscriptions, orders, and customers";
 
 export const metadata: Metadata = {
   title: ADMIN_TITLE,

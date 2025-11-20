@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import UserButton from "@/features/auth/components/user-button";
 import {
-  CalendarClock,
   LayoutDashboard,
   Package,
   ShoppingCart,
@@ -15,6 +14,7 @@ import {
   Menu,
   X,
   MessageSquare,
+  CreditCard,
 } from "lucide-react";
 
 import { Button } from '@/shared/components/ui/button';
@@ -29,6 +29,7 @@ interface AdminNavItem {
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/admin/subscriptions", icon: CreditCard, label: "Subscriptions" },
   { href: "/admin/orders", icon: ShoppingCart, label: "Orders" },
   { href: "/admin/customers", icon: Users, label: "Customers" },
   { href: "/admin/contactmessages", icon: Mail, label: "Contact Messages" },

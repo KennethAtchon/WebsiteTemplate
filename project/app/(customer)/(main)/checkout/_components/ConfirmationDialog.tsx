@@ -18,10 +18,10 @@ const COMPONENT_NAME = "ConfirmationDialog";
 
 const LABELS = {
   title: "Confirm Your Information",
-  description: "Please review your information before proceeding to appointment scheduling. You'll be redirected to schedule your appointment after confirmation.",
+  description: "Please review your information before proceeding to subscription checkout. You'll be redirected to complete payment after confirmation.",
   sections: {
     personalInfo: "Personal Information",
-    serviceAddress: "Service Address",
+    billingAddress: "Billing Address",
     nextSteps: "What Happens Next?",
   },
   fields: {
@@ -33,15 +33,15 @@ const LABELS = {
   buttons: {
     goBack: "Go Back & Edit",
     processing: "Processing...",
-    confirm: "Confirm & Schedule Appointment",
+    confirm: "Confirm & Continue to Payment",
   },
 } as const;
 
 const NEXT_STEPS = [
-  "Your order will be created and saved",
-  "You'll receive a confirmation email with order details",
-  "You'll be redirected to schedule your appointment",
-  "We'll contact you to confirm your appointment and arrange payment",
+  "Your subscription will be created",
+  "You'll be redirected to secure payment processing",
+  "You'll receive a confirmation email with subscription details",
+  "Your 14-day free trial will begin immediately",
 ] as const;
 
 interface ConfirmationDialogProps {
@@ -116,7 +116,7 @@ export default function ConfirmationDialog({
 
           {/* Address Information */}
           <div className="bg-gray-50 rounded-lg p-4">
-            <h3 className="font-bold text-lg mb-3 text-gray-900">{LABELS.sections.serviceAddress}</h3>
+            <h3 className="font-bold text-lg mb-3 text-gray-900">{LABELS.sections.billingAddress}</h3>
             <div className="bg-white p-3 rounded-lg">
               <p className="text-gray-900 font-medium">{fullAddress}</p>
             </div>

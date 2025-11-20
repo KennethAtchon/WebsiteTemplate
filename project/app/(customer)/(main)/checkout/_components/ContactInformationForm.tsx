@@ -14,7 +14,7 @@ const COMPONENT_NAME = "ContactInformationForm";
 const LABELS = {
   title: "Contact Information",
   stepIndicator: "Step 1 of 3",
-  description: "We'll use this information to contact you about your appointment and provide updates on your wellness journey.",
+  description: "We'll use this information for your account and to send you important updates about your subscription.",
   required: "*",
   fields: {
     fullName: "Full Name",
@@ -27,7 +27,7 @@ const LABELS = {
     email: "your@email.com",
     phone: "(123) 456-7890",
   },
-  contactMethodDescription: "How would you like us to reach you for appointment updates?",
+  contactMethodDescription: "How would you like us to reach you for subscription updates?",
   contactMethods: {
     email: "Email",
     phone: "Phone Call",

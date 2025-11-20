@@ -11,19 +11,19 @@ import { Input } from '@/shared/components/ui/input';
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
 
-// Constants - replace these with your business information
-const COMPANY_NAME = "[BUSINESS_NAME]";
-const COMPANY_FULL_NAME = "[BUSINESS_FULL_NAME]";
-const COMPANY_TAGLINE = "[BUSINESS_TAGLINE]";
+// Constants - SaaS Calculator App
+const COMPANY_NAME = "CalcPro";
+const COMPANY_FULL_NAME = "CalcPro Calculator Suite";
+const COMPANY_TAGLINE = "Professional calculation tools for modern businesses";
 const CONTACT_INFO = {
   address: {
-    street: "[STREET_ADDRESS]",
-    city: "[CITY, STATE ZIP]"
+    street: "123 Business Street",
+    city: "San Francisco, CA 94105"
   },
-  phone: "[PHONE_NUMBER]",
-  email: "[EMAIL]"
+  phone: "+1 (555) 123-4567",
+  email: "support@calcpro.com"
 } as const;
-const BUSINESS_HOURS = "[BUSINESS_HOURS]";
+const BUSINESS_HOURS = "Monday - Friday: 9:00 AM - 6:00 PM PST";
 const ADMIN_VERIFY_ENDPOINT = '/api/admin/verify';
 const ADMIN_DASHBOARD_ROUTE = '/admin/dashboard';
 const SIGN_IN_ROUTE = '/sign-in';
@@ -124,22 +124,22 @@ export default function FooterCustom() {
             </p>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold">Quick Links</h3>
+            <h3 className="mb-4 text-lg font-bold">Product</h3>
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/therapies"
+                  href="/pricing"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  IV Therapies
+                  Pricing
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/about"
+                  href="/calculator"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  About Us
+                  Calculators
                 </Link>
               </li>
               <li>
@@ -158,22 +158,30 @@ export default function FooterCustom() {
             </ul>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold">Locations</h3>
+            <h3 className="mb-4 text-lg font-bold">Resources</h3>
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/locations/northwest-indiana"
+                  href="/features"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Northwest Indiana
+                  Features
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/locations/chicago"
+                  href="/api/docs"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Chicago
+                  API Documentation
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/support"
+                  className="text-gray-700 hover:text-teal-600"
+                >
+                  Support
                 </Link>
               </li>
             </ul>

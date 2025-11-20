@@ -1,6 +1,6 @@
 "use client";
 
-import { DollarSign, TrendingUp, Users } from "lucide-react";
+import { DollarSign, TrendingUp, Users, CreditCard } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -24,6 +24,13 @@ interface ConversionResponse {
 interface RevenueResponse {
   totalRevenue: number;
   percentChange: number | null;
+}
+
+interface SubscriptionsResponse {
+  activeSubscriptions: number;
+  mrr: number;
+  churnRate: number;
+  arpu: number;
 }
 
 interface MetricState<T> {
@@ -209,6 +216,13 @@ export function DashboardView() {
     authLoading
   );
 
+  const subscriptionsData = useMetricData<SubscriptionsResponse>(
+    "/api/admin/subscriptions/analytics",
+    "subscriptions analytics",
+    user,
+    authLoading
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -220,17 +234,37 @@ export function DashboardView() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <MetricCard
-          title="Total Revenue"
+          title="Monthly Recurring Revenue"
           icon={DollarSign}
-          value={revenueData.data?.totalRevenue ?? 0}
-          change={formatPercentageChange(revenueData.data?.percentChange ?? null)}
-          loading={revenueData.loading}
-          error={revenueData.error}
+          value={subscriptionsData.data?.mrr ?? 0}
+          change="Subscription revenue"
+          loading={subscriptionsData.loading}
+          error={subscriptionsData.error}
           formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
         />
 
         <MetricCard
-          title="Customers"
+          title="Active Subscriptions"
+          icon={CreditCard}
+          value={subscriptionsData.data?.activeSubscriptions ?? 0}
+          change="Currently active"
+          loading={subscriptionsData.loading}
+          error={subscriptionsData.error}
+          formatValue={(value: number) => value.toLocaleString()}
+        />
+
+        <MetricCard
+          title="ARPU"
+          icon={TrendingUp}
+          value={subscriptionsData.data?.arpu ?? 0}
+          change={`Churn: ${subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%`}
+          loading={subscriptionsData.loading}
+          error={subscriptionsData.error}
+          formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
+        />
+
+        <MetricCard
+          title="Total Customers"
           icon={Users}
           value={customersData.data?.totalCustomers ?? 0}
           change={formatPercentageChange(customersData.data?.percentChange ?? null)}
@@ -248,6 +282,24 @@ export function DashboardView() {
           error={conversionData.error}
         />
       </div>
+
+      <TabSection
+        title="Subscriptions"
+        description="View and manage customer subscriptions"
+        icon={CreditCard}
+        linkHref="/admin/subscriptions"
+        linkText="View All"
+      >
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-sm text-muted-foreground">
+              {subscriptionsData.loading 
+                ? 'Loading subscription data...' 
+                : `${subscriptionsData.data?.activeSubscriptions ?? 0} active subscriptions`}
+            </p>
+          </CardContent>
+        </Card>
+      </TabSection>
 
       <TabSection
         title="Recent Orders"

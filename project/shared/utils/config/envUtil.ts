@@ -79,6 +79,11 @@ export const ENCRYPTION_KEY = getEnvVar("ENCRYPTION_KEY", false);
 export const ADMIN_SPECIAL_CODE_HASH = getEnvVar("ADMIN_SPECIAL_CODE_HASH", false);
 
 // ============================================================================
+// Stripe
+// ============================================================================
+export const STRIPE_WEBHOOK_SECRET = getEnvVar("STRIPE_WEBHOOK_SECRET", false);
+
+// ============================================================================
 // Email (Resend)
 // ============================================================================
 export const RESEND_API_KEY = getEnvVar("RESEND_API_KEY", false);
@@ -113,9 +118,9 @@ export const LOG_LEVEL = getEnvVar("NEXT_PUBLIC_LOG_LEVEL", false, "debug") as "
 // SEO & Metadata
 // ============================================================================
 export const BASE_URL = getEnvVar("NEXT_PUBLIC_BASE_URL", false, "[BASE_URL]");
-export const BUSINESS_NAME = getEnvVar("NEXT_PUBLIC_BUSINESS_NAME", false, "[BUSINESS_NAME]");
-export const BUSINESS_DESCRIPTION = getEnvVar("NEXT_PUBLIC_BUSINESS_DESCRIPTION", false, "[BUSINESS_DESCRIPTION]");
-export const BUSINESS_EMAIL = getEnvVar("NEXT_PUBLIC_BUSINESS_EMAIL", false, "[SUPPORT_EMAIL]");
+export const BUSINESS_NAME = getEnvVar("NEXT_PUBLIC_BUSINESS_NAME", false, "CalcPro");
+export const BUSINESS_DESCRIPTION = getEnvVar("NEXT_PUBLIC_BUSINESS_DESCRIPTION", false, "Professional calculator suite with subscription-based access");
+export const BUSINESS_EMAIL = getEnvVar("NEXT_PUBLIC_BUSINESS_EMAIL", false, "support@calcpro.com");
 
 // ============================================================================
 // Package Info

@@ -1,0 +1,13 @@
+/**
+ * Admin Subscriptions Page
+ * 
+ * Admin view for managing all subscriptions, viewing analytics,
+ * and subscription-related operations.
+ */
+
+import { SubscriptionsView } from './_components/subscriptions-view';
+
+export default function AdminSubscriptionsPage() {
+  return <SubscriptionsView />;
+}
+

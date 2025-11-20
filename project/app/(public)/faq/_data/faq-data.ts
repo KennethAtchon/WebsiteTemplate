@@ -1,3 +1,9 @@
+/**
+ * FAQ Data - SaaS Calculator App
+ * 
+ * Frequently asked questions about the calculator suite, subscriptions, and features.
+ */
+
 export interface FAQItem {
   question: string;
   answer: string;
@@ -13,150 +19,154 @@ export const faqCategories: FAQCategory[] = [
     title: "General Questions",
     items: [
       {
-        question: "What is IV therapy?",
+        question: "What is CalcPro?",
         answer:
-          "IV therapy is a medical treatment that delivers fluids, vitamins, minerals, and medications directly into the bloodstream through an intravenous line. This method bypasses the digestive system, allowing for 100% absorption of nutrients and immediate availability to the body's cells.",
+          "CalcPro is a professional calculator suite that provides accurate financial calculations for mortgages, loans, investments, and retirement planning. Our subscription-based platform offers powerful tools for businesses and individuals who need reliable financial calculations.",
       },
       {
-        question: "Is IV therapy safe?",
+        question: "How accurate are the calculations?",
         answer:
-          "Yes, IV therapy is safe when administered by qualified medical professionals. At ACME, all our treatments are provided by licensed nurses and physicians who follow strict medical protocols. We use sterile equipment and pharmaceutical-grade nutrients to ensure your safety and comfort.",
+          "All our calculators use industry-standard formulas and are regularly tested for accuracy. We ensure precise results for mortgage payments, loan amortization, investment projections, and retirement planning calculations.",
       },
       {
-        question: "How long does an IV therapy session take?",
+        question: "Do I need to download any software?",
         answer:
-          "Most IV therapy sessions at ACME take between 45-60 minutes, depending on the specific treatment. Your first visit may take a bit longer as it includes an initial consultation with our medical staff to discuss your health history and wellness goals.",
+          "No, CalcPro is a web-based application. You can access all calculators directly from your browser on any device - desktop, tablet, or mobile. No downloads or installations required.",
       },
       {
-        question: "How often should I receive IV therapy?",
+        question: "Can I use CalcPro on mobile devices?",
         answer:
-          "The frequency of IV therapy depends on your individual health needs and wellness goals. Some clients benefit from weekly sessions, while others may only need monthly treatments. During your consultation, our medical team will recommend a treatment schedule tailored to your specific situation.",
-      },
-    ],
-  },
-  {
-    title: "Medical Concerns",
-    items: [
-      {
-        question: "Are there any side effects of IV therapy?",
-        answer:
-          "Most people experience minimal to no side effects from IV therapy. Some individuals may experience slight discomfort at the injection site, a cooling sensation during the infusion, or rarely, minor bruising. Serious side effects are extremely rare when administered by qualified professionals like our team at ACME.",
-      },
-      {
-        question: "Can anyone receive IV therapy?",
-        answer:
-          "While IV therapy is safe for most people, it may not be suitable for everyone. Individuals with certain medical conditions such as heart failure, kidney disease, or specific allergies may not be candidates for IV therapy. During your initial consultation, our medical team will review your health history to determine if IV therapy is appropriate for you.",
-      },
-      {
-        question: "Will IV therapy interact with my medications?",
-        answer:
-          "Some medications may interact with certain components in IV therapies. It's important to provide our medical team with a complete list of all medications, supplements, and herbs you&apos;re taking during your consultation. Our physicians will review this information to ensure there are no potential interactions with your IV therapy.",
-      },
-      {
-        question: "Do I need a doctor's referral for IV therapy?",
-        answer:
-          "No, you do not need a doctor's referral to receive IV therapy at ACME. However, all new clients must complete a health assessment and consultation with our medical team before beginning treatment to ensure IV therapy is appropriate for your health needs.",
+          "Yes! CalcPro is fully responsive and works seamlessly on mobile devices, tablets, and desktops. You can access all calculators and features from anywhere.",
       },
     ],
   },
   {
-    title: "Treatment Options",
+    title: "Subscriptions & Pricing",
     items: [
       {
-        question: "What types of IV therapies do you offer?",
+        question: "What subscription plans do you offer?",
         answer:
-          "ACME offers a variety of IV therapy options including Energy Boost, Hydration Therapy, Immunity Boost, Recovery Plus, Beauty Glow, and more. Each therapy contains a specific blend of vitamins, minerals, and other nutrients designed to address different wellness goals. We also offer custom formulations based on your specific needs.",
+          "We offer three subscription tiers: Basic ($9.99/month), Pro ($29.99/month), and Enterprise ($99.99/month). Each plan includes different features, calculation limits, and export options. All plans include a 14-day free trial.",
       },
       {
-        question: "Which IV therapy is right for me?",
+        question: "Can I change my plan later?",
         answer:
-          "The best IV therapy for you depends on your specific health concerns and wellness goals. During your consultation, our medical team will discuss your needs and recommend the most appropriate treatment. For example, if you&apos;re feeling fatigued, our Energy Boost might be ideal, while our Immunity Boost is perfect for those looking to strengthen their immune system.",
+          "Yes! You can upgrade or downgrade your subscription plan at any time. Changes will be reflected in your next billing cycle. Upgrades take effect immediately, while downgrades take effect at the end of your current billing period.",
       },
       {
-        question: "Can I customize my IV therapy?",
+        question: "What happens if I exceed my calculation limit?",
         answer:
-          "Yes, we offer customized IV therapies based on your specific health needs and wellness goals. Our medical team can adjust the components of your IV therapy or create a completely custom formulation. Additional add-ons such as extra vitamin C, B-complex vitamins, or glutathione are also available for most of our standard therapies.",
+          "If you exceed your monthly calculation limit, you'll need to wait until the next billing cycle or upgrade to a higher tier. Enterprise plans have unlimited calculations. We'll notify you when you're approaching your limit.",
       },
       {
-        question: "How quickly will I feel the effects of IV therapy?",
+        question: "Do you offer refunds?",
         answer:
-          "Many clients report feeling the effects of IV therapy immediately or within a few hours of treatment. However, the timeline can vary depending on the specific therapy and your individual body chemistry. Some benefits, such as improved hydration, are often felt right away, while others, like enhanced immunity or increased energy, may develop over the next 24-48 hours.",
+          "We offer a 14-day money-back guarantee. If you're not satisfied with CalcPro, contact us within 14 days of your purchase for a full refund. After the trial period, refunds are handled on a case-by-case basis.",
+      },
+      {
+        question: "Can I cancel anytime?",
+        answer:
+          "Yes, you can cancel your subscription at any time from your account settings. Your access will continue until the end of your current billing period. No cancellation fees apply.",
+      },
+      {
+        question: "Is there a free trial?",
+        answer:
+          "Yes! All plans come with a 14-day free trial. No credit card required to start your trial. You'll have full access to all features during the trial period.",
       },
     ],
   },
   {
-    title: "Booking & Payment",
+    title: "Features & Usage",
     items: [
       {
-        question: "How do I book an appointment?",
+        question: "What calculator types are available?",
         answer:
-          "You can book an appointment through our website using our online booking system, by calling our clinic at (219) 213-9100, or by emailing support@acme.com. We recommend booking in advance to ensure availability, especially for weekend appointments.",
+          "CalcPro offers four main calculator types: Mortgage Calculator (all plans), Loan Calculator (all plans), Investment Calculator (Pro and Enterprise), and Retirement Calculator (Pro and Enterprise). Enterprise plans also include custom calculator capabilities.",
       },
       {
-        question: "What should I do to prepare for my IV therapy session?",
+        question: "Can I export my calculations?",
         answer:
-          "We recommend being well-hydrated before your appointment. Try to drink plenty of water in the hours leading up to your session. Eat a light meal or snack before coming in, and wear comfortable clothing with easy access to your arms. Please bring a list of any medications or supplements you&apos;re currently taking to your first appointment.",
+          "Yes! Basic plans can export to PDF. Pro plans support PDF, Excel, and CSV exports. Enterprise plans include all export formats plus API access for programmatic exports.",
       },
       {
-        question: "Does insurance cover IV therapy?",
+        question: "Is my calculation data stored?",
         answer:
-          "Most health insurance plans do not cover elective IV therapy treatments. However, we recommend checking with your insurance provider as coverage can vary. ACME offers competitive pricing and package options to make our services more affordable. We accept HSA and FSA payments for eligible services.",
+          "Yes, we store your calculation history so you can access it later. Your data is encrypted and secure. You can view your calculation history in your account dashboard and export it at any time.",
       },
       {
-        question: "Do you offer package deals or memberships?",
+        question: "Can I share calculations with others?",
         answer:
-          "Yes, ACME offers several package options and membership plans that provide discounted rates on our IV therapies. Our packages typically include 5 or 10 sessions of your chosen therapy at a reduced rate. Memberships provide monthly treatments at a significant discount plus additional perks such as priority booking and complimentary add-ons.",
+          "Yes, you can export your calculations and share them via email or download. Enterprise plans also include API access for integrating calculations into your own applications.",
+      },
+      {
+        question: "Do you offer API access?",
+        answer:
+          "API access is available for Pro and Enterprise plans. Our RESTful API allows you to integrate calculator functionality into your own applications and workflows. Check our API documentation for details.",
       },
     ],
   },
   {
-    title: "Glutathione: The Body’s Master Antioxidant",
+    title: "Payment & Billing",
     items: [
       {
-        question: "What is Glutathione and why is it important?",
+        question: "What payment methods do you accept?",
         answer:
-          "Glutathione is a powerful antioxidant made by your body that protects your cells, supports your immune system, and helps detoxify harmful substances. Often called the “master antioxidant,” it plays a major role in keeping you healthy and resilient.",
+          "We accept all major credit cards, debit cards, and ACH transfers through our secure payment processor (Stripe). All payments are processed securely and encrypted.",
       },
       {
-        question: "What are the benefits of Glutathione?",
+        question: "How does billing work?",
         answer:
-          "Fights Free Radicals: Glutathione helps neutralize free radicals that can damage cells and speed up aging or disease.\n\nBoosts Detox: It helps the liver remove toxins, heavy metals, and pollutants, making it essential for daily detox.\n\nSupports Immunity: Glutathione keeps your immune cells strong and ready to fight off infections and even cancer cells.\n\nPromotes Longevity: By protecting cells and supporting repair, glutathione plays a key role in aging well.",
+          "Subscriptions are billed monthly on the same date you signed up. You'll receive an email receipt for each payment. You can view your billing history and update your payment method in your account settings.",
+      },
+      {
+        question: "What happens if my payment fails?",
+        answer:
+          "If a payment fails, we'll notify you via email. You'll have a grace period to update your payment method. If payment isn't updated, your subscription will be paused until payment is successful.",
+      },
+      {
+        question: "Can I get an invoice for my subscription?",
+        answer:
+          "Yes, you can download invoices from your account dashboard. All payments are automatically documented, and you'll receive email receipts for each transaction.",
       },
     ],
   },
   {
-    title: "IV Vitamin Infusions vs. Oral Vitamins: What’s the Difference?",
+    title: "Security & Privacy",
     items: [
       {
-        question: "Why choose IV vitamin infusions over oral vitamins?",
+        question: "Is my data secure?",
         answer:
-          "Better Absorption: IV vitamins go straight into your bloodstream, bypassing the digestive system. That means your body can absorb more of them, more quickly.",
+          "Yes, we take security seriously. All data is encrypted in transit and at rest. We use industry-standard security practices and regularly audit our systems. Your calculation data is private and never shared with third parties.",
       },
       {
-        question:
-          "How quickly do IV vitamin infusions work compared to oral vitamins?",
+        question: "What data do you collect?",
         answer:
-          "Fast Results: Because nutrients are delivered directly, you may feel the effects faster — especially helpful for people with digestive issues or nutrient deficiencies.",
+          "We collect only the data necessary to provide our service: your account information, subscription details, and calculation history. We never sell your data to third parties. See our Privacy Policy for full details.",
       },
       {
-        question: "Can IV vitamin infusions be customized?",
+        question: "Can I delete my account and data?",
         answer:
-          "Custom Dosing: IV therapy can be tailored to your exact needs, allowing for higher doses than you might tolerate orally.",
+          "Yes, you can delete your account at any time from your account settings. This will permanently delete all your data, including calculation history. This action cannot be undone.",
+      },
+    ],
+  },
+  {
+    title: "Support & Help",
+    items: [
+      {
+        question: "What support options are available?",
+        answer:
+          "Basic plans include email support. Pro plans include priority email support with faster response times. Enterprise plans include dedicated support with direct access to our team.",
       },
       {
-        question: "What benefits do people report from IV vitamin infusions?",
+        question: "How do I contact support?",
         answer:
-          "Energy Boost: Many users report increased energy, mental clarity, and improved mood after infusions, thanks to key vitamins like B-complex and C.",
+          "You can contact our support team via email at support@calcpro.com or through the contact form on our website. Pro and Enterprise customers can also access priority support channels.",
       },
       {
-        question: "Do IV vitamin infusions support the immune system?",
+        question: "Do you offer training or documentation?",
         answer:
-          "Immune Support: High-dose vitamin C infusions, in particular, may help strengthen the immune system.",
-      },
-      {
-        question: "Are IV vitamin infusions used therapeutically?",
-        answer:
-          "Therapeutic Use: Some people use IV therapy to help manage chronic conditions like fatigue, fibromyalgia, or autoimmune issues.",
+          "Yes, we provide comprehensive documentation and guides for all calculators. Enterprise customers also receive personalized training sessions to help your team get the most out of CalcPro.",
       },
     ],
   },

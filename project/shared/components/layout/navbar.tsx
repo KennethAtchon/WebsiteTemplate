@@ -7,27 +7,24 @@ import { Button } from '@/shared/components/ui/button';
 import Image from "next/image";
 import UserButton from "@/features/auth/components/user-button";
 import { useAuth } from '@/features/auth/components/firebase-provider';
+import { Menu, X } from 'lucide-react';
+import { cn } from '@/shared/utils/helpers/utils';
 
 // Constants
 const LOGO_PATH = "/logo.png";
-const LOGO_ALT = "[BUSINESS_NAME] Logo";
-const LOGO_HEIGHT = 12;
-const NAVBAR_HEIGHT = 16;
-const BRAND_COLOR = "teal-600";
-const BRAND_COLOR_LIGHT = "teal-300";
+const LOGO_ALT = "CalcPro Logo";
 
-// Navigation configuration - customize as needed
+// Navigation configuration - SaaS Calculator App
 const PUBLIC_NAVIGATION_LINKS = [
   { href: "/", label: "Home" },
-  // Add your navigation links here
-  // { href: "/products", label: "Products" },
-  // { href: "/about", label: "About Us" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
-  // { href: "/faq", label: "FAQ" },
 ] as const;
 
 const USER_ONLY_LINKS = [
-  { href: "/account", label: "My Account" },
+  { href: "/calculator", label: "Calculator" },
+  { href: "/account", label: "Account" },
 ] as const;
 
 /**
@@ -39,7 +36,7 @@ type NavigationLink = {
 };
 
 /**
- * Main navigation bar component with responsive design and user authentication.
+ * Main navigation bar component with modern SaaS design.
  * Features mobile menu and dynamic navigation based on auth state.
  */
 export default function NavBar() {
@@ -59,49 +56,62 @@ export default function NavBar() {
     if (href === "/") {
       return pathname === "/";
     }
-    if (href === "/account") {
-      return pathname.startsWith("/account");
+    if (href === "/account" || href === "/calculator") {
+      return pathname.startsWith(href);
     }
     return pathname === href;
   };
 
-  /**
-   * Generates CSS classes for navigation links with active state styling.
-   */
-  const getLinkClass = (href: string): string => {
-    const baseClass = "text-lg font-medium transition-all duration-200 relative ";
-    const activeClass = `text-${BRAND_COLOR} after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-${BRAND_COLOR}`;
-    const inactiveClass = `text-gray-700 hover:text-${BRAND_COLOR} hover:after:absolute hover:after:bottom-0 hover:after:left-0 hover:after:w-full hover:after:h-0.5 hover:after:bg-${BRAND_COLOR_LIGHT}`;
-    
-    return baseClass + (isLinkActive(href) ? activeClass : inactiveClass);
-  };
-
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur-md shadow-sm">
-      <div className={`container flex h-${NAVBAR_HEIGHT} items-center justify-between`}>
-        <Link href="/" className="transition-transform hover:scale-105">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md shadow-sm">
+      <div className="container flex h-16 items-center justify-between">
+        <Link href="/" className="flex items-center gap-2 transition-transform hover:scale-105">
           <Image 
             src={LOGO_PATH}
             alt={LOGO_ALT}
-            width={0}
-            height={0}
-            sizes="100vw"
-            className={`w-auto h-${LOGO_HEIGHT}`}
+            width={120}
+            height={40}
+            className="h-8 w-auto"
+            priority
           />
         </Link>
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden md:flex items-center gap-1">
           {navigationLinks.map(({ href, label }) => (
-            <Link key={href} href={href} className={getLinkClass(href)}>
+            <Link 
+              key={href} 
+              href={href} 
+              className={cn(
+                "px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                isLinkActive(href)
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
               {label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
-          <UserButton />
-          <MobileMenuButton 
-            isOpen={menuOpen}
-            onToggle={() => setMenuOpen((prev) => !prev)}
-          />
+        <div className="flex items-center gap-3">
+          {!user && (
+            <div className="hidden md:flex items-center gap-2">
+              <Button variant="ghost" asChild>
+                <Link href="/sign-in">Sign In</Link>
+              </Button>
+              <Button asChild className="shadow-sm">
+                <Link href="/sign-up">Get Started</Link>
+              </Button>
+            </div>
+          )}
+          {user && <UserButton />}
+          <Button
+            className="md:hidden"
+            size="icon"
+            variant="ghost"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
       </div>
       <MobileMenu
@@ -109,53 +119,9 @@ export default function NavBar() {
         navigationLinks={navigationLinks}
         isAuthenticated={!!user}
         onLinkClick={() => setMenuOpen(false)}
-        getLinkClass={getLinkClass}
+        isLinkActive={isLinkActive}
       />
     </header>
-  );
-}
-
-/**
- * Props for the MobileMenuButton component.
- */
-interface MobileMenuButtonProps {
-  /** Whether the mobile menu is currently open */
-  isOpen: boolean;
-  /** Callback to toggle the mobile menu */
-  onToggle: () => void;
-}
-
-/**
- * Mobile hamburger menu button component.
- */
-function MobileMenuButton({ isOpen, onToggle }: MobileMenuButtonProps) {
-  return (
-    <Button
-      className="md:hidden cursor-pointer"
-      size="icon"
-      variant="ghost"
-      onClick={onToggle}
-      aria-label={isOpen ? "Close menu" : "Open menu"}
-      aria-expanded={isOpen}
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-6 w-6"
-      >
-        <line x1="4" x2="20" y1="12" y2="12" />
-        <line x1="4" x2="20" y1="6" y2="6" />
-        <line x1="4" x2="20" y1="18" y2="18" />
-      </svg>
-      <span className="sr-only">{isOpen ? "Close menu" : "Open menu"}</span>
-    </Button>
   );
 }
 
@@ -171,45 +137,50 @@ interface MobileMenuProps {
   isAuthenticated: boolean;
   /** Callback when a link is clicked */
   onLinkClick: () => void;
-  /** Function to get CSS classes for links */
-  getLinkClass: (href: string) => string;
+  /** Function to check if a link is active */
+  isLinkActive: (href: string) => boolean;
 }
 
 /**
- * Mobile navigation menu component with authentication options.
+ * Mobile navigation menu component with modern SaaS styling.
  */
 function MobileMenu({ 
   isOpen, 
   navigationLinks, 
   isAuthenticated, 
-  onLinkClick, 
-  getLinkClass 
+  onLinkClick,
+  isLinkActive
 }: MobileMenuProps) {
   if (!isOpen) return null;
 
   return (
-    <nav className="md:hidden absolute top-16 left-0 w-full bg-white/95 backdrop-blur-md border-t border-b shadow-lg z-50">
-      <div className="flex flex-col p-6 space-y-6">
+    <nav className="md:hidden absolute top-16 left-0 w-full bg-background/95 backdrop-blur-md border-b shadow-lg z-50">
+      <div className="flex flex-col p-4 space-y-1">
         {navigationLinks.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
-            className={getLinkClass(href)}
             onClick={onLinkClick}
+            className={cn(
+              "px-4 py-3 text-sm font-medium rounded-lg transition-all",
+              isLinkActive(href)
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            )}
           >
             {label}
           </Link>
         ))}
         {!isAuthenticated && (
-          <div className="flex flex-col space-y-4 pt-4 border-t border-gray-200">
-            <Button variant="ghost" asChild className="w-full justify-start">
+          <div className="flex flex-col gap-2 pt-4 mt-4 border-t">
+            <Button variant="outline" asChild className="w-full">
               <Link href="/sign-in" onClick={onLinkClick}>
                 Sign In
               </Link>
             </Button>
-            <Button asChild className="w-full">
+            <Button asChild className="w-full shadow-sm">
               <Link href="/sign-up" onClick={onLinkClick}>
-                Sign Up
+                Get Started
               </Link>
             </Button>
           </div>

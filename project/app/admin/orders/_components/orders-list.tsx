@@ -295,9 +295,8 @@ export function OrdersList({
                 <TableHead className="w-[100px]">Order ID</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead>Products</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Appointment</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
@@ -339,33 +338,12 @@ export function OrdersList({
                     </TableCell>
                     <TableCell>{formatDateWithTimezone(order.createdAt instanceof Date ? order.createdAt.toISOString() : order.createdAt)}</TableCell>
                     <TableCell>
-                      <OrderProductsButton
-                        onClick={() => handleViewProducts(order)}
-                      />
+                      <Badge variant="outline" className="capitalize">
+                        {(order as any).orderType || 'one_time'}
+                      </Badge>
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={order.status || ORDER_STATUS.PENDING} />
-                    </TableCell>
-                    <TableCell>
-                      {(order.appointments || []).length > 0 ? (
-                        <div className="flex flex-col gap-0.5">
-                          {(order.appointments || []).map((appointment) => (
-                            <Link
-                              key={appointment.id}
-                              href={`/admin/appointments`}
-                              className="text-teal-600 hover:underline text-xs"
-                            >
-                              {appointment.appointmentTime
-                                ? formatDateWithTimezone(appointment.appointmentTime)
-                                : appointment.id}
-                            </Link>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          N/A
-                        </span>
-                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       {order.totalAmount}

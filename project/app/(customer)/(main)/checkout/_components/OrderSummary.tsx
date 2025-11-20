@@ -15,16 +15,16 @@ import {
 const COMPONENT_NAME = "OrderSummary";
 
 const LABELS = {
-  title: "Order Summary",
+  title: "Subscription Summary",
   subtotal: "Subtotal",
   serviceFee: "Service Fee",
   serviceFeeValue: "Free",
   total: "Total",
-  noItemsTitle: "Ready to Book",
-  noItemsDescription: "You can proceed with booking a consultation and our team will help you during your appointment.",
+  noItemsTitle: "Ready to Subscribe",
+  noItemsDescription: "Select a subscription plan to access our professional calculator suite.",
   benefits: {
-    freeConsultation: "✓ Free consultation included",
-    licensedProfessionals: "✓ Licensed medical professionals",
+    freeTrial: "✓ 14-day free trial included",
+    cancelAnytime: "✓ Cancel anytime, no commitments",
   },
 } as const;
 
@@ -71,8 +71,8 @@ const OrderSummary = memo(function OrderSummary() {
             </div>
           </div>
           <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
-            <p className="text-sm text-green-700 font-medium">{LABELS.benefits.freeConsultation}</p>
-            <p className="text-sm text-green-700">{LABELS.benefits.licensedProfessionals}</p>
+            <p className="text-sm text-green-700 font-medium">{LABELS.benefits.freeTrial}</p>
+            <p className="text-sm text-green-700">{LABELS.benefits.cancelAnytime}</p>
           </div>
         </div>
       </CardContent>

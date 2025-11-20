@@ -31,7 +31,9 @@ export interface CheckoutSessionData {
   /** Checkout mode - typically 'payment' for one-time purchases */
   mode: 'payment' | 'subscription' | 'setup';
   /** Items to be purchased */
-  line_items: CheckoutLineItem[];
+  line_items?: CheckoutLineItem[];
+  /** Stripe Price ID for subscription checkout */
+  price_id?: string;
   /** URL to redirect to on successful payment */
   success_url: string;
   /** URL to redirect to on cancelled payment */
@@ -44,6 +46,8 @@ export interface CheckoutSessionData {
   collect_shipping_address?: boolean;
   /** Whether to allow promotion codes */
   allow_promotion_codes?: boolean;
+  /** Subscription trial period in days */
+  trial_period_days?: number;
 }
 
 /**
@@ -157,6 +161,33 @@ export async function createProductCheckout(
     success_url: `${window.location.origin}/payment/success`,
     cancel_url: `${window.location.origin}/payment/cancel`,
     automatic_tax: false,
+    ...options
+  };
+
+  return createCheckoutSession(userId, sessionData);
+}
+
+/**
+ * Creates a subscription checkout session with sensible defaults.
+ * Convenience wrapper around createCheckoutSession for subscription purchases.
+ * 
+ * @param userId User ID for the checkout session
+ * @param priceId Stripe Price ID for the subscription
+ * @param options Optional checkout configuration overrides
+ * @returns Promise resolving to checkout URL or error
+ */
+export async function createSubscriptionCheckout(
+  userId: string,
+  priceId: string,
+  options: Partial<CheckoutSessionData> = {}
+): Promise<CheckoutResult> {
+  const sessionData: CheckoutSessionData = {
+    mode: 'subscription',
+    price_id: priceId,
+    success_url: options.success_url || `${window.location.origin}/payment/success?type=subscription`,
+    cancel_url: options.cancel_url || `${window.location.origin}/payment/cancel`,
+    automatic_tax: false,
+    allow_promotion_codes: true,
     ...options
   };
 
