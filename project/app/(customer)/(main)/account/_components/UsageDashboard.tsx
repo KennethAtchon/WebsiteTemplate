@@ -10,8 +10,6 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { useAuth } from '@/features/auth/components/firebase-provider';
-import { SubscriptionService } from '@/features/subscriptions/services/subscription-service';
-import { SubscriptionUsageStats } from '@/features/subscriptions/types/subscription.types';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { Loader2, TrendingUp, Calendar, Download } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
@@ -29,7 +27,12 @@ interface CalculationHistory {
 
 export function UsageDashboard() {
   const { user } = useAuth();
-  const [usageStats, setUsageStats] = useState<SubscriptionUsageStats | null>(null);
+  const [usageStats, setUsageStats] = useState<{
+    currentUsage: number;
+    usageLimit: number | null;
+    percentageUsed: number;
+    resetDate?: string;
+  } | null>(null);
   const [history, setHistory] = useState<CalculationHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,8 +51,13 @@ export function UsageDashboard() {
       setError(null);
 
       const [stats, historyData] = await Promise.all([
-        SubscriptionService.getUsageStats(user.uid),
-        authenticatedFetchJson<{ calculations: CalculationHistory[] }>('/api/calculator/history?limit=10'),
+        authenticatedFetchJson<{
+          currentUsage: number;
+          usageLimit: number | null;
+          percentageUsed: number;
+          resetDate?: string;
+        }>('/api/calculator/usage'),
+        authenticatedFetchJson<{ calculations: CalculationHistory[] }>('/api/calculator/history?limit=10').catch(() => ({ calculations: [] })),
       ]);
 
       setUsageStats(stats);
@@ -125,7 +133,7 @@ export function UsageDashboard() {
             <div className="text-2xl font-bold">
               {usageStats.currentUsage}
             </div>
-            {usageStats.usageLimit !== null && (
+            {usageStats?.usageLimit !== null && (
               <p className="text-xs text-muted-foreground">
                 of {usageStats.usageLimit} limit
               </p>
@@ -141,9 +149,9 @@ export function UsageDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {usageStats.percentageUsed}%
+              {usageStats?.percentageUsed || 0}%
             </div>
-            <Progress value={usageStats.percentageUsed} className="mt-2 h-2" />
+            <Progress value={usageStats?.percentageUsed || 0} className="mt-2 h-2" />
           </CardContent>
         </Card>
 
@@ -155,11 +163,11 @@ export function UsageDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {usageStats.resetDate 
-                ? usageStats.resetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+              {usageStats?.resetDate 
+                ? new Date(usageStats.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
                 : 'N/A'}
             </div>
-            {usageStats.resetDate && (
+            {usageStats?.resetDate && (
               <p className="text-xs text-muted-foreground">
                 Next billing cycle
               </p>
@@ -169,7 +177,7 @@ export function UsageDashboard() {
       </div>
 
       {/* Usage Limit Warning */}
-      {usageStats.isLimitReached && (
+      {usageStats && usageStats.percentageUsed >= 100 && (
         <Alert variant="destructive">
           <AlertDescription>
             You have reached your monthly calculation limit. Upgrade your plan to continue using the calculators.

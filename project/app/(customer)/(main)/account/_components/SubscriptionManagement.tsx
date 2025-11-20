@@ -14,73 +14,56 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 import { Progress } from '@/shared/components/ui/progress';
 import { useAuth } from '@/features/auth/components/firebase-provider';
-import { SubscriptionService } from '@/features/subscriptions/services/subscription-service';
-import { Subscription, SubscriptionUsageStats, SubscriptionBillingInfo } from '@/features/subscriptions/types/subscription.types';
-import { SUBSCRIPTION_TIER_CONFIG, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
+import { SUBSCRIPTION_TIER_CONFIG } from '@/shared/constants/subscription.constants';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+import { ManageSubscriptionButton } from '@/shared/components/subscriptions/ManageSubscriptionButton';
 import Link from 'next/link';
 import { CreditCard, Calendar, TrendingUp, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 
 export function SubscriptionManagement() {
   const { user } = useAuth();
-  const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [usageStats, setUsageStats] = useState<SubscriptionUsageStats | null>(null);
-  const [billingInfo, setBillingInfo] = useState<SubscriptionBillingInfo | null>(null);
+  const { role, isLoading: subscriptionLoading } = useSubscription();
+  const [usageStats, setUsageStats] = useState<{
+    currentUsage: number;
+    usageLimit: number | null;
+    percentageUsed: number;
+    limitReached?: boolean;
+    resetDate?: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isCanceling, setIsCanceling] = useState(false);
 
   useEffect(() => {
     if (!user) return;
 
-    loadSubscriptionData();
+    loadUsageData();
   }, [user]);
 
-  const loadSubscriptionData = async () => {
+  const loadUsageData = async () => {
     if (!user) return;
 
     try {
       setLoading(true);
       setError(null);
 
-      const [sub, usage, billing] = await Promise.all([
-        SubscriptionService.getActiveSubscription(user.uid),
-        SubscriptionService.getUsageStats(user.uid),
-        SubscriptionService.getBillingInfo(user.uid),
-      ]);
+      const usage = await authenticatedFetchJson<{
+        currentUsage: number;
+        usageLimit: number | null;
+        percentageUsed: number;
+        resetDate?: string;
+      }>('/api/calculator/usage');
 
-      setSubscription(sub);
       setUsageStats(usage);
-      setBillingInfo(billing);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load subscription data');
+      setError(err instanceof Error ? err.message : 'Failed to load usage data');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCancelSubscription = async () => {
-    if (!subscription || !confirm('Are you sure you want to cancel your subscription? You will lose access at the end of your billing period.')) {
-      return;
-    }
-
-    try {
-      setIsCanceling(true);
-      await authenticatedFetchJson(`/api/subscriptions/${subscription.id}`, {
-        method: 'DELETE',
-        body: JSON.stringify({ cancelAtPeriodEnd: true }),
-      });
-
-      await loadSubscriptionData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to cancel subscription');
-    } finally {
-      setIsCanceling(false);
-    }
-  };
-
-  if (loading) {
+  if (loading || subscriptionLoading) {
     return (
       <div className="flex items-center justify-center py-8">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -88,7 +71,7 @@ export function SubscriptionManagement() {
     );
   }
 
-  if (!subscription) {
+  if (!role) {
     return (
       <Card>
         <CardHeader>
@@ -106,9 +89,7 @@ export function SubscriptionManagement() {
     );
   }
 
-  const tierConfig = SUBSCRIPTION_TIER_CONFIG[subscription.tier];
-  const isTrialing = subscription.status === 'trialing';
-  const isCanceled = subscription.cancelAtPeriodEnd || subscription.status === 'canceled';
+  const tierConfig = SUBSCRIPTION_TIER_CONFIG[role];
 
   return (
     <div className="space-y-6">
@@ -125,49 +106,27 @@ export function SubscriptionManagement() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 Current Plan
-                <Badge variant={subscription.status === 'active' ? 'default' : 'secondary'}>
-                  {subscription.status === 'trialing' ? 'Trial' : subscription.status}
-                </Badge>
+                <Badge variant="default">Active</Badge>
               </CardTitle>
               <CardDescription>
                 {tierConfig.name} Plan - ${tierConfig.price}/{tierConfig.billingCycle}
               </CardDescription>
             </div>
-            {!isCanceled && (
-              <Button variant="outline" asChild>
-                <Link href="/pricing">Change Plan</Link>
-              </Button>
-            )}
+            <Button variant="outline" asChild>
+              <Link href="/pricing">Change Plan</Link>
+            </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {isCanceled && (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Your subscription will be canceled at the end of the current billing period ({billingInfo?.currentPeriodEnd?.toLocaleDateString()}).
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {isTrialing && (
-            <Alert>
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                You are currently on a free trial. Your subscription will begin on {subscription.trialEnd?.toLocaleDateString()}.
-              </AlertDescription>
-            </Alert>
-          )}
-
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <p className="text-sm text-muted-foreground">Billing Cycle</p>
               <p className="text-lg font-semibold capitalize">{tierConfig.billingCycle}</p>
             </div>
-            {billingInfo?.nextBillingDate && (
+            {usageStats?.resetDate && (
               <div>
                 <p className="text-sm text-muted-foreground">Next Billing Date</p>
-                <p className="text-lg font-semibold">{billingInfo.nextBillingDate.toLocaleDateString()}</p>
+                <p className="text-lg font-semibold">{new Date(usageStats.resetDate).toLocaleDateString()}</p>
               </div>
             )}
           </div>
@@ -198,14 +157,14 @@ export function SubscriptionManagement() {
                   </span>
                   {usageStats.resetDate && (
                     <span className="text-muted-foreground">
-                      Resets on {usageStats.resetDate.toLocaleDateString()}
+                      Resets on {new Date(usageStats.resetDate).toLocaleDateString()}
                     </span>
                   )}
                 </div>
               </>
             )}
 
-            {usageStats.isLimitReached && (
+            {usageStats && (usageStats.limitReached || usageStats.percentageUsed >= 100) && (
               <Alert variant="destructive">
                 <AlertDescription>
                   You have reached your monthly calculation limit. Upgrade your plan to continue using the calculators.
@@ -271,26 +230,12 @@ export function SubscriptionManagement() {
                 Upgrade Plan
               </Link>
             </Button>
-            {!isCanceled && (
-              <Button
-                variant="destructive"
-                onClick={handleCancelSubscription}
-                disabled={isCanceling}
-                className="flex-1"
-              >
-                {isCanceling ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Canceling...
-                  </>
-                ) : (
-                  'Cancel Subscription'
-                )}
-              </Button>
-            )}
+            <ManageSubscriptionButton className="flex-1">
+              Manage Subscription
+            </ManageSubscriptionButton>
           </div>
           <p className="text-xs text-muted-foreground">
-            Need help? Contact our support team for assistance with your subscription.
+            Manage your subscription, payment methods, and view invoices through the Stripe Customer Portal.
           </p>
         </CardContent>
       </Card>

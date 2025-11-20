@@ -23,6 +23,8 @@ export interface FirebaseDecodedToken {
   email?: string;
   name?: string;
   role?: string;
+  stripeRole?: string; // Set by Firebase Stripe Extension based on subscription
+  [key: string]: any; // Allow other custom claims
 }
 
 export interface AuthState {

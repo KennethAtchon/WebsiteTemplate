@@ -1,0 +1,104 @@
+/**
+ * Subscription Hook
+ * 
+ * React hook for checking user subscription status and access levels.
+ * Uses Firebase Auth custom claims set by the Firebase Stripe Extension.
+ */
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import { getAuth, User } from 'firebase/auth';
+import { debugLog } from '@/shared/utils/debug';
+
+export type SubscriptionRole = 'basic' | 'pro' | 'enterprise' | null;
+
+export interface SubscriptionAccess {
+  role: SubscriptionRole;
+  hasBasicAccess: boolean;
+  hasProAccess: boolean;
+  hasEnterpriseAccess: boolean;
+  isLoading: boolean;
+  error: Error | null;
+}
+
+/**
+ * Hook to check user's subscription access based on Firebase Auth custom claims
+ */
+export function useSubscription(): SubscriptionAccess {
+  const [role, setRole] = useState<SubscriptionRole>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    const checkSubscription = async () => {
+      try {
+        const auth = getAuth();
+        const user = auth.currentUser;
+
+        if (!user) {
+          setRole(null);
+          setIsLoading(false);
+          return;
+        }
+
+        // Force refresh to get latest custom claims
+        await user.getIdToken(true);
+        
+        const tokenResult = await user.getIdTokenResult();
+        const stripeRole = tokenResult.claims.stripeRole as string | undefined;
+        
+        setRole((stripeRole as SubscriptionRole) || null);
+        setIsLoading(false);
+      } catch (err) {
+        debugLog.error('Error checking subscription', {
+          service: 'subscription-hook',
+          operation: 'useSubscription',
+        }, err);
+        
+        setError(err instanceof Error ? err : new Error('Unknown error'));
+        setIsLoading(false);
+      }
+    };
+
+    checkSubscription();
+
+    // Listen for auth state changes
+    const auth = getAuth();
+    const unsubscribe = auth.onAuthStateChanged(() => {
+      checkSubscription();
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  return {
+    role,
+    hasBasicAccess: role === 'basic' || role === 'pro' || role === 'enterprise',
+    hasProAccess: role === 'pro' || role === 'enterprise',
+    hasEnterpriseAccess: role === 'enterprise',
+    isLoading,
+    error,
+  };
+}
+
+/**
+ * Hook to check if user has access to a specific tier
+ */
+export function useHasTierAccess(requiredTier: 'basic' | 'pro' | 'enterprise'): boolean {
+  const { role, isLoading } = useSubscription();
+
+  if (isLoading) return false;
+
+  const tierHierarchy: Record<string, number> = {
+    basic: 1,
+    pro: 2,
+    enterprise: 3,
+  };
+
+  const userTierLevel = role ? tierHierarchy[role] : 0;
+  const requiredTierLevel = tierHierarchy[requiredTier];
+
+  return userTierLevel >= requiredTierLevel;
+}
+

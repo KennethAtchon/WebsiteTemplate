@@ -16,8 +16,8 @@ import {
   RetirementInputs,
   CalculationResponse,
 } from '../types/calculator.types';
-import { SubscriptionService } from '@/features/subscriptions/services/subscription-service';
-import { tierHasCalculationType } from '@/shared/constants/subscription.constants';
+import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
+import { tierHasCalculationType, SUBSCRIPTION_TIER_CONFIG } from '@/shared/constants/subscription.constants';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
 
@@ -47,41 +47,49 @@ export function useCalculator(): UseCalculatorResult {
     percentageUsed: number;
   } | null>(null);
 
+  const { role, isLoading: subscriptionLoading } = useSubscription();
+
   // Check subscription and usage limits
   const checkAccess = useCallback(async (): Promise<{
     canUse: boolean;
     limitReached: boolean;
   }> => {
-    if (!user) {
+    if (!user || subscriptionLoading) {
+      return { canUse: false, limitReached: true };
+    }
+
+    if (!role) {
       return { canUse: false, limitReached: true };
     }
 
     try {
-      const subscription = await SubscriptionService.getActiveSubscription(user.uid);
-      
-      if (!subscription) {
-        return { canUse: false, limitReached: true };
-      }
+      // Get usage stats from API
+      const statsResponse = await authenticatedFetchJson<{
+        currentUsage: number;
+        usageLimit: number | null;
+        percentageUsed: number;
+      }>('/api/calculator/usage');
 
-      const stats = await SubscriptionService.getUsageStats(user.uid);
-      if (stats) {
+      if (statsResponse) {
         setUsageStats({
-          currentUsage: stats.currentUsage,
-          usageLimit: stats.usageLimit,
-          percentageUsed: stats.percentageUsed,
+          currentUsage: statsResponse.currentUsage,
+          usageLimit: statsResponse.usageLimit,
+          percentageUsed: statsResponse.percentageUsed,
         });
+
+        const limitReached = statsResponse.percentageUsed >= 100;
+        return { canUse: true, limitReached };
       }
 
-      const limitReached = stats?.isLimitReached ?? false;
-      return { canUse: true, limitReached };
+      return { canUse: true, limitReached: false };
     } catch (err) {
       debugLog.error('Error checking calculator access', {
         service: 'use-calculator',
         operation: 'checkAccess',
       }, err);
-      return { canUse: false, limitReached: true };
+      return { canUse: true, limitReached: false }; // Allow usage if stats check fails
     }
-  }, [user]);
+  }, [user, role, subscriptionLoading]);
 
   // Perform calculation
   const calculate = useCallback(
@@ -98,27 +106,34 @@ export function useCalculator(): UseCalculatorResult {
       setError(null);
 
       try {
-        // Check subscription access
-        const subscription = await SubscriptionService.getActiveSubscription(user.uid);
-        if (!subscription) {
+        // Check subscription access from hook
+        if (!role) {
           setError('You need an active subscription to use the calculator');
           setIsLoading(false);
           return null;
         }
 
         // Check if tier has access to this calculation type
-        if (!tierHasCalculationType(subscription.tier, type)) {
-          setError(`This calculation type is not available in your ${subscription.tier} plan. Please upgrade to access this feature.`);
+        if (!tierHasCalculationType(role, type)) {
+          setError(`This calculation type is not available in your ${role} plan. Please upgrade to access this feature.`);
           setIsLoading(false);
           return null;
         }
 
-        // Check usage limit
-        const limitReached = await SubscriptionService.checkUsageLimit(user.uid);
-        if (limitReached) {
-          setError('You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle.');
-          setIsLoading(false);
-          return null;
+        // Check usage limit via API
+        try {
+          const limitCheck = await authenticatedFetchJson<{ limitReached: boolean }>('/api/calculator/usage');
+          if (limitCheck?.limitReached) {
+            setError('You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle.');
+            setIsLoading(false);
+            return null;
+          }
+        } catch (limitError) {
+          // If limit check fails, allow calculation to proceed
+          debugLog.warn('Could not check usage limit', {
+            service: 'use-calculator',
+            operation: 'calculate',
+          }, limitError);
         }
 
         // Perform calculation
@@ -139,13 +154,25 @@ export function useCalculator(): UseCalculatorResult {
           });
 
           // Update local usage stats
-          const stats = await SubscriptionService.getUsageStats(user.uid);
-          if (stats) {
-            setUsageStats({
-              currentUsage: stats.currentUsage,
-              usageLimit: stats.usageLimit,
-              percentageUsed: stats.percentageUsed,
-            });
+          try {
+            const stats = await authenticatedFetchJson<{
+              currentUsage: number;
+              usageLimit: number | null;
+              percentageUsed: number;
+            }>('/api/calculator/usage');
+            if (stats) {
+              setUsageStats({
+                currentUsage: stats.currentUsage,
+                usageLimit: stats.usageLimit,
+                percentageUsed: stats.percentageUsed,
+              });
+            }
+          } catch (statsError) {
+            // Don't fail if stats update fails
+            debugLog.warn('Could not update usage stats', {
+              service: 'use-calculator',
+              operation: 'calculate',
+            }, statsError);
           }
         } catch (trackError) {
           debugLog.error('Error tracking calculation usage', {

@@ -51,7 +51,7 @@ export const SUBSCRIPTION_TIER_CONFIG: Record<SubscriptionTier, SubscriptionTier
       apiAccess: false,
       customBranding: false,
     },
-    stripePriceId: process.env.STRIPE_PRICE_ID_BASIC || '',
+    stripePriceId: '', // TODO: Replace with actual price ID from Stripe Dashboard (e.g., 'price_1ABC123...')
   },
   [SUBSCRIPTION_TIERS.PRO]: {
     name: 'Pro',
@@ -65,7 +65,7 @@ export const SUBSCRIPTION_TIER_CONFIG: Record<SubscriptionTier, SubscriptionTier
       apiAccess: true,
       customBranding: false,
     },
-    stripePriceId: process.env.STRIPE_PRICE_ID_PRO || '',
+    stripePriceId: '', // TODO: Replace with actual price ID from Stripe Dashboard (e.g., 'price_1XYZ789...')
   },
   [SUBSCRIPTION_TIERS.ENTERPRISE]: {
     name: 'Enterprise',
@@ -79,7 +79,7 @@ export const SUBSCRIPTION_TIER_CONFIG: Record<SubscriptionTier, SubscriptionTier
       apiAccess: true,
       customBranding: true,
     },
-    stripePriceId: process.env.STRIPE_PRICE_ID_ENTERPRISE || '',
+    stripePriceId: '', // TODO: Replace with actual price ID from Stripe Dashboard (e.g., 'price_1DEF456...')
   },
 } as const;
 

@@ -32,7 +32,6 @@ model User {
   
   // Customer relationships
   Orders          Order[]
-  Subscription    Subscription?
   CalculatorUsages CalculatorUsage[]
 
   @@index([firebaseUid])
@@ -51,9 +50,6 @@ model Order {
   stripeSessionId String? @unique @map("stripe_session_id") // To prevent replay attacks
   skipPayment Boolean   @default(false) @map("skip_payment") // Mark orders that skip payment
   
-  // Subscription relationship
-  subscriptionId    String?   @map("subscription_id")
-  subscription      Subscription? @relation(fields: [subscriptionId], references: [id])
   orderType         String    @default("one_time") @map("order_type") // "one_time" | "subscription"
 
   // Soft delete fields
@@ -65,7 +61,6 @@ model Order {
 
   @@index([userId, createdAt])
   @@index([isDeleted, status, createdAt])
-  @@index([subscriptionId])
   @@map("order")
 }
 
@@ -81,55 +76,10 @@ model ContactMessage {
   @@map("contact_message")
 }
 
-model Subscription {
-  id                String    @id @default(uuid())
-  userId            String    @map("user_id")
-  user              User      @relation(fields: [userId], references: [id])
-  
-  // Subscription details
-  tier              String    // "basic", "pro", "enterprise"
-  status            String    // "active", "canceled", "past_due", "trialing", "incomplete"
-  stripeCustomerId  String?   @unique @map("stripe_customer_id")
-  stripeSubscriptionId String? @unique @map("stripe_subscription_id")
-  stripePriceId     String?   @map("stripe_price_id")
-  
-  // Billing
-  currentPeriodStart DateTime? @map("current_period_start")
-  currentPeriodEnd   DateTime? @map("current_period_end")
-  cancelAtPeriodEnd  Boolean   @default(false) @map("cancel_at_period_end")
-  canceledAt         DateTime? @map("canceled_at")
-  
-  // Trial
-  trialStart         DateTime? @map("trial_start")
-  trialEnd           DateTime? @map("trial_end")
-  
-  // Usage tracking
-  usageCount         Int      @default(0) @map("usage_count")
-  usageLimit         Int?     @map("usage_limit") // null = unlimited
-  
-  // Soft delete
-  isDeleted          Boolean  @default(false) @map("is_deleted")
-  deletedAt          DateTime? @map("deleted_at")
-  
-  createdAt          DateTime @default(now()) @map("created_at")
-  updatedAt          DateTime @updatedAt @map("updated_at")
-  
-  // Relationships
-  Orders             Order[]
-  CalculatorUsages   CalculatorUsage[]
-  
-  @@index([userId, status])
-  @@index([stripeSubscriptionId])
-  @@index([tier, status])
-  @@map("subscription")
-}
-
 model CalculatorUsage {
   id                String    @id @default(uuid())
   userId            String    @map("user_id")
   user              User      @relation(fields: [userId], references: [id])
-  subscriptionId   String?   @map("subscription_id")
-  subscription     Subscription? @relation(fields: [subscriptionId], references: [id])
   
   // Usage details
   calculationType   String    @map("calculation_type") // e.g., "mortgage", "investment", "loan"
@@ -140,7 +90,6 @@ model CalculatorUsage {
   createdAt         DateTime  @default(now()) @map("created_at")
   
   @@index([userId, createdAt])
-  @@index([subscriptionId, createdAt])
   @@map("calculator_usage")
 }
 
