@@ -1,3 +1,9 @@
+/**
+ * Dashboard Layout - Modern SaaS Design
+ * 
+ * Modern admin dashboard layout with sidebar navigation and responsive design.
+ */
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -13,13 +19,14 @@ import {
   Mail,
   Menu,
   X,
-  MessageSquare,
   CreditCard,
+  HelpCircle,
 } from "lucide-react";
 
 import { Button } from '@/shared/components/ui/button';
 import { HelpModal } from "@/app/admin/dashboard/_components/HelpModal";
 import { Dialog } from '@/shared/components/ui/dialog';
+import { cn } from '@/shared/utils/helpers/utils';
 
 interface AdminNavItem {
   href: string
@@ -32,12 +39,12 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/subscriptions", icon: CreditCard, label: "Subscriptions" },
   { href: "/admin/orders", icon: ShoppingCart, label: "Orders" },
   { href: "/admin/customers", icon: Users, label: "Customers" },
-  { href: "/admin/contactmessages", icon: Mail, label: "Contact Messages" },
+  { href: "/admin/contactmessages", icon: Mail, label: "Messages" },
   { href: "/admin/developer", icon: Code, label: "Developer" },
 ];
 
 const BRAND_CONFIG = {
-  name: "Admin",
+  name: "CalcPro Admin",
   icon: LayoutDashboard,
 } as const;
 
@@ -104,10 +111,14 @@ function BrandHeader() {
   const BrandIcon = BRAND_CONFIG.icon
 
   return (
-    <div className="flex h-16 items-center border-b px-6">
-      <Link href="/" className="flex items-center gap-3 font-bold">
-        <BrandIcon className="h-5 w-5" />
-        <span className="text-lg">{BRAND_CONFIG.name}</span>
+    <div className="flex h-16 items-center border-b border-border bg-gradient-to-r from-primary/5 to-purple-500/5 px-6">
+      <Link href="/admin/dashboard" className="flex items-center gap-3 font-bold text-lg">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+          <BrandIcon className="h-5 w-5 text-primary" />
+        </div>
+        <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+          {BRAND_CONFIG.name}
+        </span>
       </Link>
     </div>
   )
@@ -119,11 +130,12 @@ function NavigationLink({ item, isActive }: { item: AdminNavItem; isActive: bool
   return (
     <Link
       href={item.href}
-      className={`flex items-center gap-3 rounded px-3 py-2 text-sm ${
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
         isActive
-          ? "bg-primary text-primary-foreground"
+          ? "bg-primary text-primary-foreground shadow-sm"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
-      }`}
+      )}
     >
       <Icon className="h-4 w-4" />
       <span>{item.label}</span>
@@ -133,10 +145,10 @@ function NavigationLink({ item, isActive }: { item: AdminNavItem; isActive: bool
 
 function DesktopSidebar({ pathname }: SidebarProps) {
   return (
-    <div className="hidden w-64 flex-col border-r bg-white md:flex">
+    <div className="hidden w-64 flex-col border-r border-border bg-background md:flex">
       <BrandHeader />
       <div className="flex-1 overflow-auto py-4">
-        <nav className="grid gap-2 px-3">
+        <nav className="grid gap-1 px-3">
           {ADMIN_NAV_ITEMS.map((item) => (
             <NavigationLink
               key={item.href}
@@ -146,7 +158,7 @@ function DesktopSidebar({ pathname }: SidebarProps) {
           ))}
         </nav>
       </div>
-      <div className="border-t p-4">
+      <div className="border-t border-border p-4">
         <UserButton />
       </div>
     </div>
@@ -163,10 +175,14 @@ function MobileBrandHeader({ onClose }: { onClose: () => void }) {
   const BrandIcon = BRAND_CONFIG.icon
 
   return (
-    <div className="flex h-16 items-center justify-between border-b px-6">
-      <Link href="/" className="flex items-center gap-3 font-bold">
-        <BrandIcon className="h-4 w-4" />
-        <span className="text-lg">{BRAND_CONFIG.name}</span>
+    <div className="flex h-16 items-center justify-between border-b border-border bg-gradient-to-r from-primary/5 to-purple-500/5 px-6">
+      <Link href="/admin/dashboard" className="flex items-center gap-3 font-bold text-lg">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+          <BrandIcon className="h-5 w-5 text-primary" />
+        </div>
+        <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+          {BRAND_CONFIG.name}
+        </span>
       </Link>
       <Button variant="ghost" size="icon" onClick={onClose}>
         <X className="h-5 w-5" />
@@ -185,22 +201,24 @@ function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
         />
       )}
       <div
-        className={`fixed top-0 left-0 bottom-0 w-3/4 max-w-[270px] z-30 transform transition-transform duration-300 ease-in-out ${
+        className={cn(
+          "fixed top-0 left-0 bottom-0 w-3/4 max-w-[270px] z-30 transform transition-transform duration-300 ease-in-out flex flex-col border-r border-border bg-background shadow-xl md:hidden",
           isOpen ? "translate-x-0" : "-translate-x-full"
-        } flex flex-col border-r bg-white shadow-lg md:hidden`}
+        )}
       >
         <MobileBrandHeader onClose={onClose} />
         <div className="flex-1 overflow-y-auto py-4">
-          <nav className="grid gap-2 px-3">
+          <nav className="grid gap-1 px-3">
             {ADMIN_NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded px-3 py-2 text-sm ${
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
                   pathname === item.href
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
+                )}
                 onClick={onClose}
               >
                 <item.icon className="h-4 w-4" />
@@ -209,7 +227,7 @@ function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
             ))}
           </nav>
         </div>
-        <div className="border-t p-4">
+        <div className="border-t border-border p-4">
           <UserButton />
         </div>
       </div>
@@ -253,7 +271,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   }, [layoutState.mobileNavOpen])
 
   return (
-    <div className="flex min-h-screen relative overflow-x-hidden">
+    <div className="flex min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <DesktopSidebar pathname={pathname} />
       <MobileSidebar
         isOpen={layoutState.mobileNavOpen}
@@ -262,7 +280,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       />
 
       <div className="flex flex-col overflow-auto w-full">
-        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-white px-4 md:px-6">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-border bg-background/95 backdrop-blur-sm px-4 md:px-6 shadow-sm">
           <Button
             variant="outline"
             size="icon"
@@ -273,36 +291,22 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <span className="sr-only">Toggle navigation menu</span>
           </Button>
           <div className="flex-1">
-            <h1 className="text-xl font-bold">{getPageTitle(pathname)}</h1>
+            <h1 className="text-xl font-bold tracking-tight">{getPageTitle(pathname)}</h1>
           </div>
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => updateLayoutState({ helpOpen: true })}
+              className="hover:bg-muted"
             >
+              <HelpCircle className="h-5 w-5" />
               <span className="sr-only">Help</span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                <path d="M12 17h.01" />
-              </svg>
             </Button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
       </div>
 
       <Dialog open={layoutState.helpOpen} onOpenChange={(open) => updateLayoutState({ helpOpen: open })}>

@@ -1,14 +1,25 @@
+/**
+ * Developer Page - Modern SaaS Design
+ * 
+ * Developer tools for database table visualization and manipulation.
+ */
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { getTableConfigs, generateExpectedParams, type TableConfig } from '@/shared/utils/system/prisma-introspection';
 import { debugLog } from '@/shared/utils/debug';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { Textarea } from '@/shared/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { Code, Database, Loader2, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Badge } from '@/shared/components/ui/badge';
+import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 
-/**
- * Developer page for database table visualization and manipulation
- * @returns JSX.Element - The developer page component
- */
 export default function DeveloperPage() {
   const { authenticatedFetch } = useAuthenticatedFetch();
   const [tables, setTables] = useState<TableConfig[]>([]);
@@ -16,9 +27,7 @@ export default function DeveloperPage() {
   const [jsonInput, setJsonInput] = useState<string>("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tableData, setTableData] = useState<Array<
-    Record<string, unknown>
-  > | null>(null);
+  const [tableData, setTableData] = useState<Array<Record<string, unknown>> | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [expectedParamsMap, setExpectedParamsMap] = useState<Record<string, object>>({});
   const [schemaLoading, setSchemaLoading] = useState<boolean>(true);
@@ -28,7 +37,6 @@ export default function DeveloperPage() {
   const [pageSize] = useState<number>(50);
   const [includeDeleted, setIncludeDeleted] = useState<boolean>(true);
 
-  // Load table configurations on component mount
   useEffect(() => {
     async function loadSchema() {
       try {
@@ -36,7 +44,6 @@ export default function DeveloperPage() {
         const tableConfigs = await getTableConfigs();
         setTables(tableConfigs);
 
-        // Generate expected parameters for each table
         const paramsMap: Record<string, object> = {};
         for (const table of tableConfigs) {
           paramsMap[table.name] = await generateExpectedParams(table.name);
@@ -53,7 +60,6 @@ export default function DeveloperPage() {
     loadSchema();
   }, []);
 
-  // Function to fetch table data with pagination
   const fetchTableData = async (page: number = 1) => {
     if (!selectedTable) {
       setTableData(null);
@@ -62,10 +68,8 @@ export default function DeveloperPage() {
     setLoading(true);
     setError(null);
 
-    // Add default pagination parameters for endpoints that need them
     let fetchUrl = selectedTable.apiEndpoint;
 
-    // Add pagination parameters for endpoints that typically need them
     if (selectedTable.apiEndpoint.includes('/api/users') ||
         selectedTable.apiEndpoint.includes('/api/admin/') ||
         selectedTable.apiEndpoint.includes('/api/customer/') ||
@@ -73,14 +77,11 @@ export default function DeveloperPage() {
       const separator = selectedTable.apiEndpoint.includes('?') ? '&' : '?';
       fetchUrl = `${selectedTable.apiEndpoint}${separator}page=${page}&limit=${pageSize}`;
 
-      // Add includeDeleted parameter for all endpoints in developer mode
       if (includeDeleted) {
         fetchUrl += '&includeDeleted=true';
       }
-      // Don't include search parameter for now (empty search)
     }
 
-    console.log('Fetching from URL:', fetchUrl);
     try {
       const res = await authenticatedFetch(fetchUrl);
       if (!res.ok) {
@@ -88,25 +89,14 @@ export default function DeveloperPage() {
         throw new Error(errorData.message || res.statusText);
       }
       const data = await res.json();
-      console.log('API Response data:', data);
 
-      // Handle paginated response
       if (data.pagination) {
-        console.log('Found pagination:', data.pagination);
         setCurrentPage(data.pagination.currentPage);
         setTotalPages(data.pagination.totalPages);
         setTotalCount(data.pagination.totalCount);
-        // Extract the data array (users, appointments, etc.)
         const arr = Object.values(data).find(val => Array.isArray(val));
         setTableData(Array.isArray(arr) ? arr : []);
-        console.log('Pagination state set:', {
-          currentPage: data.pagination.currentPage,
-          totalPages: data.pagination.totalPages,
-          totalCount: data.pagination.totalCount
-        });
       } else {
-        // Handle non-paginated response
-        console.log('No pagination found, treating as single page');
         const arr = Array.isArray(data)
           ? data
           : Object.values(data).find(Array.isArray);
@@ -114,11 +104,6 @@ export default function DeveloperPage() {
         setCurrentPage(1);
         setTotalPages(1);
         setTotalCount(Array.isArray(arr) ? arr.length : 0);
-        console.log('Non-paginated state set:', {
-          currentPage: 1,
-          totalPages: 1,
-          totalCount: Array.isArray(arr) ? arr.length : 0
-        });
       }
     } catch (err: unknown) {
       let message = "Unknown error";
@@ -137,7 +122,6 @@ export default function DeveloperPage() {
     }
   };
 
-  // Fetch table data when selectedTable or includeDeleted changes
   useEffect(() => {
     if (selectedTable) {
       setCurrentPage(1);
@@ -150,7 +134,6 @@ export default function DeveloperPage() {
     }
   }, [selectedTable, includeDeleted]);
 
-  // Pagination handlers
   const handlePreviousPage = () => {
     if (currentPage > 1) {
       const newPage = currentPage - 1;
@@ -174,9 +157,6 @@ export default function DeveloperPage() {
     }
   };
 
-  /**
-   * Handles form submission for adding new table data
-   */
   async function handleSubmit() {
     setMessage(null);
     setError(null);
@@ -207,32 +187,7 @@ export default function DeveloperPage() {
       } else {
         setMessage("Successfully added element to " + selectedTable.name);
         setJsonInput("");
-        // Refresh table data after successful POST
-        setLoading(true);
-        authenticatedFetch(selectedTable.apiEndpoint)
-          .then(async (res) => {
-            if (!res.ok) {
-              const errorData = await res.json().catch(() => ({}));
-              throw new Error(errorData.message || res.statusText);
-            }
-            return res.json();
-          })
-          .then((data) => {
-            // Extract first array value from response object (e.g., { user: [...] }, { appointments: [...] })
-            const arr = Array.isArray(data)
-              ? data
-              : Object.values(data).find(Array.isArray);
-            setTableData(Array.isArray(arr) ? arr : []);
-          })
-          .catch((err: unknown) => {
-            let message = "Unknown error";
-            if (err && typeof err === "object" && "message" in err) {
-              message = (err as Error).message;
-            }
-            setError("Failed to fetch data: " + message);
-            setTableData([]);
-          })
-          .finally(() => setLoading(false));
+        fetchTableData(currentPage);
       }
     } catch (e: unknown) {
       if (e instanceof Error) {
@@ -244,200 +199,237 @@ export default function DeveloperPage() {
   }
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">Developer Section</h1>
-      <p className="mb-4">Visualize tables and add elements with JSON.</p>
-
-      {schemaLoading ? (
-        <div className="mb-4">
-          <div className="text-gray-600">Loading database schema...</div>
-        </div>
-      ) : (
-        <div className="mb-4">
-          <label htmlFor="table-select" className="block font-semibold mb-1">
-            Select Table:
-          </label>
-          <select
-            id="table-select"
-            className="border rounded p-2 w-full max-w-xs"
-            onChange={(e) => {
-              const table = tables.find((t) => t.name === e.target.value) || null;
-              setSelectedTable(table);
-              setMessage(null);
-              setError(null);
-              setJsonInput("");
-            }}
-            value={selectedTable ? selectedTable.name : ""}
-          >
-            <option value="" disabled>
-              -- Select a table --
-            </option>
-            {tables.map((table) => (
-              <option key={table.name} value={table.name}>
-                {table.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* Show deleted records toggle for all tables */}
-      {selectedTable && (
-        <div className="mb-4">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={includeDeleted}
-              onChange={(e) => setIncludeDeleted(e.target.checked)}
-              className="rounded"
-            />
-            <span className="text-sm font-medium">Include deleted records (developer mode)</span>
-          </label>
-        </div>
-      )}
-
-      {selectedTable && (
-        <div className="mb-4">
-          <h2 className="font-semibold mb-2">Table: {selectedTable.name}</h2>
-          <p className="mb-2">
-            Key Fields: {selectedTable.keyFields.join(", ")}
-          </p>
-          <div className="mb-2">
-            <label className="block font-semibold mb-1">
-              Expected POST Parameters:
-            </label>
-            <pre className="bg-gray-100 p-2 rounded max-w-lg overflow-auto text-sm">
-              {JSON.stringify(expectedParamsMap[selectedTable.name], null, 2)}
-            </pre>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Code className="h-6 w-6 text-primary" />
           </div>
-          <label htmlFor="json-input" className="block font-semibold mb-1">
-            JSON Input:
-          </label>
-          <textarea
-            id="json-input"
-            className="border rounded p-2 w-full max-w-lg h-48 font-mono"
-            value={jsonInput}
-            onChange={(e) => setJsonInput(e.target.value)}
-            placeholder={`Enter JSON to add a new ${selectedTable.name} element`}
-          />
-          <button
-            onClick={handleSubmit}
-            className="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-          >
-            Add Element
-          </button>
-        </div>
-      )}
+          Developer Tools
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          Visualize database tables and add elements with JSON
+        </p>
+      </div>
 
-      {selectedTable && (
-        <div className="mb-4">
-          <h3 className="font-semibold mb-2">
-            Current {selectedTable.name} Elements
-          </h3>
-          {loading ? (
-            <div className="text-gray-600">Loading...</div>
-          ) : error ? (
-            <div className="text-red-600 font-semibold">{error}</div>
-          ) : tableData && tableData.length > 0 ? (
-            <div className="overflow-auto max-w-full">
-              <table className="min-w-max border border-gray-300 rounded">
-                <thead>
-                  <tr>
-                    {selectedTable.keyFields.map((field) => (
-                      <th
-                        key={field}
-                        className="px-2 py-1 border-b border-gray-200 bg-gray-100 text-xs font-bold"
-                      >
-                        {field}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableData.map((row, idx) => (
-                    <tr key={typeof row.id === "string" || typeof row.id === "number" ? row.id : idx} className="hover:bg-gray-50">
-                      {selectedTable.keyFields.map((field) => (
-                        <td
-                          key={field}
-                          className="px-2 py-1 border-b border-gray-100 text-xs"
-                        >
-                          {typeof row[field] === "object" && row[field] !== null
-                            ? JSON.stringify(row[field])
-                            : String(row[field] ?? "")}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      {/* Table Selection */}
+      <Card className="border-2">
+        <CardHeader>
+          <CardTitle>Select Table</CardTitle>
+          <CardDescription>Choose a database table to view and manage</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {schemaLoading ? (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Loading database schema...
             </div>
           ) : (
-            <div className="text-gray-600">No data found.</div>
+            <Select
+              value={selectedTable?.name || ""}
+              onValueChange={(value) => {
+                const table = tables.find((t) => t.name === value) || null;
+                setSelectedTable(table);
+                setMessage(null);
+                setError(null);
+                setJsonInput("");
+              }}
+            >
+              <SelectTrigger className="w-full max-w-md">
+                <SelectValue placeholder="-- Select a table --" />
+              </SelectTrigger>
+              <SelectContent>
+                {tables.map((table) => (
+                  <SelectItem key={table.name} value={table.name}>
+                    <div className="flex items-center gap-2">
+                      <Database className="h-4 w-4" />
+                      {table.name}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
 
-          {/* Pagination Controls */}
-          {selectedTable && totalCount > 0 && (
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
-              <div className="text-sm text-gray-600">
-                Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, totalCount)} of {totalCount} entries
-              </div>
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={handlePreviousPage}
-                  disabled={currentPage <= 1}
-                  className="px-3 py-1 text-sm border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Previous
-                </button>
-
-                {/* Page numbers */}
-                {totalPages > 1 && (
-                <div className="flex space-x-1">
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => handlePageJump(pageNum)}
-                        className={`px-3 py-1 text-sm border rounded ${
-                          currentPage === pageNum
-                            ? 'bg-blue-500 text-white border-blue-500'
-                            : 'hover:bg-gray-50'
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-                </div>
-                )}
-
-                <button
-                  onClick={handleNextPage}
-                  disabled={currentPage >= totalPages}
-                  className="px-3 py-1 text-sm border rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Next
-                </button>
-              </div>
+          {selectedTable && (
+            <div className="flex items-center gap-2 pt-2 border-t">
+              <input
+                type="checkbox"
+                id="includeDeleted"
+                checked={includeDeleted}
+                onChange={(e) => setIncludeDeleted(e.target.checked)}
+                className="rounded"
+              />
+              <Label htmlFor="includeDeleted" className="text-sm font-medium cursor-pointer">
+                Include deleted records (developer mode)
+              </Label>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Table Info & Add Form */}
+      {selectedTable && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card className="border-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Database className="h-5 w-5 text-primary" />
+                Table: {selectedTable.name}
+              </CardTitle>
+              <CardDescription>
+                Key Fields: {selectedTable.keyFields.join(", ")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label className="text-sm font-semibold mb-2 block">Expected POST Parameters:</Label>
+                <pre className="bg-muted p-4 rounded-lg overflow-auto text-xs font-mono border">
+                  {JSON.stringify(expectedParamsMap[selectedTable.name], null, 2)}
+                </pre>
+              </div>
+              <div>
+                <Label htmlFor="json-input" className="text-sm font-semibold mb-2 block">
+                  JSON Input:
+                </Label>
+                <Textarea
+                  id="json-input"
+                  className="font-mono text-sm min-h-[200px]"
+                  value={jsonInput}
+                  onChange={(e) => setJsonInput(e.target.value)}
+                  placeholder={`Enter JSON to add a new ${selectedTable.name} element`}
+                />
+              </div>
+              <Button onClick={handleSubmit} className="w-full">
+                Add Element
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Table Data */}
+          <Card className="border-2">
+            <CardHeader>
+              <CardTitle>Current {selectedTable.name} Elements</CardTitle>
+              <CardDescription>
+                {totalCount > 0 && `Showing ${((currentPage - 1) * pageSize) + 1} to ${Math.min(currentPage * pageSize, totalCount)} of ${totalCount} entries`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                </div>
+              ) : error ? (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ) : tableData && tableData.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="overflow-x-auto border rounded-lg">
+                    <table className="w-full text-sm">
+                      <thead className="bg-muted">
+                        <tr>
+                          {selectedTable.keyFields.map((field) => (
+                            <th key={field} className="px-3 py-2 text-left font-semibold text-xs">
+                              {field}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tableData.map((row, idx) => (
+                          <tr key={typeof row.id === "string" || typeof row.id === "number" ? row.id : idx} className="border-t hover:bg-muted/50">
+                            {selectedTable.keyFields.map((field) => (
+                              <td key={field} className="px-3 py-2 text-xs">
+                                {typeof row[field] === "object" && row[field] !== null
+                                  ? JSON.stringify(row[field])
+                                  : String(row[field] ?? "")}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-between border-t pt-4">
+                      <div className="text-sm text-muted-foreground">
+                        Page {currentPage} of {totalPages}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handlePreviousPage}
+                          disabled={currentPage <= 1}
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                          Previous
+                        </Button>
+                        <div className="flex gap-1">
+                          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                            let pageNum;
+                            if (totalPages <= 5) {
+                              pageNum = i + 1;
+                            } else if (currentPage <= 3) {
+                              pageNum = i + 1;
+                            } else if (currentPage >= totalPages - 2) {
+                              pageNum = totalPages - 4 + i;
+                            } else {
+                              pageNum = currentPage - 2 + i;
+                            }
+                            return (
+                              <Button
+                                key={pageNum}
+                                variant={currentPage === pageNum ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => handlePageJump(pageNum)}
+                                className="w-10"
+                              >
+                                {pageNum}
+                              </Button>
+                            );
+                          })}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleNextPage}
+                          disabled={currentPage >= totalPages}
+                        >
+                          Next
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-12 text-muted-foreground">
+                  No data found.
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       )}
 
-      {message && <p className="text-green-600 font-semibold">{message}</p>}
-      {!selectedTable && error && (
-        <p className="text-red-600 font-semibold">{error}</p>
+      {/* Messages */}
+      {message && (
+        <Alert className="border-green-500/50 bg-green-500/10">
+          <CheckCircle2 className="h-4 w-4 text-green-600" />
+          <AlertDescription className="text-green-700 font-medium">{message}</AlertDescription>
+        </Alert>
+      )}
+      {error && !selectedTable && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
     </div>
   );

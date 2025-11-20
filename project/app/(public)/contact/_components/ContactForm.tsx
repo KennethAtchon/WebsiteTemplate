@@ -1,3 +1,9 @@
+/**
+ * Contact Form Component - Modern SaaS Design
+ * 
+ * Contact form with modern SaaS styling, validation, and error handling.
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -7,7 +13,7 @@ import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group';
 import { Textarea } from '@/shared/components/ui/textarea';
-import { AlertCircle, CheckCircle } from "lucide-react";
+import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
 import { validateContactField, formatContactPhoneNumber, validateContactForm } from "@/shared/utils/validation/contact-validation";
 
@@ -99,20 +105,20 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     if (!touched[fieldName]) return null;
     const error = fieldErrors[fieldName];
     if (error) {
-      return <AlertCircle className="w-4 h-4 text-red-500" />;
+      return <AlertCircle className="w-4 h-4 text-destructive" />;
     }
-    return <CheckCircle className="w-4 h-4 text-green-500" />;
+    return <CheckCircle className="w-4 h-4 text-green-600" />;
   };
 
   const getFieldClasses = (fieldName: string) => {
-    const baseClasses = "h-12 text-lg border-2 rounded-lg transition-colors";
+    const baseClasses = "h-11 text-base border-2 rounded-lg transition-all";
     if (fieldErrors[fieldName] && touched[fieldName]) {
-      return `${baseClasses} border-red-300 focus:border-red-500`;
+      return `${baseClasses} border-destructive/50 focus:border-destructive focus:ring-destructive/20`;
     }
     if (!fieldErrors[fieldName] && touched[fieldName] && formData[fieldName as keyof ContactFormData]) {
-      return `${baseClasses} border-green-300 focus:border-green-500`;
+      return `${baseClasses} border-green-500/50 focus:border-green-500`;
     }
-    return `${baseClasses} border-gray-200 focus:border-teal-500`;
+    return `${baseClasses} border-border focus:border-primary focus:ring-primary/20`;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -175,195 +181,195 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
   if (!isMounted) {
     return (
-      <div className="bg-white p-8 rounded-2xl shadow-xl border-0">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Get in Touch</h2>
-          <p className="text-lg text-gray-600 leading-relaxed">
-            Fill out the form below and one of our team members will get back to you
-            as soon as possible.
-          </p>
-        </div>
-        <div className="animate-pulse space-y-6">
-          <div className="h-12 bg-gray-200 rounded"></div>
-          <div className="h-12 bg-gray-200 rounded"></div>
-          <div className="h-12 bg-gray-200 rounded"></div>
-          <div className="h-32 bg-gray-200 rounded"></div>
-          <div className="h-12 bg-gray-200 rounded"></div>
+      <div className="space-y-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-4 bg-muted rounded w-3/4"></div>
+          <div className="h-11 bg-muted rounded"></div>
+          <div className="h-11 bg-muted rounded"></div>
+          <div className="h-11 bg-muted rounded"></div>
+          <div className="h-32 bg-muted rounded"></div>
+          <div className="h-11 bg-muted rounded"></div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white p-8 rounded-2xl shadow-xl border-0">
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900 mb-4">Get in Touch</h2>
-        <p className="text-lg text-gray-600 leading-relaxed">
-          Fill out the form below and one of our team members will get back to you
-          as soon as possible.
-        </p>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-2">
+        <Label htmlFor="name" className="text-sm font-medium flex items-center gap-2">
+          Your Name <span className="text-destructive">*</span>
+          {getFieldIcon("name")}
+        </Label>
+        <Input
+          id="name"
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="John Smith"
+          required
+          disabled={isSubmitting}
+          className={getFieldClasses("name")}
+        />
+        {fieldErrors.name && touched.name && (
+          <p className="text-sm text-destructive flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5" />
+            {fieldErrors.name}
+          </p>
+        )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="name" className="text-base flex items-center gap-2">
-            Your Name <span className="text-red-500">*</span>
-            {getFieldIcon("name")}
-          </Label>
-          <Input
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="John Smith"
-            required
-            className={getFieldClasses("name")}
-          />
-          {fieldErrors.name && touched.name && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <AlertCircle className="w-4 h-4" />
-              {fieldErrors.name}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="email" className="text-base flex items-center gap-2">
-            Email Address <span className="text-red-500">*</span>
-            {getFieldIcon("email")}
-          </Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="john@example.com"
-            required
-            className={getFieldClasses("email")}
-          />
-          {fieldErrors.email && touched.email && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <AlertCircle className="w-4 h-4" />
-              {fieldErrors.email}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="phone" className="text-base flex items-center gap-2">
-            Phone Number (Optional)
-            {getFieldIcon("phone")}
-          </Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            value={formData.phone}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="(123) 456-7890"
-            className={getFieldClasses("phone")}
-          />
-          {fieldErrors.phone && touched.phone && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <AlertCircle className="w-4 h-4" />
-              {fieldErrors.phone}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label className="text-base flex items-center gap-2">
-            What are you contacting us about? <span className="text-red-500">*</span>
-            {getFieldIcon("subject")}
-          </Label>
-          <RadioGroup
-            name="subject"
-            value={formData.subject}
-            onValueChange={(value) => {
-              setFormData((prev) => ({ ...prev, subject: value }));
-              // Validate if field has been touched
-              if (touched.subject) {
-                validateAndSetError("subject", value);
-              }
-            }}
-            className="flex flex-col space-y-2"
-          >
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.GENERAL} id="general" />
-              <Label htmlFor="general" className="text-base font-normal">
-                General Inquiry
-              </Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.SUBSCRIPTION} id="subscription" />
-              <Label htmlFor="subscription" className="text-base font-normal">
-                Subscription Question
-              </Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.BILLING} id="billing" />
-              <Label htmlFor="billing" className="text-base font-normal">
-                Billing & Payment
-              </Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.TECHNICAL} id="technical" />
-              <Label htmlFor="technical" className="text-base font-normal">
-                Technical Support
-              </Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value={CONTACT_SUBJECTS.OTHER} id="other" />
-              <Label htmlFor="other" className="text-base font-normal">
-                Other
-              </Label>
-            </div>
-          </RadioGroup>
-          {fieldErrors.subject && touched.subject && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <AlertCircle className="w-4 h-4" />
-              {fieldErrors.subject}
-            </p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="message" className="text-base flex items-center gap-2">
-            Your Message <span className="text-red-500">*</span>
-            {getFieldIcon("message")}
-          </Label>
-          <Textarea
-            id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="Please provide any additional details or questions you have..."
-            required
-            className={`min-h-[150px] text-lg border-2 rounded-lg transition-colors ${
-              fieldErrors.message && touched.message
-                ? 'border-red-300 focus:border-red-500'
-                : !fieldErrors.message && touched.message && formData.message
-                ? 'border-green-300 focus:border-green-500'
-                : 'border-gray-200 focus:border-teal-500'
-            }`}
-          />
-          {fieldErrors.message && touched.message && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <AlertCircle className="w-4 h-4" />
-              {fieldErrors.message}
-            </p>
-          )}
-        </div>
-        <Button
-          type="submit"
-          size="lg"
+      <div className="space-y-2">
+        <Label htmlFor="email" className="text-sm font-medium flex items-center gap-2">
+          Email Address <span className="text-destructive">*</span>
+          {getFieldIcon("email")}
+        </Label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="john@example.com"
+          required
           disabled={isSubmitting}
-          className="w-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 shadow-lg text-lg font-semibold disabled:opacity-50"
+          className={getFieldClasses("email")}
+        />
+        {fieldErrors.email && touched.email && (
+          <p className="text-sm text-destructive flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5" />
+            {fieldErrors.email}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="phone" className="text-sm font-medium flex items-center gap-2">
+          Phone Number <span className="text-xs text-muted-foreground font-normal">(Optional)</span>
+          {getFieldIcon("phone")}
+        </Label>
+        <Input
+          id="phone"
+          name="phone"
+          type="tel"
+          value={formData.phone}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="(123) 456-7890"
+          disabled={isSubmitting}
+          className={getFieldClasses("phone")}
+        />
+        {fieldErrors.phone && touched.phone && (
+          <p className="text-sm text-destructive flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5" />
+            {fieldErrors.phone}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        <Label className="text-sm font-medium flex items-center gap-2">
+          What are you contacting us about? <span className="text-destructive">*</span>
+          {getFieldIcon("subject")}
+        </Label>
+        <RadioGroup
+          name="subject"
+          value={formData.subject}
+          onValueChange={(value) => {
+            setFormData((prev) => ({ ...prev, subject: value }));
+            if (touched.subject) {
+              validateAndSetError("subject", value);
+            }
+          }}
+          disabled={isSubmitting}
+          className="space-y-3"
         >
-          {isSubmitting ? "Sending..." : "Send Message"}
-        </Button>
-      </form>
-    </div>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value={CONTACT_SUBJECTS.GENERAL} id="general" />
+            <Label htmlFor="general" className="text-sm font-normal cursor-pointer">
+              General Inquiry
+            </Label>
+          </div>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value={CONTACT_SUBJECTS.SUBSCRIPTION} id="subscription" />
+            <Label htmlFor="subscription" className="text-sm font-normal cursor-pointer">
+              Subscription Question
+            </Label>
+          </div>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value={CONTACT_SUBJECTS.BILLING} id="billing" />
+            <Label htmlFor="billing" className="text-sm font-normal cursor-pointer">
+              Billing & Payment
+            </Label>
+          </div>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value={CONTACT_SUBJECTS.TECHNICAL} id="technical" />
+            <Label htmlFor="technical" className="text-sm font-normal cursor-pointer">
+              Technical Support
+            </Label>
+          </div>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value={CONTACT_SUBJECTS.OTHER} id="other" />
+            <Label htmlFor="other" className="text-sm font-normal cursor-pointer">
+              Other
+            </Label>
+          </div>
+        </RadioGroup>
+        {fieldErrors.subject && touched.subject && (
+          <p className="text-sm text-destructive flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5" />
+            {fieldErrors.subject}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="message" className="text-sm font-medium flex items-center gap-2">
+          Your Message <span className="text-destructive">*</span>
+          {getFieldIcon("message")}
+        </Label>
+        <Textarea
+          id="message"
+          name="message"
+          value={formData.message}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="Please provide any additional details or questions you have..."
+          required
+          disabled={isSubmitting}
+          className={`min-h-[150px] resize-none text-base border-2 rounded-lg transition-all ${
+            fieldErrors.message && touched.message
+              ? 'border-destructive/50 focus:border-destructive focus:ring-destructive/20'
+              : !fieldErrors.message && touched.message && formData.message
+              ? 'border-green-500/50 focus:border-green-500'
+              : 'border-border focus:border-primary focus:ring-primary/20'
+          }`}
+        />
+        {fieldErrors.message && touched.message && (
+          <p className="text-sm text-destructive flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5" />
+            {fieldErrors.message}
+          </p>
+        )}
+      </div>
+
+      <Button
+        type="submit"
+        size="lg"
+        disabled={isSubmitting}
+        className="w-full h-11 font-semibold shadow-sm hover:shadow-md transition-all"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Sending...
+          </>
+        ) : (
+          "Send Message"
+        )}
+      </Button>
+    </form>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Subscriptions List Component
+ * Subscriptions List Component - Modern SaaS Design
  * 
  * Displays a list of all subscriptions with filtering and search.
  */
@@ -15,8 +15,9 @@ import { Button } from '@/shared/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { Subscription } from '@/features/subscriptions/types/subscription.types';
-import { Loader2, Search } from 'lucide-react';
+import { Loader2, Search, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 
 export function SubscriptionsList() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -74,47 +75,61 @@ export function SubscriptionsList() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading subscriptions...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <Card>
+    <Card className="border-2">
       <CardHeader>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>All Subscriptions</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl">All Subscriptions</CardTitle>
+            <CardDescription className="mt-1">
               Manage and view all customer subscriptions
             </CardDescription>
           </div>
           <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <div className="relative flex-1 max-w-xs">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search subscriptions..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-8"
+                className="pl-9 h-10"
               />
             </div>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Filters */}
+        <div className="flex flex-wrap gap-4">
+          <div className="space-y-2 min-w-[150px]">
+            <label className="text-sm font-medium">Status</label>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Status" />
+              <SelectTrigger className="h-10">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="trialing">Trialing</SelectItem>
                 <SelectItem value="past_due">Past Due</SelectItem>
                 <SelectItem value="canceled">Canceled</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-2 min-w-[150px]">
+            <label className="text-sm font-medium">Tier</label>
             <Select value={tierFilter} onValueChange={setTierFilter}>
-              <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Tier" />
+              <SelectTrigger className="h-10">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Tiers</SelectItem>
@@ -125,36 +140,32 @@ export function SubscriptionsList() {
             </Select>
           </div>
         </div>
-      </CardHeader>
-      <CardContent>
+
         {error && (
-          <p className="mb-4 text-destructive">{error}</p>
+          <Alert variant="destructive" className="border-2">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription className="font-medium">{error}</AlertDescription>
+          </Alert>
         )}
 
-        {filteredSubscriptions.length === 0 ? (
-          <p className="py-8 text-center text-muted-foreground">
-            No subscriptions found
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>User ID</TableHead>
-                  <TableHead>Tier</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Usage</TableHead>
-                  <TableHead>Period End</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredSubscriptions.map((sub) => (
-                  <TableRow key={sub.id}>
-                    <TableCell className="font-mono text-sm">
-                      {sub.userId.substring(0, 8)}...
-                    </TableCell>
+        {/* Table */}
+        <div className="border rounded-lg overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead className="font-semibold">User ID</TableHead>
+                <TableHead className="font-semibold">Tier</TableHead>
+                <TableHead className="font-semibold">Status</TableHead>
+                <TableHead className="font-semibold">Usage</TableHead>
+                <TableHead className="font-semibold">Period</TableHead>
+                <TableHead className="font-semibold">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredSubscriptions.length > 0 ? (
+                filteredSubscriptions.map((sub) => (
+                  <TableRow key={sub.id} className="hover:bg-muted/50 transition-colors">
+                    <TableCell className="font-medium">{sub.userId.substring(0, 8)}...</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
                         {sub.tier}
@@ -165,34 +176,41 @@ export function SubscriptionsList() {
                         {sub.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>
-                      {sub.usageLimit === null 
-                        ? 'Unlimited' 
-                        : `${sub.usageCount} / ${sub.usageLimit}`}
+                    <TableCell className="text-sm">
+                      {sub.usageLimit === null ? (
+                        <span className="text-muted-foreground">Unlimited</span>
+                      ) : (
+                        `${sub.usageCount} / ${sub.usageLimit}`
+                      )}
                     </TableCell>
-                    <TableCell>
-                      {sub.currentPeriodEnd 
-                        ? new Date(sub.currentPeriodEnd).toLocaleDateString()
+                    <TableCell className="text-sm text-muted-foreground">
+                      {sub.currentPeriodStart && sub.currentPeriodEnd
+                        ? `${new Date(sub.currentPeriodStart).toLocaleDateString()} - ${new Date(sub.currentPeriodEnd).toLocaleDateString()}`
                         : 'N/A'}
-                    </TableCell>
-                    <TableCell>
-                      {new Date(sub.createdAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" asChild>
                         <Link href={`/admin/customers?userId=${sub.userId}`}>
-                          View User
+                          View Customer
                         </Link>
                       </Button>
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <AlertCircle className="h-8 w-8 text-muted-foreground" />
+                      <p className="text-muted-foreground">No subscriptions found.</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );
 }
-

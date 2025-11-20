@@ -1,3 +1,9 @@
+/**
+ * Account Page - Modern SaaS Design
+ * 
+ * User account dashboard with subscription management, usage tracking, and calculator access.
+ */
+
 'use client'
 
 import { useAuth } from '@/features/auth/components/firebase-provider'

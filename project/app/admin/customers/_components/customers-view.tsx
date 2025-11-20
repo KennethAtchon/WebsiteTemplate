@@ -1,7 +1,13 @@
+/**
+ * Customers View Component - Modern SaaS Design
+ * 
+ * Customer management view with search and filtering capabilities.
+ */
+
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Search, Users } from "lucide-react";
 
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
@@ -9,42 +15,41 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui
 
 import { CustomersList } from "@/app/admin/customers/_components/customers-list";
 
-// Constants
-const COMPONENT_NAME = "CustomersView";
-const ENTER_KEY = "Enter";
 const SEARCH_PLACEHOLDER = "Search customers...";
 const MAX_SEARCH_WIDTH = "max-w-sm";
+const ENTER_KEY = "Enter";
 
 type CustomerStatus = "all" | "active" | "inactive";
 
-/**
- * Customer management view with search and filtering capabilities
- */
 export function CustomersView() {
   const [listKey, setListKey] = useState(0);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
 
-  /**
-   * Handle search execution
-   */
   const handleSearch = (): void => {
     setSearch(searchInput);
     setListKey((previousKey) => previousKey + 1);
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
-        <p className="text-muted-foreground">
-          Manage and track all customer information, history, and engagement metrics.
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Users className="h-6 w-6 text-primary" />
+          </div>
+          Customers
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          Manage and track all customer information, history, and engagement metrics
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Search */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className={`relative flex-1 ${MAX_SEARCH_WIDTH}`}>
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
             placeholder={SEARCH_PLACEHOLDER}
@@ -55,27 +60,35 @@ export function CustomersView() {
                 handleSearch();
               }
             }}
-            className="pl-8"
+            className="pl-9 h-11"
           />
         </div>
-        <Button onClick={handleSearch}>
+        <Button onClick={handleSearch} className="shadow-sm">
           Search
         </Button>
       </div>
 
-      <Tabs defaultValue="all" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="all">All Customers</TabsTrigger>
-          <TabsTrigger value="active">Active</TabsTrigger>
-          <TabsTrigger value="inactive">Inactive</TabsTrigger>
+      {/* Status Tabs */}
+      <Tabs defaultValue="all" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-muted/50">
+          <TabsTrigger value="all" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            All Customers
+          </TabsTrigger>
+          <TabsTrigger value="active" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Active
+          </TabsTrigger>
+          <TabsTrigger value="inactive" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Inactive
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="all" className="space-y-4">
+
+        <TabsContent value="all" className="space-y-4 mt-6">
           <CustomersList key={listKey} search={search} />
         </TabsContent>
-        <TabsContent value="active" className="space-y-4">
+        <TabsContent value="active" className="space-y-4 mt-6">
           <CustomersList key={listKey} search={search} />
         </TabsContent>
-        <TabsContent value="inactive" className="space-y-4">
+        <TabsContent value="inactive" className="space-y-4 mt-6">
           <CustomersList key={listKey} search={search} />
         </TabsContent>
       </Tabs>

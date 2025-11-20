@@ -103,9 +103,9 @@ export const R2_PUBLIC_URL = getEnvVar("R2_PUBLIC_URL", false);
 // CORS
 // ============================================================================
 export const CORS_ALLOWED_ORIGINS = getEnvVarAsArray("CORS_ALLOWED_ORIGINS", [
-  'https://acme.com',
-  'https://backup.acme.com',
-  'https://acme-production.up.railway.app'
+  'https://calcpro.com',
+  'https://www.calcpro.com',
+  'https://calcpro-production.up.railway.app'
 ]);
 
 // ============================================================================

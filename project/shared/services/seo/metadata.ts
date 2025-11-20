@@ -1,4 +1,11 @@
+/**
+ * SEO Metadata Generation - Modern SaaS Design
+ * 
+ * Generates SEO-optimized metadata for CalcPro calculator suite pages.
+ */
+
 import { Metadata } from 'next';
+import { BUSINESS_NAME, BUSINESS_DESCRIPTION, BASE_URL } from '@/shared/utils/config/envUtil';
 
 export interface SEOConfig {
   title: string;
@@ -11,10 +18,21 @@ export interface SEOConfig {
 }
 
 const DEFAULT_CONFIG = {
-  siteName: '[BUSINESS_NAME]',
-  baseUrl: process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]',
+  siteName: BUSINESS_NAME || 'CalcPro',
+  baseUrl: BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]',
   defaultImage: '/images/og-default.jpg',
-  twitterHandle: '@[TWITTER_HANDLE]',
+  twitterHandle: '@calcpro',
+  defaultKeywords: [
+    'financial calculator',
+    'mortgage calculator',
+    'loan calculator',
+    'investment calculator',
+    'retirement planner',
+    'financial planning',
+    'SaaS calculator',
+    'professional calculator',
+    'calculator suite',
+  ],
 };
 
 export function generateMetadata(config: SEOConfig): Metadata {
@@ -34,11 +52,12 @@ export function generateMetadata(config: SEOConfig): Metadata {
 
   const imageUrl = image || DEFAULT_CONFIG.defaultImage;
   const canonicalUrl = canonical || DEFAULT_CONFIG.baseUrl;
+  const allKeywords = [...DEFAULT_CONFIG.defaultKeywords, ...keywords];
 
   return {
     title: fullTitle,
     description,
-    keywords: keywords && keywords.length > 0 ? keywords.join(', ') : undefined,
+    keywords: allKeywords.length > 0 ? allKeywords.join(', ') : undefined,
     authors: [{ name: DEFAULT_CONFIG.siteName }],
     creator: DEFAULT_CONFIG.siteName,
     publisher: DEFAULT_CONFIG.siteName,
@@ -85,19 +104,19 @@ export function generateMetadata(config: SEOConfig): Metadata {
   };
 }
 
-export function generateBusinessMetadata(config: Omit<SEOConfig, 'title' | 'description'>): Metadata {
+export function generateBusinessMetadata(config: Omit<SEOConfig, 'title' | 'description'> & { title: string; description: string }): Metadata {
   const businessName = DEFAULT_CONFIG.siteName;
-  const businessDescription = '[BUSINESS_DESCRIPTION]';
-  const serviceType = '[SERVICE_TYPE]';
+  const businessDescription = BUSINESS_DESCRIPTION || 'Professional calculator suite with subscription-based access';
   
   return generateMetadata({
-    title: `Professional ${serviceType} Services`,
-    description: businessDescription,
+    title: config.title,
+    description: config.description || businessDescription,
     keywords: [
-      serviceType.toLowerCase(),
-      // Add more keywords via env vars or customize as needed
-      // 'keyword1',
-      // 'keyword2',
+      ...DEFAULT_CONFIG.defaultKeywords,
+      'SaaS',
+      'subscription',
+      'financial tools',
+      'business calculator',
     ],
     ...config,
   });
@@ -109,16 +128,16 @@ export function generateProductMetadata(
   price?: number,
   config?: Partial<SEOConfig>
 ): Metadata {
-  const serviceType = '[SERVICE_TYPE]';
   const businessName = DEFAULT_CONFIG.siteName;
   
   return generateMetadata({
-    title: `${productName} - ${serviceType}`,
-    description: `${description} Professional ${serviceType.toLowerCase()} from ${businessName}. ${price !== undefined ? `Starting at $${price}` : 'Learn more today'}.`,
+    title: `${productName} - ${businessName}`,
+    description: `${description} Professional calculator from ${businessName}. ${price !== undefined ? `Starting at $${price}` : 'Learn more today'}.`,
     keywords: [
       productName.toLowerCase(),
-      serviceType.toLowerCase(),
-      // Add more keywords as needed
+      'calculator',
+      'financial calculator',
+      ...DEFAULT_CONFIG.defaultKeywords,
     ],
     ...config,
   });

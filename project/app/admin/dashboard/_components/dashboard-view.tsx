@@ -1,12 +1,18 @@
+/**
+ * Dashboard View - Modern SaaS Design
+ * 
+ * Main admin dashboard view with metrics, analytics, and quick access to key sections.
+ */
+
 "use client";
 
-import { DollarSign, TrendingUp, Users, CreditCard } from "lucide-react";
+import { DollarSign, TrendingUp, Users, CreditCard, Loader2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { RecentOrdersList } from "@/app/admin/orders/_components/recent-orders-list";
 import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { useAuth } from '@/features/auth/components/firebase-provider';
 import { debugLog } from '@/shared/utils/debug';
@@ -60,6 +66,7 @@ function formatPercentageChange(percentChange: number | null): string {
   }
 
   const sign = percentChange > 0 ? "+" : "";
+  const color = percentChange > 0 ? "text-green-600" : "text-red-600";
   return `${sign}${percentChange.toFixed(PERCENTAGE_DECIMAL_PLACES)}% from last month`;
 }
 
@@ -140,22 +147,28 @@ function MetricCard({
   const displayValue = formatValue && typeof value === 'number' ? formatValue(value) : value;
 
   return (
-    <Card>
+    <Card className="border-2 hover:shadow-lg transition-shadow">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+          <Icon className="h-5 w-5 text-primary" />
+        </div>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="text-2xl font-bold text-muted-foreground">
+          <div className="flex items-center gap-2 text-2xl font-bold text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" />
             Loading...
           </div>
         ) : error ? (
-          <div className="text-sm text-red-500">{error}</div>
+          <div className="flex items-center gap-2 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4" />
+            {error}
+          </div>
         ) : (
           <>
-            <div className="text-2xl font-bold">{displayValue}</div>
-            <p className="text-xs text-muted-foreground">{change}</p>
+            <div className="text-3xl font-bold tracking-tight">{displayValue}</div>
+            <p className="text-xs text-muted-foreground mt-1">{change}</p>
           </>
         )}
       </CardContent>
@@ -177,12 +190,14 @@ function TabSection({ title, description, icon: Icon, linkHref, linkText, childr
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <p className="text-muted-foreground text-sm">{description}</p>
+          <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
+            <Icon className="h-5 w-5 text-primary" />
+            {title}
+          </h2>
+          <p className="text-muted-foreground text-sm mt-1">{description}</p>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="shadow-sm">
           <Link href={linkHref}>
-            <Icon className="mr-2 h-4 w-4" />
             {linkText}
           </Link>
         </Button>
@@ -224,15 +239,17 @@ export function DashboardView() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Monitor your business performance and track key metrics.
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight">Dashboard Overview</h1>
+        <p className="text-muted-foreground text-lg">
+          Monitor your business performance and track key metrics at a glance
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Metrics Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
           title="Monthly Recurring Revenue"
           icon={DollarSign}
@@ -254,7 +271,7 @@ export function DashboardView() {
         />
 
         <MetricCard
-          title="ARPU"
+          title="Average Revenue Per User"
           icon={TrendingUp}
           value={subscriptionsData.data?.arpu ?? 0}
           change={`Churn: ${subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%`}
@@ -272,7 +289,10 @@ export function DashboardView() {
           error={customersData.error}
           formatValue={(value: number) => value.toLocaleString()}
         />
+      </div>
 
+      {/* Additional Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <MetricCard
           title="Conversion Rate"
           icon={TrendingUp}
@@ -281,35 +301,76 @@ export function DashboardView() {
           loading={conversionData.loading}
           error={conversionData.error}
         />
+
+        <MetricCard
+          title="Total Revenue"
+          icon={DollarSign}
+          value={revenueData.data?.totalRevenue ?? 0}
+          change={formatPercentageChange(revenueData.data?.percentChange ?? null)}
+          loading={revenueData.loading}
+          error={revenueData.error}
+          formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
+        />
       </div>
 
-      <TabSection
-        title="Subscriptions"
-        description="View and manage customer subscriptions"
-        icon={CreditCard}
-        linkHref="/admin/subscriptions"
-        linkText="View All"
-      >
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">
-              {subscriptionsData.loading 
-                ? 'Loading subscription data...' 
-                : `${subscriptionsData.data?.activeSubscriptions ?? 0} active subscriptions`}
-            </p>
-          </CardContent>
-        </Card>
-      </TabSection>
+      {/* Sections */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <TabSection
+          title="Recent Orders"
+          description="Review latest customer orders and transactions"
+          icon={DollarSign}
+          linkHref="/admin/orders"
+          linkText="View All Orders"
+        >
+          <Card className="border-2">
+            <CardContent className="pt-6">
+              <RecentOrdersList limit={DASHBOARD_LIST_LIMIT} />
+            </CardContent>
+          </Card>
+        </TabSection>
 
-      <TabSection
-        title="Recent Orders"
-        description="Review latest customer orders and transactions"
-        icon={DollarSign}
-        linkHref="/admin/orders"
-        linkText="View All"
-      >
-        <RecentOrdersList limit={DASHBOARD_LIST_LIMIT} />
-      </TabSection>
+        <TabSection
+          title="Subscriptions"
+          description="View and manage customer subscriptions"
+          icon={CreditCard}
+          linkHref="/admin/subscriptions"
+          linkText="View All Subscriptions"
+        >
+          <Card className="border-2">
+            <CardContent className="pt-6">
+              <div className="space-y-4">
+                {subscriptionsData.loading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  </div>
+                ) : subscriptionsData.error ? (
+                  <div className="flex items-center gap-2 text-sm text-destructive py-8">
+                    <AlertCircle className="h-4 w-4" />
+                    {subscriptionsData.error}
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Active Subscriptions</span>
+                      <span className="text-2xl font-bold">{subscriptionsData.data?.activeSubscriptions ?? 0}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Monthly Recurring Revenue</span>
+                      <span className="text-lg font-semibold">
+                        {subscriptionsData.data?.mrr?.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS) ?? "$0"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Churn Rate</span>
+                      <span className="text-lg font-semibold">{subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabSection>
+      </div>
     </div>
   );
 }

@@ -1,14 +1,12 @@
+/**
+ * Admin Dashboard Page - Modern SaaS Design
+ * 
+ * Main admin dashboard page with business metrics and analytics.
+ */
+
 import React from "react";
 import { DashboardView } from "@/app/admin/dashboard/_components/dashboard-view";
 
-/**
- * Admin dashboard page component
- * @returns Promise<JSX.Element> - The admin dashboard
- */
 export default async function DashboardPage() {
-  return (
-    
-      <DashboardView />
-    
-  );
+  return <DashboardView />;
 }

@@ -1,3 +1,9 @@
+/**
+ * FAQ Search Component - Modern SaaS Design
+ * 
+ * Search input for FAQ page with modern SaaS styling.
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -6,7 +12,7 @@ import { Input } from '@/shared/components/ui/input';
 
 const SEARCH_CONFIG = {
   PLACEHOLDER: "Search for answers...",
-  HELP_TEXT: 'Try searching for "booking", "pricing", "IV therapy", or "appointment"',
+  HELP_TEXT: 'Try searching for "subscription", "pricing", "calculators", or "features"',
 } as const;
 
 interface FAQSearchProps {
@@ -25,16 +31,16 @@ export default function FAQSearch({ onSearch }: FAQSearchProps) {
   return (
     <div className="mx-auto mb-12 max-w-2xl">
       <div className="relative">
-        <Search className="absolute left-4 top-4 h-5 w-5 text-gray-400" />
+        <Search className="absolute left-4 top-4 h-5 w-5 text-muted-foreground" />
         <Input
           type="text"
           placeholder={SEARCH_CONFIG.PLACEHOLDER}
           value={searchTerm}
           onChange={handleSearchChange}
-          className="w-full h-14 pl-12 text-lg border-2 border-gray-200 focus:border-teal-500 rounded-xl shadow-lg"
+          className="w-full h-14 pl-12 text-lg border-2 focus:border-primary rounded-xl shadow-sm"
         />
       </div>
-      <p className="mt-3 text-center text-sm text-gray-500">
+      <p className="mt-3 text-center text-sm text-muted-foreground">
         {SEARCH_CONFIG.HELP_TEXT}
       </p>
     </div>

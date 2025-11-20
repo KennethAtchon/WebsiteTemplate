@@ -1,72 +1,94 @@
+/**
+ * Help Modal Component - Modern SaaS Design
+ * 
+ * Help modal for admin dashboard with guidance on using each section.
+ */
+
 import React from "react";
-import { DialogContent } from '@/shared/components/ui/dialog';
+import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog';
+import { HelpCircle, LayoutDashboard, CreditCard, ShoppingCart, Users, Mail, Code, Settings } from "lucide-react";
 
 interface HelpItem {
   section: string;
   description: string;
+  icon: React.ElementType;
 }
 
 const HELP_ITEMS: HelpItem[] = [
   {
     section: "Dashboard",
-    description: "View a summary of your business, including subscription metrics, revenue, and recent activity."
+    description: "View a summary of your business, including subscription metrics, revenue, and recent activity.",
+    icon: LayoutDashboard,
   },
   {
     section: "Subscriptions",
-    description: "Manage customer subscriptions, view analytics, and track subscription metrics."
+    description: "Manage customer subscriptions, view analytics, and track subscription metrics.",
+    icon: CreditCard,
   },
   {
     section: "Orders",
-    description: "Track and manage customer orders. You can add, edit, or view order details."
+    description: "Track and manage customer orders. You can add, edit, or view order details.",
+    icon: ShoppingCart,
   },
   {
     section: "Customers",
-    description: "View and manage your customer list. Click a customer to see their profile, subscription, and order history."
+    description: "View and manage your customer list. Click a customer to see their profile, subscription, and order history.",
+    icon: Users,
   },
   {
     section: "Contact Messages",
-    description: "Read and respond to messages sent by customers through your contact form."
+    description: "Read and respond to messages sent by customers through your contact form.",
+    icon: Mail,
   },
   {
     section: "Developer",
-    description: "Access developer tools and settings for advanced configuration."
+    description: "Access developer tools and settings for advanced configuration.",
+    icon: Code,
   },
   {
     section: "Settings",
-    description: "Update your account, business information, and dashboard preferences."
+    description: "Update your account, business information, and dashboard preferences.",
+    icon: Settings,
   }
 ];
 
-const DIALOG_STYLES = "max-w-full sm:max-w-2xl w-[95%] sm:w-full p-3 xs:p-4 sm:p-6 overflow-y-auto max-h-[90vh] sm:max-h-[85vh]";
-const CONTENT_SPACING = "flex flex-col gap-3 sm:gap-4";
-const LIST_STYLES = "list-disc ml-5 sm:ml-6 space-y-1 sm:space-y-2 text-sm sm:text-base";
-const TEXT_STYLES = "text-sm sm:text-base";
-
-function HelpListItem({ section, description }: HelpItem) {
+function HelpListItem({ section, description, icon: Icon }: HelpItem) {
   return (
-    <li>
-      <strong>{section}:</strong> {description}
-    </li>
+    <div className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors">
+      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+        <Icon className="h-4 w-4 text-primary" />
+      </div>
+      <div className="flex-1">
+        <h3 className="font-semibold text-sm mb-1">{section}</h3>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+    </div>
   );
 }
 
 export function HelpModal() {
   return (
-    <DialogContent className={DIALOG_STYLES}>
-      <div className={CONTENT_SPACING}>
-        <h2 className="text-xl sm:text-2xl font-bold">Dashboard Help</h2>
+    <DialogContent className="max-w-2xl">
+      <DialogHeader>
+        <DialogTitle className="text-2xl flex items-center gap-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+            <HelpCircle className="h-5 w-5 text-primary" />
+          </div>
+          Dashboard Help
+        </DialogTitle>
+        <DialogDescription className="text-base pt-2">
+          Quick guide on how to use each section of the admin dashboard
+        </DialogDescription>
+      </DialogHeader>
 
-        <p className={TEXT_STYLES}>
-          Welcome to the Admin Dashboard! Here is a quick guide on how to use each section:
-        </p>
+      <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
+        {HELP_ITEMS.map((item) => (
+          <HelpListItem key={item.section} {...item} />
+        ))}
+      </div>
 
-        <ul className={LIST_STYLES}>
-          {HELP_ITEMS.map((item) => (
-            <HelpListItem key={item.section} {...item} />
-          ))}
-        </ul>
-
-        <p className={TEXT_STYLES}>
+      <div className="pt-4 border-t">
+        <p className="text-sm text-muted-foreground">
           If you need further assistance, please contact support or refer to the documentation.
         </p>
       </div>

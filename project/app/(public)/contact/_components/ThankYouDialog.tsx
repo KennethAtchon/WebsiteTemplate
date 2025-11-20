@@ -1,3 +1,9 @@
+/**
+ * Thank You Dialog Component - Modern SaaS Design
+ * 
+ * Success dialog shown after contact form submission with modern SaaS styling.
+ */
+
 "use client";
 
 import React from 'react';
@@ -9,8 +15,8 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogClose,
 } from '@/shared/components/ui/dialog';
+import { CheckCircle2 } from 'lucide-react';
 
 const DIALOG_CONTENT = {
   TITLE: "Thank You!",
@@ -28,17 +34,20 @@ export default function ThankYouDialog({ isOpen, onOpenChange }: ThankYouDialogP
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{DIALOG_CONTENT.TITLE}</DialogTitle>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10">
+            <CheckCircle2 className="h-8 w-8 text-green-600" />
+          </div>
+          <DialogTitle className="text-2xl">{DIALOG_CONTENT.TITLE}</DialogTitle>
+          <DialogDescription className="text-base pt-2">
+            {DIALOG_CONTENT.DESCRIPTION}
+          </DialogDescription>
         </DialogHeader>
-        <DialogDescription>
-          {DIALOG_CONTENT.DESCRIPTION}
-        </DialogDescription>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button onClick={handleClose}>{DIALOG_CONTENT.CLOSE_BUTTON}</Button>
-          </DialogClose>
+        <DialogFooter className="sm:justify-center">
+          <Button onClick={handleClose} className="w-full sm:w-auto">
+            {DIALOG_CONTENT.CLOSE_BUTTON}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

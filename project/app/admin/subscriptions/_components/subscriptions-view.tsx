@@ -1,5 +1,5 @@
 /**
- * Subscriptions View Component
+ * Subscriptions View Component - Modern SaaS Design
  * 
  * Main admin view for subscriptions with list, filters, and analytics.
  */
@@ -11,9 +11,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { useAuth } from '@/features/auth/components/firebase-provider';
-import { Loader2 } from 'lucide-react';
+import { Loader2, CreditCard, AlertCircle } from 'lucide-react';
 import { SubscriptionsList } from './subscriptions-list';
 import { SubscriptionAnalytics } from './subscription-analytics';
+import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 
 interface SubscriptionStats {
   total: number;
@@ -57,102 +58,55 @@ export function SubscriptionsView() {
   if (authLoading || loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading subscription data...</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Subscriptions</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <CreditCard className="h-6 w-6 text-primary" />
+          </div>
+          Subscriptions
+        </h1>
+        <p className="text-muted-foreground text-lg">
           Manage subscriptions and view subscription analytics
         </p>
       </div>
 
       {error && (
-        <Card>
-          <CardContent className="pt-6">
-            <p className="text-destructive">{error}</p>
-          </CardContent>
-        </Card>
+        <Alert variant="destructive" className="border-2">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="font-medium">{error}</AlertDescription>
+        </Alert>
       )}
 
-      {stats && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Total Subscriptions
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.total}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Active
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.active}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Trialing
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{stats.trialing}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Past Due
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-yellow-600">{stats.pastDue}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Canceled
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-gray-600">{stats.canceled}</div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      <Tabs defaultValue="list" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="list">Subscriptions List</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+      {/* Tabs */}
+      <Tabs defaultValue="list" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2 h-auto p-1 bg-muted/50">
+          <TabsTrigger value="list" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Subscription List
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            Analytics
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="list" className="space-y-4">
+        <TabsContent value="list" className="space-y-6 mt-6">
           <SubscriptionsList />
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-4">
+        <TabsContent value="analytics" className="space-y-6 mt-6">
           <SubscriptionAnalytics />
         </TabsContent>
       </Tabs>
     </div>
   );
 }
-

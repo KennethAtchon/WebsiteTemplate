@@ -1,12 +1,18 @@
+/**
+ * Contact Messages Page - Modern SaaS Design
+ * 
+ * Admin page for viewing and managing customer contact messages.
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Mail, Loader2, AlertCircle, MessageSquare } from "lucide-react";
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { TimeService } from '@/shared/services/timezone/TimeService';
 import { debugLog } from '@/shared/utils/debug';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +30,7 @@ import {
   TableRow,
 } from '@/shared/components/ui/table';
 import { Button } from '@/shared/components/ui/button';
+import { Badge } from '@/shared/components/ui/badge';
 
 interface ContactMessage {
   id: string;
@@ -45,14 +52,9 @@ interface ContactMessagesResponse {
   };
 }
 
-// Constants
 const DEFAULT_TIMEZONE = 'UTC';
 const DATE_FORMAT = 'MMM d, yyyy h:mm a zzz';
 
-/**
- * Contact messages admin page component
- * @returns JSX.Element - The contact messages page
- */
 export default function ContactMessagesPage() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -60,7 +62,6 @@ export default function ContactMessagesPage() {
   const { authenticatedFetchJson } = useAuthenticatedFetch();
   const [adminTimezone, setAdminTimezone] = useState<string>(DEFAULT_TIMEZONE);
 
-  // Detect admin's timezone
   useEffect(() => {
     const detectedTimezone = TimeService.getBrowserTimezone();
     debugLog.info('Detected admin timezone', {
@@ -72,9 +73,6 @@ export default function ContactMessagesPage() {
   }, []);
 
   useEffect(() => {
-    /**
-     * Fetches contact messages from the API
-     */
     async function fetchMessages() {
       try {
         const data = await authenticatedFetchJson<ContactMessagesResponse>("/api/shared/contact-messages");
@@ -99,89 +97,134 @@ export default function ContactMessagesPage() {
   }, [authenticatedFetchJson]);
 
   if (loading) {
-    return <div>Loading contact messages...</div>;
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading contact messages...</p>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="text-red-600">Error: {error}</div>;
+    return (
+      <Card className="border-destructive">
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-2 text-destructive">
+            <AlertCircle className="h-5 w-5" />
+            <span className="font-medium">Error: {error}</span>
+          </div>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
-    <>
-      <Card>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <MessageSquare className="h-6 w-6 text-primary" />
+          </div>
+          Contact Messages
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          View and manage customer inquiries and support requests
+        </p>
+      </div>
+
+      {/* Messages Table */}
+      <Card className="border-2">
         <CardHeader>
-          <CardTitle>Contact Messages</CardTitle>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-2xl">All Messages</CardTitle>
+              <CardDescription className="mt-1">
+                {messages.length} {messages.length === 1 ? 'message' : 'messages'} received
+              </CardDescription>
+            </div>
+            <Badge variant="secondary" className="text-sm">
+              <Mail className="h-3 w-3 mr-1" />
+              {messages.length} Total
+            </Badge>
+          </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Subject</TableHead>
-                <TableHead>Message</TableHead>
-                <TableHead>Received At</TableHead>
-                <TableHead className="w-[40px]"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {messages.length > 0 ? (
-                messages.map((msg) => (
-                  <TableRow
-                    key={msg.id}
-                    className="odd:bg-white even:bg-gray-50"
-                  >
-                    <TableCell>{msg.name}</TableCell>
-                    <TableCell>{msg.email}</TableCell>
-                    <TableCell>{msg.phone || "-"}</TableCell>
-                    <TableCell>{msg.subject}</TableCell>
-                    <TableCell>{msg.message}</TableCell>
-                    <TableCell>
-                      {TimeService.formatWithLabel(
-                        TimeService.fromUTC(msg.createdAt, adminTimezone),
-                        adminTimezone,
-                        DATE_FORMAT
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Actions</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          {/* Add any actions here if needed */}
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            disabled
-                            className="text-muted-foreground"
-                          >
-                            No actions available
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/50">
+                  <TableHead className="font-semibold">Name</TableHead>
+                  <TableHead className="font-semibold">Email</TableHead>
+                  <TableHead className="font-semibold">Phone</TableHead>
+                  <TableHead className="font-semibold">Subject</TableHead>
+                  <TableHead className="font-semibold">Message</TableHead>
+                  <TableHead className="font-semibold">Received At</TableHead>
+                  <TableHead className="w-[50px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {messages.length > 0 ? (
+                  messages.map((msg) => (
+                    <TableRow key={msg.id} className="hover:bg-muted/50 transition-colors">
+                      <TableCell className="font-medium">{msg.name}</TableCell>
+                      <TableCell>
+                        <a href={`mailto:${msg.email}`} className="text-primary hover:underline">
+                          {msg.email}
+                        </a>
+                      </TableCell>
+                      <TableCell>{msg.phone || <span className="text-muted-foreground">-</span>}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="capitalize">
+                          {msg.subject}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="max-w-md">
+                        <p className="text-sm line-clamp-2">{msg.message}</p>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {TimeService.formatWithLabel(
+                          TimeService.fromUTC(msg.createdAt, adminTimezone),
+                          adminTimezone,
+                          DATE_FORMAT
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Actions</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem disabled className="text-muted-foreground">
+                              No actions available
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center">
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <MessageSquare className="h-8 w-8 text-muted-foreground" />
+                        <p className="text-muted-foreground">No contact messages found.</p>
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="h-24 text-center">
-                    No contact messages found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Homepage - SaaS Calculator App
+ * Homepage - Modern SaaS Design
  * 
  * Modern SaaS landing page with hero section, features, and CTA.
  */
@@ -44,14 +44,14 @@ export default async function Home() {
                 Trusted by thousands of professionals worldwide.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg hover:shadow-xl transition-all">
-                  <Link href="/pricing">
+                <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg hover:shadow-xl transition-all saas-button">
+                  <Link href="/sign-up">
                     Start Free Trial
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="text-lg px-8 h-12 border-2">
-                  <Link href="/calculator">Try Calculator</Link>
+                <Button asChild variant="outline" size="lg" className="text-lg px-8 h-12 border-2 saas-button">
+                  <Link href="/pricing">View Pricing</Link>
                 </Button>
               </div>
               <p className="mt-6 text-sm text-muted-foreground">

@@ -1,10 +1,16 @@
+/**
+ * FAQ Hero Component - Modern SaaS Design
+ * 
+ * Hero section for FAQ page with modern SaaS styling.
+ */
+
 import { HelpCircle, Search, Clock } from "lucide-react";
 import { Badge } from '@/shared/components/ui/badge';
 
 const HERO_CONTENT = {
   BADGE_TEXT: "Help Center",
   TITLE: "Frequently Asked Questions",
-  DESCRIPTION: "Find answers to common questions about our IV therapy services, booking process, and what to expect during your appointment.",
+  DESCRIPTION: "Find answers to common questions about CalcPro, subscriptions, features, and how to use our calculator suite.",
 } as const;
 
 const FAQ_FEATURES = [
@@ -15,30 +21,30 @@ const FAQ_FEATURES = [
 
 export default function FAQHero() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-teal-50/90 via-white/80 to-blue-50/90 py-16 md:py-24">
-      <div className="absolute inset-0 bg-white/60"></div>
-      <div className="container relative">
+    <section className="relative overflow-hidden border-b">
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-purple-500/5 to-blue-500/5" />
+      <div className="container relative py-16 md:py-24">
         <div className="mx-auto max-w-4xl text-center">
-          <Badge variant="secondary" className="bg-teal-100 text-teal-800 hover:bg-teal-200 px-4 py-2 mb-6">
+          <Badge className="mb-6 bg-primary/10 text-primary border-primary/20 px-4 py-1.5">
             <HelpCircle className="w-4 h-4 mr-2" />
             {HERO_CONTENT.BADGE_TEXT}
           </Badge>
 
-          <h1 className="text-5xl font-bold tracking-tight text-gray-900 md:text-6xl lg:text-7xl leading-tight">
-            Frequently Asked{" "}
-            <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
+          <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
+            Frequently Asked
+            <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
               Questions
             </span>
           </h1>
 
-          <p className="mt-6 text-xl text-gray-700 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground md:text-2xl max-w-2xl mx-auto">
             {HERO_CONTENT.DESCRIPTION}
           </p>
 
-          <div className="mt-8 flex items-center justify-center gap-8 text-sm text-gray-600">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
             {FAQ_FEATURES.map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-2">
-                <Icon className="w-5 h-5 text-teal-600" />
+                <Icon className="w-5 h-5 text-primary" />
                 <span>{label}</span>
               </div>
             ))}

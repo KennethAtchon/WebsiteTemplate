@@ -1,12 +1,20 @@
+/**
+ * Admin Settings Page - Modern SaaS Design
+ * 
+ * Admin settings page for updating user profile and password.
+ */
+
 "use client";
 
 import React, { useState, useEffect } from "react";
 import { Input } from '@/shared/components/ui/input';
 import { Button } from '@/shared/components/ui/button';
 import { Label } from '@/shared/components/ui/label';
-import { Card } from '@/shared/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
+import { Settings, User, Lock, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 
 interface UpdateData {
   name: string;
@@ -24,10 +32,6 @@ interface UserData {
   role?: string;
 }
 
-/**
- * Admin settings page for updating user profile and password
- * @returns JSX.Element - The settings page component
- */
 export default function SettingsPage() {
   const [form, setForm] = useState({
     name: "",
@@ -43,15 +47,12 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
   const [userId, setUserId] = useState<string | null>(null);
+  const [fetching, setFetching] = useState<boolean>(true);
   const { authenticatedFetchJson } = useAuthenticatedFetch();
 
   useEffect(() => {
-    /**
-     * Fetches user profile data from the API
-     */
     async function fetchUserData() {
       try {
-        // Fetch user profile data
         const userData: UserData = await authenticatedFetchJson("/api/users/me");
 
         setUserId(userData.id);
@@ -78,23 +79,23 @@ export default function SettingsPage() {
           operation: 'fetchUserData'
         }, error);
         setMessage(errorMessage);
+      } finally {
+        setFetching(false);
       }
     }
     fetchUserData();
   }, [authenticatedFetchJson]);
 
-  /**
-   * Handles input field changes
-   */
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setMessage("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage("");
 
-    if (form.newPassword !== form.confirmPassword) {
+    if (form.newPassword && form.newPassword !== form.confirmPassword) {
       setMessage("New password and confirm password do not match.");
       return;
     }
@@ -148,129 +149,205 @@ export default function SettingsPage() {
     }
   };
 
-  return (
-    
-      <div className="max-w-6xl mx-auto mt-10 flex gap-10">
-        <Card className="w-1/3 p-6">
-        <h3 className="text-xl font-semibold mb-4">Your Information</h3>
-        <div className="space-y-3 text-sm">
-          <div>
-            <strong>Name:</strong> {form.name || <em>Unavailable</em>}
-          </div>
-          <div>
-            <strong>Email:</strong> {form.email || <em>Unavailable</em>}
-          </div>
-          <div>
-            <strong>Phone:</strong> {form.phone || <em>Unavailable</em>}
-          </div>
-          <div>
-            <strong>Address:</strong> {form.address || <em>Unavailable</em>}
-          </div>
-          <div>
-            <strong>Role:</strong> {form.role || <em>Unavailable</em>}
-          </div>
+  if (fetching) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading settings...</p>
         </div>
-      </Card>
-      <Card className="flex-1 p-8">
-        <h2 className="text-2xl font-bold mb-6">Account Settings</h2>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Enter your name"
-              autoComplete="name"
-            />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Settings className="h-6 w-6 text-primary" />
           </div>
-          <div>
-            <Label htmlFor="email">Email (read-only)</Label>
-            <Input
-              id="email"
-              name="email"
-              value={form.email}
-              readOnly
-              disabled
-              placeholder="Email"
-              autoComplete="email"
-            />
-          </div>
-          <div>
-            <Label htmlFor="phone">Phone</Label>
-            <Input
-              id="phone"
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-              placeholder="Enter your phone number"
-              autoComplete="tel"
-            />
-          </div>
-          <div>
-            <Label htmlFor="address">Address</Label>
-            <Input
-              id="address"
-              name="address"
-              value={form.address}
-              onChange={handleChange}
-              placeholder="Enter your address"
-              autoComplete="street-address"
-            />
-          </div>
-          <div>
-            <Label htmlFor="currentPassword">Current Password</Label>
-            <Input
-              id="currentPassword"
-              name="currentPassword"
-              type="password"
-              value={form.currentPassword}
-              onChange={handleChange}
-              placeholder="Enter current password"
-              autoComplete="current-password"
-            />
-          </div>
-          <div>
-            <Label htmlFor="newPassword">New Password</Label>
-            <Input
-              id="newPassword"
-              name="newPassword"
-              type="password"
-              value={form.newPassword}
-              onChange={handleChange}
-              placeholder="Enter new password"
-              autoComplete="new-password"
-            />
-          </div>
-          <div>
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
-            <Input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              placeholder="Confirm new password"
-              autoComplete="new-password"
-            />
-          </div>
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "Saving..." : "Save Changes"}
-          </Button>
-          {message && (
-            <div
-              className="text-center mt-2"
-              style={{
-                color: message.includes("successfully") ? "green" : "red",
-              }}
-            >
-              {message}
+          Settings
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          Manage your account settings and preferences
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Profile Info Card */}
+        <Card className="border-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="h-5 w-5 text-primary" />
+              Your Information
+            </CardTitle>
+            <CardDescription>Current account details</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">Name</p>
+              <p className="text-base font-semibold">{form.name || <span className="text-muted-foreground italic">Unavailable</span>}</p>
             </div>
-          )}
-        </form>
-      </Card>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">Email</p>
+              <p className="text-base font-semibold">{form.email || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">Phone</p>
+              <p className="text-base font-semibold">{form.phone || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">Address</p>
+              <p className="text-base font-semibold">{form.address || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+            </div>
+            <div className="space-y-1 pt-2 border-t">
+              <p className="text-sm font-medium text-muted-foreground">Role</p>
+              <p className="text-base font-semibold">{form.role || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Settings Form */}
+        <Card className="lg:col-span-2 border-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-primary" />
+              Account Settings
+            </CardTitle>
+            <CardDescription>Update your profile information and password</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Name</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Enter your name"
+                    autoComplete="name"
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    name="email"
+                    value={form.email}
+                    readOnly
+                    disabled
+                    placeholder="Email"
+                    autoComplete="email"
+                    className="h-11 bg-muted"
+                  />
+                  <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone</Label>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="Enter your phone number"
+                    autoComplete="tel"
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="address">Address</Label>
+                  <Input
+                    id="address"
+                    name="address"
+                    value={form.address}
+                    onChange={handleChange}
+                    placeholder="Enter your address"
+                    autoComplete="street-address"
+                    className="h-11"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-4 border-t">
+                <h3 className="text-lg font-semibold">Change Password</h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="currentPassword">Current Password</Label>
+                    <Input
+                      id="currentPassword"
+                      name="currentPassword"
+                      type="password"
+                      value={form.currentPassword}
+                      onChange={handleChange}
+                      placeholder="Enter current password"
+                      autoComplete="current-password"
+                      className="h-11"
+                    />
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="newPassword">New Password</Label>
+                      <Input
+                        id="newPassword"
+                        name="newPassword"
+                        type="password"
+                        value={form.newPassword}
+                        onChange={handleChange}
+                        placeholder="Enter new password"
+                        autoComplete="new-password"
+                        className="h-11"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                      <Input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        type="password"
+                        value={form.confirmPassword}
+                        onChange={handleChange}
+                        placeholder="Confirm new password"
+                        autoComplete="new-password"
+                        className="h-11"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {message && (
+                <Alert variant={message.includes("successfully") ? "default" : "destructive"} className="border-2">
+                  {message.includes("successfully") ? (
+                    <CheckCircle2 className="h-4 w-4" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4" />
+                  )}
+                  <AlertDescription className="font-medium">{message}</AlertDescription>
+                </Alert>
+              )}
+
+              <Button type="submit" disabled={loading} className="w-full h-11 font-semibold shadow-sm">
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Changes"
+                )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
     </div>
-    
   );
 }
