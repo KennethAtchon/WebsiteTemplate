@@ -18,23 +18,16 @@ interface AuthGuardProps {
 interface VerificationState {
   isVerified: boolean
   isVerifying: boolean
+  skipAuthentication: boolean
 }
 
 const INITIAL_VERIFICATION_STATE: VerificationState = {
   isVerified: false,
   isVerifying: true,
+  skipAuthentication: false,
 }
 
 const SIGN_IN_ROUTE = '/sign-in'
-const ADMIN_ROUTE_PREFIX = '/admin'
-const CUSTOMER_AUTH_ROUTE_PREFIX = '/(customer)/(auth)'
-
-/**
- * Determines if the current route requires admin authentication
- */
-function isAdminRoute(pathname: string): boolean {
-  return pathname.startsWith(ADMIN_ROUTE_PREFIX)
-}
 
 /**
  * Determines if the current route is an auth page (sign-in, sign-up)
@@ -68,15 +61,16 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
   const { authenticatedFetch } = useAuthenticatedFetch()
 
   // Determine auth type from pathname if not explicitly provided
-  const requiresAdmin = authType === 'admin' || (authType === undefined && isAdminRoute(pathname))
-  const requiresUser = authType === 'user' || (authType === undefined && !isAdminRoute(pathname) && !isAuthRoute(pathname) && !isPublicRoute(pathname, publicRoutes))
+  const requiresAdmin = authType === 'admin'
+  const requiresUser = authType === 'user'
 
   useEffect(() => {
     // Skip auth routes (sign-in, sign-up) and public routes
     if (isAuthRoute(pathname) || isPublicRoute(pathname, publicRoutes)) {
       setVerificationState({
-        isVerified: true,
+        isVerified: false,
         isVerifying: false,
+        skipAuthentication: true,
       })
       return
     }
@@ -85,6 +79,7 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
       if (loading) return
 
       // User authentication check
+      
       if (requiresUser && !requiresAdmin) {
         if (!user) {
           debugLog.info('No user found, redirecting to sign-in', { 
@@ -100,6 +95,7 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
         setVerificationState({
           isVerified: true,
           isVerifying: false,
+          skipAuthentication: false,
         })
         return
       }
@@ -130,6 +126,7 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
             setVerificationState({
               isVerified: true,
               isVerifying: false,
+              skipAuthentication: false,
             })
             return
           }
@@ -154,6 +151,7 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
             setVerificationState({
               isVerified: true,
               isVerifying: false,
+              skipAuthentication: false,
             })
           } else {
             debugLog.warn('Admin verification failed', {
@@ -179,6 +177,7 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
       setVerificationState({
         isVerified: true,
         isVerifying: false,
+        skipAuthentication: false,
       })
     }
 
@@ -201,11 +200,11 @@ export function AuthGuard({ children, authType, publicRoutes }: AuthGuardProps) 
     )
   }
 
-  // Don't render children if verification failed
-  if (!verificationState.isVerified) {
+  // If skipAuthentication is false, we need to check if the user is verified
+  if(!verificationState.skipAuthentication && !verificationState.isVerified) {
     return null
   }
 
-  return <>{children}</>
+  return children
 }
 

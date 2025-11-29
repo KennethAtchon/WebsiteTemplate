@@ -29,8 +29,6 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<void>
   /** Sign out current user */
   logout: () => Promise<void>
-  /** Get current user's ID token */
-  getIdToken: () => Promise<string | null>
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType)
@@ -124,8 +122,8 @@ export function FirebaseProvider({ children }: FirebaseProviderProps) {
    */
   const signInWithGoogle = async () => {
     try {
-      const provider = new GoogleAuthProvider()
-      await signInWithPopup(auth, provider)
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
       debugLog.info('Google sign in successful', 
         { service: 'firebase-provider', operation: 'signInWithGoogle' }
       )
@@ -156,30 +154,13 @@ export function FirebaseProvider({ children }: FirebaseProviderProps) {
     }
   }
 
-  /**
-   * Gets current user's ID token for API authentication.
-   */
-  const getIdToken = async () => {
-    if (!user) return null
-    try {
-      return await user.getIdToken()
-    } catch (error) {
-      debugLog.error('Failed to get ID token', 
-        { service: 'firebase-provider', operation: 'getIdToken' },
-        error
-      )
-      throw error
-    }
-  }
-
   const value = {
     user,
     loading,
     signIn,
     signUp,
     signInWithGoogle,
-    logout,
-    getIdToken
+    logout
   }
 
   return (

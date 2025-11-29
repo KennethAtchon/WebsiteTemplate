@@ -14,7 +14,7 @@ import { Label } from '@/shared/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Alert, AlertDescription } from '@/shared/components/ui/alert'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles } from 'lucide-react'
 import { debugLog } from '@/shared/utils/debug'
 
@@ -27,6 +27,8 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
+  const searchParams = useSearchParams()
+  const redirectUrl = searchParams.get('redirect_url')
 
   const { signIn, signInWithGoogle } = useAuth()
   const router = useRouter()
@@ -38,7 +40,7 @@ export default function SignInPage() {
 
     try {
       await signIn(email, password)
-      router.push(REDIRECT_PATH)
+      router.push(redirectUrl || REDIRECT_PATH)
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to sign in'
       debugLog.error('Sign-in failed', {
@@ -57,7 +59,7 @@ export default function SignInPage() {
 
     try {
       await signInWithGoogle()
-      router.push(REDIRECT_PATH)
+      router.push(redirectUrl || REDIRECT_PATH)
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to sign in with Google'
       debugLog.error('Google sign-in failed', {
