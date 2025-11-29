@@ -112,7 +112,7 @@ export function OrdersView() {
       {/* Add Order Dialog */}
       <Dialog open={isAddOrderOpen} onOpenChange={setIsAddOrderOpen}>
         <DialogContent className={MODAL_MAX_WIDTH}>
-          <OrderForm onSuccess={handleAddOrderSubmit} onCancel={handleAddOrderClose} />
+          <OrderForm onSubmit={handleAddOrderSubmit} onClose={handleAddOrderClose} />
         </DialogContent>
       </Dialog>
     </div>

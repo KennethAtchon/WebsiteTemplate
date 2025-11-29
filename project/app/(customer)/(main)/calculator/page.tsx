@@ -100,9 +100,8 @@ export default function CalculatorPage() {
                   {usageStats.usageLimit !== null && (
                     <div className="flex-1 max-w-md">
                       <UsageMeter
-                        current={usageStats.currentUsage}
-                        limit={usageStats.usageLimit}
-                        percentage={usageStats.percentageUsed}
+                        currentUsage={usageStats.currentUsage}
+                        usageLimit={usageStats.usageLimit}
                       />
                     </div>
                   )}

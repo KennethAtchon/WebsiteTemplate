@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CreditCard, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { PaymentService, CustomerData } from "@/features/payments/services";
+import { PaymentService, RequiredCustomerData } from "@/features/payments/services/payment-service";
 import { CheckoutLineItem } from "@/features/payments/services/stripe-checkout";
 import { debugLog } from "@/shared/utils/debug";
 
@@ -109,7 +109,7 @@ interface ErrorState {
   details?: string;
 }
 
-interface ValidOrderData extends CustomerData {
+interface ValidOrderData extends RequiredCustomerData {
   name: string;
   email: string;
   phone?: string;
