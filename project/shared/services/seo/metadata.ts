@@ -46,8 +46,8 @@ export function generateMetadata(config: SEOConfig): Metadata {
     noFollow = false,
   } = config;
 
-  const fullTitle = title.includes(DEFAULT_CONFIG.siteName) 
-    ? title 
+  const fullTitle = title.includes(DEFAULT_CONFIG.siteName)
+    ? title
     : `${title} | ${DEFAULT_CONFIG.siteName}`;
 
   const imageUrl = image || DEFAULT_CONFIG.defaultImage;
@@ -107,10 +107,8 @@ export function generateMetadata(config: SEOConfig): Metadata {
 export function generateBusinessMetadata(config: Omit<SEOConfig, 'title' | 'description'> & { title: string; description: string }): Metadata {
   const businessName = DEFAULT_CONFIG.siteName;
   const businessDescription = BUSINESS_DESCRIPTION || 'Professional calculator suite with subscription-based access';
-  
+
   return generateMetadata({
-    title: config.title,
-    description: config.description || businessDescription,
     keywords: [
       ...DEFAULT_CONFIG.defaultKeywords,
       'SaaS',
@@ -129,7 +127,7 @@ export function generateProductMetadata(
   config?: Partial<SEOConfig>
 ): Metadata {
   const businessName = DEFAULT_CONFIG.siteName;
-  
+
   return generateMetadata({
     title: `${productName} - ${businessName}`,
     description: `${description} Professional calculator from ${businessName}. ${price !== undefined ? `Starting at $${price}` : 'Learn more today'}.`,

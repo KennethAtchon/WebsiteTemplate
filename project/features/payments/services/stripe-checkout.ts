@@ -80,7 +80,7 @@ export function createCheckoutSession(
 ): Promise<CheckoutResult> {
   return new Promise((resolve) => {
     let resolved = false;
-    
+
     const resolveOnce = (result: CheckoutResult) => {
       if (!resolved) {
         resolved = true;
@@ -96,21 +96,21 @@ export function createCheckoutSession(
       // Listen for the Cloud Function to populate the checkout URL
       const unsubscribe = onSnapshot(docRef, (snap) => {
         const data = snap.data();
-        
+
         if (data?.error) {
-          debugLog.error('Checkout session creation failed', 
+          debugLog.error('Checkout session creation failed',
             { service: 'stripe-checkout', operation: 'createCheckoutSession' },
             { userId, error: data.error }
           );
           unsubscribe();
-          resolveOnce({ 
-            error: new Error(data.error.message || 'Checkout session failed') 
+          resolveOnce({
+            error: new Error(data.error.message || 'Checkout session failed')
           });
           return;
         }
-        
+
         if (data?.url) {
-          debugLog.info('Checkout session created successfully', 
+          debugLog.info('Checkout session created successfully',
             { service: 'stripe-checkout', operation: 'createCheckoutSession' },
             { userId, url: data.url }
           );
@@ -121,18 +121,18 @@ export function createCheckoutSession(
 
       // Timeout handling for slow session creation
       setTimeout(() => {
-        debugLog.warn('Checkout session creation timeout', 
+        debugLog.warn('Checkout session creation timeout',
           { service: 'stripe-checkout', operation: 'createCheckoutSession' },
           { userId, timeoutMs }
         );
         unsubscribe();
-        resolveOnce({ 
-          error: new Error('Payment setup is taking too long. Please try again.') 
+        resolveOnce({
+          error: new Error('Payment setup is taking too long. Please try again.')
         });
       }, timeoutMs);
 
     }).catch((error) => {
-      debugLog.error('Failed to create checkout session document', 
+      debugLog.error('Failed to create checkout session document',
         { service: 'stripe-checkout', operation: 'createCheckoutSession' },
         { userId, error }
       );

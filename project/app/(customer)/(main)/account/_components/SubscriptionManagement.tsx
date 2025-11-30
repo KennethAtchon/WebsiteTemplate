@@ -38,30 +38,28 @@ export function SubscriptionManagement() {
   useEffect(() => {
     if (!user) return;
 
+    const loadUsageData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const usage = await authenticatedFetchJson<{
+          currentUsage: number;
+          usageLimit: number | null;
+          percentageUsed: number;
+          resetDate?: string;
+        }>('/api/calculator/usage');
+
+        setUsageStats(usage);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load usage data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadUsageData();
   }, [user]);
-
-  const loadUsageData = async () => {
-    if (!user) return;
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      const usage = await authenticatedFetchJson<{
-        currentUsage: number;
-        usageLimit: number | null;
-        percentageUsed: number;
-        resetDate?: string;
-      }>('/api/calculator/usage');
-
-      setUsageStats(usage);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load usage data');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (loading || subscriptionLoading) {
     return (
@@ -142,8 +140,8 @@ export function SubscriptionManagement() {
               Usage This Month
             </CardTitle>
             <CardDescription>
-              {usageStats.usageLimit === null 
-                ? 'Unlimited calculations' 
+              {usageStats.usageLimit === null
+                ? 'Unlimited calculations'
                 : `${usageStats.currentUsage} of ${usageStats.usageLimit} calculations used`}
             </CardDescription>
           </CardHeader>
@@ -185,8 +183,8 @@ export function SubscriptionManagement() {
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                {tierConfig.features.maxCalculationsPerMonth === -1 
-                  ? 'Unlimited calculations' 
+                {tierConfig.features.maxCalculationsPerMonth === -1
+                  ? 'Unlimited calculations'
                   : `${tierConfig.features.maxCalculationsPerMonth.toLocaleString()} calculations/month`}
               </span>
             </li>

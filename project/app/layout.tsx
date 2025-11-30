@@ -19,7 +19,7 @@ import { WebVitalsReporter } from '@/shared/components/analytics/web-vitals-repo
 
 // Initialize error handling and monitoring on server side only
 if (typeof window === 'undefined') {
-  import('@/shared/utils/app-initialization').then(({ initializeApp }) => {
+  import('@/shared/utils/system/app-initialization').then(({ initializeApp }) => {
     initializeApp();
   }).catch(() => {
     // Silently handle initialization errors
@@ -39,6 +39,8 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = generateBusinessMetadata({
+  title: 'CalcPro - Professional Financial Calculators',
+  description: 'Comprehensive suite of financial calculators for mortgage, loans, investment, and retirement planning.',
   image: '/images/og-default.jpg',
 });
 

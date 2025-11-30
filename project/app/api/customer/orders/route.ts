@@ -57,10 +57,10 @@ async function getHandler(request: NextRequest) {
       const customer = order.user;
       const initials = customer.name
         ? customer.name
-            .split(" ")
-            .map((n: string) => n[0])
-            .join("")
-            .toUpperCase()
+          .split(" ")
+          .map((n: string) => n[0])
+          .join("")
+          .toUpperCase()
         : "";
 
       const formattedOrder = {
@@ -88,7 +88,7 @@ async function getHandler(request: NextRequest) {
         parsePaginationParams,
         createPaginatedResponse,
         createDateRangeConditions
-      } = await import('@/shared/utils/pagination');
+      } = await import('@/shared/utils/helpers/pagination');
 
       const { page, limit, skip } = parsePaginationParams({
         page: searchParams.get('page'),
@@ -136,10 +136,10 @@ async function getHandler(request: NextRequest) {
         const customer = order.user;
         const initials = customer.name
           ? customer.name
-              .split(" ")
-              .map((n: string) => n[0])
-              .join("")
-              .toUpperCase()
+            .split(" ")
+            .map((n: string) => n[0])
+            .join("")
+            .toUpperCase()
           : "";
 
         return {
@@ -211,10 +211,10 @@ async function postHandler(request: Request) {
     const customer = order.user;
     const initials = customer.name
       ? customer.name
-          .split(" ")
-          .map((n: string) => n[0])
-          .join("")
-          .toUpperCase()
+        .split(" ")
+        .map((n: string) => n[0])
+        .join("")
+        .toUpperCase()
       : "";
 
     const formattedOrder = {

@@ -65,32 +65,32 @@ function categorizeError(error: Error): ErrorCategory {
 
   // Database errors (check first - most specific)
   if (message.includes('prisma') ||
-      message.includes('database') ||
-      (message.includes('connection') && message.includes('pool')) ||
-      stack.includes('prisma')) {
+    message.includes('database') ||
+    (message.includes('connection') && message.includes('pool')) ||
+    stack.includes('prisma')) {
     return ErrorCategory.DATABASE;
   }
 
   // External API errors (including ECONNREFUSED and fetch)
   if (message.includes('econnrefused') || message.includes('connection refused') ||
-      message.includes('fetch') ||
-      (message.includes('timeout') && !message.includes('database'))) {
+    message.includes('fetch') ||
+    (message.includes('timeout') && !message.includes('database'))) {
     return ErrorCategory.EXTERNAL_API;
   }
 
   // Network-specific errors (more general network issues)
   if (message.includes('connection reset') || message.includes('dns') ||
-      (message.includes('network') && !message.includes('database'))) {
+    (message.includes('network') && !message.includes('database'))) {
     return ErrorCategory.NETWORK;
   }
 
   if (message.includes('auth') || message.includes('unauthorized') ||
-      message.includes('forbidden') || message.includes('token')) {
+    message.includes('forbidden') || message.includes('token')) {
     return ErrorCategory.AUTHENTICATION;
   }
 
   if (message.includes('validation') || message.includes('invalid') ||
-      message.includes('required') || message.includes('schema')) {
+    message.includes('required') || message.includes('schema')) {
     return ErrorCategory.VALIDATION;
   }
 
@@ -109,23 +109,23 @@ function determineErrorSeverity(error: Error, category: ErrorCategory): ErrorSev
 
   // Critical errors that require immediate attention
   if (message.includes('out of memory') ||
-      message.includes('stack overflow') || message.includes('maximum call stack') ||
-      message.includes('segmentation fault') ||
-      (category === ErrorCategory.DATABASE && message.includes('connection pool'))) {
+    message.includes('stack overflow') || message.includes('maximum call stack') ||
+    message.includes('segmentation fault') ||
+    (category === ErrorCategory.DATABASE && message.includes('connection pool'))) {
     return ErrorSeverity.CRITICAL;
   }
 
   // High severity errors that impact functionality
   if (category === ErrorCategory.DATABASE ||
-      category === ErrorCategory.AUTHENTICATION ||
-      message.includes('crash') || message.includes('fatal')) {
+    category === ErrorCategory.AUTHENTICATION ||
+    message.includes('crash') || message.includes('fatal')) {
     return ErrorSeverity.HIGH;
   }
 
   // Medium severity for external service issues
   if (category === ErrorCategory.EXTERNAL_API ||
-      category === ErrorCategory.NETWORK ||
-      category === ErrorCategory.RATE_LIMIT) {
+    category === ErrorCategory.NETWORK ||
+    category === ErrorCategory.RATE_LIMIT) {
     return ErrorSeverity.MEDIUM;
   }
 
@@ -141,16 +141,16 @@ function isErrorRecoverable(error: Error, category: ErrorCategory): boolean {
 
   // Non-recoverable errors
   if (message.includes('out of memory') ||
-      message.includes('stack overflow') || message.includes('maximum call stack') ||
-      message.includes('segmentation fault')) {
+    message.includes('stack overflow') || message.includes('maximum call stack') ||
+    message.includes('segmentation fault')) {
     return false;
   }
 
   // Database connection issues might be recoverable
   if (category === ErrorCategory.DATABASE) {
     return message.includes('timeout') ||
-           message.includes('connection') ||
-           message.includes('pool');
+      message.includes('connection') ||
+      message.includes('pool');
   }
 
   // Most other errors are potentially recoverable
@@ -209,8 +209,8 @@ function structureError(
  */
 function logStructuredError(structuredError: StructuredError, source: string) {
   const logLevel = structuredError.severity === ErrorSeverity.CRITICAL ? 'error' :
-                   structuredError.severity === ErrorSeverity.HIGH ? 'error' :
-                   structuredError.severity === ErrorSeverity.MEDIUM ? 'warn' : 'info';
+    structuredError.severity === ErrorSeverity.HIGH ? 'error' :
+      structuredError.severity === ErrorSeverity.MEDIUM ? 'warn' : 'info';
 
   debugLog[logLevel](`${source}: ${structuredError.message}`, {
     service: 'global-error-handler',
@@ -291,9 +291,17 @@ function handleProcessWarning(warning: any) {
 /**
  * Installs global error handlers
  */
+/**
+ * Installs global error handlers
+ */
 export function installGlobalErrorHandlers() {
+  // Server-side only check
+  if (typeof window !== 'undefined') {
+    return;
+  }
+
   // Only install once
-  if (process.listenerCount('unhandledRejection') > 0) {
+  if (process.listenerCount && process.listenerCount('unhandledRejection') > 0) {
     return;
   }
 
@@ -311,6 +319,10 @@ export function installGlobalErrorHandlers() {
  * Removes global error handlers (for testing)
  */
 export function removeGlobalErrorHandlers() {
+  if (typeof window !== 'undefined') {
+    return;
+  }
+
   process.removeListener('unhandledRejection', handleUnhandledRejection);
   process.removeListener('uncaughtException', handleUncaughtException);
   process.removeListener('warning', handleProcessWarning);
@@ -409,7 +421,7 @@ export function withTimeout<T>(
   });
 }
 
-// Auto-install handlers in production
-if (process.env.NODE_ENV === 'production') {
+// Auto-install handlers in production (server-side only)
+if (process.env.NODE_ENV === 'production' && typeof window === 'undefined') {
   installGlobalErrorHandlers();
 }

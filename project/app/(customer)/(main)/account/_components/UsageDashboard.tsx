@@ -40,34 +40,32 @@ export function UsageDashboard() {
   useEffect(() => {
     if (!user) return;
 
+    const loadUsageData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const [stats, historyData] = await Promise.all([
+          authenticatedFetchJson<{
+            currentUsage: number;
+            usageLimit: number | null;
+            percentageUsed: number;
+            resetDate?: string;
+          }>('/api/calculator/usage'),
+          authenticatedFetchJson<{ calculations: CalculationHistory[] }>('/api/calculator/history?limit=10').catch(() => ({ calculations: [] })),
+        ]);
+
+        setUsageStats(stats);
+        setHistory(historyData.calculations || []);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load usage data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadUsageData();
   }, [user]);
-
-  const loadUsageData = async () => {
-    if (!user) return;
-
-    try {
-      setLoading(true);
-      setError(null);
-
-      const [stats, historyData] = await Promise.all([
-        authenticatedFetchJson<{
-          currentUsage: number;
-          usageLimit: number | null;
-          percentageUsed: number;
-          resetDate?: string;
-        }>('/api/calculator/usage'),
-        authenticatedFetchJson<{ calculations: CalculationHistory[] }>('/api/calculator/history?limit=10').catch(() => ({ calculations: [] })),
-      ]);
-
-      setUsageStats(stats);
-      setHistory(historyData.calculations || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load usage data');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleExportUsage = async () => {
     if (!user) return;
@@ -163,7 +161,7 @@ export function UsageDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {usageStats?.resetDate 
+              {usageStats?.resetDate
                 ? new Date(usageStats.resetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
                 : 'N/A'}
             </div>

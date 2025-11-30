@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, Suspense } from 'react';
 
 const AUTH_BACKGROUND_CLASS = "min-h-screen bg-gray-50";
 
@@ -13,7 +13,9 @@ interface AuthLayoutProps {
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className={AUTH_BACKGROUND_CLASS}>
-      {children}
+      <Suspense fallback={null}>
+        {children}
+      </Suspense>
     </div>
   );
 }

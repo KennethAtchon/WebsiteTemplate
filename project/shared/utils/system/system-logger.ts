@@ -11,7 +11,7 @@
  * These logs are ALWAYS printed regardless of DEBUG_ENABLED or LOG_LEVEL settings
  */
 
-import { sanitizeObject, sanitizeString } from './pii-sanitization';
+import { sanitizeObject, sanitizeString } from '../security/pii-sanitization';
 
 type SystemLogLevel = "info" | "warn" | "error" | "critical";
 
@@ -46,8 +46,8 @@ class SystemLogger {
 
     // Choose appropriate console method
     const logMethod = level === "error" || level === "critical" ? console.error :
-                     level === "warn" ? console.warn :
-                     console.log;
+      level === "warn" ? console.warn :
+        console.log;
 
     // Always log to console regardless of environment
     if (sanitizedData !== undefined) {

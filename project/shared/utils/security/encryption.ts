@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { ENCRYPTION_KEY } from "@/shared/utils/config/envUtil";
 
 const ENCRYPTION_CONFIG = {
   ALGORITHM: "aes-256-gcm",
@@ -37,25 +38,25 @@ export function encrypt(text: string): string {
     Buffer.from(getEncryptionKey()),
     iv
   );
-  
+
   let encrypted = cipher.update(text, ENCRYPTION_CONFIG.ENCODING.INPUT, ENCRYPTION_CONFIG.ENCODING.OUTPUT);
   encrypted += cipher.final(ENCRYPTION_CONFIG.ENCODING.OUTPUT);
   const tag = cipher.getAuthTag();
-  
+
   return [
-    iv.toString(ENCRYPTION_CONFIG.ENCODING.OUTPUT), 
-    tag.toString(ENCRYPTION_CONFIG.ENCODING.OUTPUT), 
+    iv.toString(ENCRYPTION_CONFIG.ENCODING.OUTPUT),
+    tag.toString(ENCRYPTION_CONFIG.ENCODING.OUTPUT),
     encrypted
   ].join(":");
 }
 
 export function decrypt(data: string): string {
   const [ivB64, tagB64, encrypted] = data.split(":");
-  
+
   if (!ivB64 || !tagB64 || !encrypted) {
     throw new Error(ENCRYPTION_ERRORS.INVALID_DATA_FORMAT);
   }
-  
+
   const iv = Buffer.from(ivB64, ENCRYPTION_CONFIG.ENCODING.OUTPUT);
   const tag = Buffer.from(tagB64, ENCRYPTION_CONFIG.ENCODING.OUTPUT);
   const decipher = crypto.createDecipheriv(
@@ -63,10 +64,10 @@ export function decrypt(data: string): string {
     Buffer.from(getEncryptionKey()),
     iv
   );
-  
+
   decipher.setAuthTag(tag);
   let decrypted = decipher.update(encrypted, ENCRYPTION_CONFIG.ENCODING.OUTPUT, ENCRYPTION_CONFIG.ENCODING.INPUT);
   decrypted += decipher.final(ENCRYPTION_CONFIG.ENCODING.INPUT);
-  
+
   return decrypted;
 }

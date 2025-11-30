@@ -5,34 +5,45 @@
  * All process.env usage should go through this file for consistency and validation.
  */
 
-function getEnvVar(name: string, required = true, defaultValue?: string): string {
-  const value = process.env[name];
-  if (required && (!value || value.length === 0)) {
+function getEnvVar(name: string, required = true, defaultValue?: string, value?: string): string {
+  const envValue = value !== undefined ? value : process.env[name];
+
+  // Check if we are on the client side
+  const isClient = typeof window !== 'undefined';
+  const isPublicVar = name.startsWith('NEXT_PUBLIC_');
+
+  // If on client and not a public var, it's a server secret that won't be available.
+  // We shouldn't throw an error in this case.
+  if (isClient && !isPublicVar) {
+    return envValue || defaultValue || "";
+  }
+
+  if (required && (!envValue || envValue.length === 0)) {
     if (defaultValue !== undefined) {
       return defaultValue;
     }
     throw new Error(`Environment variable ${name} is required but not set.`);
   }
-  return value || defaultValue || "";
+  return envValue || defaultValue || "";
 }
 
-function getEnvVarAsBoolean(name: string, defaultValue = false): boolean {
-  const value = process.env[name];
-  if (!value) return defaultValue;
-  return value.toLowerCase() === 'true' || value === '1';
+function getEnvVarAsBoolean(name: string, defaultValue = false, value?: string): boolean {
+  const envValue = value !== undefined ? value : process.env[name];
+  if (!envValue) return defaultValue;
+  return envValue.toLowerCase() === 'true' || envValue === '1';
 }
 
-function getEnvVarAsNumber(name: string, defaultValue?: number): number | undefined {
-  const value = process.env[name];
-  if (!value) return defaultValue;
-  const parsed = parseInt(value, 10);
+function getEnvVarAsNumber(name: string, defaultValue?: number, value?: string): number | undefined {
+  const envValue = value !== undefined ? value : process.env[name];
+  if (!envValue) return defaultValue;
+  const parsed = parseInt(envValue, 10);
   return isNaN(parsed) ? defaultValue : parsed;
 }
 
-function getEnvVarAsArray(name: string, defaultValue: string[] = []): string[] {
-  const value = process.env[name];
-  if (!value) return defaultValue;
-  return value.split(',').map(item => item.trim()).filter(Boolean);
+function getEnvVarAsArray(name: string, defaultValue: string[] = [], value?: string): string[] {
+  const envValue = value !== undefined ? value : process.env[name];
+  if (!envValue) return defaultValue;
+  return envValue.split(',').map(item => item.trim()).filter(Boolean);
 }
 
 // ============================================================================
@@ -58,18 +69,18 @@ export const REDIS_URL = getEnvVar("REDIS_URL", false);
 // ============================================================================
 // Firebase Client (NEXT_PUBLIC_*)
 // ============================================================================
-export const FIREBASE_API_KEY = getEnvVar("NEXT_PUBLIC_FIREBASE_API_KEY", false);
-export const FIREBASE_AUTH_DOMAIN = getEnvVar("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN", false);
-export const FIREBASE_PROJECT_ID = getEnvVar("NEXT_PUBLIC_FIREBASE_PROJECT_ID", false);
-export const FIREBASE_STORAGE_BUCKET = getEnvVar("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET", false);
-export const FIREBASE_MESSAGING_SENDER_ID = getEnvVar("NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID", false);
-export const FIREBASE_APP_ID = getEnvVar("NEXT_PUBLIC_FIREBASE_APP_ID", false);
+export const FIREBASE_API_KEY = getEnvVar("NEXT_PUBLIC_FIREBASE_API_KEY", true, undefined, process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+export const FIREBASE_AUTH_DOMAIN = getEnvVar("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN", true, undefined, process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN);
+export const FIREBASE_PROJECT_ID = getEnvVar("NEXT_PUBLIC_FIREBASE_PROJECT_ID", true, undefined, process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
+export const FIREBASE_STORAGE_BUCKET = getEnvVar("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET", true, undefined, process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET);
+export const FIREBASE_MESSAGING_SENDER_ID = getEnvVar("NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID", true, undefined, process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID);
+export const FIREBASE_APP_ID = getEnvVar("NEXT_PUBLIC_FIREBASE_APP_ID", true, undefined, process.env.NEXT_PUBLIC_FIREBASE_APP_ID);
 
 // ============================================================================
 // Firebase Admin (Server-side only)
 // ============================================================================
-export const FIREBASE_CLIENT_EMAIL = getEnvVar("FIREBASE_CLIENT_EMAIL", false);
-export const FIREBASE_PRIVATE_KEY = getEnvVar("FIREBASE_PRIVATE_KEY", false);
+export const FIREBASE_CLIENT_EMAIL = getEnvVar("FIREBASE_CLIENT_EMAIL", true);
+export const FIREBASE_PRIVATE_KEY = getEnvVar("FIREBASE_PRIVATE_KEY", true);
 
 // ============================================================================
 // Security
@@ -111,16 +122,16 @@ export const CORS_ALLOWED_ORIGINS = getEnvVarAsArray("CORS_ALLOWED_ORIGINS", [
 // ============================================================================
 // Debug & Logging
 // ============================================================================
-export const DEBUG_ENABLED = getEnvVarAsBoolean("NEXT_PUBLIC_DEBUG", false);
-export const LOG_LEVEL = getEnvVar("NEXT_PUBLIC_LOG_LEVEL", false, "debug") as "debug" | "info" | "warn" | "error";
+export const DEBUG_ENABLED = getEnvVarAsBoolean("NEXT_PUBLIC_DEBUG", false, process.env.NEXT_PUBLIC_DEBUG);
+export const LOG_LEVEL = getEnvVar("NEXT_PUBLIC_LOG_LEVEL", false, "debug", process.env.NEXT_PUBLIC_LOG_LEVEL) as "debug" | "info" | "warn" | "error";
 
 // ============================================================================
 // SEO & Metadata
 // ============================================================================
-export const BASE_URL = getEnvVar("NEXT_PUBLIC_BASE_URL", false, "[BASE_URL]");
-export const BUSINESS_NAME = getEnvVar("NEXT_PUBLIC_BUSINESS_NAME", false, "CalcPro");
-export const BUSINESS_DESCRIPTION = getEnvVar("NEXT_PUBLIC_BUSINESS_DESCRIPTION", false, "Professional calculator suite with subscription-based access");
-export const BUSINESS_EMAIL = getEnvVar("NEXT_PUBLIC_BUSINESS_EMAIL", false, "support@calcpro.com");
+export const BASE_URL = getEnvVar("NEXT_PUBLIC_BASE_URL", false, "[BASE_URL]", process.env.NEXT_PUBLIC_BASE_URL);
+export const BUSINESS_NAME = getEnvVar("NEXT_PUBLIC_BUSINESS_NAME", false, "CalcPro", process.env.NEXT_PUBLIC_BUSINESS_NAME);
+export const BUSINESS_DESCRIPTION = getEnvVar("NEXT_PUBLIC_BUSINESS_DESCRIPTION", false, "Professional calculator suite with subscription-based access", process.env.NEXT_PUBLIC_BUSINESS_DESCRIPTION);
+export const BUSINESS_EMAIL = getEnvVar("NEXT_PUBLIC_BUSINESS_EMAIL", false, "support@calcpro.com", process.env.NEXT_PUBLIC_BUSINESS_EMAIL);
 
 // ============================================================================
 // Package Info

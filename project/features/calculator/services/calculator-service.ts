@@ -27,7 +27,7 @@ export class CalculatorService {
    */
   static calculateMortgage(inputs: MortgageInputs): MortgageResult {
     const startTime = Date.now();
-    
+
     try {
       const {
         loanAmount,
@@ -44,7 +44,7 @@ export class CalculatorService {
       const numPayments = loanTerm * 12;
 
       // Calculate monthly principal and interest
-      const monthlyPrincipalAndInterest = principal * 
+      const monthlyPrincipalAndInterest = principal *
         (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
         (Math.pow(1 + monthlyRate, numPayments) - 1);
 
@@ -95,14 +95,14 @@ export class CalculatorService {
    */
   static calculateLoan(inputs: LoanInputs): LoanResult {
     const startTime = Date.now();
-    
+
     try {
       const { principal, interestRate, term } = inputs;
 
       const monthlyRate = interestRate / 100 / 12;
 
       // Calculate monthly payment
-      const monthlyPayment = principal * 
+      const monthlyPayment = principal *
         (monthlyRate * Math.pow(1 + monthlyRate, term)) /
         (Math.pow(1 + monthlyRate, term) - 1);
 
@@ -147,7 +147,7 @@ export class CalculatorService {
    */
   static calculateInvestment(inputs: InvestmentInputs): InvestmentResult {
     const startTime = Date.now();
-    
+
     try {
       const {
         initialInvestment,
@@ -161,13 +161,13 @@ export class CalculatorService {
       const totalPeriods = years * compoundFrequency;
 
       // Future value of initial investment
-      const futureValueOfInitial = initialInvestment * 
+      const futureValueOfInitial = initialInvestment *
         Math.pow(1 + monthlyRate, totalPeriods);
 
       // Future value of monthly contributions
       let futureValueOfContributions = 0;
       if (monthlyContribution > 0) {
-        futureValueOfContributions = monthlyContribution * 
+        futureValueOfContributions = monthlyContribution *
           ((Math.pow(1 + monthlyRate, totalPeriods) - 1) / monthlyRate);
       }
 
@@ -213,7 +213,7 @@ export class CalculatorService {
    */
   static calculateRetirement(inputs: RetirementInputs): RetirementResult {
     const startTime = Date.now();
-    
+
     try {
       const {
         currentAge,
@@ -231,10 +231,10 @@ export class CalculatorService {
       const totalMonths = yearsToRetirement * 12;
 
       // Calculate retirement savings at retirement age
-      const futureValueOfCurrentSavings = currentSavings * 
+      const futureValueOfCurrentSavings = currentSavings *
         Math.pow(1 + monthlyRate, totalMonths);
 
-      const futureValueOfContributions = monthlyContribution * 
+      const futureValueOfContributions = monthlyContribution *
         ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate);
 
       const retirementSavings = futureValueOfCurrentSavings + futureValueOfContributions;
@@ -244,7 +244,7 @@ export class CalculatorService {
       const safeWithdrawalRate = 0.04;
       const annualRetirementSpending = expectedRetirementSpending * 12;
       const requiredSavings = annualRetirementSpending / safeWithdrawalRate;
-      
+
       const isOnTrack = retirementSavings >= requiredSavings;
       const shortfall = isOnTrack ? undefined : requiredSavings - retirementSavings;
       const surplus = isOnTrack ? retirementSavings - requiredSavings : undefined;
@@ -374,7 +374,7 @@ export class CalculatorService {
 
     for (let period = 0; period <= totalPeriods; period += periodsPerYear) {
       const year = period / periodsPerYear;
-      
+
       if (year > 0) {
         // Calculate value at end of year
         for (let p = 0; p < periodsPerYear; p++) {
@@ -427,7 +427,7 @@ export class CalculatorService {
 
     return {
       type,
-      inputs: inputs as Record<string, unknown>,
+      inputs: inputs as unknown as Record<string, unknown>,
       results,
       calculationTime,
     };

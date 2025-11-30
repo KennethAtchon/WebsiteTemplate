@@ -4,8 +4,8 @@
  * This should be imported at the very start of the application
  */
 
-import { installGlobalErrorHandlers, getErrorMetrics } from './global-error-handler';
-import debugLog from './debug';
+import { installGlobalErrorHandlers, getErrorMetrics } from '../error-handling/global-error-handler';
+import debugLog from '../debug';
 import getRedisConnection from '@/shared/services/db/redis';
 import { systemLogger } from './system-logger';
 

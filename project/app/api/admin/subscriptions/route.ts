@@ -42,22 +42,22 @@ async function getHandler(request: NextRequest) {
     const search = searchParams.get('search');
 
     const db = getFirestore();
-    
+
     // Query all subscriptions from Firestore
     // Structure: customers/{uid}/subscriptions/{subscriptionId}
     const customersRef = db.collection('customers');
     const customersSnapshot = await customersRef.get();
-    
-    let allSubscriptions: any[] = [];
-    
+
+    const allSubscriptions: any[] = [];
+
     // Collect all subscriptions from all customers
     for (const customerDoc of customersSnapshot.docs) {
       const subscriptionsRef = customerDoc.ref.collection('subscriptions');
       const subscriptionsSnapshot = await subscriptionsRef.get();
-      
+
       for (const subDoc of subscriptionsSnapshot.docs) {
         const subData = subDoc.data();
-        
+
         // Get user info from Prisma
         const dbUser = await prisma.user.findUnique({
           where: { firebaseUid: customerDoc.id },
@@ -67,12 +67,12 @@ async function getHandler(request: NextRequest) {
             email: true,
           },
         });
-        
+
         // Extract tier from metadata or product metadata
-        const tierFromMetadata = subData.metadata?.tier || 
+        const tierFromMetadata = subData.metadata?.tier ||
           (subData.items?.data?.[0]?.price?.product?.metadata?.firebaseRole) ||
           'basic';
-        
+
         const subscription = {
           id: subDoc.id,
           userId: customerDoc.id,
@@ -85,51 +85,51 @@ async function getHandler(request: NextRequest) {
           status: subData.status || 'incomplete',
           stripeCustomerId: subData.customer,
           stripeSubscriptionId: subData.id,
-          currentPeriodStart: subData.current_period_start 
-            ? new Date(subData.current_period_start * 1000) 
+          currentPeriodStart: subData.current_period_start
+            ? new Date(subData.current_period_start * 1000)
             : null,
-          currentPeriodEnd: subData.current_period_end 
-            ? new Date(subData.current_period_end * 1000) 
+          currentPeriodEnd: subData.current_period_end
+            ? new Date(subData.current_period_end * 1000)
             : null,
-          createdAt: subData.created 
-            ? new Date(subData.created * 1000) 
+          createdAt: subData.created
+            ? new Date(subData.created * 1000)
             : subDoc.createTime?.toDate() || new Date(),
-          updatedAt: subData.updated 
-            ? new Date(subData.updated * 1000) 
+          updatedAt: subData.updated
+            ? new Date(subData.updated * 1000)
             : subDoc.updateTime?.toDate() || new Date(),
         };
-        
+
         // Apply filters
         if (status && status !== 'all' && subscription.status !== status) {
           continue;
         }
-        
+
         if (tier && tier !== 'all' && subscription.tier !== tier) {
           continue;
         }
-        
+
         if (search) {
           const searchLower = search.toLowerCase();
-          const matchesSearch = 
+          const matchesSearch =
             subscription.userId.toLowerCase().includes(searchLower) ||
             subscription.stripeCustomerId?.toLowerCase().includes(searchLower) ||
             subscription.stripeSubscriptionId?.toLowerCase().includes(searchLower) ||
             subscription.user?.email?.toLowerCase().includes(searchLower);
-          
+
           if (!matchesSearch) {
             continue;
           }
         }
-        
+
         allSubscriptions.push(subscription);
       }
     }
-    
+
     // Sort by createdAt descending
-    allSubscriptions.sort((a, b) => 
+    allSubscriptions.sort((a, b) =>
       b.createdAt.getTime() - a.createdAt.getTime()
     );
-    
+
     // Apply pagination
     const total = allSubscriptions.length;
     const skip = (page - 1) * limit;
