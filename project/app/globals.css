@@ -17,6 +17,11 @@
     --popover-foreground: 222.2 84% 4.9%;
     --primary: 221.2 83.2% 53.3%;
     --primary-foreground: 210 40% 98%;
+    --purple: 262.1 83.3% 57.8%;
+    --purple-foreground: 210 40% 98%;
+    --gradient-from: 262.1 83.3% 57.8%; /* SaaS purple */
+    --gradient-via: 245.5 100% 67.1%; /* Soft blue */
+    --gradient-to: 197.4 100% 63.9%; /* Cyan/blue */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
@@ -49,15 +54,22 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-sans font-bold tracking-tight;
   }
-  
-  button, .btn {
+
+  button,
+  .btn {
     @apply font-sans;
   }
 }
@@ -66,11 +78,11 @@
   .gradient-text {
     @apply bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent;
   }
-  
+
   .saas-card {
     @apply rounded-xl border-2 bg-card shadow-sm transition-all hover:shadow-lg hover:border-primary/50;
   }
-  
+
   .saas-button {
     @apply rounded-lg font-medium transition-all hover:scale-105 active:scale-95;
   }

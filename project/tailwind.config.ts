@@ -31,26 +31,21 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        
+
         // Brand colors
-        teal: {
-          50: "#f0fdfa",
-          100: "#ccfbf1",
-          200: "#99f6e4",
-          300: "#5eead4",
-          400: "#2dd4bf",
-          500: "#14b8a6",
-          600: "#0d9488",
-          700: "#0f766e",
-          800: "#115e59",
-          900: "#134e4a",
-          950: "#042f2e",
-        },
         primary: {
-          DEFAULT: "#008080",
-          foreground: "#FFFFFF",
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
         },
-        
+        purple: {
+          DEFAULT: "hsl(var(--purple))",
+          foreground: "hsl(var(--purple-foreground))",
+        },
+        gradient: {
+          from: "hsl(var(--gradient-from))",
+          via: "hsl(var(--gradient-via))",
+          to: "hsl(var(--gradient-to))",
+        },
         // Semantic colors
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -68,7 +63,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
-        
+
         // Component colors
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -82,7 +77,8 @@ const config: Config = {
           DEFAULT: "hsl(var(--sidebar-background, var(--background)))",
           foreground: "hsl(var(--sidebar-foreground, var(--foreground)))",
           accent: "hsl(var(--sidebar-accent, var(--accent)))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground, var(--accent-foreground)))",
+          "accent-foreground":
+            "hsl(var(--sidebar-accent-foreground, var(--accent-foreground)))",
           border: "hsl(var(--sidebar-border, var(--border)))",
           ring: "hsl(var(--sidebar-ring, var(--ring)))",
         },

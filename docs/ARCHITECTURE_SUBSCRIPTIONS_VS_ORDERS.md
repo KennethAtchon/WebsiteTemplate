@@ -41,27 +41,25 @@ sequenceDiagram
     participant Auth as Firebase Auth<br/>(Custom Claims)
 
     User->>Frontend: Clicks "Subscribe" (tier: pro)
-    Frontend->>API: POST /api/subscriptions/checkout<br/>{ tier: "pro" }
+    Frontend->>StripeCheckout: createSubscriptionCheckout (client-side Firestore + onSnapshot)
 
-    Note over API: requireAuth() validates user
-    API->>API: Validate tier & get priceId
+    Note over API: requireAuth() validates user (Deprecated)
+    API->>API: Validate tier & get priceId (Deprecated)
 
-    API->>Firebase: getFirestore()
-    API->>Firestore: Create document:<br/>customers/{uid}/checkout_sessions/{sessionId}
+    API->>Firebase: getFirestore() (Deprecated)
+    API->>Firestore: Create document:<br/>customers/{uid}/checkout_sessions/{sessionId} (Deprecated)
     Note over Firestore: Document contains:<br/>- price: priceId<br/>- mode: "subscription"<br/>- metadata: { tier, userId }
 
-    API->>API: Poll Firestore for URL<br/>(max 10 seconds)
+    StripeCheckout->>Firestore: Create checkout_session doc
+    StripeCheckout->>Firestore: Listen for URL with onSnapshot (real-time)
 
     Extension->>Firestore: Detects new checkout_session doc
     Extension->>Stripe: Create Checkout Session<br/>(subscription mode)
     Stripe-->>Extension: Returns checkout URL
     Extension->>Firestore: Update doc with URL
 
-    API->>Firestore: Read updated doc
-    Firestore-->>API: Returns doc with URL
-    API-->>Frontend: { url: "https://checkout.stripe.com/..." }
-
-    Frontend->>User: Redirect to Stripe Checkout
+    Firestore-->>StripeCheckout: URL is ready
+    StripeCheckout->>Frontend: Redirect to Stripe Checkout
 
     User->>Stripe: Completes payment
     Stripe->>Extension: Webhook: checkout.session.completed
@@ -380,7 +378,8 @@ sequenceDiagram
 
 **For Subscriptions:**
 
-- Use `/api/subscriptions/checkout` to create subscription checkout
+- Use `createSubscriptionCheckout` (client-side Firestore + onSnapshot) for subscription checkout
+- `/api/subscriptions/checkout` is deprecated and only for fallback/legacy support
 - Query Firestore for subscription data
 - Use `useSubscription` hook for client-side subscription status
 - View subscriptions at `/admin/subscriptions`
@@ -436,11 +435,15 @@ customers/{uid}/subscriptions/{subscriptionId}
 ### Creating a Subscription (Correct)
 
 ```typescript
-// ✅ CORRECT: Creates subscription in Firestore
-const response = await fetch("/api/subscriptions/checkout", {
-  method: "POST",
-  body: JSON.stringify({ tier: "pro" }),
-});
+// ✅ CORRECT: Client-side Firestore + onSnapshot
+import { createSubscriptionCheckout } from "@/features/payments/services/stripe-checkout";
+
+const result = await createSubscriptionCheckout(user.uid, priceId);
+if (result.url) {
+  window.location.href = result.url;
+} else {
+  // handle error
+}
 // Firebase Extension handles subscription creation
 // NO Order created in Prisma
 ```

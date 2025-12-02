@@ -1,24 +1,44 @@
 /**
  * Checkout Page - Modern SaaS Design
- * 
+ *
  * Subscription checkout page with modern SaaS styling and clear tier selection.
  */
 
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
-import { Badge } from '@/shared/components/ui/badge';
-import { CreditCard, ArrowLeft, Check, Loader2, Shield, Sparkles, Zap, ArrowRight, Lock } from 'lucide-react';
-import Link from 'next/link';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { SUBSCRIPTION_TIER_CONFIG, SUBSCRIPTION_TIERS, SubscriptionTier } from '@/shared/constants/subscription.constants';
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import { Button } from "@/shared/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Badge } from "@/shared/components/ui/badge";
+import {
+  CreditCard,
+  ArrowLeft,
+  Check,
+  Loader2,
+  Shield,
+  Sparkles,
+  Zap,
+  ArrowRight,
+  Lock,
+} from "lucide-react";
+import Link from "next/link";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import {
+  SUBSCRIPTION_TIER_CONFIG,
+  SUBSCRIPTION_TIERS,
+  SubscriptionTier,
+} from "@/shared/constants/subscription.constants";
+import { createSubscriptionCheckout } from "@/features/payments/services/stripe-checkout";
 
 export default function CheckoutPage() {
   const searchParams = useSearchParams();
@@ -30,21 +50,21 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!user) {
-      router.push('/sign-in?redirect=/checkout');
+      router.push("/sign-in?redirect=/checkout");
       return;
     }
 
-    const tierParam = searchParams.get('tier') as SubscriptionTier;
+    const tierParam = searchParams.get("tier") as SubscriptionTier;
     if (tierParam && Object.values(SUBSCRIPTION_TIERS).includes(tierParam)) {
       setTier(tierParam);
     } else {
-      router.push('/pricing');
+      router.push("/pricing");
     }
   }, [searchParams, user, router]);
 
   const handleCheckout = async () => {
     if (!tier || !user) {
-      setError('Invalid subscription tier or user not authenticated');
+      setError("Invalid subscription tier or user not authenticated");
       return;
     }
 
@@ -52,19 +72,27 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
-      const response = await authenticatedFetchJson<{ url: string }>('/api/subscriptions/checkout', {
-        method: 'POST',
-        body: JSON.stringify({ tier }),
-      });
-
-      if (response.url) {
-        window.location.href = response.url;
+      const tierConfig = SUBSCRIPTION_TIER_CONFIG[tier];
+      if (!tierConfig.stripePriceId) {
+        setError("Subscription tier is not properly configured.");
+        setIsProcessing(false);
+        return;
+      }
+      const result = await createSubscriptionCheckout(
+        user.uid,
+        tierConfig.stripePriceId
+      );
+      if (result.url) {
+        window.location.href = result.url;
       } else {
-        setError('Failed to create checkout session');
+        setError(result.error?.message || "Failed to create checkout session");
         setIsProcessing(false);
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An error occurred during checkout';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "An error occurred during checkout";
       setError(errorMessage);
       setIsProcessing(false);
     }
@@ -85,7 +113,9 @@ export default function CheckoutPage() {
   }
 
   const tierConfig = SUBSCRIPTION_TIER_CONFIG[tier];
-  const trialDays = parseInt(process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || '14');
+  const trialDays = parseInt(
+    process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
@@ -112,7 +142,9 @@ export default function CheckoutPage() {
 
           {error && (
             <Alert variant="destructive" className="mb-6 border-2">
-              <AlertDescription className="font-medium">{error}</AlertDescription>
+              <AlertDescription className="font-medium">
+                {error}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -124,9 +156,13 @@ export default function CheckoutPage() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
-                      <CardTitle className="text-2xl mb-2">{tierConfig.name} Plan</CardTitle>
+                      <CardTitle className="text-2xl mb-2">
+                        {tierConfig.name} Plan
+                      </CardTitle>
                       <CardDescription className="text-base">
-                        {tierConfig.billingCycle === 'monthly' ? 'Billed monthly' : 'Billed annually'}
+                        {tierConfig.billingCycle === "monthly"
+                          ? "Billed monthly"
+                          : "Billed annually"}
                       </CardDescription>
                     </div>
                     <Badge className="bg-primary text-primary-foreground px-4 py-1.5 text-sm">
@@ -137,8 +173,12 @@ export default function CheckoutPage() {
                 <CardContent className="space-y-6">
                   {/* Price Display */}
                   <div className="flex items-baseline gap-3">
-                    <span className="text-5xl font-bold">${tierConfig.price}</span>
-                    <span className="text-xl text-muted-foreground">/month</span>
+                    <span className="text-5xl font-bold">
+                      ${tierConfig.price}
+                    </span>
+                    <span className="text-xl text-muted-foreground">
+                      /month
+                    </span>
                     {trialDays > 0 && (
                       <Badge variant="secondary" className="ml-auto">
                         <Sparkles className="h-3 w-3 mr-1" />
@@ -159,10 +199,11 @@ export default function CheckoutPage() {
                         </div>
                         <span className="text-sm">
                           <span className="font-semibold">
-                            {tierConfig.features.maxCalculationsPerMonth === -1 
-                              ? 'Unlimited' 
+                            {tierConfig.features.maxCalculationsPerMonth === -1
+                              ? "Unlimited"
                               : tierConfig.features.maxCalculationsPerMonth.toLocaleString()}
-                          </span> calculations per month
+                          </span>{" "}
+                          calculations per month
                         </span>
                       </li>
                       <li className="flex items-start gap-3">
@@ -170,7 +211,10 @@ export default function CheckoutPage() {
                           <Check className="h-3.5 w-3.5 text-primary" />
                         </div>
                         <span className="text-sm">
-                          <span className="font-semibold">{tierConfig.features.calculationTypes.length}</span> calculator types
+                          <span className="font-semibold">
+                            {tierConfig.features.calculationTypes.length}
+                          </span>{" "}
+                          calculator types
                         </span>
                       </li>
                       <li className="flex items-start gap-3">
@@ -178,7 +222,12 @@ export default function CheckoutPage() {
                           <Check className="h-3.5 w-3.5 text-primary" />
                         </div>
                         <span className="text-sm">
-                          Export to <span className="font-semibold">{tierConfig.features.exportFormats.join(', ').toUpperCase()}</span>
+                          Export to{" "}
+                          <span className="font-semibold">
+                            {tierConfig.features.exportFormats
+                              .join(", ")
+                              .toUpperCase()}
+                          </span>
                         </span>
                       </li>
                       <li className="flex items-start gap-3">
@@ -186,7 +235,10 @@ export default function CheckoutPage() {
                           <Check className="h-3.5 w-3.5 text-primary" />
                         </div>
                         <span className="text-sm">
-                          <span className="font-semibold capitalize">{tierConfig.features.supportLevel}</span> support
+                          <span className="font-semibold capitalize">
+                            {tierConfig.features.supportLevel}
+                          </span>{" "}
+                          support
                         </span>
                       </li>
                       {tierConfig.features.apiAccess && (
@@ -195,7 +247,8 @@ export default function CheckoutPage() {
                             <Check className="h-3.5 w-3.5 text-primary" />
                           </div>
                           <span className="text-sm">
-                            <span className="font-semibold">API Access</span> included
+                            <span className="font-semibold">API Access</span>{" "}
+                            included
                           </span>
                         </li>
                       )}
@@ -205,7 +258,10 @@ export default function CheckoutPage() {
                             <Check className="h-3.5 w-3.5 text-primary" />
                           </div>
                           <span className="text-sm">
-                            <span className="font-semibold">Custom Branding</span> available
+                            <span className="font-semibold">
+                              Custom Branding
+                            </span>{" "}
+                            available
                           </span>
                         </li>
                       )}
@@ -224,7 +280,8 @@ export default function CheckoutPage() {
                     <div className="flex-1">
                       <p className="font-semibold">Secure Payment Processing</p>
                       <p className="text-sm text-muted-foreground">
-                        Your payment is processed securely by Stripe. We never store your card details.
+                        Your payment is processed securely by Stripe. We never
+                        store your card details.
                       </p>
                     </div>
                   </div>
@@ -247,12 +304,19 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Billing</span>
-                      <span className="font-medium capitalize">{tierConfig.billingCycle}</span>
+                      <span className="font-medium capitalize">
+                        {tierConfig.billingCycle}
+                      </span>
                     </div>
                     {trialDays > 0 && (
                       <div className="flex items-center justify-between text-sm pt-2 border-t">
-                        <span className="text-muted-foreground">Trial Period</span>
-                        <Badge variant="secondary" className="bg-green-500/10 text-green-700">
+                        <span className="text-muted-foreground">
+                          Trial Period
+                        </span>
+                        <Badge
+                          variant="secondary"
+                          className="bg-green-500/10 text-green-700"
+                        >
                           {trialDays} days free
                         </Badge>
                       </div>
@@ -275,7 +339,9 @@ export default function CheckoutPage() {
                             </div>
                           </div>
                         ) : (
-                          <div className="text-2xl font-bold">${tierConfig.price.toFixed(2)}</div>
+                          <div className="text-2xl font-bold">
+                            ${tierConfig.price.toFixed(2)}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -325,12 +391,22 @@ export default function CheckoutPage() {
 
                   {/* Payment Methods */}
                   <div className="pt-4 border-t">
-                    <p className="text-xs text-muted-foreground mb-2">Accepted payment methods:</p>
+                    <p className="text-xs text-muted-foreground mb-2">
+                      Accepted payment methods:
+                    </p>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant="outline" className="text-xs">Visa</Badge>
-                      <Badge variant="outline" className="text-xs">Mastercard</Badge>
-                      <Badge variant="outline" className="text-xs">Amex</Badge>
-                      <Badge variant="outline" className="text-xs">Stripe</Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Visa
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Mastercard
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Amex
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        Stripe
+                      </Badge>
                     </div>
                   </div>
                 </CardContent>

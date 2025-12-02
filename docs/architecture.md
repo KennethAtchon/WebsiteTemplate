@@ -29,13 +29,11 @@ Shared services (should we move these?) - these are external services different 
 
 It then has utils
 
-
 So to recap
 
 app has the frontend logic and also the /api, they both use features which have specific level logic for services integral to the app, shared holds everything else like shared components etc
 
-
----------
+---
 
 Questions to answer:
 
@@ -44,10 +42,10 @@ How does authentication work?
 Admin and regular users are differentiate by a role - admin role. They use the exact same accounts.
 We have a sign in and a sign up page.
 
-Sign-in page - 
+Sign-in page -
 On the sign in page, users enter a password or email, we have the useAuth by firebase to handle the auth, it gives us the regular sign in and signinwithgoogle - rest is standard react code
 
-Sign-up page - 
+Sign-up page -
 Same thing but has sign up logic, has confirmation
 
 Features/auth
@@ -91,9 +89,9 @@ For all of these we pass the `auth` into each sign ins
 
 Firebase SDK Persistence: The Firebase Authentication SDK automatically persists the user's session (typically using IndexedDB or localStorage in the browser). You don't see this code here because it's handled internally by the firebase/auth library.
 State Restoration on Load:
-When the user refreshes the page, the application reloads and the 
+When the user refreshes the page, the application reloads and the
 FirebaseProvider
- component mounts.
+component mounts.
 The useEffect hook on line 67 runs immediately.
 It calls onAuthStateChanged(auth, ...) (line 68).
 Because the session is persisted by the SDK, Firebase detects the existing session and immediately triggers the callback with the user object.
@@ -104,10 +102,6 @@ How does payments currently work?
 
 - Subscription
 
-
-
+The frontend calls createSubscriptionCheckout, which creates a subscription by using addDoc from firebase and listens for the redirect url from Stripe. Its that simple.
 
 - Order
-
-What does the feature directory do differently from the shared directory? Could we move feature logic directly into the folders in the /app? Because if they use shared stuff, wouldnt it make sense to just put it in shared, and remove this extra directory that makes things confusing?
-

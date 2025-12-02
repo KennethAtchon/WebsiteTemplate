@@ -1,6 +1,6 @@
-import { collection, addDoc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/shared/services/firebase/config';
-import { debugLog } from '@/shared/utils/debug';
+import { collection, addDoc, onSnapshot } from "firebase/firestore";
+import { db } from "@/shared/services/firebase/config";
+import { debugLog } from "@/shared/utils/debug";
 
 /**
  * Stripe checkout line item structure for product purchases.
@@ -29,7 +29,7 @@ export interface CheckoutLineItem {
  */
 export interface CheckoutSessionData {
   /** Checkout mode - typically 'payment' for one-time purchases */
-  mode: 'payment' | 'subscription' | 'setup';
+  mode: "payment" | "subscription" | "setup";
   /** Items to be purchased */
   line_items?: CheckoutLineItem[];
   /** Stripe Price ID for subscription checkout */
@@ -61,13 +61,13 @@ export interface CheckoutResult {
 }
 
 const DEFAULT_CHECKOUT_TIMEOUT_MS = 30000;
-const FIRESTORE_COLLECTION_CUSTOMERS = 'customers';
-const FIRESTORE_COLLECTION_CHECKOUT_SESSIONS = 'checkout_sessions';
+const FIRESTORE_COLLECTION_CUSTOMERS = "customers";
+const FIRESTORE_COLLECTION_CHECKOUT_SESSIONS = "checkout_sessions";
 
 /**
  * Creates a Stripe checkout session through Firebase Cloud Functions.
  * Listens for the session URL to be populated by the backend.
- * 
+ *
  * @param userId User ID for Firestore document path
  * @param sessionData Checkout session configuration
  * @param timeoutMs Maximum wait time for session creation
@@ -90,61 +90,79 @@ export function createCheckoutSession(
 
     // Create the checkout session document in Firestore
     addDoc(
-      collection(db, FIRESTORE_COLLECTION_CUSTOMERS, userId, FIRESTORE_COLLECTION_CHECKOUT_SESSIONS),
+      collection(
+        db,
+        FIRESTORE_COLLECTION_CUSTOMERS,
+        userId,
+        FIRESTORE_COLLECTION_CHECKOUT_SESSIONS
+      ),
       sessionData
-    ).then((docRef) => {
-      // Listen for the Cloud Function to populate the checkout URL
-      const unsubscribe = onSnapshot(docRef, (snap) => {
-        const data = snap.data();
+    )
+      .then((docRef) => {
+        // Listen for the Cloud Function to populate the checkout URL
+        const unsubscribe = onSnapshot(docRef, (snap) => {
+          const data = snap.data();
 
-        if (data?.error) {
-          debugLog.error('Checkout session creation failed',
-            { service: 'stripe-checkout', operation: 'createCheckoutSession' },
-            { userId, error: data.error }
+          if (data?.error) {
+            debugLog.error(
+              "Checkout session creation failed",
+              {
+                service: "stripe-checkout",
+                operation: "createCheckoutSession",
+              },
+              { userId, error: data.error }
+            );
+            unsubscribe();
+            resolveOnce({
+              error: new Error(data.error.message || "Checkout session failed"),
+            });
+            return;
+          }
+
+          if (data?.url) {
+            debugLog.info(
+              "Checkout session created successfully",
+              {
+                service: "stripe-checkout",
+                operation: "createCheckoutSession",
+              },
+              { userId, url: data.url }
+            );
+            unsubscribe();
+            resolveOnce({ url: data.url });
+          }
+        });
+
+        // Timeout handling for slow session creation
+        setTimeout(() => {
+          debugLog.warn(
+            "Checkout session creation timeout",
+            { service: "stripe-checkout", operation: "createCheckoutSession" },
+            { userId, timeoutMs }
           );
           unsubscribe();
           resolveOnce({
-            error: new Error(data.error.message || 'Checkout session failed')
+            error: new Error(
+              "Payment setup is taking too long. Please try again."
+            ),
           });
-          return;
-        }
-
-        if (data?.url) {
-          debugLog.info('Checkout session created successfully',
-            { service: 'stripe-checkout', operation: 'createCheckoutSession' },
-            { userId, url: data.url }
-          );
-          unsubscribe();
-          resolveOnce({ url: data.url });
-        }
-      });
-
-      // Timeout handling for slow session creation
-      setTimeout(() => {
-        debugLog.warn('Checkout session creation timeout',
-          { service: 'stripe-checkout', operation: 'createCheckoutSession' },
-          { userId, timeoutMs }
+        }, timeoutMs);
+      })
+      .catch((error) => {
+        debugLog.error(
+          "Failed to create checkout session document",
+          { service: "stripe-checkout", operation: "createCheckoutSession" },
+          { userId, error }
         );
-        unsubscribe();
-        resolveOnce({
-          error: new Error('Payment setup is taking too long. Please try again.')
-        });
-      }, timeoutMs);
-
-    }).catch((error) => {
-      debugLog.error('Failed to create checkout session document',
-        { service: 'stripe-checkout', operation: 'createCheckoutSession' },
-        { userId, error }
-      );
-      resolveOnce({ error });
-    });
+        resolveOnce({ error });
+      });
   });
 }
 
 /**
  * Creates a product checkout session with sensible defaults.
  * Convenience wrapper around createCheckoutSession for product purchases.
- * 
+ *
  * @param userId User ID for the checkout session
  * @param lineItems Products to purchase
  * @param options Optional checkout configuration overrides
@@ -156,12 +174,12 @@ export async function createProductCheckout(
   options: Partial<CheckoutSessionData> = {}
 ): Promise<CheckoutResult> {
   const sessionData: CheckoutSessionData = {
-    mode: 'payment',
+    mode: "payment",
     line_items: lineItems,
     success_url: `${window.location.origin}/payment/success`,
     cancel_url: `${window.location.origin}/payment/cancel`,
     automatic_tax: false,
-    ...options
+    ...options,
   };
 
   return createCheckoutSession(userId, sessionData);
@@ -170,7 +188,7 @@ export async function createProductCheckout(
 /**
  * Creates a subscription checkout session with sensible defaults.
  * Convenience wrapper around createCheckoutSession for subscription purchases.
- * 
+ *
  * @param userId User ID for the checkout session
  * @param priceId Stripe Price ID for the subscription
  * @param options Optional checkout configuration overrides
@@ -182,13 +200,16 @@ export async function createSubscriptionCheckout(
   options: Partial<CheckoutSessionData> = {}
 ): Promise<CheckoutResult> {
   const sessionData: CheckoutSessionData = {
-    mode: 'subscription',
+    mode: "subscription",
     price_id: priceId,
-    success_url: options.success_url || `${window.location.origin}/payment/success?type=subscription`,
-    cancel_url: options.cancel_url || `${window.location.origin}/payment/cancel`,
+    success_url:
+      options.success_url ||
+      `${window.location.origin}/payment/success?type=subscription`,
+    cancel_url:
+      options.cancel_url || `${window.location.origin}/payment/cancel`,
     automatic_tax: false,
     allow_promotion_codes: true,
-    ...options
+    ...options,
   };
 
   return createCheckoutSession(userId, sessionData);
