@@ -29,7 +29,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import {
-  SUBSCRIPTION_TIER_CONFIG,
+  getTierConfig,
   SUBSCRIPTION_TIERS,
   SubscriptionTier,
 } from "@/shared/constants/subscription.constants";
@@ -46,7 +46,7 @@ async function postHandler(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { tier } = body;
+    const { tier, billingCycle = 'monthly' } = body;
 
     // Validate tier
     if (!tier || !Object.values(SUBSCRIPTION_TIERS).includes(tier)) {
@@ -56,7 +56,15 @@ async function postHandler(request: NextRequest) {
       );
     }
 
-    const tierConfig = SUBSCRIPTION_TIER_CONFIG[tier as SubscriptionTier];
+    // Validate billing cycle
+    if (billingCycle !== 'monthly' && billingCycle !== 'annual') {
+      return NextResponse.json(
+        { error: "Invalid billing cycle. Must be 'monthly' or 'annual'" },
+        { status: 400 }
+      );
+    }
+
+    const tierConfig = getTierConfig(tier as SubscriptionTier, billingCycle);
 
     if (!tierConfig.stripePriceId) {
       debugLog.error(
@@ -65,7 +73,7 @@ async function postHandler(request: NextRequest) {
           service: "subscriptions-checkout",
           operation: "POST",
         },
-        { tier }
+        { tier, billingCycle }
       );
 
       return NextResponse.json(
@@ -102,6 +110,7 @@ async function postHandler(request: NextRequest) {
       metadata: {
         userId: authResult.user.id,
         tier: tier,
+        billingCycle: billingCycle,
         userEmail: authResult.user.email || "",
       },
     };
@@ -123,6 +132,7 @@ async function postHandler(request: NextRequest) {
       {
         userId: authResult.user.id,
         tier,
+        billingCycle,
         sessionId: checkoutSessionRef.id,
       }
     );

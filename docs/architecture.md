@@ -105,3 +105,28 @@ How does payments currently work?
 The frontend calls createSubscriptionCheckout, which creates a subscription by using addDoc from firebase and listens for the redirect url from Stripe. Its that simple.
 
 - Order
+
+Creates it the exact same way as subscriptions but its a one time payment thats stored in our db and firebase. Firebase is the single source of truth for both.
+
+---
+
+# Explanation
+
+- The code you referenced (`addDoc(collection(...), sessionData)`) does indeed add a document to Firebase Firestore.
+- This is used for both subscription and one-time order flows, but with a key distinction:
+  - **Subscriptions:** The Firestore document is the main record, and all subscription data lives in Firebase.
+  - **One-time Orders:** The Firestore document is used to initiate the Stripe Checkout session, but the actual order record (for fulfillment, history, etc.) is stored in Prisma (SQL DB), not Firestore.
+
+# Key Point
+
+- **Firestore will have a record of all checkout sessions (for both subscriptions and one-time orders), but only subscriptions are fully tracked in Firebase.**
+- **One-time order details (amount, status, etc.) are only in Prisma.** Firestore is not the complete source of truth for orders—just for the Stripe session initiation.
+
+# Summary Table
+
+| Flow           | Firestore Document | Prisma Record | Source of Truth for Order Data |
+| -------------- | ------------------ | ------------- | ------------------------------ |
+| Subscription   | Yes                | No            | Firestore                      |
+| One-time Order | Yes (session)      | Yes           | Prisma                         |
+
+Let me know if you want to update your documentation or code to make this clearer!

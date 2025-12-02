@@ -34,7 +34,7 @@ import {
 import Link from "next/link";
 import { useAuth } from "@/features/auth/components/firebase-provider";
 import {
-  SUBSCRIPTION_TIER_CONFIG,
+  getTierConfig,
   SUBSCRIPTION_TIERS,
   SubscriptionTier,
 } from "@/shared/constants/subscription.constants";
@@ -45,6 +45,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [tier, setTier] = useState<SubscriptionTier | null>(null);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,8 +56,13 @@ export default function CheckoutPage() {
     }
 
     const tierParam = searchParams.get("tier") as SubscriptionTier;
+    const billingParam = searchParams.get("billing") as 'monthly' | 'annual';
+    
     if (tierParam && Object.values(SUBSCRIPTION_TIERS).includes(tierParam)) {
       setTier(tierParam);
+      if (billingParam === 'monthly' || billingParam === 'annual') {
+        setBillingCycle(billingParam);
+      }
     } else {
       router.push("/pricing");
     }
@@ -72,20 +78,31 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
-      const tierConfig = SUBSCRIPTION_TIER_CONFIG[tier];
+      const tierConfig = getTierConfig(tier, billingCycle);
       if (!tierConfig.stripePriceId) {
         setError("Subscription tier is not properly configured.");
         setIsProcessing(false);
         return;
       }
-      const result = await createSubscriptionCheckout(
-        user.uid,
-        tierConfig.stripePriceId
-      );
-      if (result.url) {
-        window.location.href = result.url;
+      
+      // Call the API route with tier and billing cycle
+      const response = await fetch('/api/subscriptions/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          tier,
+          billingCycle,
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (response.ok && data.url) {
+        window.location.href = data.url;
       } else {
-        setError(result.error?.message || "Failed to create checkout session");
+        setError(data.error || "Failed to create checkout session");
         setIsProcessing(false);
       }
     } catch (err) {
@@ -112,10 +129,17 @@ export default function CheckoutPage() {
     );
   }
 
-  const tierConfig = SUBSCRIPTION_TIER_CONFIG[tier];
+  const tierConfig = getTierConfig(tier, billingCycle);
+  const monthlyConfig = getTierConfig(tier, 'monthly');
+  const annualConfig = getTierConfig(tier, 'annual');
   const trialDays = parseInt(
     process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
   );
+  
+  // Calculate annual savings percentage
+  const monthlyTotal = monthlyConfig.price * 12;
+  const annualSavings = monthlyTotal - annualConfig.price;
+  const savingsPercentage = Math.round((annualSavings / monthlyTotal) * 100);
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
@@ -151,6 +175,41 @@ export default function CheckoutPage() {
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Main Checkout Card */}
             <div className="lg:col-span-2 space-y-6">
+              {/* Billing Cycle Toggle */}
+              <Card className="border-2">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-sm font-medium">Billing Cycle</span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant={billingCycle === 'monthly' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setBillingCycle('monthly')}
+                      >
+                        Monthly
+                      </Button>
+                      <Button
+                        variant={billingCycle === 'annual' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setBillingCycle('annual')}
+                      >
+                        Annual
+                        {savingsPercentage > 0 && (
+                          <Badge variant="secondary" className="ml-2 bg-green-500/10 text-green-700">
+                            Save {savingsPercentage}%
+                          </Badge>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                  {billingCycle === 'annual' && savingsPercentage > 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Save ${annualSavings.toFixed(2)} per year with annual billing
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Selected Plan */}
               <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
                 <CardHeader>
@@ -174,11 +233,16 @@ export default function CheckoutPage() {
                   {/* Price Display */}
                   <div className="flex items-baseline gap-3">
                     <span className="text-5xl font-bold">
-                      ${tierConfig.price}
+                      ${tierConfig.price.toFixed(2)}
                     </span>
                     <span className="text-xl text-muted-foreground">
-                      /month
+                      {billingCycle === 'monthly' ? '/month' : '/year'}
                     </span>
+                    {billingCycle === 'annual' && (
+                      <span className="text-sm text-muted-foreground">
+                        (${(tierConfig.price / 12).toFixed(2)}/month)
+                      </span>
+                    )}
                     {trialDays > 0 && (
                       <Badge variant="secondary" className="ml-auto">
                         <Sparkles className="h-3 w-3 mr-1" />
@@ -305,9 +369,17 @@ export default function CheckoutPage() {
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-muted-foreground">Billing</span>
                       <span className="font-medium capitalize">
-                        {tierConfig.billingCycle}
+                        {billingCycle}
                       </span>
                     </div>
+                    {billingCycle === 'annual' && savingsPercentage > 0 && (
+                      <div className="flex items-center justify-between text-sm pt-2 border-t">
+                        <span className="text-muted-foreground">Annual Savings</span>
+                        <Badge variant="secondary" className="bg-green-500/10 text-green-700">
+                          Save ${annualSavings.toFixed(2)}
+                        </Badge>
+                      </div>
+                    )}
                     {trialDays > 0 && (
                       <div className="flex items-center justify-between text-sm pt-2 border-t">
                         <span className="text-muted-foreground">
@@ -332,7 +404,7 @@ export default function CheckoutPage() {
                           <div className="space-y-1">
                             <div className="text-2xl font-bold">$0.00</div>
                             <div className="text-sm text-muted-foreground line-through">
-                              ${tierConfig.price.toFixed(2)}/month
+                              ${tierConfig.price.toFixed(2)}{billingCycle === 'monthly' ? '/month' : '/year'}
                             </div>
                             <div className="text-xs text-green-600 font-medium">
                               First {trialDays} days free
@@ -341,13 +413,16 @@ export default function CheckoutPage() {
                         ) : (
                           <div className="text-2xl font-bold">
                             ${tierConfig.price.toFixed(2)}
+                            <span className="text-sm text-muted-foreground font-normal">
+                              {billingCycle === 'monthly' ? '/month' : '/year'}
+                            </span>
                           </div>
                         )}
                       </div>
                     </div>
                     {trialDays > 0 && (
                       <p className="text-xs text-muted-foreground">
-                        After trial: ${tierConfig.price.toFixed(2)}/month
+                        After trial: ${tierConfig.price.toFixed(2)}{billingCycle === 'monthly' ? '/month' : '/year'}
                       </p>
                     )}
                   </div>

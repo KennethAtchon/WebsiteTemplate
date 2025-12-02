@@ -5,6 +5,8 @@
  * features, pricing, and Stripe price IDs.
  */
 
+import { getStripePriceId, getStripePriceAmount } from '@/shared/utils/stripe-map-loader';
+
 export const SUBSCRIPTION_TIERS = {
   BASIC: 'basic',
   PRO: 'pro',
@@ -38,49 +40,65 @@ export interface SubscriptionTierConfig {
   stripePriceId: string;
 }
 
-export const SUBSCRIPTION_TIER_CONFIG: Record<SubscriptionTier, SubscriptionTierConfig> = {
+// Base tier configurations with features (pricing comes from stripe-map.json)
+const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   [SUBSCRIPTION_TIERS.BASIC]: {
-    name: 'Basic',
-    price: 9.99,
-    billingCycle: 'monthly',
-    features: {
-      maxCalculationsPerMonth: 50,
-      calculationTypes: ['mortgage', 'loan'],
-      exportFormats: ['pdf'],
-      supportLevel: 'email',
-      apiAccess: false,
-      customBranding: false,
-    },
-    stripePriceId: '', // TODO: Replace with actual price ID from Stripe Dashboard (e.g., 'price_1ABC123...')
+    maxCalculationsPerMonth: 50,
+    calculationTypes: ['mortgage', 'loan'],
+    exportFormats: ['pdf'],
+    supportLevel: 'email',
+    apiAccess: false,
+    customBranding: false,
   },
   [SUBSCRIPTION_TIERS.PRO]: {
-    name: 'Pro',
-    price: 29.99,
-    billingCycle: 'monthly',
-    features: {
-      maxCalculationsPerMonth: 500,
-      calculationTypes: ['mortgage', 'loan', 'investment', 'retirement'],
-      exportFormats: ['pdf', 'excel', 'csv'],
-      supportLevel: 'priority',
-      apiAccess: true,
-      customBranding: false,
-    },
-    stripePriceId: '', // TODO: Replace with actual price ID from Stripe Dashboard (e.g., 'price_1XYZ789...')
+    maxCalculationsPerMonth: 500,
+    calculationTypes: ['mortgage', 'loan', 'investment', 'retirement'],
+    exportFormats: ['pdf', 'excel', 'csv'],
+    supportLevel: 'priority',
+    apiAccess: true,
+    customBranding: false,
   },
   [SUBSCRIPTION_TIERS.ENTERPRISE]: {
-    name: 'Enterprise',
-    price: 99.99,
-    billingCycle: 'monthly',
-    features: {
-      maxCalculationsPerMonth: -1, // unlimited
-      calculationTypes: ['mortgage', 'loan', 'investment', 'retirement', 'custom'],
-      exportFormats: ['pdf', 'excel', 'csv', 'api'],
-      supportLevel: 'dedicated',
-      apiAccess: true,
-      customBranding: true,
-    },
-    stripePriceId: '', // TODO: Replace with actual price ID from Stripe Dashboard (e.g., 'price_1DEF456...')
+    maxCalculationsPerMonth: -1, // unlimited
+    calculationTypes: ['mortgage', 'loan', 'investment', 'retirement', 'custom'],
+    exportFormats: ['pdf', 'excel', 'csv', 'api'],
+    supportLevel: 'dedicated',
+    apiAccess: true,
+    customBranding: true,
   },
+};
+
+// Tier names
+const TIER_NAMES: Record<SubscriptionTier, string> = {
+  [SUBSCRIPTION_TIERS.BASIC]: 'Basic',
+  [SUBSCRIPTION_TIERS.PRO]: 'Pro',
+  [SUBSCRIPTION_TIERS.ENTERPRISE]: 'Enterprise',
+};
+
+/**
+ * Get subscription tier configuration for a specific billing cycle
+ */
+export function getTierConfig(
+  tier: SubscriptionTier,
+  billingCycle: 'monthly' | 'annual' = 'monthly'
+): SubscriptionTierConfig {
+  return {
+    name: TIER_NAMES[tier],
+    price: getStripePriceAmount(tier, billingCycle),
+    billingCycle,
+    features: BASE_TIER_FEATURES[tier],
+    stripePriceId: getStripePriceId(tier, billingCycle),
+  };
+}
+
+/**
+ * Get subscription tier configuration (defaults to monthly for backward compatibility)
+ * @deprecated Use getTierConfig(tier, billingCycle) instead
+ */
+export const SUBSCRIPTION_TIER_CONFIG: Record<SubscriptionTier, SubscriptionTierConfig> = {
+  [SUBSCRIPTION_TIERS.BASIC]: getTierConfig(SUBSCRIPTION_TIERS.BASIC, 'monthly'),
+  [SUBSCRIPTION_TIERS.PRO]: getTierConfig(SUBSCRIPTION_TIERS.PRO, 'monthly'),
+  [SUBSCRIPTION_TIERS.ENTERPRISE]: getTierConfig(SUBSCRIPTION_TIERS.ENTERPRISE, 'monthly'),
 } as const;
 
 /**

@@ -43,11 +43,6 @@ sequenceDiagram
     User->>Frontend: Clicks "Subscribe" (tier: pro)
     Frontend->>StripeCheckout: createSubscriptionCheckout (client-side Firestore + onSnapshot)
 
-    Note over API: requireAuth() validates user (Deprecated)
-    API->>API: Validate tier & get priceId (Deprecated)
-
-    API->>Firebase: getFirestore() (Deprecated)
-    API->>Firestore: Create document:<br/>customers/{uid}/checkout_sessions/{sessionId} (Deprecated)
     Note over Firestore: Document contains:<br/>- price: priceId<br/>- mode: "subscription"<br/>- metadata: { tier, userId }
 
     StripeCheckout->>Firestore: Create checkout_session doc

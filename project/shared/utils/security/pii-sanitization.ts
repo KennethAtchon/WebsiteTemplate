@@ -7,7 +7,7 @@
  * Addresses Ticket #20: PII Data Exposure in Logs and API Responses
  */
 
-import { IS_PRODUCTION } from '../config/envUtil';
+import { IS_PRODUCTION } from "../config/envUtil";
 
 export interface SanitizationConfig {
   preserveLength?: boolean; // Keep original length with asterisks
@@ -19,42 +19,77 @@ export interface SanitizationConfig {
 // Sensitive field patterns that should be redacted
 const SENSITIVE_FIELD_PATTERNS = [
   // Direct PII fields
-  'email', 'emailAddress', 'userEmail', 'customerEmail',
-  'phone', 'phoneNumber', 'telephone', 'mobile', 'cellPhone',
-  'password', 'passwd', 'pwd', 'secret', 'token', 'apiKey',
-  'ssn', 'socialSecurityNumber', 'nin', 'nationalId',
-  'creditCard', 'cardNumber', 'cvv', 'cvc', 'securityCode',
-  'address', 'streetAddress', 'homeAddress', 'billingAddress',
-  'firstName', 'lastName', 'fullName', 'displayName',
-  'dateOfBirth', 'birthDate', 'dob',
-  'passport', 'driverLicense', 'licenseNumber',
-  'medicalInfo', 'healthData', 'medicalHistory',
-  'bankAccount', 'accountNumber', 'routingNumber',
-  'firebaseUid', 'userId', 'customerId', 'patientId', 'id'
+  "email",
+  "emailAddress",
+  "userEmail",
+  "customerEmail",
+  "phone",
+  "phoneNumber",
+  "telephone",
+  "mobile",
+  "cellPhone",
+  "password",
+  "passwd",
+  "pwd",
+  "secret",
+  "token",
+  "apiKey",
+  "ssn",
+  "socialSecurityNumber",
+  "nin",
+  "nationalId",
+  "creditCard",
+  "cardNumber",
+  "cvv",
+  "cvc",
+  "securityCode",
+  "address",
+  "streetAddress",
+  "homeAddress",
+  "billingAddress",
+  "firstName",
+  "lastName",
+  "fullName",
+  "displayName",
+  "dateOfBirth",
+  "birthDate",
+  "dob",
+  "passport",
+  "driverLicense",
+  "licenseNumber",
+  "bankAccount",
+  "accountNumber",
+  "routingNumber",
+  "firebaseUid",
+  "userId",
+  "customerId",
+  "patientId",
+  "id",
 ];
 
 // Regex patterns for PII detection - order matters, more specific patterns first
 const PII_PATTERNS = {
-  creditCard: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|30[0-5][0-9]{13}|36[0-9]{12}|38[0-9]{12}|6(?:011|5[0-9]{2})[0-9]{12})\b/g,
+  creditCard:
+    /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|30[0-5][0-9]{13}|36[0-9]{12}|38[0-9]{12}|6(?:011|5[0-9]{2})[0-9]{12})\b/g,
   uuid: /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,
   ssn: /\b\d{3}[-\s]?\d{2}[-\s]?\d{4}\b/g,
   phone: /(?:\+?1[-.\s]?)?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b/g,
-  email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+(?:\.[A-Z|a-z]{2,}|[A-Za-z0-9-]*)\b/g,
+  email:
+    /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+(?:\.[A-Z|a-z]{2,}|[A-Za-z0-9-]*)\b/g,
   ipAddress: /\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/g,
   jwt: /\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*\b/g,
 };
 
 // Default sanitization configurations
 const DEFAULT_SANITIZATION = {
-  email: { replacement: '[EMAIL_REDACTED]' },
-  phone: { replacement: '[PHONE_REDACTED]' },
-  creditCard: { replacement: '[CARD_REDACTED]' },
-  ssn: { replacement: '[SSN_REDACTED]' },
-  password: { replacement: '[PASSWORD_REDACTED]' },
-  token: { replacement: '[TOKEN_REDACTED]' },
-  address: { replacement: '[ADDRESS_REDACTED]' },
-  medicalInfo: { replacement: '[MEDICAL_INFO_REDACTED]' },
-  default: { replacement: '[PII_REDACTED]' }
+  email: { replacement: "[EMAIL_REDACTED]" },
+  phone: { replacement: "[PHONE_REDACTED]" },
+  creditCard: { replacement: "[CARD_REDACTED]" },
+  ssn: { replacement: "[SSN_REDACTED]" },
+  password: { replacement: "[PASSWORD_REDACTED]" },
+  token: { replacement: "[TOKEN_REDACTED]" },
+  address: { replacement: "[ADDRESS_REDACTED]" },
+  default: { replacement: "[PII_REDACTED]" },
 };
 
 /**
@@ -62,11 +97,11 @@ const DEFAULT_SANITIZATION = {
  */
 function isValidEmail(email: string): boolean {
   // More strict validation - no consecutive dots, proper domain format
-  if (email.includes('..') || email.startsWith('.') || email.endsWith('.')) {
+  if (email.includes("..") || email.startsWith(".") || email.endsWith(".")) {
     return false;
   }
 
-  const parts = email.split('@');
+  const parts = email.split("@");
   if (parts.length !== 2) return false;
 
   const [local, domain] = parts;
@@ -74,7 +109,7 @@ function isValidEmail(email: string): boolean {
 
   // Domain can be single word (like localhost) or multi-part
   // Check for consecutive dots in domain
-  if (domain.includes('..')) return false;
+  if (domain.includes("..")) return false;
 
   // Accept single word domains like localhost
   return true;
@@ -83,11 +118,19 @@ function isValidEmail(email: string): boolean {
 /**
  * Sanitizes a string by removing or redacting PII data
  */
-export function sanitizeString(text: string, config: SanitizationConfig = {}): string {
-  if (!text || typeof text !== 'string') return text;
+export function sanitizeString(
+  text: string,
+  config: SanitizationConfig = {}
+): string {
+  if (!text || typeof text !== "string") return text;
 
   // Collect all matches from all patterns first
-  const allMatches: Array<{start: number, end: number, type: string, replacement: string}> = [];
+  const allMatches: Array<{
+    start: number;
+    end: number;
+    type: string;
+    replacement: string;
+  }> = [];
 
   // Apply regex patterns for common PII with validation
   Object.entries(PII_PATTERNS).forEach(([type, pattern]) => {
@@ -97,21 +140,23 @@ export function sanitizeString(text: string, config: SanitizationConfig = {}): s
     let match;
     while ((match = pattern.exec(text)) !== null) {
       // Special validation for emails
-      if (type === 'email' && !isValidEmail(match[0])) {
+      if (type === "email" && !isValidEmail(match[0])) {
         continue; // Skip invalid emails
       }
 
       const matchStart = match.index;
       const matchEnd = match.index + match[0].length;
-      const replacement = config.replacement ||
-        DEFAULT_SANITIZATION[type as keyof typeof DEFAULT_SANITIZATION]?.replacement ||
-        '[REDACTED]';
+      const replacement =
+        config.replacement ||
+        DEFAULT_SANITIZATION[type as keyof typeof DEFAULT_SANITIZATION]
+          ?.replacement ||
+        "[REDACTED]";
 
       allMatches.push({
         start: matchStart,
         end: matchEnd,
         type,
-        replacement
+        replacement,
       });
     }
   });
@@ -120,12 +165,18 @@ export function sanitizeString(text: string, config: SanitizationConfig = {}): s
   allMatches.sort((a, b) => a.start - b.start);
 
   // Remove overlapping matches, keeping the first (most specific) one
-  const filteredMatches: Array<{start: number, end: number, type: string, replacement: string}> = [];
+  const filteredMatches: Array<{
+    start: number;
+    end: number;
+    type: string;
+    replacement: string;
+  }> = [];
   for (const match of allMatches) {
-    const hasOverlap = filteredMatches.some(existing =>
-      (match.start >= existing.start && match.start < existing.end) ||
-      (match.end > existing.start && match.end <= existing.end) ||
-      (match.start <= existing.start && match.end >= existing.end)
+    const hasOverlap = filteredMatches.some(
+      (existing) =>
+        (match.start >= existing.start && match.start < existing.end) ||
+        (match.end > existing.start && match.end <= existing.end) ||
+        (match.start <= existing.start && match.end >= existing.end)
     );
 
     if (!hasOverlap) {
@@ -135,10 +186,11 @@ export function sanitizeString(text: string, config: SanitizationConfig = {}): s
 
   // Apply replacements from right to left to maintain positions
   let sanitized = text;
-  filteredMatches.reverse().forEach(match => {
-    sanitized = sanitized.substring(0, match.start) +
-               match.replacement +
-               sanitized.substring(match.end);
+  filteredMatches.reverse().forEach((match) => {
+    sanitized =
+      sanitized.substring(0, match.start) +
+      match.replacement +
+      sanitized.substring(match.end);
   });
 
   return sanitized;
@@ -155,7 +207,7 @@ export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
 
   // Handle arrays
   if (Array.isArray(obj)) {
-    return obj.map(item => sanitizeObject(item, depth + 1, maxDepth));
+    return obj.map((item) => sanitizeObject(item, depth + 1, maxDepth));
   }
 
   // Handle Date objects - preserve them as-is
@@ -167,21 +219,23 @@ export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
   if (obj instanceof Error) {
     return {
       name: obj.name,
-      message: sanitizeString(obj.message || ''),
+      message: sanitizeString(obj.message || ""),
       stack: obj.stack ? sanitizeString(obj.stack) : undefined,
       // Include any additional enumerable properties
       ...Object.fromEntries(
         Object.entries(obj).map(([key, value]) => [
           key,
-          typeof value === 'string' ? sanitizeString(value) : sanitizeObject(value, depth + 1, maxDepth)
+          typeof value === "string"
+            ? sanitizeString(value)
+            : sanitizeObject(value, depth + 1, maxDepth),
         ])
-      )
+      ),
     };
   }
 
   // Handle primitive types
-  if (typeof obj !== 'object') {
-    return typeof obj === 'string' ? sanitizeString(obj) : obj;
+  if (typeof obj !== "object") {
+    return typeof obj === "string" ? sanitizeString(obj) : obj;
   }
 
   // Handle objects
@@ -191,24 +245,24 @@ export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
     const lowerKey = key.toLowerCase();
 
     // Check if the field name indicates sensitive data
-    const isSensitiveField = SENSITIVE_FIELD_PATTERNS.some(pattern =>
+    const isSensitiveField = SENSITIVE_FIELD_PATTERNS.some((pattern) =>
       lowerKey.includes(pattern.toLowerCase())
     );
 
     // Special case: plain 'id' field with numeric value is usually safe
-    const isPlainNumericId = lowerKey === 'id' && typeof value === 'number';
+    const isPlainNumericId = lowerKey === "id" && typeof value === "number";
 
     if (isSensitiveField && !isPlainNumericId) {
       // Redact sensitive fields
-      if (typeof value === 'string' && value.length > 0) {
+      if (typeof value === "string" && value.length > 0) {
         sanitized[key] = getFieldRedaction(lowerKey, value);
       } else {
-        sanitized[key] = '[REDACTED]';
+        sanitized[key] = "[REDACTED]";
       }
-    } else if (typeof value === 'string') {
+    } else if (typeof value === "string") {
       // Sanitize string values for PII patterns
       sanitized[key] = sanitizeString(value);
-    } else if (typeof value === 'object') {
+    } else if (typeof value === "object") {
       // Recursively sanitize nested objects
       sanitized[key] = sanitizeObject(value, depth + 1, maxDepth);
     } else {
@@ -224,18 +278,21 @@ export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
  * Get appropriate redaction for specific field types
  */
 function getFieldRedaction(fieldName: string, value: string): string {
-  if (fieldName.includes('email')) return '[EMAIL_REDACTED]';
-  if (fieldName.includes('phone')) return '[PHONE_REDACTED]';
-  if (fieldName.includes('password')) return '[PASSWORD_REDACTED]';
-  if (fieldName.includes('card') || fieldName.includes('credit')) return '[CARD_REDACTED]';
-  if (fieldName.includes('ssn') || fieldName.includes('social')) return '[SSN_REDACTED]';
-  if (fieldName.includes('address')) return '[ADDRESS_REDACTED]';
-  if (fieldName.includes('medical') || fieldName.includes('health')) return '[MEDICAL_INFO_REDACTED]';
-  if (fieldName.includes('token') || fieldName.includes('key')) return '[TOKEN_REDACTED]';
-  if (fieldName.includes('uid') || fieldName.includes('id')) return '[ID_REDACTED]';
+  if (fieldName.includes("email")) return "[EMAIL_REDACTED]";
+  if (fieldName.includes("phone")) return "[PHONE_REDACTED]";
+  if (fieldName.includes("password")) return "[PASSWORD_REDACTED]";
+  if (fieldName.includes("card") || fieldName.includes("credit"))
+    return "[CARD_REDACTED]";
+  if (fieldName.includes("ssn") || fieldName.includes("social"))
+    return "[SSN_REDACTED]";
+  if (fieldName.includes("address")) return "[ADDRESS_REDACTED]";
+  if (fieldName.includes("token") || fieldName.includes("key"))
+    return "[TOKEN_REDACTED]";
+  if (fieldName.includes("uid") || fieldName.includes("id"))
+    return "[ID_REDACTED]";
 
   // Generic redaction
-  return '[PII_REDACTED]';
+  return "[PII_REDACTED]";
 }
 
 /**
@@ -247,8 +304,8 @@ export function safeLogError(message: string, error: any, context?: any): void {
 
   // Sanitize error object
   const sanitizedError = {
-    message: error?.message ? sanitizeString(error.message) : 'Unknown error',
-    name: error?.name || 'Error',
+    message: error?.message ? sanitizeString(error.message) : "Unknown error",
+    name: error?.name || "Error",
     stack: error?.stack ? sanitizeString(error.stack) : undefined,
     // Don't include the full error object to prevent PII leakage
   };
@@ -269,7 +326,7 @@ export const LOGGING_CONFIG = {
     sanitizeAll: IS_PRODUCTION,
     preserveStructure: true,
     maxDepth: 5,
-  }
+  },
 };
 
 // Export default sanitization function

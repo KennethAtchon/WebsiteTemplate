@@ -1,6 +1,6 @@
-import { authenticatedFetch } from '@/shared/services/api/authenticated-fetch';
+import { authenticatedFetch } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
-import { createProductCheckout, CheckoutLineItem } from './stripe-checkout';
+import { createProductCheckout, CheckoutLineItem } from "./stripe-checkout";
 
 const SERVICE_NAME = "payment-service";
 
@@ -28,29 +28,23 @@ export class PaymentService {
   private readonly lineItems: CheckoutLineItem[];
   private readonly subtotal: number;
 
-  constructor(
-    userId: string,
-    lineItems: CheckoutLineItem[],
-    subtotal: number
-  ) {
+  constructor(userId: string, lineItems: CheckoutLineItem[], subtotal: number) {
     this.userId = userId;
     this.lineItems = lineItems;
     this.subtotal = subtotal;
   }
 
-  async updateCustomerProfile(customerData: RequiredCustomerData): Promise<void> {
+  async updateCustomerProfile(
+    customerData: RequiredCustomerData
+  ): Promise<void> {
     const fullAddress = `${customerData.address}, ${customerData.city}, ${customerData.state} ${customerData.zip}`;
-    
+
     await authenticatedFetch("/api/customer/profile", {
       method: "PUT",
       body: JSON.stringify({
         name: customerData.name,
         phone: customerData.phone,
         address: fullAddress,
-        medicalInfo: {
-          notes: customerData.notes || null,
-          preferredContactMethod: customerData.contactMethod
-        },
       }),
     });
   }
@@ -61,11 +55,11 @@ export class PaymentService {
   ): Promise<{ url?: string; error?: Error }> {
     // Validate inputs
     if (!customerData || !this.userId) {
-      return { error: new Error('Missing customer or authentication data') };
+      return { error: new Error("Missing customer or authentication data") };
     }
 
     if (this.lineItems.length === 0) {
-      return { error: new Error('No items to purchase') };
+      return { error: new Error("No items to purchase") };
     }
 
     try {
@@ -73,13 +67,15 @@ export class PaymentService {
       await this.updateCustomerProfile(customerData);
 
       // Create success URL with session ID placeholder
-      const baseSuccessUrl = options.successUrl || `${window.location.origin}/payment/success`;
+      const baseSuccessUrl =
+        options.successUrl || `${window.location.origin}/payment/success`;
       const successUrl = `${baseSuccessUrl}?session_id={CHECKOUT_SESSION_ID}`;
 
       // Create checkout session
       const result = await createProductCheckout(this.userId, this.lineItems, {
         success_url: successUrl,
-        cancel_url: options.cancelUrl || `${window.location.origin}/payment/cancel`,
+        cancel_url:
+          options.cancelUrl || `${window.location.origin}/payment/cancel`,
         collect_shipping_address: options.collectShippingAddress || false,
         allow_promotion_codes: options.allowPromotionCodes || false,
         metadata: {
@@ -88,34 +84,36 @@ export class PaymentService {
           totalAmount: this.subtotal.toString(),
           customerName: customerData.name,
           customerEmail: customerData.email,
-          customerPhone: customerData.phone || '',
+          customerPhone: customerData.phone || "",
           customerAddress: `${customerData.address}, ${customerData.city}, ${customerData.state} ${customerData.zip}`,
-          medicalNotes: customerData.notes || '',
-          contactMethod: customerData.contactMethod || '',
-        }
+          contactMethod: customerData.contactMethod || "",
+        },
       });
 
       return result;
-
     } catch (error) {
       debugLog.error("Payment service error", { service: SERVICE_NAME }, error);
-      return { 
-        error: error instanceof Error ? error : new Error('Unknown payment error') 
+      return {
+        error:
+          error instanceof Error ? error : new Error("Unknown payment error"),
       };
     }
   }
 
-  async processPayment(customerData: RequiredCustomerData, options?: PaymentServiceOptions): Promise<void> {
+  async processPayment(
+    customerData: RequiredCustomerData,
+    options?: PaymentServiceOptions
+  ): Promise<void> {
     const result = await this.createCheckoutSession(customerData, options);
-    
+
     if (result.error) {
       throw result.error;
     }
-    
+
     if (result.url) {
       window.location.assign(result.url);
     } else {
-      throw new Error('No checkout URL received');
+      throw new Error("No checkout URL received");
     }
   }
 }

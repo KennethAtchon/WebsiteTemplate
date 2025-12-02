@@ -47,9 +47,16 @@ export function PricingCard({ tier, tierKey, isPopular = false, currentTier, onS
         <CardTitle className="text-2xl font-bold mb-2">{tier.name}</CardTitle>
         <CardDescription className="space-y-1">
           <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-bold text-foreground">${tier.price}</span>
-            <span className="text-muted-foreground text-lg">/{tier.billingCycle}</span>
+            <span className="text-5xl font-bold text-foreground">${tier.price.toFixed(2)}</span>
+            <span className="text-muted-foreground text-lg">
+              {tier.billingCycle === 'monthly' ? '/month' : '/year'}
+            </span>
           </div>
+          {tier.billingCycle === 'annual' && (
+            <p className="text-sm text-muted-foreground">
+              (${(tier.price / 12).toFixed(2)}/month)
+            </p>
+          )}
           <p className="text-sm text-muted-foreground pt-1">14-day free trial included</p>
         </CardDescription>
       </CardHeader>
@@ -128,7 +135,7 @@ export function PricingCard({ tier, tierKey, isPopular = false, currentTier, onS
             onClick={() => onSelect?.(tierKey)}
             asChild
           >
-            <Link href={`/checkout?tier=${tierKey}`} className="flex items-center justify-center gap-2">
+            <Link href={`/checkout?tier=${tierKey}&billing=${tier.billingCycle}`} className="flex items-center justify-center gap-2">
               Get Started
               <ArrowRight className="h-4 w-4" />
             </Link>
