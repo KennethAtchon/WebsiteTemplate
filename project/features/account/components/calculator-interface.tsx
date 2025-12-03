@@ -13,7 +13,7 @@ import {
   InvestmentCalculator,
   RetirementCalculator,
 } from '@/shared/components/calculator';
-import { FeatureGate } from '@/shared/components/saas/FeatureGate';
+import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
 import { SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Button } from '@/shared/components/ui/button';

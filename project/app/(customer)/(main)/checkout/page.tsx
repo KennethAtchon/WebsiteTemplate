@@ -72,7 +72,8 @@ export default function CheckoutPage() {
       if (productIdParam) {
         const product = getProductById(productIdParam);
         if (product) {
-          const quantity = quantityParam ? parseInt(quantityParam) : 1;
+          const parsedQuantity = quantityParam ? parseInt(quantityParam, 10) : NaN;
+          const quantity = !isNaN(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1;
           setOrderItems([
             {
               name: product.name,
@@ -85,7 +86,8 @@ export default function CheckoutPage() {
         }
       } else if (itemParam && priceParam) {
         const price = parseFloat(priceParam);
-        const quantity = quantityParam ? parseInt(quantityParam) : 1;
+        const parsedQuantity = quantityParam ? parseInt(quantityParam, 10) : NaN;
+        const quantity = !isNaN(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1;
         if (!isNaN(price) && price > 0) {
           setOrderItems([
             {

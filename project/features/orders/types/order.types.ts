@@ -1,4 +1,11 @@
 export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'completed' | 'cancelled';
+
+/**
+ * Order Payment Status
+ * 
+ * Simplified payment status for orders (order-level payment tracking).
+ * For detailed payment transaction status, see PaymentStatus in payment.types.ts
+ */
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
 export interface OrderItem {

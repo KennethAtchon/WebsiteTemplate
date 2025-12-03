@@ -23,7 +23,7 @@ import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 import { Button } from '@/shared/components/ui/button';
 import Link from 'next/link';
 import { Calculator, Home, TrendingUp, Target, CreditCard, AlertCircle, ArrowRight, Zap } from 'lucide-react';
-import { FeatureGate } from '@/shared/components/saas/FeatureGate';
+import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
 import { SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
 import { UsageMeter } from '@/shared/components/saas/UsageMeter';
 

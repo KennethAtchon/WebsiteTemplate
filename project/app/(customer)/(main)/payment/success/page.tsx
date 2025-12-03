@@ -59,11 +59,15 @@ export default function PaymentSuccessPage() {
             {/* Order Creator for one-time purchases */}
             {needsOrderCreation && <OrderCreator sessionId={sessionId} />}
 
-            {/* Render appropriate success component */}
-            {paymentType === 'subscription' ? (
-              <SubscriptionSuccess sessionId={sessionId} />
-            ) : (
-              <OrderSuccess sessionId={sessionId} orderId={orderId} />
+            {/* Render appropriate success component only when not creating order */}
+            {!needsOrderCreation && (
+              <>
+                {paymentType === 'subscription' ? (
+                  <SubscriptionSuccess sessionId={sessionId} />
+                ) : (
+                  <OrderSuccess sessionId={sessionId} orderId={orderId} />
+                )}
+              </>
             )}
           </div>
         </div>

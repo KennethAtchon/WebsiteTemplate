@@ -1,0 +1,532 @@
+# Project Overview
+
+## Introduction
+
+This is a **Next.js 15 SaaS application** for professional financial calculators. The platform provides subscription-based access to a suite of financial calculation tools including mortgage, loan, investment, and retirement planning calculators.
+
+**Project Name:** CalcPro (Professional Financial Calculators)  
+**Tech Stack:** Next.js 15, React 19, TypeScript, Prisma, PostgreSQL, Firebase, Stripe  
+**Architecture:** Full-stack SaaS with clean separation between subscriptions and orders
+
+---
+
+## Table of Contents
+
+1. [Project Structure](#project-structure)
+2. [Core Features](#core-features)
+3. [Architecture Overview](#architecture-overview)
+4. [Technology Stack](#technology-stack)
+5. [Directory Breakdown](#directory-breakdown)
+6. [Key Systems](#key-systems)
+7. [API Routes](#api-routes)
+8. [Authentication & Authorization](#authentication--authorization)
+9. [Payment Processing](#payment-processing)
+10. [Database Architecture](#database-architecture)
+11. [Security & Infrastructure](#security--infrastructure)
+12. [Development & Testing](#development--testing)
+
+---
+
+## Project Structure
+
+```
+project/
+├── app/                    # Next.js App Router (pages & API routes)
+├── features/               # Feature modules (domain-driven)
+├── shared/                 # Shared components, utilities, services
+├── infrastructure/         # Database, Prisma schema
+├── public/                 # Static assets
+└── __tests__/              # Test files
+```
+
+For detailed architecture documentation, see:
+- **[Core Architecture](./architecture/core/)** - Reusable patterns for any project
+- **[Domain Architecture](./architecture/domain/)** - CalcPro-specific implementation
+- [Application Architecture](./architecture/application-architecture.md)
+- [Directory Structure](./architecture/directory-structure.md)
+
+---
+
+## Core Features
+
+### 1. Financial Calculators
+- **Mortgage Calculator**: Monthly payments, amortization schedules, PMI calculations
+- **Loan Calculator**: Fixed/variable rates, payment optimization, early payoff
+- **Investment Calculator**: Compound interest, growth projections, ROI analysis
+- **Retirement Planner**: Savings goals, income projections, withdrawal strategies
+
+**Documentation:**
+- [Calculator System](./architecture/domain/calculator-system.md)
+- [Calculator Service Implementation](./architecture/domain/calculator-service.md)
+
+### 2. Subscription Management
+- Three-tier subscription model (Basic, Pro, Enterprise)
+- Monthly/annual billing cycles
+- Usage limits and feature gating
+- Stripe integration for recurring payments
+- Customer portal for subscription management
+
+**Documentation:**
+- [Subscription Architecture](./architecture/domain/subscription-architecture.md)
+- [Subscriptions vs Orders](./architecture/domain/subscriptions-vs-orders.md)
+
+### 3. Order Management
+- One-time purchase tracking
+- Order history and details
+- Revenue tracking
+- Admin order management
+
+**Documentation:**
+- [Order System](./architecture/domain/order-system.md)
+- [Subscriptions vs Orders](./architecture/domain/subscriptions-vs-orders.md)
+
+### 4. User Account Management
+- Profile editing
+- Usage dashboard
+- Calculation history
+- Subscription management interface
+
+**Documentation:**
+- [Account Features](./architecture/domain/account-management.md)
+
+### 5. Admin Dashboard
+- Business metrics and analytics
+- Customer management
+- Order management
+- Subscription analytics
+- Contact message management
+- Developer tools
+
+**Documentation:**
+- [Admin Dashboard](./architecture/domain/admin-dashboard.md)
+
+### 6. Public Pages
+- Landing page with hero section
+- Features page
+- Pricing page
+- FAQ page
+- Contact page
+- About, Privacy, Terms pages
+
+**Documentation:**
+- [Landing Page](./architecture/domain/landing-page.md)
+- [Pricing Page](./architecture/domain/pricing-page.md)
+- [FAQ System](./architecture/domain/faq-system.md)
+- [Contact System](./architecture/domain/contact-system.md)
+
+---
+
+## Architecture Overview
+
+### High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    Frontend (Next.js)                   │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │ Public Pages │  │ Customer App │  │ Admin Panel  │  │
+│  └──────────────┘  └──────────────┘  └──────────────┘  │
+└─────────────────────────────────────────────────────────┘
+                        │
+                        ▼
+┌─────────────────────────────────────────────────────────┐
+│                  API Routes (Next.js)                     │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐             │
+│  │ Customer │  │  Admin   │  │  Public  │             │
+│  └──────────┘  └──────────┘  └──────────┘             │
+└─────────────────────────────────────────────────────────┘
+                        │
+        ┌───────────────┼───────────────┐
+        ▼               ▼               ▼
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│  PostgreSQL  │ │  Firestore   │ │    Stripe    │
+│   (Prisma)   │ │  (Firebase)  │ │   Payments   │
+│              │ │              │ │              │
+│ - Users      │ │ - Subscriptions│ - Checkout  │
+│ - Orders     │ │ - Custom Claims│ - Webhooks  │
+│ - Usage      │ │              │ │              │
+└──────────────┘ └──────────────┘ └──────────────┘
+```
+
+**Documentation:**
+- [System Architecture](./architecture/system-architecture.md)
+- [Data Flow](./architecture/data-flow.md)
+- [Core Patterns](./architecture/core/) - Reusable architectural patterns
+
+---
+
+## Technology Stack
+
+### Frontend
+- **Framework:** Next.js 15.3.1 (App Router)
+- **UI Library:** React 19
+- **Styling:** Tailwind CSS 4.1.6
+- **UI Components:** Radix UI primitives
+- **Forms:** React Hook Form + Zod validation
+- **Animations:** Framer Motion
+- **Charts:** Recharts
+- **Icons:** Lucide React
+
+### Backend
+- **Runtime:** Node.js (Next.js API Routes)
+- **Database:** PostgreSQL (via Prisma ORM)
+- **Authentication:** Firebase Auth
+- **File Storage:** AWS S3 / Cloudflare R2
+- **Email:** Resend
+- **Caching:** Redis (ioredis)
+
+### Payments & Subscriptions
+- **Payment Processor:** Stripe
+- **Subscription Management:** Firebase Stripe Extension
+- **Subscription Storage:** Firestore
+
+### Development Tools
+- **TypeScript:** 5.x
+- **Testing:** Jest, Playwright
+- **Linting:** ESLint
+- **Package Manager:** pnpm
+
+**Documentation:**
+- [Technology Stack Details](./architecture/technology-stack.md)
+- [Dependencies & Configuration](./architecture/dependencies.md)
+- [Environment Configuration](./architecture/core/environment-configuration.md)
+
+---
+
+## Directory Breakdown
+
+### `/app` - Next.js Application
+Contains all pages and API routes organized by route groups:
+- `(customer)` - Customer-facing pages (auth, main app)
+- `(public)` - Public marketing pages
+- `admin` - Admin dashboard pages
+- `api` - API route handlers
+
+**Documentation:**
+- [App Directory Structure](./architecture/app-directory.md)
+- [API Routes](./architecture/api-routes.md)
+- [Code Organization](./architecture/core/code-organization.md)
+
+### `/features` - Feature Modules
+Domain-driven feature modules with components, hooks, services, and types:
+- `account` - User account management
+- `admin` - Admin dashboard components
+- `auth` - Authentication components and services
+- `calculator` - Calculator logic and hooks
+- `contact` - Contact form components
+- `customers` - Customer types
+- `faq` - FAQ components and data
+- `orders` - Order types
+- `payments` - Payment processing components
+- `subscriptions` - Subscription hooks and types
+
+**Documentation:**
+- [Features Directory](./architecture/features-directory.md)
+- [Domain Features](./architecture/domain/)
+
+### `/shared` - Shared Resources
+Reusable components, utilities, services, and constants:
+- `components` - Shared UI components (calculator, layout, marketing, saas, ui)
+- `constants` - App-wide constants
+- `hooks` - Shared React hooks
+- `middleware` - API route protection
+- `services` - External service integrations
+- `types` - Shared TypeScript types
+- `utils` - Utility functions (config, debug, error-handling, helpers, security, system, validation)
+
+**Documentation:**
+- [Shared Resources](./architecture/shared-resources.md)
+- [Component Library](./architecture/component-library.md)
+- [Component Architecture](./architecture/core/component-architecture.md)
+
+### `/infrastructure` - Infrastructure
+Database schema and configuration:
+- `database/prisma` - Prisma schema and migrations
+
+**Documentation:**
+- [Database Schema](./architecture/database-schema.md)
+- [Prisma Configuration](./architecture/prisma-config.md)
+- [Database Patterns](./architecture/core/database-patterns.md)
+
+### `/public` - Static Assets
+Static files, images, and email templates
+
+---
+
+## Key Systems
+
+### 1. Authentication System
+- Firebase Authentication (email/password, Google OAuth)
+- Role-based access control (user, admin)
+- Custom claims for subscription tiers
+- Auth guards and middleware
+
+**Documentation:**
+- [Authentication System](./architecture/core/authentication-system.md) - Reusable auth patterns
+- [Firebase Integration](./architecture/domain/firebase-integration.md) - Project-specific implementation
+
+### 2. Subscription System
+- Three-tier model (Basic, Pro, Enterprise)
+- Stripe Checkout integration
+- Firebase Stripe Extension for automatic sync
+- Custom claims for access control
+- Usage limits and feature gating
+
+**Documentation:**
+- [Subscription System](./architecture/domain/subscription-architecture.md)
+- [Stripe Integration](./architecture/domain/stripe-integration.md)
+
+### 3. Payment Processing
+- Stripe Checkout for subscriptions
+- Stripe Checkout for one-time orders
+- Webhook handling
+- Payment success/failure flows
+
+**Documentation:**
+- [Payment Processing](./architecture/payment-processing.md)
+- [Payment Flows](./architecture/domain/payment-flows.md)
+- [Stripe Integration](./architecture/domain/stripe-integration.md)
+
+### 4. Calculator Engine
+- Four calculation types (mortgage, loan, investment, retirement)
+- Usage tracking and limits
+- Calculation history
+- Export functionality (PDF, Excel, CSV)
+
+**Documentation:**
+- [Calculator Engine](./architecture/domain/calculator-system.md)
+- [Calculation Algorithms](./architecture/domain/calculator-service.md)
+
+### 5. Admin System
+- Dashboard with metrics
+- Customer management
+- Order management
+- Subscription analytics
+- Contact message management
+
+**Documentation:**
+- [Admin Dashboard](./architecture/domain/admin-dashboard.md)
+- [Admin Features](./architecture/domain/)
+
+### 6. Security & Infrastructure
+- CSRF protection
+- Rate limiting (Redis-based)
+- CORS configuration
+- Security headers (CSP, HSTS, etc.)
+- Error monitoring
+- Web vitals tracking
+
+**Documentation:**
+- [Security Implementation](./architecture/core/security.md) - Security best practices
+- [CSRF Protection](./architecture/core/csrf-protection.md)
+- [Rate Limiting](./architecture/core/rate-limiting.md)
+- [Infrastructure Setup](./architecture/infrastructure.md)
+
+---
+
+## API Routes
+
+### Customer APIs
+- `/api/customer/orders` - Order management
+- `/api/customer/profile` - Profile management
+
+### Admin APIs
+- `/api/admin/customers` - Customer management
+- `/api/admin/orders` - Order management
+- `/api/admin/subscriptions` - Subscription management
+- `/api/admin/analytics` - Business analytics
+
+### Calculator APIs
+- `/api/calculator/calculate` - Perform calculations
+- `/api/calculator/history` - Calculation history
+- `/api/calculator/usage` - Usage statistics
+- `/api/calculator/export` - Export calculations
+
+### Subscription APIs
+- `/api/subscriptions/checkout` - Create checkout session
+- `/api/subscriptions/portal-link` - Customer portal access
+
+### Public APIs
+- `/api/shared/contact-messages` - Contact form submission
+- `/api/analytics/*` - Analytics tracking
+
+**Documentation:**
+- [API Routes Reference](./architecture/api-routes-reference.md)
+- [API Architecture](./architecture/core/api-architecture.md) - API design patterns
+- [API Route Protection](./architecture/core/api-route-protection.md)
+- [API Authentication](./architecture/api-authentication.md)
+
+---
+
+## Authentication & Authorization
+
+### Authentication Flow
+1. User signs in via Firebase Auth (email/password or Google)
+2. Firebase returns user with ID token
+3. Server validates token and sets custom claims
+4. Custom claims include `stripeRole` for subscription tier
+5. Role-based access control enforced via middleware
+
+### Authorization Levels
+- **Public:** No authentication required
+- **User:** Authenticated users with active subscription
+- **Admin:** Users with `role: "admin"` in database
+
+**Documentation:**
+- [Authentication Flow](./architecture/authentication-flow.md)
+- [Authorization & Roles](./architecture/core/authorization-roles.md) - RBAC patterns
+
+---
+
+## Payment Processing
+
+### Subscription Payments
+1. User selects subscription tier
+2. Checkout session created via Stripe
+3. Firebase Extension syncs subscription to Firestore
+4. Custom claims updated with subscription tier
+5. Access granted based on tier
+
+### One-Time Orders
+1. User completes one-time purchase
+2. Stripe Checkout processes payment
+3. Order created in PostgreSQL via API
+4. Confirmation email sent
+
+**Documentation:**
+- [Payment Flows](./architecture/domain/payment-flows.md)
+- [Stripe Integration Details](./architecture/domain/stripe-integration.md)
+- [Checkout Implementation](./architecture/domain/checkout-implementation.md)
+
+---
+
+## Database Architecture
+
+### PostgreSQL (Prisma)
+- **Users:** User accounts, profiles, roles
+- **Orders:** One-time purchases
+- **CalculatorUsage:** Calculation history and usage tracking
+- **ContactMessage:** Contact form submissions
+
+### Firestore (Firebase)
+- **Subscriptions:** Recurring subscription data (managed by Firebase Extension)
+- **Checkout Sessions:** Temporary checkout session data
+
+**Key Architectural Decision:** Clean separation between subscriptions (Firestore) and orders (PostgreSQL) to prevent duplication and sync issues.
+
+**Documentation:**
+- [Database Schema](./architecture/database-schema.md)
+- [Database Patterns](./architecture/core/database-patterns.md) - Reusable patterns
+- [Subscriptions vs Orders](./architecture/domain/subscriptions-vs-orders.md)
+- [Data Models](./architecture/domain/)
+
+---
+
+## Security & Infrastructure
+
+### Security Features
+- CSRF protection on API routes
+- Rate limiting (Redis-based)
+- CORS with origin validation
+- Security headers (CSP, HSTS, X-Frame-Options, etc.)
+- Input validation (Zod schemas)
+- SQL injection prevention (Prisma)
+- XSS protection (DOMPurify)
+
+### Infrastructure Services
+- **File Storage:** AWS S3 / Cloudflare R2
+- **Email:** Resend
+- **Caching:** Redis
+- **Monitoring:** Web vitals, error tracking
+
+**Documentation:**
+- [Security Implementation](./architecture/core/security.md)
+- [CSRF Protection](./architecture/core/csrf-protection.md)
+- [CORS Configuration](./architecture/core/cors-configuration.md)
+- [Infrastructure Services](./architecture/infrastructure-services.md)
+
+---
+
+## Development & Testing
+
+### Development Setup
+```bash
+cd project
+pnpm install
+pnpm db:generate
+pnpm db:migrate
+pnpm dev
+```
+
+### Testing
+- **Unit Tests:** Jest
+- **Integration Tests:** Jest + Supertest
+- **E2E Tests:** Playwright
+
+### Database Management
+- Prisma migrations
+- Database studio: `pnpm db:studio`
+
+**Documentation:**
+- [Development Setup](./architecture/development-setup.md)
+- [Testing Strategy](./architecture/core/testing-strategy.md) - Testing patterns
+- [Database Migrations](./architecture/database-migrations.md)
+- [Git Workflow](./architecture/core/git-workflow.md)
+
+---
+
+## Additional Resources
+
+### Core Architecture (Reusable Patterns)
+**These patterns can be applied to any project:**
+- [Authentication System](./architecture/core/authentication-system.md)
+- [Authorization & Roles](./architecture/core/authorization-roles.md)
+- [API Architecture](./architecture/core/api-architecture.md)
+- [API Route Protection](./architecture/core/api-route-protection.md)
+- [Security Implementation](./architecture/core/security.md)
+- [CSRF Protection](./architecture/core/csrf-protection.md)
+- [Rate Limiting](./architecture/core/rate-limiting.md)
+- [Database Patterns](./architecture/core/database-patterns.md)
+- [Component Architecture](./architecture/core/component-architecture.md)
+- [Testing Strategy](./architecture/core/testing-strategy.md)
+- [Code Organization](./architecture/core/code-organization.md)
+- [Error Handling](./architecture/core/error-handling.md)
+
+### Domain-Specific Documentation (CalcPro)
+**Features specific to this financial calculator SaaS:**
+- [Calculator System](./architecture/domain/calculator-system.md)
+- [Calculator Service](./architecture/domain/calculator-service.md)
+- [Subscription Architecture](./architecture/domain/subscription-architecture.md)
+- [Subscriptions vs Orders](./architecture/domain/subscriptions-vs-orders.md)
+- [Order System](./architecture/domain/order-system.md)
+- [Admin Dashboard](./architecture/domain/admin-dashboard.md)
+- [Firebase Integration](./architecture/domain/firebase-integration.md)
+- [Stripe Integration](./architecture/domain/stripe-integration.md)
+- [Payment Flows](./architecture/domain/payment-flows.md)
+- [Feature Gating](./architecture/domain/feature-gating.md)
+- [Usage Tracking](./architecture/domain/usage-tracking.md)
+
+### General Architecture
+- [Application Architecture](./architecture/application-architecture.md)
+- [System Architecture](./architecture/system-architecture.md)
+- [Data Flow Diagrams](./architecture/data-flow.md)
+- [Technology Stack](./architecture/technology-stack.md)
+
+---
+
+## Quick Links
+
+### Documentation Navigation
+- [Architecture Guide](./architecture-guide.md) - How to navigate the documentation
+- [Core Architecture](./architecture/core/) - Reusable patterns for any project
+- [Domain Architecture](./architecture/domain/) - CalcPro-specific features
+
+### Important Documents
+- [Main README](../../README.md) - Getting started
+- [Architecture Index](./architecture/) - All architecture docs
+- [Subscription vs Orders](../../ARCHITECTURE_SUBSCRIPTIONS_VS_ORDERS.md) - Critical architectural decision
+
+---
+
+*Last Updated: Generated automatically from codebase analysis*
+

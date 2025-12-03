@@ -9,9 +9,10 @@
 
 import { ReactNode } from 'react';
 import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
+import { SubscriptionTier } from '@/shared/constants/subscription.constants';
 
 interface FeatureGateProps {
-  requiredTier: 'basic' | 'pro' | 'enterprise';
+  requiredTier: SubscriptionTier;
   fallback?: ReactNode;
   children: ReactNode;
   showFallbackWhenLoading?: boolean;

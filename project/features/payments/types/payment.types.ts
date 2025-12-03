@@ -1,4 +1,11 @@
 export type PaymentMethod = 'credit_card' | 'debit_card' | 'bank_transfer' | 'cash' | 'digital_wallet';
+
+/**
+ * Payment Transaction Status
+ * 
+ * Detailed status for payment transactions (payment-level tracking).
+ * For order payment status, see PaymentStatus in order.types.ts
+ */
 export type PaymentStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'refunded';
 
 export interface Payment {

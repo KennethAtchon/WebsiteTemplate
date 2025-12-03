@@ -1,0 +1,199 @@
+# AI Orchestrator Documentation Hub
+
+Welcome to the comprehensive documentation for the CalcPro financial calculator SaaS application.
+
+---
+
+## 📚 Documentation Structure
+
+```
+AI_Orchastrator/
+├── overview.md                  # 📖 Complete project overview
+├── architecture-guide.md        # 🗺️ Documentation navigation guide
+│
+└── architecture/                # 🏗️ Architecture documentation
+    ├── README.md               # Architecture index
+    │
+    ├── core/                   # ⭐ Reusable patterns
+    │   ├── README.md
+    │   └── [Pattern docs...]
+    │
+    └── domain/                 # 🎯 CalcPro-specific
+        ├── README.md
+        └── [Feature docs...]
+```
+
+---
+
+## 🚀 Quick Start
+
+### For New Team Members
+1. Start with [**Overview**](./overview.md) - Get the big picture
+2. Read [**Architecture Guide**](./architecture-guide.md) - Learn how docs are organized
+3. Explore [**Domain Docs**](./architecture/domain/) - Understand CalcPro features
+
+### For Developers
+1. Review [**Core Patterns**](./architecture/core/) - Learn reusable best practices
+2. Check [**Domain Implementation**](./architecture/domain/) - See how features work
+3. Reference [**Architecture Index**](./architecture/) - Find specific docs
+
+### For Architects
+1. Read [**System Architecture**](./architecture/system-architecture.md) - High-level design
+2. Study [**Core Patterns**](./architecture/core/) - Design patterns used
+3. Review [**Key Decisions**](./architecture-guide.md#-key-architectural-decisions) - Why we made these choices
+
+---
+
+## 📖 Main Documents
+
+### [Overview](./overview.md)
+**Complete project overview including:**
+- Project structure and directory breakdown
+- Core features (calculators, subscriptions, orders, admin)
+- Technology stack and dependencies
+- Key systems and architecture
+- API routes and authentication
+- Database architecture
+- Security and infrastructure
+
+### [Architecture Guide](./architecture-guide.md)
+**Documentation navigation guide:**
+- How docs are organized (Core vs Domain)
+- How to find what you need
+- Key architectural decisions
+- Documentation standards
+- Quick reference for common scenarios
+
+---
+
+## 🏗️ Architecture Documentation
+
+### [Architecture Index](./architecture/)
+Central hub for all architecture documentation with links to both Core and Domain docs.
+
+### [Core Architecture](./architecture/core/)
+**Reusable patterns applicable to any project:**
+- Authentication & Authorization
+- API Design & Security
+- Database Patterns
+- Component Architecture
+- Testing Strategies
+- Infrastructure & Deployment
+- Error Handling & Monitoring
+
+### [Domain Architecture](./architecture/domain/)
+**CalcPro-specific implementations:**
+- Calculator System (mortgage, loan, investment, retirement)
+- Subscription Business Model (3 tiers, usage limits)
+- Payment Processing (Stripe integration)
+- Firebase Integration (Auth, Firestore, Custom Claims)
+- Admin & User Features
+- Public Pages & Marketing
+- Data Models
+
+---
+
+## 🔑 Critical Documents
+
+### 1. [Subscriptions vs Orders](../../ARCHITECTURE_SUBSCRIPTIONS_VS_ORDERS.md)
+**Must read:** Explains the critical architectural decision to separate subscriptions (Firestore) from orders (PostgreSQL).
+
+### 2. [Subscription Architecture](./architecture/domain/subscription-architecture.md)
+How the three-tier subscription model (Basic, Pro, Enterprise) works with feature gating and usage limits.
+
+### 3. [Calculator System](./architecture/domain/calculator-system.md)
+Implementation details for the financial calculators (mortgage, loan, investment, retirement).
+
+### 4. [Payment Flows](./architecture/domain/payment-flows.md)
+Complete payment flow diagrams for both subscription and one-time order checkouts.
+
+### 5. [Firebase Integration](./architecture/domain/firebase-integration.md)
+How Firebase Auth, Firestore, and the Stripe Extension work together.
+
+---
+
+## 🎯 Use Cases
+
+### "I need to understand the whole project"
+→ Start with [**Overview**](./overview.md)
+
+### "I'm building a similar SaaS application"
+→ Study [**Core Architecture**](./architecture/core/)
+
+### "I'm working on a specific CalcPro feature"
+→ Check [**Domain Architecture**](./architecture/domain/)
+
+### "I need to find a specific document"
+→ Use [**Architecture Guide**](./architecture-guide.md)
+
+### "I want to understand architectural decisions"
+→ Read [**Subscriptions vs Orders**](../../ARCHITECTURE_SUBSCRIPTIONS_VS_ORDERS.md)
+
+---
+
+## 📊 Project Stats
+
+- **Framework:** Next.js 15.3.1 with App Router
+- **Language:** TypeScript 5.x
+- **Database:** PostgreSQL (Prisma ORM)
+- **Auth:** Firebase Authentication
+- **Payments:** Stripe with Firebase Extension
+- **UI:** React 19, Tailwind CSS 4, Radix UI
+- **Testing:** Jest, Playwright
+
+---
+
+## 🔗 External Links
+
+- [Project README](../../README.md) - Getting started, development setup
+- [Main Codebase](../../project/) - Source code
+- [Tests](../../project/__tests__/) - Test files
+
+---
+
+## 📝 Documentation Philosophy
+
+### Core vs Domain
+
+**Core = Reusable**  
+Patterns and practices that work for any project. Technology-agnostic where possible.
+
+**Domain = Specific**  
+CalcPro business logic, features, and integrations. Implementation-focused.
+
+### Why This Matters
+
+- **Reusability:** Core patterns can be applied to future projects
+- **Clarity:** Domain docs focus on CalcPro-specific details
+- **Maintainability:** Clear separation makes updates easier
+- **Onboarding:** New team members can learn patterns and specifics separately
+
+---
+
+## 🤝 Contributing
+
+When adding documentation:
+
+1. **Determine category:** Core (reusable) or Domain (CalcPro-specific)
+2. **Create in appropriate folder:** `architecture/core/` or `architecture/domain/`
+3. **Update indexes:** Add links to relevant README files
+4. **Follow standards:** Use established naming and structure conventions
+5. **Link related docs:** Create connections between related documents
+
+See [Architecture Guide](./architecture-guide.md) for detailed standards.
+
+---
+
+## 🔍 Search Tips
+
+- Use descriptive file names (they're searchable)
+- Check README files in each folder first
+- Follow links between related documents
+- Use your IDE's global search for keywords
+
+---
+
+*This documentation is maintained by the development team and updated as the project evolves.*
+
+**Last Updated:** December 2025
+
