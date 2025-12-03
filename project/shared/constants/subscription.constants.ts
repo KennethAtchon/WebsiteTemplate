@@ -102,13 +102,6 @@ export const SUBSCRIPTION_TIER_CONFIG: Record<SubscriptionTier, SubscriptionTier
 } as const;
 
 /**
- * Get subscription tier configuration
- */
-export function getTierConfig(tier: SubscriptionTier): SubscriptionTierConfig {
-  return SUBSCRIPTION_TIER_CONFIG[tier];
-}
-
-/**
  * Check if a tier has access to a specific calculation type
  */
 export function tierHasCalculationType(tier: SubscriptionTier, calculationType: string): boolean {

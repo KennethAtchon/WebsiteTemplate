@@ -54,9 +54,6 @@ const websiteSchema = generateWebsiteSchema(
   DEFAULT_BUSINESS_INFO.url,
   DEFAULT_BUSINESS_INFO.name
 );
-const enhancedLocalBusinessSchema = generateEnhancedLocalBusinessSchema(
-  DEFAULT_BUSINESS_INFO
-);
 
 export default function RootLayout({
   children,
@@ -70,7 +67,6 @@ export default function RootLayout({
           data={[
             organizationSchema,
             websiteSchema,
-            enhancedLocalBusinessSchema,
           ]}
           id="global"
         />

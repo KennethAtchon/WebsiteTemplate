@@ -271,7 +271,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   }, [layoutState.mobileNavOpen])
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+    <div className="flex h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <DesktopSidebar pathname={pathname} />
       <MobileSidebar
         isOpen={layoutState.mobileNavOpen}
@@ -279,8 +279,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         pathname={pathname}
       />
 
-      <div className="flex flex-col overflow-auto w-full">
-        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-border bg-background/95 backdrop-blur-sm px-4 md:px-6 shadow-sm">
+      <div className="flex flex-col overflow-hidden w-full">
+        <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-background/95 backdrop-blur-sm px-4 md:px-6 shadow-sm">
           <Button
             variant="outline"
             size="icon"
@@ -306,7 +306,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">{children}</main>
       </div>
 
       <Dialog open={layoutState.helpOpen} onOpenChange={(open) => updateLayoutState({ helpOpen: open })}>

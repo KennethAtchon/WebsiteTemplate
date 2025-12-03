@@ -199,9 +199,11 @@ export async function createSubscriptionCheckout(
   priceId: string,
   options: Partial<CheckoutSessionData> = {}
 ): Promise<CheckoutResult> {
-  const sessionData: CheckoutSessionData = {
+  // Firebase Extension expects 'price' field, not 'price_id'
+  // We'll create the session data with 'price' for the Extension
+  const sessionData: any = {
     mode: "subscription",
-    price_id: priceId,
+    price: priceId, // Firebase Extension expects 'price', not 'price_id'
     success_url:
       options.success_url ||
       `${window.location.origin}/payment/success?type=subscription`,

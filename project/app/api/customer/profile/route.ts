@@ -106,7 +106,7 @@ async function putHandler(request: NextRequest) {
       );
     }
 
-    const { name, email, phone, address, timezone, medicalInfo } = validationResult.data;
+    const { name, email, phone, address, timezone } = validationResult.data;
 
     debugLog.info('Processing profile update', {
       service: 'customer-profile',
@@ -219,7 +219,6 @@ async function putHandler(request: NextRequest) {
     if (phone !== undefined) updateData.phone = phone || null
     if (address !== undefined) updateData.address = address || null
     if (timezone !== undefined) updateData.timezone = timezone
-    if (medicalInfo !== undefined) updateData.medicalInfo = medicalInfo
 
     // Only update if there are fields to update
     if (Object.keys(updateData).length === 0) {

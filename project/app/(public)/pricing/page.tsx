@@ -77,7 +77,7 @@ export default function PricingPage() {
                 <span className="text-muted-foreground">14-day free trial • No credit card required</span>
               </div>
               <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-                Simple, Transparent
+                <span>Simple, Transparent</span>
                 <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
                   Pricing
                 </span>
