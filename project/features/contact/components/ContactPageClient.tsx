@@ -7,8 +7,8 @@
 "use client";
 
 import { useState } from "react";
-import ContactForm from "./ContactForm";
-import ThankYouDialog from "./ThankYouDialog";
+import ContactForm from "@/features/contact/components/ContactForm";
+import ThankYouDialog from "@/features/contact/components/ThankYouDialog";
 
 export default function ContactPageClient() {
   const [isModalOpen, setIsModalOpen] = useState(false);

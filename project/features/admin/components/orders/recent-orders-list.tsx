@@ -1,4 +1,4 @@
-import { OrdersList } from "@/app/admin/orders/_components/orders-list";
+import { OrdersList } from "@/features/admin/components/orders/orders-list";
 
 // Constants
 const DEFAULT_RECENT_ORDERS_LIMIT = 5;

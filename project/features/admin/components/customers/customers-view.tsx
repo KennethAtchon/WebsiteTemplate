@@ -13,7 +13,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 
-import { CustomersList } from "@/app/admin/customers/_components/customers-list";
+import { CustomersList } from "@/features/admin/components/customers/customers-list";
 
 const SEARCH_PLACEHOLDER = "Search customers...";
 const MAX_SEARCH_WIDTH = "max-w-sm";

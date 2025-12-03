@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 import { Button } from '@/shared/components/ui/button';
-import { HelpModal } from "@/app/admin/dashboard/_components/HelpModal";
+import { HelpModal } from "@/features/admin/components/dashboard/HelpModal";
 import { Dialog } from '@/shared/components/ui/dialog';
 import { cn } from '@/shared/utils/helpers/utils';
 

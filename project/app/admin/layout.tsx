@@ -7,7 +7,7 @@
 import type React from "react";
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { DashboardLayout } from "@/app/admin/dashboard/_components/dashboard-layout";
+import { DashboardLayout } from "@/features/admin/components/dashboard/dashboard-layout";
 import { AuthGuard } from "@/features/auth/components/auth-guard";
 
 const ADMIN_TITLE = "CalcPro Admin Dashboard";

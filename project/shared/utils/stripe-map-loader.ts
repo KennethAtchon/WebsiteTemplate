@@ -1,45 +1,38 @@
 /**
  * Stripe Map Loader
  * 
- * Utility to load and access Stripe product and price mappings from stripe-map.json
+ * Utility to load and access Stripe product and price mappings from stripe.constants.ts
  */
 
-import stripeMapData from '@/shared/constants/stripe-map.json';
+import {
+  STRIPE_MAP,
+  type StripeMap,
+  type StripePriceConfig,
+  type StripeTierConfig,
+  type StripeTier,
+  type BillingCycle,
+} from '@/shared/constants/stripe.constants';
 
-export interface StripePriceConfig {
-  priceId: string;
-  amount: number;
-}
-
-export interface StripeTierConfig {
-  productId: string;
-  productName: string;
-  gamma_hyperlink: string;
-  prices: {
-    monthly: StripePriceConfig;
-    annual: StripePriceConfig;
-  };
-}
-
-export interface StripeMap {
-  tiers: {
-    basic: StripeTierConfig;
-    pro: StripeTierConfig;
-    enterprise: StripeTierConfig;
-  };
-}
+// Re-export types for backward compatibility
+export type {
+  StripePriceConfig,
+  StripeTierConfig,
+  StripeMap,
+  StripeTier,
+  BillingCycle,
+};
 
 /**
  * Get the Stripe map data
  */
 export function getStripeMap(): StripeMap {
-  return stripeMapData as StripeMap;
+  return STRIPE_MAP;
 }
 
 /**
  * Get Stripe configuration for a specific tier
  */
-export function getStripeTierConfig(tier: 'basic' | 'pro' | 'enterprise'): StripeTierConfig {
+export function getStripeTierConfig(tier: StripeTier): StripeTierConfig {
   const map = getStripeMap();
   return map.tiers[tier];
 }
@@ -47,10 +40,7 @@ export function getStripeTierConfig(tier: 'basic' | 'pro' | 'enterprise'): Strip
 /**
  * Get price ID for a tier and billing cycle
  */
-export function getStripePriceId(
-  tier: 'basic' | 'pro' | 'enterprise',
-  billingCycle: 'monthly' | 'annual'
-): string {
+export function getStripePriceId(tier: StripeTier, billingCycle: BillingCycle): string {
   const tierConfig = getStripeTierConfig(tier);
   return tierConfig.prices[billingCycle].priceId;
 }
@@ -58,10 +48,7 @@ export function getStripePriceId(
 /**
  * Get price amount for a tier and billing cycle
  */
-export function getStripePriceAmount(
-  tier: 'basic' | 'pro' | 'enterprise',
-  billingCycle: 'monthly' | 'annual'
-): number {
+export function getStripePriceAmount(tier: StripeTier, billingCycle: BillingCycle): number {
   const tierConfig = getStripeTierConfig(tier);
   return tierConfig.prices[billingCycle].amount;
 }

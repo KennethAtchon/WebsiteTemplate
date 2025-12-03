@@ -12,10 +12,10 @@ import FooterCustom from '@/shared/components/layout/footer-custom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { Calculator, CreditCard, TrendingUp, User, Package, Settings } from 'lucide-react'
-import { SubscriptionManagement } from './_components/SubscriptionManagement'
-import { UsageDashboard } from './_components/UsageDashboard'
-import { CalculatorInterface } from './_components/CalculatorInterface'
-import { ProfileEditor } from './_components/ProfileEditor'
+import { SubscriptionManagement } from '@/features/account/components/subscription-management'
+import { UsageDashboard } from '@/features/account/components/usage-dashboard'
+import { CalculatorInterface } from '@/features/account/components/calculator-interface'
+import { ProfileEditor } from '@/features/account/components/profile-editor'
 
 export default function AccountPage() {
   const { user } = useAuth()

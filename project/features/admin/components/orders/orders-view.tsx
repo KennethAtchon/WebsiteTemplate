@@ -14,8 +14,8 @@ import { Input } from '@/shared/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
 
-import { OrdersList } from "@/app/admin/orders/_components/orders-list";
-import { OrderForm } from "@/app/admin/orders/_components/order-form";
+import { OrdersList } from "@/features/admin/components/orders/orders-list";
+import { OrderForm } from "@/features/admin/components/orders/order-form";
 
 const SEARCH_PLACEHOLDER = "Search orders by customer or ID...";
 const SEARCH_MAX_WIDTH = "max-w-sm";

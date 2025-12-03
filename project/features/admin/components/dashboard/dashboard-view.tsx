@@ -10,7 +10,7 @@ import { DollarSign, TrendingUp, Users, CreditCard, Loader2, AlertCircle } from 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { RecentOrdersList } from "@/app/admin/orders/_components/recent-orders-list";
+import { RecentOrdersList } from "@/features/admin/components/orders/recent-orders-list";
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';

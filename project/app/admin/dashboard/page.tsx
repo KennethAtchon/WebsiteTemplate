@@ -5,7 +5,7 @@
  */
 
 import React from "react";
-import { DashboardView } from "@/app/admin/dashboard/_components/dashboard-view";
+import { DashboardView } from "@/features/admin/components/dashboard/dashboard-view";
 
 export default async function DashboardPage() {
   return <DashboardView />;

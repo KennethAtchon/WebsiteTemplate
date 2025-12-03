@@ -5,7 +5,7 @@
  */
 
 import React from "react";
-import { CustomersView } from "@/app/admin/customers/_components/customers-view";
+import { CustomersView } from "@/features/admin/components/customers/customers-view";
 
 export default function CustomersPage() {
   return <CustomersView />;

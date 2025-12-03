@@ -5,7 +5,7 @@
  * and subscription-related operations.
  */
 
-import { SubscriptionsView } from './_components/subscriptions-view';
+import { SubscriptionsView } from '@/features/admin/components/subscriptions/subscriptions-view';
 
 export default function AdminSubscriptionsPage() {
   return <SubscriptionsView />;

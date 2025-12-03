@@ -5,7 +5,7 @@
  */
 
 import React from "react";
-import { OrdersView } from "@/app/admin/orders/_components/orders-view";
+import { OrdersView } from "@/features/admin/components/orders/orders-view";
 
 export default function OrdersPage() {
   return <OrdersView />;

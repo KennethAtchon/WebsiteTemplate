@@ -8,7 +8,7 @@ import NavBar from '@/shared/components/layout/navbar';
 import FooterCustom from '@/shared/components/layout/footer-custom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Mail, Phone, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
-import ContactPageClient from './_components/ContactPageClient';
+import ContactPageClient from '@/features/contact/components/ContactPageClient';
 
 export default function ContactPage() {
   return (

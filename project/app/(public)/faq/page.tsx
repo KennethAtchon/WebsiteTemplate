@@ -9,7 +9,7 @@ import FooterCustom from '@/shared/components/layout/footer-custom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion';
 import { HelpCircle, Search, Sparkles, ArrowRight } from 'lucide-react';
-import { faqCategories } from './_data/faq-data';
+import { faqCategories } from '@/features/faq/data/faq-data';
 
 export default function FAQPage() {
   return (

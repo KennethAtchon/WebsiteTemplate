@@ -40,7 +40,7 @@ export interface SubscriptionTierConfig {
   stripePriceId: string;
 }
 
-// Base tier configurations with features (pricing comes from stripe-map.json)
+// Base tier configurations with features (pricing comes from stripe.constants.ts)
 const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   [SUBSCRIPTION_TIERS.BASIC]: {
     maxCalculationsPerMonth: 50,

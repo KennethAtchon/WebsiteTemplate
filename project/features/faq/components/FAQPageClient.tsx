@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { faqCategories, type FAQCategory } from "../_data/faq-data";
-import FAQCategories from "./FAQCategories";
-import FAQSearch from "./FAQSearch";
+import { faqCategories, type FAQCategory } from "@/features/faq/data/faq-data";
+import FAQCategories from "@/features/faq/components/FAQCategories";
+import FAQSearch from "@/features/faq/components/FAQSearch";
 
 const filterFAQsBySearchTerm = (searchTerm: string): FAQCategory[] => {
   if (!searchTerm) {
