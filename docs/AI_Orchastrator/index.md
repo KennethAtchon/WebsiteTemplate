@@ -11,6 +11,11 @@ AI_Orchastrator/
 ├── overview.md                  # 📖 Complete project overview
 ├── architecture-guide.md        # 🗺️ Documentation navigation guide
 │
+├── roles/                      # 🤖 AI Role Definitions
+│   ├── code-organization-expert.md
+│   ├── security-engineer.md
+│   └── UI-design-expert.md
+│
 └── architecture/                # 🏗️ Architecture documentation
     ├── README.md               # Architecture index
     │
@@ -63,6 +68,12 @@ AI_Orchastrator/
 - Key architectural decisions
 - Documentation standards
 - Quick reference for common scenarios
+
+### [AI Roles](./roles/)
+**Specialized AI role definitions:**
+- [Code Organization Expert](./roles/code-organization-expert.md) - Code structure and organization patterns
+- [Security Engineer](./roles/security-engineer.md) - Security best practices and implementation
+- [UI Design Expert](./roles/UI-design-expert.md) - UI/UX design, React components, and visual aesthetics
 
 ---
 

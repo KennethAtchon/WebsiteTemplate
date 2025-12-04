@@ -30,11 +30,11 @@ docs/AI_Orchastrator/
     │   ├── test-patterns.md
     │   ├── code-organization.md
     │   ├── typescript-patterns.md
+    │   ├── seo-strategy.md
     │   ├── error-handling.md
     │   ├── environment-configuration.md
     │   ├── deployment-architecture.md
-    │   ├── monitoring-logging.md
-    │   └── git-workflow.md
+    │   └── monitoring-logging.md
     │
     └── domain/                          # 🎯 CalcPro-specific
         ├── README.md
@@ -111,6 +111,7 @@ docs/AI_Orchastrator/
 #### 🎨 Frontend Architecture
 - Component design patterns
 - State management (Context, Redux, Zustand)
+- SEO strategy (metadata, structured data, sitemaps)
 - Form handling
 - Error boundaries
 - Loading states
@@ -133,7 +134,6 @@ docs/AI_Orchastrator/
 #### 📝 Development Practices
 - Code organization
 - TypeScript best practices
-- Git workflow
 - Code review practices
 - Documentation standards
 

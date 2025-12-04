@@ -10,6 +10,11 @@ docs/AI_Orchastrator/
 ├── 📄 architecture-guide.md             # How to navigate documentation
 ├── 📄 STRUCTURE.md                      # This file
 │
+├── 📁 roles/                            # 🤖 AI Role Definitions
+│   ├── code-organization-expert.md      # Code organization specialist
+│   ├── security-engineer.md             # Security expert
+│   └── UI-design-expert.md              # UI/UX design expert
+│
 └── 📁 architecture/
     │
     ├── 📄 README.md                     # Architecture index
@@ -42,6 +47,7 @@ docs/AI_Orchastrator/
     │   ├── 🎨 Frontend
     │   │   ├── component-architecture.md
     │   │   ├── state-management.md
+    │   │   ├── seo-strategy.md
     │   │   └── form-handling.md
     │   │
     │   ├── 🏗️ Infrastructure
@@ -55,8 +61,7 @@ docs/AI_Orchastrator/
     │   │
     │   └── 📝 Development
     │       ├── code-organization.md
-    │       ├── typescript-patterns.md
-    │       └── git-workflow.md
+    │       └── typescript-patterns.md
     │
     └── 📁 domain/                       # 🎯 CALCPRO-SPECIFIC
         │                                # Project business logic

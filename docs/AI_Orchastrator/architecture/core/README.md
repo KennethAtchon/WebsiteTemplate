@@ -31,6 +31,7 @@ This folder contains **reusable architectural patterns and concepts** that can b
 - [Component Architecture](./component-architecture.md) - React component patterns (Server/Client)
 - [State Management](./state-management.md) - State management with hooks and context
 - [TypeScript Patterns](./typescript-patterns.md) - Type-safe development patterns
+- [SEO Strategy](./seo-strategy.md) - SEO metadata, structured data, and search optimization
 
 ### 📁 Code Organization
 - [Code Organization](./code-organization.md) - Feature-based project structure
@@ -46,7 +47,7 @@ This folder contains **reusable architectural patterns and concepts** that can b
 - [Testing Strategy](./testing-strategy.md) - Unit, integration, and E2E testing
 
 ### 🛠️ Development Practices
-- [Git Workflow](./git-workflow.md) - Version control best practices
+- (Development practices documentation)
 
 ---
 
@@ -66,6 +67,7 @@ This folder contains **reusable architectural patterns and concepts** that can b
 - Testing Strategy
 - Error Handling
 - Data Validation
+- SEO Strategy
 
 📝 **Skeleton Documentation** (Expandable):
 - State Management
@@ -73,7 +75,6 @@ This folder contains **reusable architectural patterns and concepts** that can b
 - Directory Structure
 - Environment Management
 - TypeScript Patterns
-- Git Workflow
 - Session Management
 - Logging & Monitoring
 - Performance Optimization

@@ -471,8 +471,8 @@ pnpm dev
 **Documentation:**
 - [Development Setup](./architecture/development-setup.md)
 - [Testing Strategy](./architecture/core/testing-strategy.md) - Testing patterns
+- [SEO Strategy](./architecture/core/seo-strategy.md) - SEO metadata, structured data, and search optimization
 - [Database Migrations](./architecture/database-migrations.md)
-- [Git Workflow](./architecture/core/git-workflow.md)
 
 ---
 
