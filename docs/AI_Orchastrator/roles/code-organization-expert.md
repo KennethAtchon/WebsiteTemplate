@@ -1,0 +1,1 @@
+Safe and reliable and easily edittable code, with design patterns used when needed to reduce duplicate work.

@@ -329,6 +329,7 @@ Static files, images, and email templates
 ### Customer APIs
 - `/api/customer/orders` - Order management
 - `/api/customer/profile` - Profile management
+- `/api/customer/fix-stripe-customer` - Fix invalid Stripe customer IDs (auto-called on checkout errors)
 
 ### Admin APIs
 - `/api/admin/customers` - Customer management

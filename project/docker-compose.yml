@@ -2,29 +2,29 @@ services:
   # PostgreSQL Database
   db:
     image: postgres:15-alpine
-    container_name: acme_db
+    container_name: calcpro_db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: ${POSTGRES_DB:-acme}
+      POSTGRES_DB: ${POSTGRES_DB:-calcpro}
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-acme}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-calcpro}"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - acme-network
+      - calcpro-network
 
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: acme_redis
+    container_name: calcpro_redis
     restart: unless-stopped
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction --timeout 0 --tcp-keepalive 60 --tcp-backlog 511 --databases 16
     ports:
@@ -44,7 +44,7 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - acme-network
+      - calcpro-network
 
   # Main Application
   app:
@@ -74,9 +74,9 @@ services:
         R2_PUBLIC_URL: ${R2_PUBLIC_URL}
         R2_ENABLED: ${R2_ENABLED}
         RESEND_API_KEY: ${RESEND_API_KEY}
-        DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-acme}
+        DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-calcpro}
         CSRF_SECRET: ${CSRF_SECRET}
-    container_name: acme_app
+    container_name: calcpro_app
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -84,7 +84,7 @@ services:
       - .env
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-acme}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-calcpro}
       REDIS_URL: redis://redis:6379
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -102,7 +102,7 @@ services:
         reservations:
           memory: 256M
     networks:
-      - acme-network
+      - calcpro-network
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/public/system"]
       interval: 30s
@@ -121,5 +121,5 @@ volumes:
     driver: local
 
 networks:
-  acme-network:
+  calcpro-network:
     driver: bridge

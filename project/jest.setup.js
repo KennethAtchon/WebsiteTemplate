@@ -155,7 +155,7 @@ process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = 'test-domain.firebaseapp.com'
 process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = 'test-project'
 // Use the same database credentials as the main application (from docker-compose)
 // Tests will use the same database but create/cleanup test data
-process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://postgres:password@localhost:5432/acme?schema=public'
+process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://postgres:password@localhost:5432/calcpro?schema=public'
 process.env.REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379'
 
 // Global test setup

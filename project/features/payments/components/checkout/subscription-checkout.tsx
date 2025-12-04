@@ -88,7 +88,36 @@ export function SubscriptionCheckout({
       if (result.url) {
         window.location.href = result.url;
       } else if (result.error) {
-        setError(result.error.message || "Failed to create checkout session");
+        const errorMessage = result.error.message || "Failed to create checkout session";
+        
+        // Check if it's an invalid customer ID error
+        if (errorMessage.includes("Payment account error") || errorMessage.includes("No such customer")) {
+          // Try to fix the customer ID automatically
+          try {
+            const fixResponse = await fetch("/api/customer/fix-stripe-customer", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            });
+            
+            if (fixResponse.ok) {
+              // Retry checkout after fixing
+              setError("Fixed payment account issue. Please try again.");
+              setIsProcessing(false);
+              // Optionally auto-retry after a short delay
+              setTimeout(() => {
+                handleCheckout();
+              }, 2000);
+              return;
+            }
+          } catch (fixError) {
+            // If fix fails, show the original error
+            console.error("Failed to fix customer ID:", fixError);
+          }
+        }
+        
+        setError(errorMessage);
         setIsProcessing(false);
       } else {
         setError("Failed to create checkout session");

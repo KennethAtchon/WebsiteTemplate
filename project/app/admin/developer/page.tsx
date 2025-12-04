@@ -6,7 +6,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
 import { getTableConfigs, generateExpectedParams, type TableConfig } from '@/shared/utils/system/prisma-introspection';
 import { debugLog } from '@/shared/utils/debug';
@@ -60,7 +60,7 @@ export default function DeveloperPage() {
     loadSchema();
   }, []);
 
-  const fetchTableData = async (page: number = 1) => {
+  const fetchTableData = useCallback(async (page: number = 1) => {
     if (!selectedTable) {
       setTableData(null);
       return;
@@ -120,7 +120,7 @@ export default function DeveloperPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedTable, pageSize, includeDeleted, authenticatedFetch]);
 
   useEffect(() => {
     if (selectedTable) {
@@ -132,7 +132,7 @@ export default function DeveloperPage() {
       setTotalPages(1);
       setTotalCount(0);
     }
-  }, [selectedTable, includeDeleted]);
+  }, [selectedTable, includeDeleted, fetchTableData]);
 
   const handlePreviousPage = () => {
     if (currentPage > 1) {

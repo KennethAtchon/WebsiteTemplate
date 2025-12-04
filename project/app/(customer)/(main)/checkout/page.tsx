@@ -54,7 +54,21 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!user) {
-      router.push("/sign-in?redirect=/checkout");
+      // Preserve all query parameters when redirecting
+      const currentUrl = window.location.pathname + window.location.search;
+      const redirectUrl = encodeURIComponent(currentUrl);
+      
+      // Check if this is a subscription checkout (Start Free Trial)
+      const tierParam = searchParams.get("tier");
+      const billingParam = searchParams.get("billing");
+      
+      // For subscription checkouts, redirect to sign-up (new users)
+      // For order checkouts, redirect to sign-in (existing users more likely)
+      if (tierParam || billingParam) {
+        router.push(`/sign-up?redirect_url=${redirectUrl}`);
+      } else {
+        router.push(`/sign-in?redirect_url=${redirectUrl}`);
+      }
       return;
     }
 

@@ -497,6 +497,56 @@ export default function CheckoutPage() {
 
 ---
 
+## Troubleshooting
+
+### Invalid Stripe Customer ID Error
+
+**Error:** `No such customer: 'cus_xxx'`
+
+**Cause:** The Firebase Stripe Extension is trying to use a Stripe customer ID that doesn't exist in Stripe. This can happen when:
+- A customer was deleted from Stripe but the ID remains in Firestore
+- The Stripe account was changed/switched
+- The customer ID is from a different Stripe account (test vs production)
+
+**Solution:** The application automatically handles this error:
+
+1. **Automatic Fix:** When the error is detected during checkout, the app calls `/api/customer/fix-stripe-customer` to clear the invalid customer ID
+2. **Manual Fix:** If automatic fix fails, you can manually call the API endpoint:
+   ```typescript
+   POST /api/customer/fix-stripe-customer
+   ```
+   This clears the `stripeId` field in Firestore, allowing the Extension to create a new customer automatically on the next checkout attempt.
+
+**Implementation Details:**
+
+**Location:** `app/api/customer/fix-stripe-customer/route.ts`
+
+```typescript
+// Clears invalid stripeId from Firestore
+await customerRef.update({
+  stripeId: FieldValue.delete(),
+});
+```
+
+**Error Handling:** `features/payments/services/stripe-checkout.ts`
+
+```typescript
+if (errorMessage.includes("No such customer") || errorMessage.includes("customer")) {
+  // Automatically attempt to fix the customer ID
+  const fixResponse = await fetch("/api/customer/fix-stripe-customer", {
+    method: "POST",
+  });
+  // Retry checkout after fix
+}
+```
+
+**Prevention:** The Firebase Stripe Extension should automatically create new customers when needed. Invalid customer IDs typically occur due to:
+- Manual Stripe customer deletion
+- Stripe account migration
+- Test/production environment mismatches
+
+---
+
 ## Best Practices
 
 ### 1. Never Mix Subscription and Order Logic

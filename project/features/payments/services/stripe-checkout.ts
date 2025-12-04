@@ -113,9 +113,21 @@ export function createCheckoutSession(
               { userId, error: data.error }
             );
             unsubscribe();
-            resolveOnce({
-              error: new Error(data.error.message || "Checkout session failed"),
-            });
+            
+            // Check for invalid customer ID error
+            const errorMessage = data.error.message || "";
+            if (errorMessage.includes("No such customer") || errorMessage.includes("customer")) {
+              resolveOnce({
+                error: new Error(
+                  "Payment account error detected. Please contact support or try again in a moment. " +
+                  "If the issue persists, we'll automatically create a new payment account for you."
+                ),
+              });
+            } else {
+              resolveOnce({
+                error: new Error(errorMessage || "Checkout session failed"),
+              });
+            }
             return;
           }
 

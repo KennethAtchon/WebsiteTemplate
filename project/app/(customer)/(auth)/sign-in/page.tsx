@@ -6,7 +6,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/features/auth/components/firebase-provider'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -15,7 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Alert, AlertDescription } from '@/shared/components/ui/alert'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles, Loader2 } from 'lucide-react'
 import { debugLog } from '@/shared/utils/debug'
 
 const REDIRECT_PATH = '/'
@@ -30,8 +30,17 @@ export default function SignInPage() {
   const searchParams = useSearchParams()
   const redirectUrl = searchParams.get('redirect_url')
 
-  const { signIn, signInWithGoogle } = useAuth()
+  const { signIn, signInWithGoogle, user, loading: authLoading } = useAuth()
   const router = useRouter()
+
+  // Redirect authenticated users away from sign-in page
+  useEffect(() => {
+    if (!authLoading && user) {
+      // User is already authenticated, redirect them
+      const destination = redirectUrl ? decodeURIComponent(redirectUrl) : REDIRECT_PATH
+      router.push(destination)
+    }
+  }, [user, authLoading, redirectUrl, router])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -70,6 +79,15 @@ export default function SignInPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // Show loading state while checking authentication or if user is authenticated (will redirect)
+  if (authLoading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (

@@ -6,7 +6,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/features/auth/components/firebase-provider'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -14,8 +14,8 @@ import { Label } from '@/shared/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Alert, AlertDescription } from '@/shared/components/ui/alert'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { Eye, EyeOff, ArrowLeft, UserPlus, Sparkles } from 'lucide-react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Eye, EyeOff, ArrowLeft, UserPlus, Sparkles, Loader2 } from 'lucide-react'
 import { debugLog } from '@/shared/utils/debug'
 
 const REDIRECT_PATH = '/'
@@ -32,8 +32,19 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
 
-  const { signUp, signInWithGoogle } = useAuth()
+  const { signUp, signInWithGoogle, user, loading: authLoading } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirectUrl = searchParams.get('redirect_url')
+
+  // Redirect authenticated users away from sign-up page
+  useEffect(() => {
+    if (!authLoading && user) {
+      // User is already authenticated, redirect them
+      const destination = redirectUrl ? decodeURIComponent(redirectUrl) : REDIRECT_PATH
+      router.push(destination)
+    }
+  }, [user, authLoading, redirectUrl, router])
 
   const validatePassword = (password: string, confirmPassword: string): string | null => {
     if (password !== confirmPassword) {
@@ -61,7 +72,7 @@ export default function SignUpPage() {
 
     try {
       await signUp(email, password, name)
-      router.push(REDIRECT_PATH)
+      router.push(redirectUrl || REDIRECT_PATH)
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to create account'
       debugLog.error('Sign-up failed', {
@@ -80,7 +91,7 @@ export default function SignUpPage() {
 
     try {
       await signInWithGoogle()
-      router.push(REDIRECT_PATH)
+      router.push(redirectUrl || REDIRECT_PATH)
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to sign up with Google'
       debugLog.error('Google sign-up failed', {
@@ -91,6 +102,15 @@ export default function SignUpPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  // Show loading state while checking authentication or if user is authenticated (will redirect)
+  if (authLoading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (

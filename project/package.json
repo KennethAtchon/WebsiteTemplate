@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "next lint",
     "clean": "rm -rf .next node_modules pnpm-lock.yaml",
+    "build:all": "pnpm lint && pnpm tsc --noEmit && pnpm build",
     "db:generate": "prisma generate --schema=./infrastructure/database/prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema=./infrastructure/database/prisma/schema.prisma",
     "db:deploy": "prisma migrate deploy --schema=./infrastructure/database/prisma/schema.prisma",

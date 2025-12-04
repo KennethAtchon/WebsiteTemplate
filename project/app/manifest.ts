@@ -2,8 +2,8 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ACME - Professional Services",
-    short_name: "ACME",
+    name: "CalcPro - Professional Services",
+    short_name: "CalcPro",
     description:
       "Professional services and products delivered by certified practitioners.",
     start_url: "/",
@@ -51,7 +51,7 @@ export default function manifest(): MetadataRoute.Manifest {
     related_applications: [
       {
         platform: "webapp",
-        url: "https://acme.com/manifest.json",
+        url: "https://calcpro.com/manifest.json",
       },
     ],
     prefer_related_applications: false,
