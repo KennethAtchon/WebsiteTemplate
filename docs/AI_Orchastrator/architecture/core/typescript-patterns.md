@@ -287,6 +287,8 @@ const { data: orders } = useData<Order[]>('/api/orders');
 
 ## Type Guards
 
+Type guards provide runtime type checking and allow TypeScript to narrow types safely. They eliminate the need for unsafe type assertions (`as any`).
+
 ### Basic Type Guards
 
 ```typescript
@@ -336,6 +338,72 @@ if (isDatabaseUser(dbUser)) {
   return { user: dbUser };
 }
 ```
+
+### Enum/Const Type Guards (Real Project Example)
+
+**Location:** `project/shared/utils/type-guards/subscription-type-guards.ts`
+
+Instead of unsafe type assertions, use type guards for enum-like values:
+
+```typescript
+import { SUBSCRIPTION_TIERS, SubscriptionTier } from '@/shared/constants/subscription.constants';
+
+/**
+ * Type guard to check if a value is a valid SubscriptionTier
+ */
+export function isSubscriptionTier(value: unknown): value is SubscriptionTier {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  return Object.values(SUBSCRIPTION_TIERS).includes(value as SubscriptionTier);
+}
+
+/**
+ * Safely narrows a value to SubscriptionTier or returns null
+ * Use this when you want to handle invalid values gracefully
+ */
+export function toSubscriptionTier(value: unknown): SubscriptionTier | null {
+  return isSubscriptionTier(value) ? value : null;
+}
+
+/**
+ * Validates and narrows a value to SubscriptionTier, throwing if invalid
+ * Use this when invalid values should cause errors
+ */
+export function assertSubscriptionTier(
+  value: unknown,
+  context = 'subscription tier validation'
+): SubscriptionTier {
+  if (!isSubscriptionTier(value)) {
+    throw new Error(
+      `Invalid ${context}: expected one of ${Object.values(SUBSCRIPTION_TIERS).join(', ')}, got ${typeof value === 'string' ? value : String(value)}`
+    );
+  }
+  return value;
+}
+```
+
+**Usage Pattern:**
+
+```typescript
+// ❌ BEFORE: Unsafe type assertion
+const stripeRole = authResult.firebaseUser.stripeRole as SubscriptionTier | null | undefined;
+if (stripeRole && Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+  const tierConfig = getTierConfig(stripeRole as any);
+}
+
+// ✅ AFTER: Type-safe with type guard
+const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
+if (stripeRole) {
+  const tierConfig = getTierConfig(stripeRole); // Type-safe, no "as any"
+}
+```
+
+**Benefits:**
+- ✅ Runtime validation catches invalid values
+- ✅ TypeScript correctly narrows types
+- ✅ No unsafe `as any` assertions
+- ✅ Clear error messages when validation fails
 
 ### Discriminated Union Type Guards
 
@@ -448,40 +516,78 @@ type User = z.infer<typeof userSchema>;
 
 ### Real Project Example: Calculator Validation
 
+**Location:** `project/features/calculator/types/calculator-validation.ts`
+
 ```typescript
-// shared/utils/validation/calculator-validation.ts
 import { z } from 'zod';
 
+/**
+ * Mortgage Calculator Input Schema
+ * Includes business rules: downPayment < loanAmount
+ */
 export const mortgageInputSchema = z.object({
-  loanAmount: z.number().positive(),
-  interestRate: z.number().min(0).max(100),
-  loanTerm: z.number().int().positive(),
-  downPayment: z.number().min(0).optional(),
-  propertyTax: z.number().min(0).optional(),
-  homeInsurance: z.number().min(0).optional(),
-  pmi: z.number().min(0).optional(),
-});
+  loanAmount: z.number().positive().min(1, 'Loan amount must be at least $1'),
+  interestRate: z.number().min(0, 'Interest rate cannot be negative').max(100, 'Interest rate cannot exceed 100%'),
+  loanTerm: z.number().int().positive().min(1, 'Loan term must be at least 1 year').max(50, 'Loan term cannot exceed 50 years'),
+  downPayment: z.number().nonnegative().optional(),
+  propertyTax: z.number().nonnegative().optional(),
+  homeInsurance: z.number().nonnegative().optional(),
+  pmi: z.number().nonnegative().optional(),
+}).refine(
+  (data) => !data.downPayment || data.downPayment < data.loanAmount,
+  { message: 'Down payment must be less than loan amount', path: ['downPayment'] }
+);
 
-// Type inference
-type MortgageInputs = z.infer<typeof mortgageInputSchema>;
+// Type inference - types automatically match schema
+export type MortgageInputs = z.infer<typeof mortgageInputSchema>;
+
+/**
+ * Type-safe validation function
+ */
+export function validateCalculatorInput<T extends z.ZodTypeAny>(
+  schema: T,
+  input: unknown
+): { success: true; data: z.infer<T> } | { success: false; error: string; details: z.ZodError['errors'] } {
+  const result = schema.safeParse(input);
+  
+  if (result.success) {
+    return { success: true, data: result.data };
+  }
+  
+  return {
+    success: false,
+    error: result.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', '),
+    details: result.error.errors,
+  };
+}
 
 // API route validation
 export async function POST(request: NextRequest) {
   const body = await request.json();
+  const { type, inputs } = body;
   
-  const result = mortgageInputSchema.safeParse(body);
+  // Validate based on calculation type
+  let validatedInputs: MortgageInputs | LoanInputs | InvestmentInputs | RetirementInputs;
   
-  if (!result.success) {
-    return NextResponse.json(
-      { error: 'Invalid inputs', details: result.error.errors },
-      { status: 422 }
-    );
+  switch (type) {
+    case 'mortgage': {
+      const validation = validateCalculatorInput(mortgageInputSchema, inputs);
+      if (!validation.success) {
+        return NextResponse.json(
+          { error: 'Invalid mortgage inputs', details: validation.details },
+          { status: 422 }
+        );
+      }
+      validatedInputs = validation.data; // Type-safe: MortgageInputs
+      break;
+    }
+    // ... other cases
   }
   
-  // result.data is MortgageInputs (type-safe)
-  const calculation = calculateMortgage(result.data);
+  // validatedInputs is now type-safe and validated
+  const calculation = CalculatorService.performCalculation(type, validatedInputs);
   
-  return NextResponse.json({ data: calculation });
+  return NextResponse.json(calculation);
 }
 ```
 

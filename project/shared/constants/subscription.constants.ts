@@ -116,3 +116,9 @@ export function isUsageLimitReached(
   return usageCount >= usageLimit;
 }
 
+/**
+ * Type guard to check if a value is a valid SubscriptionTier
+ * Re-exported from type-guards for convenience
+ */
+export { isSubscriptionTier, toSubscriptionTier } from '@/shared/utils/type-guards/subscription-type-guards';
+

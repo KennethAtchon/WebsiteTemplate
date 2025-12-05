@@ -5,7 +5,7 @@
  * This ensures consistent permission enforcement across the entire application.
  * 
  * DESIGN PATTERN: Single Source of Truth for Permissions
- * - All calculator access rules defined in one place
+ * - All calculator access rules defined in one place (calculator.constants.ts)
  * - Used by both frontend and backend
  * - Prevents permission inconsistencies
  * - If a calculator has null tier requirement, it's free (not gated)
@@ -13,27 +13,23 @@
 
 import { SubscriptionTier } from '@/shared/constants/subscription.constants';
 import { getTierConfig } from '@/shared/constants/subscription.constants';
+import {
+  CALCULATOR_TIER_REQUIREMENTS,
+  type CalculationType,
+  isCalculatorFree as isCalculatorFreeFromConfig,
+  getCalculatorsForTier,
+} from '@/features/calculator/constants/calculator.constants';
 
-/**
- * Calculator tier requirements
- * This is the SINGLE SOURCE OF TRUTH for calculator access
- * null = free (not gated), otherwise requires that tier or higher
- */
-export const CALCULATOR_TIER_REQUIREMENTS = {
-  mortgage: null, // FREE - no subscription required
-  loan: 'basic' as SubscriptionTier,
-  investment: 'pro' as SubscriptionTier,
-  retirement: 'enterprise' as SubscriptionTier,
-} as const;
-
-export type CalculatorType = keyof typeof CALCULATOR_TIER_REQUIREMENTS;
+// Re-export for backward compatibility
+export { CALCULATOR_TIER_REQUIREMENTS };
+export type { CalculationType as CalculatorType };
 
 /**
  * Get the required tier for a calculator type
  * Returns null if the calculator is free (not gated)
  */
 export function getRequiredTierForCalculator(
-  calculatorType: CalculatorType
+  calculatorType: CalculationType
 ): SubscriptionTier | null {
   return CALCULATOR_TIER_REQUIREMENTS[calculatorType];
 }
@@ -41,8 +37,8 @@ export function getRequiredTierForCalculator(
 /**
  * Check if a calculator is free (not gated)
  */
-export function isCalculatorFree(calculatorType: CalculatorType): boolean {
-  return CALCULATOR_TIER_REQUIREMENTS[calculatorType] === null;
+export function isCalculatorFree(calculatorType: CalculationType): boolean {
+  return isCalculatorFreeFromConfig(calculatorType);
 }
 
 /**
@@ -51,7 +47,7 @@ export function isCalculatorFree(calculatorType: CalculatorType): boolean {
  */
 export function hasCalculatorAccess(
   userTier: SubscriptionTier | null | undefined,
-  calculatorType: CalculatorType
+  calculatorType: CalculationType
 ): boolean {
   const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculatorType];
   
@@ -98,16 +94,14 @@ export function hasTierAccess(
  */
 export function getAccessibleCalculators(
   userTier: SubscriptionTier | null | undefined
-): CalculatorType[] {
-  const calculators: CalculatorType[] = [];
-
-  // Check all calculator types
-  (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as CalculatorType[]).forEach((calc) => {
-    if (hasCalculatorAccess(userTier, calc)) {
-      calculators.push(calc);
-    }
-  });
-
-  return calculators;
+): CalculationType[] {
+  if (!userTier) {
+    // Return only free calculators
+    return (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as CalculationType[]).filter(
+      (calc) => isCalculatorFree(calc)
+    );
+  }
+  
+  return getCalculatorsForTier(userTier);
 }
 

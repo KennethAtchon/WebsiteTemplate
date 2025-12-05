@@ -5,9 +5,14 @@
  * Uses Firebase Auth custom claims (stripeRole) to check subscription tier
  */
 
+// External packages
 import { NextRequest, NextResponse } from 'next/server';
+
+// Features (domain logic)
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+
+// Shared (reusable code)
+import { getTierConfig, toSubscriptionTier } from '@/shared/constants/subscription.constants';
 import { prisma } from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
@@ -33,9 +38,10 @@ async function postHandler(request: NextRequest) {
 
     // Check subscription tier from Firebase Auth custom claims
     // Firebase Extension sets stripeRole custom claim based on subscription
-    const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+    // Use type guard instead of unsafe type assertion
+    const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
     
-    if (!stripeRole || !Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+    if (!stripeRole) {
       return NextResponse.json(
         { error: 'Active subscription required to export calculations' },
         { status: 403 }
@@ -43,7 +49,7 @@ async function postHandler(request: NextRequest) {
     }
 
     // Check if tier supports this export format
-    const tierConfig = getTierConfig(stripeRole as any);
+    const tierConfig = getTierConfig(stripeRole);
     const formatLower = format.toLowerCase();
     if (!tierConfig.features.exportFormats.includes(formatLower)) {
       return NextResponse.json(

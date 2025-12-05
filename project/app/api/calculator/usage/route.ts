@@ -5,9 +5,14 @@
  * Uses Firebase Auth custom claims (stripeRole) to determine tier limits
  */
 
+// External packages
 import { NextRequest, NextResponse } from 'next/server';
+
+// Features (domain logic)
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+
+// Shared (reusable code)
+import { getTierConfig, toSubscriptionTier } from '@/shared/constants/subscription.constants';
 import { isCalculatorFree, CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
 import { prisma } from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
@@ -21,9 +26,10 @@ async function getHandler(request: NextRequest) {
 
   try {
     // Get subscription tier from Firebase Auth custom claims
-    const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+    // Use type guard instead of unsafe type assertion
+    const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
     
-    if (!stripeRole || !Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+    if (!stripeRole) {
       return NextResponse.json({
         currentUsage: 0,
         usageLimit: null,
@@ -32,7 +38,7 @@ async function getHandler(request: NextRequest) {
       });
     }
 
-    const tierConfig = getTierConfig(stripeRole as any);
+    const tierConfig = getTierConfig(stripeRole);
     const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 
       ? null 
       : tierConfig.features.maxCalculationsPerMonth;

@@ -5,9 +5,12 @@
  * and tracking usage with subscription validation.
  */
 
+// External packages
 import { useState, useCallback } from 'react';
+
+// Features (domain logic)
 import { useAuth } from '@/features/auth/components/firebase-provider';
-import { CalculatorService } from '../services/calculator-service';
+import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
 import {
   CalculationType,
   MortgageInputs,
@@ -16,8 +19,9 @@ import {
   RetirementInputs,
   CalculationResponse,
 } from '../types/calculator.types';
-import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
 import { hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
+
+// Shared (reusable code)
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
 
@@ -107,7 +111,7 @@ export function useCalculator(): UseCalculatorResult {
 
       try {
         // Check calculator access using centralized permission system
-        if (!hasCalculatorAccess(role, type as any)) {
+        if (!hasCalculatorAccess(role, type)) {
           if (!role) {
             setError('You need an active subscription to use this calculator');
             setIsLoading(false);
@@ -135,50 +139,41 @@ export function useCalculator(): UseCalculatorResult {
           }, limitError);
         }
 
-        // Perform calculation
-        const startTime = Date.now();
-        const result = CalculatorService.performCalculation(type, inputs);
-        const calculationTime = Date.now() - startTime;
+        // Perform calculation via API (single source of truth)
+        const result = await authenticatedFetchJson<CalculationResponse>('/api/calculator/calculate', {
+          method: 'POST',
+          body: JSON.stringify({
+            type,
+            inputs,
+          }),
+        });
 
-        // Track usage via API
+        if (!result) {
+          setError('Failed to perform calculation');
+          setIsLoading(false);
+          return null;
+        }
+
+        // Update local usage stats
         try {
-          await authenticatedFetchJson('/api/calculator/calculate', {
-            method: 'POST',
-            body: JSON.stringify({
-              type,
-              inputs,
-              results: result.results,
-              calculationTime,
-            }),
-          });
-
-          // Update local usage stats
-          try {
-            const stats = await authenticatedFetchJson<{
-              currentUsage: number;
-              usageLimit: number | null;
-              percentageUsed: number;
-            }>('/api/calculator/usage');
-            if (stats) {
-              setUsageStats({
-                currentUsage: stats.currentUsage,
-                usageLimit: stats.usageLimit,
-                percentageUsed: stats.percentageUsed,
-              });
-            }
-          } catch (statsError) {
-            // Don't fail if stats update fails
-            debugLog.warn('Could not update usage stats', {
-              service: 'use-calculator',
-              operation: 'calculate',
-            }, statsError);
+          const stats = await authenticatedFetchJson<{
+            currentUsage: number;
+            usageLimit: number | null;
+            percentageUsed: number;
+          }>('/api/calculator/usage');
+          if (stats) {
+            setUsageStats({
+              currentUsage: stats.currentUsage,
+              usageLimit: stats.usageLimit,
+              percentageUsed: stats.percentageUsed,
+            });
           }
-        } catch (trackError) {
-          debugLog.error('Error tracking calculation usage', {
+        } catch (statsError) {
+          // Don't fail if stats update fails
+          debugLog.warn('Could not update usage stats', {
             service: 'use-calculator',
             operation: 'calculate',
-          }, trackError);
-          // Don't fail the calculation if tracking fails
+          }, statsError);
         }
 
         setIsLoading(false);
@@ -194,7 +189,7 @@ export function useCalculator(): UseCalculatorResult {
         return null;
       }
     },
-    [user]
+    [user, role]
   );
 
   // Check access on mount and when user changes

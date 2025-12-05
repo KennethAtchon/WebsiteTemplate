@@ -6,32 +6,37 @@
 
 'use client';
 
+// External packages
 import { useState } from 'react';
+import Link from 'next/link';
+import { Calculator, AlertCircle, ArrowRight, Zap } from 'lucide-react';
+
+// Features (domain logic)
+import { useAuth } from '@/features/auth/components/firebase-provider';
+import { useCalculator } from '@/features/calculator/hooks/use-calculator';
+import type { CalculationType } from '@/features/calculator/types/calculator.types';
+import {
+  getAllCalculatorConfigs,
+  getCalculatorIcon,
+  getCalculatorShortName,
+} from '@/features/calculator/constants/calculator.constants';
+
+// Shared (reusable code)
 import NavBar from '@/shared/components/layout/navbar';
 import FooterCustom from '@/shared/components/layout/footer-custom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
-import {
-  MortgageCalculator,
-  LoanCalculator,
-  InvestmentCalculator,
-  RetirementCalculator,
-} from '@/shared/components/calculator';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { useCalculator } from '@/features/calculator/hooks/use-calculator';
 import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 import { Button } from '@/shared/components/ui/button';
-import Link from 'next/link';
-import { Calculator, Home, TrendingUp, Target, CreditCard, AlertCircle, ArrowRight, Zap } from 'lucide-react';
+import { getCalculatorComponent } from '@/shared/components/calculator/calculator-component-map';
 import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
-import { SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
-import { CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
 import { UsageMeter } from '@/shared/components/saas/UsageMeter';
+import { CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
 
 export default function CalculatorPage() {
   const { user } = useAuth();
   const { usageStats, usageLimitReached } = useCalculator();
-  const [selectedCalculator, setSelectedCalculator] = useState<string>('mortgage');
+  const [selectedCalculator, setSelectedCalculator] = useState<CalculationType>('mortgage');
 
   if (!user) {
     return (
@@ -138,112 +143,81 @@ export default function CalculatorPage() {
           {/* Calculator Tabs */}
           <Card className="border-2">
             <CardContent className="p-6">
-              <Tabs value={selectedCalculator} onValueChange={setSelectedCalculator} className="space-y-6">
+              <Tabs 
+                value={selectedCalculator} 
+                onValueChange={(value) => setSelectedCalculator(value as CalculationType)} 
+                className="space-y-6"
+              >
                 <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto p-1 bg-muted/50">
-                  <TabsTrigger 
-                    value="mortgage" 
-                    className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
-                  >
-                    <Home className="h-4 w-4" />
-                    <span className="hidden sm:inline">Mortgage</span>
-                    <span className="sm:hidden">Home</span>
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="loan" 
-                    className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
-                  >
-                    <CreditCard className="h-4 w-4" />
-                    Loan
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="investment" 
-                    className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
-                  >
-                    <TrendingUp className="h-4 w-4" />
-                    <span className="hidden sm:inline">Investment</span>
-                    <span className="sm:hidden">Invest</span>
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="retirement" 
-                    className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
-                  >
-                    <Target className="h-4 w-4" />
-                    <span className="hidden sm:inline">Retirement</span>
-                    <span className="sm:hidden">Retire</span>
-                  </TabsTrigger>
+                  {getAllCalculatorConfigs().map((config) => {
+                    const Icon = getCalculatorIcon(config.id);
+                    return (
+                      <TabsTrigger 
+                        key={config.id}
+                        value={config.id} 
+                        className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                      >
+                        <Icon className="h-4 w-4" />
+                        <span className="hidden sm:inline">{config.shortName}</span>
+                        <span className="sm:hidden">{config.mobileLabel}</span>
+                      </TabsTrigger>
+                    );
+                  })}
                 </TabsList>
 
-                <TabsContent value="mortgage" className="mt-6">
-                  <MortgageCalculator />
-                </TabsContent>
+                {getAllCalculatorConfigs().map((config) => {
+                  const CalculatorComponent = getCalculatorComponent(config.id);
+                  const requiredTier = config.tierRequirement;
+                  const tierName = requiredTier 
+                    ? requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1)
+                    : null;
+                  const Icon = getCalculatorIcon(config.id);
+                  const tierDescription = requiredTier === 'basic' 
+                    ? 'Basic and higher' 
+                    : requiredTier === 'pro' 
+                    ? 'Pro and Enterprise' 
+                    : requiredTier === 'enterprise'
+                    ? 'Enterprise'
+                    : '';
 
-                <TabsContent value="loan" className="mt-6">
-                  <LoanCalculator />
-                </TabsContent>
-
-                <TabsContent value="investment" className="mt-6">
-                  <FeatureGate
-                    requiredTier={CALCULATOR_TIER_REQUIREMENTS.investment!}
-                    fallback={
-                      <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <TrendingUp className="h-5 w-5 text-primary" />
-                            Pro Feature
-                          </CardTitle>
-                          <CardDescription>
-                            Investment calculator is available in Pro and Enterprise plans
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          <p className="text-sm text-muted-foreground">
-                            Upgrade to unlock advanced investment calculations with detailed projections and analysis.
-                          </p>
-                          <Button asChild className="w-full sm:w-auto">
-                            <Link href="/pricing">
-                              Upgrade to Pro
-                              <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    }
-                  >
-                    <InvestmentCalculator />
-                  </FeatureGate>
-                </TabsContent>
-
-                <TabsContent value="retirement" className="mt-6">
-                  <FeatureGate
-                    requiredTier={CALCULATOR_TIER_REQUIREMENTS.retirement!}
-                    fallback={
-                      <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
-                        <CardHeader>
-                          <CardTitle className="flex items-center gap-2">
-                            <Target className="h-5 w-5 text-primary" />
-                            Enterprise Feature
-                          </CardTitle>
-                          <CardDescription>
-                            Retirement calculator is available in Enterprise plans only
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          <p className="text-sm text-muted-foreground">
-                            Upgrade to Enterprise to unlock comprehensive retirement planning tools with detailed savings analysis.
-                          </p>
-                          <Button asChild className="w-full sm:w-auto">
-                            <Link href="/pricing">
-                              Upgrade to Enterprise
-                              <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    }
-                  >
-                    <RetirementCalculator />
-                  </FeatureGate>
-                </TabsContent>
+                  return (
+                    <TabsContent key={config.id} value={config.id} className="mt-6">
+                      {requiredTier ? (
+                        <FeatureGate
+                          requiredTier={requiredTier}
+                          fallback={
+                            <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
+                              <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                  <Icon className="h-5 w-5 text-primary" />
+                                  {tierName} Feature
+                                </CardTitle>
+                                <CardDescription>
+                                  {config.name} is available in {tierDescription} plans
+                                </CardDescription>
+                              </CardHeader>
+                              <CardContent className="space-y-4">
+                                <p className="text-sm text-muted-foreground">
+                                  {config.longDescription}
+                                </p>
+                                <Button asChild className="w-full sm:w-auto">
+                                  <Link href="/pricing">
+                                    Upgrade to {tierName}
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                  </Link>
+                                </Button>
+                              </CardContent>
+                            </Card>
+                          }
+                        >
+                          <CalculatorComponent />
+                        </FeatureGate>
+                      ) : (
+                        <CalculatorComponent />
+                      )}
+                    </TabsContent>
+                  );
+                })}
               </Tabs>
             </CardContent>
           </Card>

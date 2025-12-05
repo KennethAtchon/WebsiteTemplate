@@ -17,6 +17,7 @@ import { Progress } from '@/shared/components/ui/progress';
 import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { CalculationType } from '@/features/calculator/types/calculator.types';
+import { getCalculatorShortName } from '@/features/calculator/constants/calculator.constants';
 
 interface CalculationHistory {
   id: string;
@@ -103,12 +104,9 @@ export function UsageDashboard() {
     );
   }
 
-  const calculationTypeLabels: Record<CalculationType, string> = {
-    mortgage: 'Mortgage',
-    loan: 'Loan',
-    investment: 'Investment',
-    retirement: 'Retirement',
-    custom: 'Custom',
+  // Get calculator labels from centralized config
+  const getCalculationTypeLabel = (type: CalculationType): string => {
+    return getCalculatorShortName(type);
   };
 
   return (
@@ -217,7 +215,7 @@ export function UsageDashboard() {
                 {history.map((calc) => (
                   <TableRow key={calc.id}>
                     <TableCell className="font-medium">
-                      {calculationTypeLabels[calc.type] || calc.type}
+                      {getCalculationTypeLabel(calc.type)}
                     </TableCell>
                     <TableCell>
                       {new Date(calc.createdAt).toLocaleDateString('en-US', {

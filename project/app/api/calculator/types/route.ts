@@ -5,10 +5,16 @@
  * Uses Firebase Auth custom claims (stripeRole) to check subscription tier
  */
 
+// External packages
 import { NextRequest, NextResponse } from 'next/server';
+
+// Features (domain logic)
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+
+// Shared (reusable code)
+import { toSubscriptionTier } from '@/shared/constants/subscription.constants';
 import { CALCULATOR_TIER_REQUIREMENTS, hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
+import { getAllCalculatorConfigs } from '@/features/calculator/constants/calculator.constants';
 import { debugLog } from '@/shared/utils/debug';
 import { withGetProtection } from '@/shared/middleware/api-route-protection';
 
@@ -21,34 +27,19 @@ async function getHandler(request: NextRequest) {
   try {
     // Check subscription tier from Firebase Auth custom claims
     // Firebase Extension sets stripeRole custom claim based on subscription
-    const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+    // Use type guard instead of unsafe type assertion
+    const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
 
-    // Build calculator types from centralized permission system
-    const allTypes = (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<keyof typeof CALCULATOR_TIER_REQUIREMENTS>).map((calcType) => {
-      const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calcType];
-      const names: Record<keyof typeof CALCULATOR_TIER_REQUIREMENTS, string> = {
-        mortgage: 'Mortgage Calculator',
-        loan: 'Loan Calculator',
-        investment: 'Investment Calculator',
-        retirement: 'Retirement Planner',
-      };
-      const descriptions: Record<keyof typeof CALCULATOR_TIER_REQUIREMENTS, string> = {
-        mortgage: 'Calculate monthly mortgage payments and amortization schedules',
-        loan: 'Calculate loan payments and repayment schedules',
-        investment: 'Plan investments with compound interest calculations',
-        retirement: 'Plan for retirement with savings analysis and projections',
-      };
-      
-      return {
-        id: calcType,
-        name: names[calcType],
-        description: descriptions[calcType],
-        available: hasCalculatorAccess(stripeRole as any, calcType),
-        requiredTier,
-      };
-    });
+    // Build calculator types from centralized configuration
+    const allTypes = getAllCalculatorConfigs().map((config) => ({
+      id: config.id,
+      name: config.name,
+      description: config.description,
+      available: hasCalculatorAccess(stripeRole, config.id),
+      requiredTier: config.tierRequirement,
+    }));
 
-    if (!stripeRole || !Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+    if (!stripeRole) {
       return NextResponse.json({
         types: allTypes,
         currentTier: null,

@@ -398,7 +398,12 @@ export class CalculatorService {
 
   /**
    * Perform calculation based on type
+   * Uses function overloads for type safety
    */
+  static performCalculation(type: 'mortgage', inputs: MortgageInputs): CalculationResponse;
+  static performCalculation(type: 'loan', inputs: LoanInputs): CalculationResponse;
+  static performCalculation(type: 'investment', inputs: InvestmentInputs): CalculationResponse;
+  static performCalculation(type: 'retirement', inputs: RetirementInputs): CalculationResponse;
   static performCalculation(
     type: CalculationType,
     inputs: MortgageInputs | LoanInputs | InvestmentInputs | RetirementInputs
@@ -408,6 +413,8 @@ export class CalculatorService {
 
     switch (type) {
       case 'mortgage':
+        // Type narrowing: TypeScript knows inputs is MortgageInputs when type is 'mortgage'
+        // This is safe because the API layer validates inputs before calling this method
         results = this.calculateMortgage(inputs as MortgageInputs);
         break;
       case 'loan':
@@ -419,8 +426,11 @@ export class CalculatorService {
       case 'retirement':
         results = this.calculateRetirement(inputs as RetirementInputs);
         break;
-      default:
-        throw new Error(`Unsupported calculation type: ${type}`);
+      default: {
+        // Exhaustiveness check - TypeScript will error if we miss a case
+        const _exhaustive: never = type;
+        throw new Error(`Unsupported calculation type: ${_exhaustive}`);
+      }
     }
 
     const calculationTime = Date.now() - startTime;
