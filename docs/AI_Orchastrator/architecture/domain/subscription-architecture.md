@@ -88,10 +88,17 @@ interface SubscriptionTierFeatures {
 ### Configuration Implementation
 
 ```typescript
+// Note: Mortgage calculator is FREE (no subscription required)
+// Calculator access by tier:
+// - Mortgage: Free (all users)
+// - Loan: Basic+
+// - Investment: Pro+
+// - Retirement: Enterprise+
+
 const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   [SUBSCRIPTION_TIERS.BASIC]: {
     maxCalculationsPerMonth: 50,
-    calculationTypes: ['mortgage', 'loan'],
+    calculationTypes: ['loan'], // Mortgage is free, not included here
     exportFormats: ['pdf'],
     supportLevel: 'email',
     apiAccess: false,
@@ -99,7 +106,7 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   },
   [SUBSCRIPTION_TIERS.PRO]: {
     maxCalculationsPerMonth: 500,
-    calculationTypes: ['mortgage', 'loan', 'investment', 'retirement'],
+    calculationTypes: ['loan', 'investment'], // Mortgage is free, Retirement requires Enterprise
     exportFormats: ['pdf', 'excel', 'csv'],
     supportLevel: 'priority',
     apiAccess: true,
@@ -107,7 +114,7 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   },
   [SUBSCRIPTION_TIERS.ENTERPRISE]: {
     maxCalculationsPerMonth: -1, // Unlimited
-    calculationTypes: ['mortgage', 'loan', 'investment', 'retirement', 'custom'],
+    calculationTypes: ['loan', 'investment', 'retirement', 'custom'], // Mortgage is free, not included here
     exportFormats: ['pdf', 'excel', 'csv', 'api'],
     supportLevel: 'dedicated',
     apiAccess: true,

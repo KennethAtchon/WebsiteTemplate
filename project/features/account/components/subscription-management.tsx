@@ -15,7 +15,7 @@ import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 import { Progress } from '@/shared/components/ui/progress';
 import { useAuth } from '@/features/auth/components/firebase-provider';
 import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
-import { SUBSCRIPTION_TIER_CONFIG } from '@/shared/constants/subscription.constants';
+import { getTierConfig } from '@/shared/constants/subscription.constants';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { ManageSubscriptionButton } from '@/shared/components/subscriptions/ManageSubscriptionButton';
 import Link from 'next/link';
@@ -87,7 +87,7 @@ export function SubscriptionManagement() {
     );
   }
 
-  const tierConfig = SUBSCRIPTION_TIER_CONFIG[role];
+  const tierConfig = getTierConfig(role);
 
   return (
     <div className="space-y-6">

@@ -1,0 +1,38 @@
+# Troubleshooting Guide
+
+This directory contains troubleshooting guides for common issues in the CalcPro application.
+
+## Available Guides
+
+### Subscription Issues
+
+- **[Missing stripeRole Custom Claim](./stripe-role-missing.md)**
+  - Problem: Subscription is active in Stripe and Firestore, but `stripeRole` claim is missing from Firebase ID token
+  - Solution: Add `firebaseRole` metadata to Stripe products
+  - Common causes: Missing metadata, Extension not configured, token not refreshed
+
+## How to Use
+
+1. Identify the issue you're experiencing
+2. Read the relevant troubleshooting guide
+3. Follow the step-by-step solution
+4. Use the verification checklist to confirm the fix
+
+## Contributing
+
+When adding new troubleshooting guides:
+
+1. Create a new markdown file in this directory
+2. Use descriptive filenames (e.g., `issue-name.md`)
+3. Follow the existing format:
+   - Problem description
+   - Root cause
+   - Step-by-step solution
+   - Verification checklist
+   - Common issues and solutions
+4. Update this README with a link to the new guide
+
+---
+
+*For architecture documentation, see [../architecture/](../architecture/)*
+

@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { SUBSCRIPTION_TIER_CONFIG, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
 import { prisma } from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
 import { withGetProtection } from '@/shared/middleware/api-route-protection';
@@ -31,7 +31,7 @@ async function getHandler(request: NextRequest) {
       });
     }
 
-    const tierConfig = SUBSCRIPTION_TIER_CONFIG[stripeRole as keyof typeof SUBSCRIPTION_TIER_CONFIG];
+    const tierConfig = getTierConfig(stripeRole as any);
     const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 
       ? null 
       : tierConfig.features.maxCalculationsPerMonth;
@@ -40,9 +40,11 @@ async function getHandler(request: NextRequest) {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     
+    // Count calculations for current month (exclude free mortgage calculations)
     const currentUsage = await prisma.calculatorUsage.count({
       where: {
         userId: authResult.user.id,
+        calculationType: { not: 'mortgage' }, // Don't count free mortgage calculations
         createdAt: {
           gte: startOfMonth,
         },

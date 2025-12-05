@@ -8,7 +8,7 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Check, X } from 'lucide-react';
-import { SUBSCRIPTION_TIER_CONFIG, SubscriptionTier } from '@/shared/constants/subscription.constants';
+import { SubscriptionTier } from '@/shared/constants/subscription.constants';
 import { cn } from '@/shared/utils/helpers/utils';
 
 interface FeatureComparisonProps {

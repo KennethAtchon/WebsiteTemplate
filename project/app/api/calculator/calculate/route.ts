@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 import { CalculatorService } from '@/features/calculator/services/calculator-service';
-import { tierHasCalculationType, SUBSCRIPTION_TIERS, SUBSCRIPTION_TIER_CONFIG } from '@/shared/constants/subscription.constants';
+import { tierHasCalculationType, SUBSCRIPTION_TIERS, getTierConfig } from '@/shared/constants/subscription.constants';
 import { prisma } from '@/shared/services/db/prisma';
 import {
   CalculationType,
@@ -38,46 +38,58 @@ async function postHandler(request: NextRequest) {
       );
     }
 
-    // Check subscription tier from Firebase Auth custom claims
-    // Firebase Extension sets stripeRole custom claim based on subscription
-    const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
-    
-    if (!stripeRole || !Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
-      return NextResponse.json(
-        { error: 'Active subscription required to use calculator' },
-        { status: 403 }
-      );
-    }
+    // Mortgage calculator is FREE (no subscription required)
+    if (type === 'mortgage') {
+      // Allow mortgage calculations for all authenticated users
+      // Skip subscription check for mortgage
+    } else {
+      // Other calculators require subscription
+      const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+      
+      if (!stripeRole || !Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+        return NextResponse.json(
+          { error: 'Active subscription required to use this calculator' },
+          { status: 403 }
+        );
+      }
 
-    // Check if tier has access to this calculation type
-    if (!tierHasCalculationType(stripeRole as any, type)) {
-      return NextResponse.json(
-        { error: `This calculation type is not available in your ${stripeRole} plan. Please upgrade to access this feature.` },
-        { status: 403 }
-      );
+      // Check if tier has access to this calculation type
+      if (!tierHasCalculationType(stripeRole as any, type)) {
+        return NextResponse.json(
+          { error: `This calculation type is not available in your ${stripeRole} plan. Please upgrade to access this feature.` },
+          { status: 403 }
+        );
+      }
     }
 
     // Check usage limit - count calculations for current month
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const tierConfig = SUBSCRIPTION_TIER_CONFIG[stripeRole as keyof typeof SUBSCRIPTION_TIER_CONFIG];
-    const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 ? null : tierConfig.features.maxCalculationsPerMonth;
-    
-    if (usageLimit !== null) {
-      const usageCount = await prisma.calculatorUsage.count({
-        where: {
-          userId: authResult.user.id,
-          createdAt: {
-            gte: startOfMonth,
-          },
-        },
-      });
+    // Mortgage is free and unlimited, other calculators have tier-based limits
+    if (type !== 'mortgage') {
+      const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+      if (stripeRole && Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+        const now = new Date();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        const tierConfig = getTierConfig(stripeRole as any);
+        const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 ? null : tierConfig.features.maxCalculationsPerMonth;
+        
+        if (usageLimit !== null) {
+          const usageCount = await prisma.calculatorUsage.count({
+            where: {
+              userId: authResult.user.id,
+              calculationType: { not: 'mortgage' }, // Don't count free mortgage calculations
+              createdAt: {
+                gte: startOfMonth,
+              },
+            },
+          });
 
-      if (usageCount >= usageLimit) {
-        return NextResponse.json(
-          { error: 'Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle.' },
-          { status: 403 }
-        );
+          if (usageCount >= usageLimit) {
+            return NextResponse.json(
+              { error: 'Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle.' },
+              { status: 403 }
+            );
+          }
+        }
       }
     }
 

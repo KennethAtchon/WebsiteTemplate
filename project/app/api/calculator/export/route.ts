@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { SUBSCRIPTION_TIER_CONFIG, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
 import { prisma } from '@/shared/services/db/prisma';
 import { debugLog } from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
@@ -43,7 +43,7 @@ async function postHandler(request: NextRequest) {
     }
 
     // Check if tier supports this export format
-    const tierConfig = SUBSCRIPTION_TIER_CONFIG[stripeRole as keyof typeof SUBSCRIPTION_TIER_CONFIG];
+    const tierConfig = getTierConfig(stripeRole as any);
     const formatLower = format.toLowerCase();
     if (!tierConfig.features.exportFormats.includes(formatLower)) {
       return NextResponse.json(

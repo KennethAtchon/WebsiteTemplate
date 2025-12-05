@@ -477,6 +477,22 @@ The Firebase Stripe Extension is configured in the Firebase Console:
 - **Sync Custom Claims:** Enabled (sets `stripeRole` claim)
 - **Webhook Secret:** Automatically managed by Extension
 
+**⚠️ IMPORTANT: Stripe Product Metadata Required**
+
+For the Extension to set the `stripeRole` custom claim, you **must** add metadata to your Stripe products:
+
+1. Go to Stripe Dashboard → Products
+2. For each product, add metadata:
+   - **Key:** `firebaseRole`
+   - **Value:** `basic`, `pro`, or `enterprise` (depending on tier)
+
+**Example:**
+- Product `prod_TWTXj1UeJcW6vz` (Basic) → Metadata: `firebaseRole: "basic"`
+- Product `prod_TWTYPXmd7zh3kP` (Pro) → Metadata: `firebaseRole: "pro"`
+- Product `prod_TWTYPkmPHd8GF4` (Enterprise) → Metadata: `firebaseRole: "enterprise"`
+
+**Troubleshooting:** If `stripeRole` is missing after subscription, see [Missing stripeRole Custom Claim](../../troubleshooting/stripe-role-missing.md)
+
 ---
 
 ## Custom Claims System

@@ -481,19 +481,19 @@ export const SUBSCRIPTION_TIER_CONFIG = {
   basic: {
     features: {
       maxCalculationsPerMonth: 100,
-      calculationTypes: ['mortgage', 'loan'],  // Limited types
+      calculationTypes: ['loan'],  // Mortgage is free, Loan requires Basic+
     },
   },
   pro: {
     features: {
       maxCalculationsPerMonth: 1000,
-      calculationTypes: ['mortgage', 'loan', 'investment'], // More types
+      calculationTypes: ['loan', 'investment'], // Mortgage is free, Investment requires Pro+
     },
   },
   enterprise: {
     features: {
       maxCalculationsPerMonth: -1, // Unlimited
-      calculationTypes: ['mortgage', 'loan', 'investment', 'retirement', 'custom'], // All types
+      calculationTypes: ['loan', 'investment', 'retirement', 'custom'], // Mortgage is free, Retirement requires Enterprise+
     },
   },
 };

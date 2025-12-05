@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/features/auth/services/firebase-middleware';
 import { getFirestore } from 'firebase-admin/firestore';
-import { SUBSCRIPTION_TIER_CONFIG } from '@/shared/constants/subscription.constants';
+import { getTierConfig } from '@/shared/constants/subscription.constants';
 import { debugLog } from '@/shared/utils/debug';
 import { withAdminProtection } from '@/shared/middleware/api-route-protection';
 
@@ -61,7 +61,7 @@ async function getHandler(request: NextRequest) {
     // Calculate MRR (Monthly Recurring Revenue)
     let mrr = 0;
     activeSubscriptions.forEach(sub => {
-      const tierConfig = SUBSCRIPTION_TIER_CONFIG[sub.tier as keyof typeof SUBSCRIPTION_TIER_CONFIG];
+      const tierConfig = getTierConfig(sub.tier as any);
       if (tierConfig) {
         mrr += tierConfig.price;
       }
@@ -104,17 +104,17 @@ async function getHandler(request: NextRequest) {
     const revenueByTier = [
       {
         tier: 'basic',
-        revenue: tierDistribution.basic * SUBSCRIPTION_TIER_CONFIG.basic.price,
+        revenue: tierDistribution.basic * getTierConfig('basic').price,
         count: tierDistribution.basic,
       },
       {
         tier: 'pro',
-        revenue: tierDistribution.pro * SUBSCRIPTION_TIER_CONFIG.pro.price,
+        revenue: tierDistribution.pro * getTierConfig('pro').price,
         count: tierDistribution.pro,
       },
       {
         tier: 'enterprise',
-        revenue: tierDistribution.enterprise * SUBSCRIPTION_TIER_CONFIG.enterprise.price,
+        revenue: tierDistribution.enterprise * getTierConfig('enterprise').price,
         count: tierDistribution.enterprise,
       },
     ];

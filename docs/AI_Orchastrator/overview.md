@@ -50,10 +50,10 @@ For detailed architecture documentation, see:
 ## Core Features
 
 ### 1. Financial Calculators
-- **Mortgage Calculator**: Monthly payments, amortization schedules, PMI calculations
-- **Loan Calculator**: Fixed/variable rates, payment optimization, early payoff
-- **Investment Calculator**: Compound interest, growth projections, ROI analysis
-- **Retirement Planner**: Savings goals, income projections, withdrawal strategies
+- **Mortgage Calculator**: Monthly payments, amortization schedules, PMI calculations *(FREE - no subscription required)*
+- **Loan Calculator**: Fixed/variable rates, payment optimization, early payoff *(Basic tier)*
+- **Investment Calculator**: Compound interest, growth projections, ROI analysis *(Pro tier)*
+- **Retirement Planner**: Savings goals, income projections, withdrawal strategies *(Enterprise tier)*
 
 **Documentation:**
 - [Calculator System](./architecture/domain/calculator-system.md)
@@ -475,6 +475,11 @@ pnpm dev
 - [Database Migrations](./architecture/database-migrations.md)
 
 ---
+
+## Troubleshooting
+
+Common issues and solutions:
+- [Missing stripeRole Custom Claim](./troubleshooting/stripe-role-missing.md) - Subscription working but `stripeRole` claim not appearing
 
 ## Additional Resources
 

@@ -19,6 +19,8 @@ export const metadata: Metadata = generateBusinessMetadata({
   canonical: process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]',
 });
 
+const REDIRECT_PATH = '/pricing';
+
 export default async function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
@@ -45,7 +47,7 @@ export default async function Home() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg hover:shadow-xl transition-all saas-button">
-                  <Link href="/sign-up">
+                  <Link href={`/sign-up?redirect_url=${REDIRECT_PATH}`}>
                     Start Free Trial
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>

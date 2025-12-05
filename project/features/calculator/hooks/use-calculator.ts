@@ -17,7 +17,7 @@ import {
   CalculationResponse,
 } from '../types/calculator.types';
 import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
-import { tierHasCalculationType, SUBSCRIPTION_TIER_CONFIG } from '@/shared/constants/subscription.constants';
+import { tierHasCalculationType } from '@/shared/constants/subscription.constants';
 import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 import { debugLog } from '@/shared/utils/debug';
 
@@ -106,18 +106,21 @@ export function useCalculator(): UseCalculatorResult {
       setError(null);
 
       try {
-        // Check subscription access from hook
-        if (!role) {
-          setError('You need an active subscription to use the calculator');
-          setIsLoading(false);
-          return null;
-        }
+        // Mortgage calculator is FREE (no subscription required)
+        if (type !== 'mortgage') {
+          // Other calculators require subscription
+          if (!role) {
+            setError('You need an active subscription to use this calculator');
+            setIsLoading(false);
+            return null;
+          }
 
-        // Check if tier has access to this calculation type
-        if (!tierHasCalculationType(role, type)) {
-          setError(`This calculation type is not available in your ${role} plan. Please upgrade to access this feature.`);
-          setIsLoading(false);
-          return null;
+          // Check if tier has access to this calculation type
+          if (!tierHasCalculationType(role, type)) {
+            setError(`This calculation type is not available in your ${role} plan. Please upgrade to access this feature.`);
+            setIsLoading(false);
+            return null;
+          }
         }
 
         // Check usage limit via API
