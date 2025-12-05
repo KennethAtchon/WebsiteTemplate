@@ -57,23 +57,67 @@ async function postHandler(request: NextRequest) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      debugLog.error('Firebase Extension returned error', {
+        service: 'subscriptions-portal',
+        operation: 'POST',
+        status: response.status,
+        errorData,
+      });
       throw new Error(errorData.error?.message || errorData.error || `HTTP ${response.status}`);
     }
 
     const result = await response.json();
 
-    debugLog.info('Portal link created', {
+    // Log the full response structure for debugging
+    debugLog.info('Firebase Extension response received', {
+      service: 'subscriptions-portal',
+      operation: 'POST',
+      userId: authResult.user.id,
+      responseKeys: Object.keys(result),
+      hasData: !!result.data,
+      hasUrl: !!result.url,
+      hasResult: !!result.result,
+      dataKeys: result.data ? Object.keys(result.data) : [],
+      fullResponse: JSON.stringify(result, null, 2).substring(0, 500), // First 500 chars for debugging
+    });
+
+    // Firebase callable functions can return data in different formats when called via HTTP:
+    // 1. result.data.url (standard callable format)
+    // 2. result.url (direct format)
+    // 3. result.result?.url (nested format)
+    // 4. result.result?.data?.url (double nested)
+    // 5. result.data (if data is the URL string itself)
+    // 6. Check for error in response
+    if (result.error) {
+      debugLog.error('Firebase Extension returned error in response', {
+        service: 'subscriptions-portal',
+        operation: 'POST',
+        error: result.error,
+      });
+      throw new Error(result.error.message || result.error || 'Firebase Extension error');
+    }
+
+    const portalUrl = result.data?.url || 
+                      result.url || 
+                      result.result?.url ||
+                      result.result?.data?.url ||
+                      (typeof result.data === 'string' ? result.data : null) ||
+                      (typeof result === 'string' ? result : null);
+    
+    if (!portalUrl) {
+      debugLog.error('No portal URL found in response', {
+        service: 'subscriptions-portal',
+        operation: 'POST',
+        responseStructure: JSON.stringify(result, null, 2),
+      });
+      throw new Error(`No portal URL in response. Response structure: ${JSON.stringify(result).substring(0, 200)}`);
+    }
+
+    debugLog.info('Portal link created successfully', {
       service: 'subscriptions-portal',
       operation: 'POST',
       userId: authResult.user.id,
     });
-
-    // Firebase callable functions return data in result.data
-    const portalUrl = result.data?.url || result.url;
-    
-    if (!portalUrl) {
-      throw new Error('No portal URL in response');
-    }
 
     return NextResponse.json({ 
       url: portalUrl

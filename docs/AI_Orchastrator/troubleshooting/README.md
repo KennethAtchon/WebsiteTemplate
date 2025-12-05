@@ -11,6 +11,11 @@ This directory contains troubleshooting guides for common issues in the CalcPro 
   - Solution: Add `firebaseRole` metadata to Stripe products
   - Common causes: Missing metadata, Extension not configured, token not refreshed
 
+- **[Portal Link "No portal URL in response"](./portal-link-no-url.md)**
+  - Problem: Error creating Stripe Customer Portal link - response doesn't contain expected URL
+  - Solution: Enhanced response parsing and logging to handle multiple response formats
+  - Common causes: Different response format from Firebase Extension, authentication issues
+
 ## How to Use
 
 1. Identify the issue you're experiencing

@@ -18,12 +18,70 @@ interface PricingCardProps {
   tier: SubscriptionTierConfig;
   tierKey: string;
   isPopular?: boolean;
-  currentTier?: string;
+  currentTier?: string | null;
+  currentBillingCycle?: 'monthly' | 'annual' | null;
   onSelect?: (tierKey: string) => void;
 }
 
-export function PricingCard({ tier, tierKey, isPopular = false, currentTier, onSelect }: PricingCardProps) {
+export function PricingCard({ 
+  tier, 
+  tierKey, 
+  isPopular = false, 
+  currentTier, 
+  currentBillingCycle,
+  onSelect 
+}: PricingCardProps) {
   const isCurrentTier = currentTier === tierKey;
+  const isCurrentBillingCycle = currentBillingCycle === tier.billingCycle;
+  const isCurrentPlan = isCurrentTier && isCurrentBillingCycle;
+
+  // Determine action type
+  const getActionType = (): 'current' | 'upgrade' | 'downgrade' | 'switch-billing' | 'subscribe' => {
+    if (isCurrentPlan) return 'current';
+    if (!currentTier) return 'subscribe';
+    
+    const tierOrder = { basic: 1, pro: 2, enterprise: 3 };
+    const currentTierOrder = tierOrder[currentTier as keyof typeof tierOrder] || 0;
+    const targetTierOrder = tierOrder[tierKey as keyof typeof tierOrder] || 0;
+    
+    if (isCurrentTier && !isCurrentBillingCycle) {
+      return 'switch-billing';
+    }
+    
+    if (targetTierOrder > currentTierOrder) {
+      return 'upgrade';
+    }
+    
+    if (targetTierOrder < currentTierOrder) {
+      return 'downgrade';
+    }
+    
+    return 'subscribe';
+  };
+
+  const actionType = getActionType();
+
+  const getButtonText = (): string => {
+    switch (actionType) {
+      case 'current':
+        return 'Current Plan';
+      case 'upgrade':
+        return 'Upgrade';
+      case 'downgrade':
+        return 'Downgrade';
+      case 'switch-billing':
+        return tier.billingCycle === 'annual' ? 'Switch to Annual' : 'Switch to Monthly';
+      default:
+        return 'Get Started';
+    }
+  };
+
+  const getButtonVariant = (): 'default' | 'outline' => {
+    if (actionType === 'current' || actionType === 'downgrade') {
+      return 'outline';
+    }
+    return 'default';
+  };
 
   return (
     <Card
@@ -121,22 +179,22 @@ export function PricingCard({ tier, tierKey, isPopular = false, currentTier, onS
       </CardContent>
 
       <CardFooter className="pt-6">
-        {isCurrentTier ? (
+        {actionType === 'current' ? (
           <Button variant="outline" className="w-full h-12 font-semibold" disabled>
-            Current Plan
+            {getButtonText()}
           </Button>
         ) : (
           <Button
             className={cn(
               'w-full h-12 text-base font-semibold transition-all hover:scale-105',
-              isPopular && 'bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg'
+              isPopular && actionType !== 'downgrade' && 'bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg'
             )}
-            variant={isPopular ? 'default' : 'default'}
+            variant={getButtonVariant()}
             onClick={() => onSelect?.(tierKey)}
             asChild
           >
             <Link href={`/checkout?tier=${tierKey}&billing=${tier.billingCycle}`} className="flex items-center justify-center gap-2">
-              Get Started
+              {getButtonText()}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>

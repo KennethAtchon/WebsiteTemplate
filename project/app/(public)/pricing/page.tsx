@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import NavBar from '@/shared/components/layout/navbar';
 import FooterCustom from '@/shared/components/layout/footer-custom';
 import { PricingCard } from '@/shared/components/saas/PricingCard';
@@ -18,6 +18,8 @@ import { Badge } from '@/shared/components/ui/badge';
 import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useAuth } from '@/features/auth/components/firebase-provider';
+import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
 
 const pricingFAQs = [
   {
@@ -47,7 +49,45 @@ const pricingFAQs = [
 ];
 
 export default function PricingPage() {
+  const { user } = useAuth();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [currentTier, setCurrentTier] = useState<string | null>(null);
+  const [currentBillingCycle, setCurrentBillingCycle] = useState<'monthly' | 'annual' | null>(null);
+  const [isLoadingSubscription, setIsLoadingSubscription] = useState(true);
+
+  // Fetch user's current subscription
+  useEffect(() => {
+    const fetchSubscription = async () => {
+      if (!user) {
+        setIsLoadingSubscription(false);
+        return;
+      }
+
+      try {
+        const subscriptionData = await authenticatedFetchJson<{
+          tier: string | null;
+          billingCycle: 'monthly' | 'annual' | null;
+        }>('/api/subscriptions/current');
+        
+        setCurrentTier(subscriptionData.tier);
+        setCurrentBillingCycle(subscriptionData.billingCycle);
+        
+        // Set billing cycle toggle to match current subscription if available
+        if (subscriptionData.billingCycle) {
+          setBillingCycle(subscriptionData.billingCycle);
+        }
+      } catch (error) {
+        // User might not have a subscription, which is fine
+        console.debug('No subscription found or error fetching subscription:', error);
+        setCurrentTier(null);
+        setCurrentBillingCycle(null);
+      } finally {
+        setIsLoadingSubscription(false);
+      }
+    };
+
+    fetchSubscription();
+  }, [user]);
 
   // Calculate savings for annual billing
   const getAnnualSavings = (tier: typeof SUBSCRIPTION_TIERS[keyof typeof SUBSCRIPTION_TIERS]) => {
@@ -124,15 +164,21 @@ export default function PricingPage() {
             <PricingCard
               tier={getTierConfig(SUBSCRIPTION_TIERS.BASIC, billingCycle)}
               tierKey={SUBSCRIPTION_TIERS.BASIC}
+              currentTier={currentTier}
+              currentBillingCycle={currentBillingCycle}
             />
             <PricingCard
               tier={getTierConfig(SUBSCRIPTION_TIERS.PRO, billingCycle)}
               tierKey={SUBSCRIPTION_TIERS.PRO}
               isPopular
+              currentTier={currentTier}
+              currentBillingCycle={currentBillingCycle}
             />
             <PricingCard
               tier={getTierConfig(SUBSCRIPTION_TIERS.ENTERPRISE, billingCycle)}
               tierKey={SUBSCRIPTION_TIERS.ENTERPRISE}
+              currentTier={currentTier}
+              currentBillingCycle={currentBillingCycle}
             />
           </div>
         </section>
