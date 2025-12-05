@@ -184,7 +184,7 @@ For detailed architecture documentation, see:
 
 ### Development Tools
 - **TypeScript:** 5.x
-- **Testing:** Jest, Playwright
+- **Testing:** Vitest, Playwright
 - **Linting:** ESLint
 - **Package Manager:** pnpm
 
@@ -462,8 +462,8 @@ pnpm dev
 ```
 
 ### Testing
-- **Unit Tests:** Jest
-- **Integration Tests:** Jest + Supertest
+- **Unit Tests:** Vitest
+- **Integration Tests:** Vitest + Supertest
 - **E2E Tests:** Playwright
 
 ### Database Management

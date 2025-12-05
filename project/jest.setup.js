@@ -1,5 +1,5 @@
+// Learn more: https://github.com/testing-library/jest-dom
 import "@testing-library/jest-dom";
-import "jest-extended";
 
 // Polyfill Web APIs that Next.js expects
 import { TextEncoder, TextDecoder } from "util";
@@ -9,7 +9,7 @@ global.TextDecoder = TextDecoder;
 // Mock Web APIs
 global.Request = class Request {
   constructor(url, options = {}) {
-    this._url = url;
+    this._url = typeof url === "string" ? url : url.url;
     this.method = options.method || "GET";
     this.headers = new Headers(options.headers || {});
     this.body = options.body;
@@ -143,7 +143,9 @@ jest.mock("next/navigation", () => ({
 jest.mock("next/image", () => ({
   __esModule: true,
   default: (props) => {
-    return <img {...props} />;
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    const React = require("react");
+    return React.createElement("img", props);
   },
 }));
 
@@ -153,28 +155,10 @@ process.env.APP_ENV = "test";
 process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "test-api-key";
 process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "test-domain.firebaseapp.com";
 process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = "test-project";
-// Use the same database credentials as the main application (from docker-compose)
-// Tests will use the same database but create/cleanup test data
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ||
   "postgresql://postgres:password@localhost:5432/calcpro?schema=public";
 process.env.REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
-
-// Global test setup
-beforeAll(() => {
-  // Suppress console errors in tests unless explicitly testing them
-  jest.spyOn(console, "error").mockImplementation(() => {});
-  jest.spyOn(console, "warn").mockImplementation(() => {});
-});
-
-afterAll(() => {
-  jest.restoreAllMocks();
-});
-
-// Clean up after each test
-afterEach(() => {
-  jest.clearAllMocks();
-});
 
 // Global test utilities
 global.testUtils = {
@@ -193,4 +177,11 @@ global.testUtils = {
       text: () => Promise.resolve(JSON.stringify(response)),
     });
   },
+};
+
+// Suppress console errors in tests unless explicitly testing them
+global.console = {
+  ...console,
+  error: jest.fn(),
+  warn: jest.fn(),
 };

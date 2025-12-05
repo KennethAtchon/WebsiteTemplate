@@ -150,7 +150,7 @@ How Firebase Auth, Firestore, and the Stripe Extension work together.
 - **Auth:** Firebase Authentication
 - **Payments:** Stripe with Firebase Extension
 - **UI:** React 19, Tailwind CSS 4, Radix UI
-- **Testing:** Jest, Playwright
+- **Testing:** Vitest, Playwright
 
 ---
 

@@ -382,7 +382,7 @@ infrastructure/
 | `.env.example` | Example environment variables |
 | `.gitignore` | Git ignore rules |
 | `README.md` | Project documentation |
-| `jest.config.js` | Jest testing configuration |
+| `vitest.config.ts` | Vitest testing configuration |
 | `playwright.config.ts` | Playwright E2E testing configuration |
 
 ---

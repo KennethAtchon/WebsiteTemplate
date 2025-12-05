@@ -32,14 +32,28 @@ type UserRole = 'user' | 'admin';
 
 // Database model
 model User {
-  role String @default("user")  // Source of truth
+  role String @default("user")  // Source of truth for WRITES
 }
 
 // Firebase custom claim
 interface CustomClaims {
-  role?: string;
+  role?: string;  // Used for READS (performance optimization)
 }
 ```
+
+### Role Determination Strategy
+
+**Key Principle:** Database is the single source of truth for role writes, Firebase custom claims are used for reads (performance optimization).
+
+**Flow:**
+1. **WRITES:** Database → Firebase (sync)
+2. **READS:** Firebase claims (primary) → Database (fallback)
+
+**Why this approach?**
+- Users can't write directly to Firebase (only server-side can)
+- Database is where role changes happen (admin updates, etc.)
+- Firebase claims provide fast reads without database queries
+- Automatic sync keeps Firebase claims up-to-date
 
 ### Role Hierarchy
 
@@ -116,30 +130,44 @@ const role = tokenResult.claims.role; // 'admin' or undefined
 
 ### Server-Side Verification
 
+**Pattern:** Check Firebase claims first (fast), fallback to database if missing, sync if mismatch.
+
 ```typescript
 // requireAdmin middleware
 export async function requireAdmin(request: NextRequest) {
   const token = getTokenFromRequest(request);
   const decodedToken = await adminAuth.verifyIdToken(token);
   
-  // Get database user (source of truth)
-  const dbUser = await prisma.user.findUnique({
-    where: { firebaseUid: decodedToken.uid }
-  });
+  // PRIMARY: Check Firebase custom claims first (fast, no DB query)
+  const firebaseRole = decodedToken.role as string | undefined;
+  
+  // Get database user (needed for return value and fallback)
+  const dbUser = await getOrCreateDbUser(decodedToken.uid, decodedToken);
+  
+  // Determine user role: Firebase claim (primary) or database (fallback)
+  let userRole = firebaseRole || dbUser.role;
+  
+  // If Firebase claim is missing, sync database role to Firebase
+  if (!firebaseRole && dbUser.role) {
+    await adminAuth.setCustomUserClaims(decodedToken.uid, {
+      role: dbUser.role
+    });
+  }
+  // If Firebase claim exists but differs from database, sync database to Firebase
+  // (Database is source of truth, so database wins)
+  else if (firebaseRole && dbUser.role && firebaseRole !== dbUser.role) {
+    await adminAuth.setCustomUserClaims(decodedToken.uid, {
+      role: dbUser.role
+    });
+    userRole = dbUser.role; // Use database role since it's source of truth
+  }
   
   // Verify admin role
-  if (dbUser.role !== 'admin') {
+  if (userRole !== 'admin') {
     return NextResponse.json(
       { error: 'Admin access required' },
       { status: 403 }
     );
-  }
-  
-  // Sync claims if mismatch
-  if (decodedToken.role !== dbUser.role) {
-    await adminAuth.setCustomUserClaims(decodedToken.uid, {
-      role: dbUser.role
-    });
   }
   
   return { user: dbUser, firebaseUser: decodedToken };
@@ -334,31 +362,48 @@ export async function GET(request: NextRequest) {
 
 ## Best Practices
 
-### 1. Database is Source of Truth
+### 1. Database is Source of Truth for Writes, Firebase Claims for Reads
 
 ```typescript
-// ✅ CORRECT: Check database role
+// ✅ CORRECT: Check Firebase claims first (fast), fallback to database
+const firebaseRole = decodedToken.role;
 const dbUser = await prisma.user.findUnique({...});
-if (dbUser.role !== 'admin') {
+const userRole = firebaseRole || dbUser.role; // Firebase primary, DB fallback
+
+if (userRole !== 'admin') {
   return error403;
 }
 
-// ❌ WRONG: Trust token claims only
+// ✅ CORRECT: When writing, always write to database first, then sync
+await prisma.user.update({ where: { id }, data: { role: 'admin' } });
+await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
+
+// ❌ WRONG: Trust token claims only without fallback
 if (decodedToken.role !== 'admin') {
-  return error403;
+  return error403; // What if claim is missing?
 }
+
+// ❌ WRONG: Write to Firebase first
+await adminAuth.setCustomUserClaims(uid, { role: 'admin' });
+await prisma.user.update({...}); // Database should be written first
 ```
 
-### 2. Always Sync Claims with Database
+### 2. Always Sync Database to Firebase (Never Reverse)
 
 ```typescript
-// After role change in database
-await prisma.user.update({...});
+// ✅ CORRECT: Write to database first, then sync to Firebase
+await prisma.user.update({
+  where: { id: userId },
+  data: { role: 'admin' }
+});
 
-// Sync to Firebase
+// Sync database role to Firebase
 await adminAuth.setCustomUserClaims(uid, {
   role: dbUser.role
 });
+
+// ❌ WRONG: Don't sync Firebase to database (database is source of truth)
+// If Firebase and database differ, database wins
 ```
 
 ### 3. Force Token Refresh After Role Change
