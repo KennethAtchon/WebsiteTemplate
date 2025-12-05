@@ -1,19 +1,19 @@
 /**
  * Admin Subscription by ID API Route - Modern SaaS Design
- * 
+ *
  * GET: Get subscription details from Firestore
  * PATCH: Admin cannot update subscriptions - managed by Stripe/Firebase Extension
- * 
+ *
  * Note: Subscriptions are managed by Stripe and synced to Firestore via Firebase Extension.
  * Admin updates should be done through Stripe Dashboard or Stripe API.
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/features/auth/services/firebase-middleware';
-import { getFirestore } from 'firebase-admin/firestore';
-import { prisma } from '@/shared/services/db/prisma';
-import { debugLog } from '@/shared/utils/debug';
-import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/features/auth/services/firebase-middleware";
+import { getFirestore } from "firebase-admin/firestore";
+import { prisma } from "@/shared/services/db/prisma";
+import { debugLog } from "@/shared/utils/debug";
+import { withAdminProtection } from "@/shared/middleware/api-route-protection";
 
 async function getHandler(
   request: NextRequest,
@@ -26,39 +26,39 @@ async function getHandler(
 
   try {
     const db = getFirestore();
-    const customersRef = db.collection('customers');
+    const customersRef = db.collection("customers");
     const customersSnapshot = await customersRef.get();
-    
+
     // Search for subscription across all customers
     let subscriptionDoc: FirebaseFirestore.DocumentSnapshot | null = null;
     let customerId: string | null = null;
-    
+
     for (const customerDoc of customersSnapshot.docs) {
-      const subscriptionsRef = customerDoc.ref.collection('subscriptions');
+      const subscriptionsRef = customerDoc.ref.collection("subscriptions");
       const subDoc = await subscriptionsRef.doc(params.id).get();
-      
+
       if (subDoc.exists) {
         subscriptionDoc = subDoc;
         customerId = customerDoc.id;
         break;
       }
     }
-    
+
     if (!subscriptionDoc || !subscriptionDoc.exists) {
       return NextResponse.json(
-        { error: 'Subscription not found' },
+        { error: "Subscription not found" },
         { status: 404 }
       );
     }
-    
+
     const subData = subscriptionDoc.data();
     if (!subData) {
       return NextResponse.json(
-        { error: 'Subscription data not found' },
+        { error: "Subscription data not found" },
         { status: 404 }
       );
     }
-    
+
     // Get user info from Prisma
     const dbUser = await prisma.user.findUnique({
       where: { firebaseUid: customerId! },
@@ -68,39 +68,40 @@ async function getHandler(
         email: true,
       },
     });
-    
+
     // Extract tier from metadata
-    const tierFromMetadata = subData.metadata?.tier || 
-      (subData.items?.data?.[0]?.price?.product?.metadata?.firebaseRole) ||
-      'basic';
-    
+    const tierFromMetadata =
+      subData.metadata?.tier ||
+      subData.items?.data?.[0]?.price?.product?.metadata?.firebaseRole ||
+      "basic";
+
     const subscription = {
       id: subscriptionDoc.id,
       userId: customerId,
       user: dbUser || {
         id: customerId!,
-        name: subData.metadata?.userEmail || 'Unknown',
-        email: subData.metadata?.userEmail || '',
+        name: subData.metadata?.userEmail || "Unknown",
+        email: subData.metadata?.userEmail || "",
       },
       tier: tierFromMetadata,
-      status: subData.status || 'incomplete',
+      status: subData.status || "incomplete",
       stripeCustomerId: subData.customer,
       stripeSubscriptionId: subData.id,
-      currentPeriodStart: subData.current_period_start 
-        ? new Date(subData.current_period_start * 1000) 
+      currentPeriodStart: subData.current_period_start
+        ? new Date(subData.current_period_start * 1000)
         : null,
-      currentPeriodEnd: subData.current_period_end 
-        ? new Date(subData.current_period_end * 1000) 
+      currentPeriodEnd: subData.current_period_end
+        ? new Date(subData.current_period_end * 1000)
         : null,
       cancelAtPeriodEnd: subData.cancel_at_period_end || false,
-      canceledAt: subData.canceled_at 
-        ? new Date(subData.canceled_at * 1000) 
+      canceledAt: subData.canceled_at
+        ? new Date(subData.canceled_at * 1000)
         : null,
-      createdAt: subData.created 
-        ? new Date(subData.created * 1000) 
+      createdAt: subData.created
+        ? new Date(subData.created * 1000)
         : subscriptionDoc.createTime?.toDate() || new Date(),
-      updatedAt: subData.updated 
-        ? new Date(subData.updated * 1000) 
+      updatedAt: subData.updated
+        ? new Date(subData.updated * 1000)
         : subscriptionDoc.updateTime?.toDate() || new Date(),
       // Include full Firestore data for admin reference
       firestoreData: subData,
@@ -108,13 +109,17 @@ async function getHandler(
 
     return NextResponse.json({ subscription });
   } catch (error) {
-    debugLog.error('Error fetching subscription', {
-      service: 'admin-subscriptions-api',
-      operation: 'GET',
-    }, error);
+    debugLog.error(
+      "Error fetching subscription",
+      {
+        service: "admin-subscriptions-api",
+        operation: "GET",
+      },
+      error
+    );
 
     return NextResponse.json(
-      { error: 'Failed to fetch subscription' },
+      { error: "Failed to fetch subscription" },
       { status: 500 }
     );
   }
@@ -134,9 +139,11 @@ async function patchHandler(
   // Subscriptions are managed by Stripe and synced via Firebase Extension
   // Admin updates should be done through Stripe Dashboard or Stripe API
   return NextResponse.json(
-    { 
-      error: 'Subscription updates are managed by Stripe. Please use Stripe Dashboard or Stripe API to update subscriptions.',
-      message: 'Subscriptions are automatically synced from Stripe to Firestore via Firebase Extension.'
+    {
+      error:
+        "Subscription updates are managed by Stripe. Please use Stripe Dashboard or Stripe API to update subscriptions.",
+      message:
+        "Subscriptions are automatically synced from Stripe to Firestore via Firebase Extension.",
     },
     { status: 405 } // Method Not Allowed
   );
@@ -144,10 +151,9 @@ async function patchHandler(
 
 // API Route Protection
 export const GET = withAdminProtection(getHandler, {
-  rateLimitType: 'admin'
+  rateLimitType: "admin",
 });
 
 export const PATCH = withAdminProtection(patchHandler, {
-  rateLimitType: 'admin'
+  rateLimitType: "admin",
 });
-

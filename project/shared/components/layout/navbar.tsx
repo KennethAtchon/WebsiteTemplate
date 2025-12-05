@@ -3,12 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from '@/shared/components/ui/button';
+import { Button } from "@/shared/components/ui/button";
 import Image from "next/image";
 import UserButton from "@/features/auth/components/user-button";
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { Menu, X } from 'lucide-react';
-import { cn } from '@/shared/utils/helpers/utils';
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { Menu, X } from "lucide-react";
+import { cn } from "@/shared/utils/helpers/utils";
 
 // Constants
 const LOGO_PATH = "/logo.png";
@@ -45,7 +45,7 @@ export default function NavBar() {
   const { user } = useAuth();
 
   // Build navigation links based on authentication state
-  const navigationLinks: readonly NavigationLink[] = user 
+  const navigationLinks: readonly NavigationLink[] = user
     ? [...PUBLIC_NAVIGATION_LINKS, ...USER_ONLY_LINKS]
     : PUBLIC_NAVIGATION_LINKS;
 
@@ -65,8 +65,11 @@ export default function NavBar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-md shadow-sm">
       <div className="container flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 transition-transform hover:scale-105">
-          <Image 
+        <Link
+          href="/"
+          className="flex items-center gap-2 transition-transform hover:scale-105"
+        >
+          <Image
             src={LOGO_PATH}
             alt={LOGO_ALT}
             width={120}
@@ -77,9 +80,9 @@ export default function NavBar() {
         </Link>
         <nav className="hidden md:flex items-center gap-1">
           {navigationLinks.map(({ href, label }) => (
-            <Link 
-              key={href} 
-              href={href} 
+            <Link
+              key={href}
+              href={href}
               className={cn(
                 "px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
                 isLinkActive(href)
@@ -110,7 +113,11 @@ export default function NavBar() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
           </Button>
         </div>
       </div>
@@ -144,12 +151,12 @@ interface MobileMenuProps {
 /**
  * Mobile navigation menu component with modern SaaS styling.
  */
-function MobileMenu({ 
-  isOpen, 
-  navigationLinks, 
-  isAuthenticated, 
+function MobileMenu({
+  isOpen,
+  navigationLinks,
+  isAuthenticated,
   onLinkClick,
-  isLinkActive
+  isLinkActive,
 }: MobileMenuProps) {
   if (!isOpen) return null;
 

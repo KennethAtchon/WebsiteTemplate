@@ -1,4 +1,4 @@
-import debugLog from '@/shared/utils/debug/debug';
+import debugLog from "@/shared/utils/debug/debug";
 
 export interface TableConfig {
   name: string;
@@ -37,17 +37,19 @@ async function fetchSchema(): Promise<{ models: any[] } | null> {
   schemaPromise = (async () => {
     try {
       // Use dynamic import to avoid issues in server-side contexts
-      const { authenticatedFetch } = await import('@/shared/services/api/authenticated-fetch');
-      const response = await authenticatedFetch('/api/admin/schema');
+      const { authenticatedFetch } =
+        await import("@/shared/services/api/authenticated-fetch");
+      const response = await authenticatedFetch("/api/admin/schema");
       if (!response.ok) {
-        throw new Error('Failed to fetch schema');
+        throw new Error("Failed to fetch schema");
       }
       const data = await response.json();
       schemaCache = data;
       return data;
     } catch (error) {
-      debugLog.error('Error fetching schema',
-        { service: 'prisma-introspection', operation: 'fetchSchema' },
+      debugLog.error(
+        "Error fetching schema",
+        { service: "prisma-introspection", operation: "fetchSchema" },
         error
       );
       return null;
@@ -60,13 +62,16 @@ async function fetchSchema(): Promise<{ models: any[] } | null> {
 }
 
 // Extract field information from fetched schema
-async function getPrismaFieldInfo(modelName: string): Promise<{ fields: string[], fieldsInfo: Record<string, FieldInfo> }> {
+async function getPrismaFieldInfo(
+  modelName: string
+): Promise<{ fields: string[]; fieldsInfo: Record<string, FieldInfo> }> {
   try {
     const schema = await fetchSchema();
 
     if (!schema || !schema.models) {
-      debugLog.warn(`Schema not available for model ${modelName}`,
-        { service: 'prisma-introspection', operation: 'getPrismaFieldInfo' },
+      debugLog.warn(
+        `Schema not available for model ${modelName}`,
+        { service: "prisma-introspection", operation: "getPrismaFieldInfo" },
         { modelName }
       );
       return { fields: [], fieldsInfo: {} };
@@ -75,8 +80,9 @@ async function getPrismaFieldInfo(modelName: string): Promise<{ fields: string[]
     const model = schema.models.find((m: any) => m.name === modelName);
 
     if (!model) {
-      debugLog.warn(`Model ${modelName} not found in schema`,
-        { service: 'prisma-introspection', operation: 'getPrismaFieldInfo' },
+      debugLog.warn(
+        `Model ${modelName} not found in schema`,
+        { service: "prisma-introspection", operation: "getPrismaFieldInfo" },
         { modelName }
       );
       return { fields: [], fieldsInfo: {} };
@@ -87,7 +93,11 @@ async function getPrismaFieldInfo(modelName: string): Promise<{ fields: string[]
 
     model.fields.forEach((field: any) => {
       // Skip null/undefined fields and fields without required properties
-      if (!field || typeof field.name !== 'string' || typeof field.type !== 'string') {
+      if (
+        !field ||
+        typeof field.name !== "string" ||
+        typeof field.type !== "string"
+      ) {
         return;
       }
 
@@ -102,8 +112,9 @@ async function getPrismaFieldInfo(modelName: string): Promise<{ fields: string[]
 
     return { fields, fieldsInfo };
   } catch (error) {
-    debugLog.error(`Error extracting fields for ${modelName}`,
-      { service: 'prisma-introspection', operation: 'getPrismaFieldInfo' },
+    debugLog.error(
+      `Error extracting fields for ${modelName}`,
+      { service: "prisma-introspection", operation: "getPrismaFieldInfo" },
       error
     );
     return { fields: [], fieldsInfo: {} };
@@ -117,26 +128,34 @@ export async function getTableConfigs(): Promise<TableConfig[]> {
     { name: "ContactMessage", apiEndpoint: "/api/shared/contact-messages" },
   ];
 
-  const configs = await Promise.all(modelConfigs.map(async config => {
-    const { fields, fieldsInfo } = await getPrismaFieldInfo(config.name);
-    return {
-      name: config.name,
-      keyFields: fields,
-      apiEndpoint: config.apiEndpoint,
-      fieldsInfo,
-    };
-  }));
+  const configs = await Promise.all(
+    modelConfigs.map(async (config) => {
+      const { fields, fieldsInfo } = await getPrismaFieldInfo(config.name);
+      return {
+        name: config.name,
+        keyFields: fields,
+        apiEndpoint: config.apiEndpoint,
+        fieldsInfo,
+      };
+    })
+  );
 
   return configs;
 }
 
-export async function generateExpectedParams(modelName: string): Promise<Record<string, string>> {
+export async function generateExpectedParams(
+  modelName: string
+): Promise<Record<string, string>> {
   const { fieldsInfo } = await getPrismaFieldInfo(modelName);
   const params: Record<string, string> = {};
 
   Object.entries(fieldsInfo).forEach(([fieldName, info]) => {
     // Skip auto-generated fields
-    if (fieldName === 'id' || fieldName === 'createdAt' || fieldName === 'updatedAt') {
+    if (
+      fieldName === "id" ||
+      fieldName === "createdAt" ||
+      fieldName === "updatedAt"
+    ) {
       return;
     }
 
@@ -144,33 +163,34 @@ export async function generateExpectedParams(modelName: string): Promise<Record<
 
     // Map Prisma types to more readable formats
     switch (info.type) {
-      case 'String':
-        typeStr = 'string';
+      case "String":
+        typeStr = "string";
         break;
-      case 'Int':
-      case 'Float':
-      case 'Decimal':
-        typeStr = 'number';
+      case "Int":
+      case "Float":
+      case "Decimal":
+        typeStr = "number";
         break;
-      case 'Boolean':
-        typeStr = 'boolean';
+      case "Boolean":
+        typeStr = "boolean";
         break;
-      case 'DateTime':
-        typeStr = 'string (ISO date)';
+      case "DateTime":
+        typeStr = "string (ISO date)";
         break;
-      case 'Json':
-        typeStr = 'object/array (JSON)';
+      case "Json":
+        typeStr = "object/array (JSON)";
         break;
       default:
         // Handle arrays and enums
-        if (info.type.includes('[]')) {
-          typeStr = 'array';
+        if (info.type.includes("[]")) {
+          typeStr = "array";
         } else {
           typeStr = info.type;
         }
     }
 
-    const required = info.isRequired && !info.hasDefaultValue ? 'required' : 'optional';
+    const required =
+      info.isRequired && !info.hasDefaultValue ? "required" : "optional";
     params[fieldName] = `${typeStr} (${required})`;
   });
 

@@ -1,6 +1,6 @@
 /**
  * Customers View Component - Modern SaaS Design
- * 
+ *
  * Customer management view with search and filtering capabilities.
  */
 
@@ -9,9 +9,14 @@
 import { useState } from "react";
 import { Search, Users } from "lucide-react";
 
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
 
 import { CustomersList } from "@/features/admin/components/customers/customers-list";
 
@@ -42,7 +47,8 @@ export function CustomersView() {
           Customers
         </h1>
         <p className="text-muted-foreground text-lg">
-          Manage and track all customer information, history, and engagement metrics
+          Manage and track all customer information, history, and engagement
+          metrics
         </p>
       </div>
 
@@ -71,13 +77,22 @@ export function CustomersView() {
       {/* Status Tabs */}
       <Tabs defaultValue="all" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-muted/50">
-          <TabsTrigger value="all" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="all"
+            className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             All Customers
           </TabsTrigger>
-          <TabsTrigger value="active" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="active"
+            className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             Active
           </TabsTrigger>
-          <TabsTrigger value="inactive" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="inactive"
+            className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             Inactive
           </TabsTrigger>
         </TabsList>

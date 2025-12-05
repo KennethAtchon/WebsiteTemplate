@@ -13,7 +13,8 @@ const ENCRYPTION_CONFIG = {
 
 const ENCRYPTION_ERRORS = {
   MISSING_KEY: "Environment variable ENCRYPTION_KEY is required but not set",
-  INVALID_KEY_LENGTH: "ENCRYPTION_KEY must be 32 characters (256 bits) for AES-256-GCM",
+  INVALID_KEY_LENGTH:
+    "ENCRYPTION_KEY must be 32 characters (256 bits) for AES-256-GCM",
   INVALID_DATA_FORMAT: "Invalid encrypted data format",
 } as const;
 
@@ -39,14 +40,18 @@ export function encrypt(text: string): string {
     iv
   );
 
-  let encrypted = cipher.update(text, ENCRYPTION_CONFIG.ENCODING.INPUT, ENCRYPTION_CONFIG.ENCODING.OUTPUT);
+  let encrypted = cipher.update(
+    text,
+    ENCRYPTION_CONFIG.ENCODING.INPUT,
+    ENCRYPTION_CONFIG.ENCODING.OUTPUT
+  );
   encrypted += cipher.final(ENCRYPTION_CONFIG.ENCODING.OUTPUT);
   const tag = cipher.getAuthTag();
 
   return [
     iv.toString(ENCRYPTION_CONFIG.ENCODING.OUTPUT),
     tag.toString(ENCRYPTION_CONFIG.ENCODING.OUTPUT),
-    encrypted
+    encrypted,
   ].join(":");
 }
 
@@ -66,7 +71,11 @@ export function decrypt(data: string): string {
   );
 
   decipher.setAuthTag(tag);
-  let decrypted = decipher.update(encrypted, ENCRYPTION_CONFIG.ENCODING.OUTPUT, ENCRYPTION_CONFIG.ENCODING.INPUT);
+  let decrypted = decipher.update(
+    encrypted,
+    ENCRYPTION_CONFIG.ENCODING.OUTPUT,
+    ENCRYPTION_CONFIG.ENCODING.INPUT
+  );
   decrypted += decipher.final(ENCRYPTION_CONFIG.ENCODING.INPUT);
 
   return decrypted;

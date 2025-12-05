@@ -1,18 +1,31 @@
 /**
  * Payment Page - Modern SaaS Design
- * 
+ *
  * Main payment processing page with modern SaaS styling.
  */
 
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Shield, Lock, CheckCircle2, CreditCard, Sparkles } from "lucide-react";
-import { Button } from '@/shared/components/ui/button';
-import { Badge } from '@/shared/components/ui/badge';
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import {
+  ArrowLeft,
+  Shield,
+  Lock,
+  CheckCircle2,
+  CreditCard,
+  Sparkles,
+} from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
+import { Badge } from "@/shared/components/ui/badge";
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 
 export default function PaymentPage() {
   return (
@@ -63,7 +76,9 @@ export default function PaymentPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-sm">SSL Encrypted</p>
-                    <p className="text-xs text-muted-foreground">Bank-level security</p>
+                    <p className="text-xs text-muted-foreground">
+                      Bank-level security
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-lg border bg-muted/30 p-4">
@@ -72,7 +87,9 @@ export default function PaymentPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-sm">Secure Processing</p>
-                    <p className="text-xs text-muted-foreground">PCI compliant</p>
+                    <p className="text-xs text-muted-foreground">
+                      PCI compliant
+                    </p>
                   </div>
                 </div>
               </div>

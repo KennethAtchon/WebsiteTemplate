@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { sendOrderConfirmationEmail } from '@/shared/services/email/resend';
-import debugLog from '@/shared/utils/debug';
-import { withMutationProtection } from '@/shared/middleware/api-route-protection';
+import { sendOrderConfirmationEmail } from "@/shared/services/email/resend";
+import debugLog from "@/shared/utils/debug";
+import { withMutationProtection } from "@/shared/middleware/api-route-protection";
 
 // POST send order confirmation email (PUBLIC - customers get confirmation emails)
 async function postHandler(request: Request) {
@@ -51,7 +51,11 @@ async function postHandler(request: Request) {
       );
     }
   } catch (error) {
-    debugLog.error('Failed to send confirmation email', { service: 'emails', operation: 'POST' }, error);
+    debugLog.error(
+      "Failed to send confirmation email",
+      { service: "emails", operation: "POST" },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to send confirmation email" },
       { status: 500 }
@@ -61,5 +65,5 @@ async function postHandler(request: Request) {
 
 // API Route Protection
 export const POST = withMutationProtection(postHandler, {
-  rateLimitType: 'public'
+  rateLimitType: "public",
 });

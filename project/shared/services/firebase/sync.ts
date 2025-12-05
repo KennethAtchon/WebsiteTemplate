@@ -34,129 +34,156 @@ export class FirebaseUserSync {
   /**
    * Updates Firebase user when database user is updated
    */
-  static async syncUserUpdate(firebaseUid: string, updates: {
-    email?: string
-    name?: string
-    role?: string
-    isActive?: boolean
-  }): Promise<SyncResult> {
-    if (!firebaseUid || firebaseUid.trim() === '') {
+  static async syncUserUpdate(
+    firebaseUid: string,
+    updates: {
+      email?: string;
+      name?: string;
+      role?: string;
+      isActive?: boolean;
+    }
+  ): Promise<SyncResult> {
+    if (!firebaseUid || firebaseUid.trim() === "") {
       return {
         success: false,
-        action: 'update',
-        firebaseUid: firebaseUid || '',
-        error: 'Invalid Firebase UID'
+        action: "update",
+        firebaseUid: firebaseUid || "",
+        error: "Invalid Firebase UID",
       };
     }
 
     try {
-      const updateData: any = {}
-      
-      if (updates.email) updateData.email = updates.email
-      if (updates.name) updateData.displayName = updates.name
-      if (updates.isActive !== undefined) updateData.disabled = !updates.isActive
-      
+      const updateData: any = {};
+
+      if (updates.email) updateData.email = updates.email;
+      if (updates.name) updateData.displayName = updates.name;
+      if (updates.isActive !== undefined)
+        updateData.disabled = !updates.isActive;
+
       // Update Firebase user record
       if (Object.keys(updateData).length > 0) {
-        await adminAuth.updateUser(firebaseUid, updateData)
+        await adminAuth.updateUser(firebaseUid, updateData);
       }
-      
+
       // Update custom claims for role changes
       if (updates.role) {
-        await adminAuth.setCustomUserClaims(firebaseUid, { role: updates.role })
+        await adminAuth.setCustomUserClaims(firebaseUid, {
+          role: updates.role,
+        });
       }
-      
+
       return {
         success: true,
-        action: 'update',
-        firebaseUid
-      }
+        action: "update",
+        firebaseUid,
+      };
     } catch (error) {
-      debugLog.error("Error syncing user update to Firebase", { service: "firebase-sync", action: "update", firebaseUid }, error)
+      debugLog.error(
+        "Error syncing user update to Firebase",
+        { service: "firebase-sync", action: "update", firebaseUid },
+        error
+      );
       return {
         success: false,
-        action: 'update',
+        action: "update",
         firebaseUid,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      }
+        error: error instanceof Error ? error.message : "Unknown error",
+      };
     }
   }
-  
+
   /**
    * Deletes or disables Firebase user when database user is deleted
    */
-  static async syncUserDelete(firebaseUid: string, hardDelete: boolean = false): Promise<SyncResult> {
+  static async syncUserDelete(
+    firebaseUid: string,
+    hardDelete: boolean = false
+  ): Promise<SyncResult> {
     try {
       if (hardDelete) {
         // Completely delete from Firebase
-        await adminAuth.deleteUser(firebaseUid)
+        await adminAuth.deleteUser(firebaseUid);
         return {
           success: true,
-          action: 'delete',
-          firebaseUid
-        }
+          action: "delete",
+          firebaseUid,
+        };
       } else {
         // Just disable the user
-        await adminAuth.updateUser(firebaseUid, { disabled: true })
+        await adminAuth.updateUser(firebaseUid, { disabled: true });
         return {
           success: true,
-          action: 'disable',
-          firebaseUid
-        }
+          action: "disable",
+          firebaseUid,
+        };
       }
     } catch (error) {
-      debugLog.error("Error syncing user deletion to Firebase", { service: "firebase-sync", action: hardDelete ? "delete" : "disable", firebaseUid }, error)
+      debugLog.error(
+        "Error syncing user deletion to Firebase",
+        {
+          service: "firebase-sync",
+          action: hardDelete ? "delete" : "disable",
+          firebaseUid,
+        },
+        error
+      );
       return {
         success: false,
-        action: hardDelete ? 'delete' : 'disable',
+        action: hardDelete ? "delete" : "disable",
         firebaseUid,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      }
+        error: error instanceof Error ? error.message : "Unknown error",
+      };
     }
   }
-  
+
   /**
    * Creates Firebase user when database user is created (rare case)
    */
   static async syncUserCreate(userData: {
-    email: string
-    name: string
-    role?: string
-    password?: string
+    email: string;
+    name: string;
+    role?: string;
+    password?: string;
   }): Promise<SyncResult & { firebaseUid?: string }> {
     try {
       const createData: any = {
         email: userData.email,
         displayName: userData.name,
-        disabled: false
+        disabled: false,
+      };
+
+      if (userData.password && userData.password.trim() !== "") {
+        createData.password = userData.password;
       }
-      
-      if (userData.password && userData.password.trim() !== '') {
-        createData.password = userData.password
-      }
-      
-      const firebaseUser = await adminAuth.createUser(createData)
-      
+
+      const firebaseUser = await adminAuth.createUser(createData);
+
       // Set custom claims
       if (userData.role) {
-        await adminAuth.setCustomUserClaims(firebaseUser.uid, { role: userData.role })
+        await adminAuth.setCustomUserClaims(firebaseUser.uid, {
+          role: userData.role,
+        });
       }
-      
+
       return {
         success: true,
-        action: 'create',
-        firebaseUid: firebaseUser.uid
-      }
+        action: "create",
+        firebaseUid: firebaseUser.uid,
+      };
     } catch (error) {
-      debugLog.error("Error syncing user creation to Firebase", { service: "firebase-sync", action: "create" }, error)
+      debugLog.error(
+        "Error syncing user creation to Firebase",
+        { service: "firebase-sync", action: "create" },
+        error
+      );
       return {
         success: false,
-        action: 'create',
-        error: error instanceof Error ? error.message : 'Unknown error'
-      }
+        action: "create",
+        error: error instanceof Error ? error.message : "Unknown error",
+      };
     }
   }
-  
+
   /**
    * Syncs all database users to Firebase (for bulk operations)
    */
@@ -165,64 +192,75 @@ export class FirebaseUserSync {
       const dbUsers = await prisma.user.findMany({
         where: {
           firebaseUid: {
-            not: null
-          }
-        }
-      })
-      
-      const results: SyncResult[] = []
-      
+            not: null,
+          },
+        },
+      });
+
+      const results: SyncResult[] = [];
+
       for (const user of dbUsers) {
-        if (!user.firebaseUid) continue
-        
+        if (!user.firebaseUid) continue;
+
         try {
           // Check if Firebase user exists
-          const firebaseUser = await adminAuth.getUser(user.firebaseUid)
-          
+          const firebaseUser = await adminAuth.getUser(user.firebaseUid);
+
           // Sync any differences
-          const needsUpdate = 
+          const needsUpdate =
             firebaseUser.email !== user.email ||
             firebaseUser.displayName !== user.name ||
             firebaseUser.disabled === user.isActive ||
-            firebaseUser.customClaims?.role !== user.role
-          
+            firebaseUser.customClaims?.role !== user.role;
+
           if (needsUpdate) {
             const result = await this.syncUserUpdate(user.firebaseUid, {
               email: user.email,
               name: user.name,
               role: user.role,
-              isActive: user.isActive
-            })
-            results.push(result)
+              isActive: user.isActive,
+            });
+            results.push(result);
           }
         } catch (error) {
           // Firebase user doesn't exist - this is expected for some cases
-          if (error && typeof error === 'object' && 'code' in error && error.code === 'auth/user-not-found') {
+          if (
+            error &&
+            typeof error === "object" &&
+            "code" in error &&
+            error.code === "auth/user-not-found"
+          ) {
             results.push({
               success: false,
-              action: 'sync',
+              action: "sync",
               firebaseUid: user.firebaseUid,
-              error: 'Firebase user not found'
-            })
+              error: "Firebase user not found",
+            });
           } else {
             results.push({
               success: false,
-              action: 'sync',
+              action: "sync",
               firebaseUid: user.firebaseUid,
-              error: error instanceof Error ? error.message : 'Unknown error'
-            })
+              error: error instanceof Error ? error.message : "Unknown error",
+            });
           }
         }
       }
-      
-      return results
+
+      return results;
     } catch (error) {
-      debugLog.error("Error in bulk sync", { service: "firebase-sync", action: "bulk_sync" }, error)
-      return [{
-        success: false,
-        action: 'bulk_sync',
-        error: error instanceof Error ? error.message : 'Unknown error'
-      }];
+      debugLog.error(
+        "Error in bulk sync",
+        { service: "firebase-sync", action: "bulk_sync" },
+        error
+      );
+      return [
+        {
+          success: false,
+          action: "bulk_sync",
+          error: error instanceof Error ? error.message : "Unknown error",
+        },
+      ];
     }
   }
 }
@@ -230,30 +268,34 @@ export class FirebaseUserSync {
 /**
  * Build Firebase update data from user updates
  */
-function buildFirebaseUpdateData(updates: UserUpdateData): Record<string, unknown> {
+function buildFirebaseUpdateData(
+  updates: UserUpdateData
+): Record<string, unknown> {
   const updateData: Record<string, unknown> = {};
-  
+
   if (updates.email) updateData.email = updates.email;
   if (updates.name) updateData.displayName = updates.name;
   if (updates.isActive !== undefined) updateData.disabled = !updates.isActive;
-  
+
   return updateData;
 }
 
 /**
  * Build Firebase create data from user data
  */
-function buildFirebaseCreateData(userData: UserCreateData): Record<string, unknown> {
+function buildFirebaseCreateData(
+  userData: UserCreateData
+): Record<string, unknown> {
   const createData: Record<string, unknown> = {
     email: userData.email,
     displayName: userData.name,
     disabled: false,
   };
-  
+
   if (userData.password) {
     createData.password = userData.password;
   }
-  
+
   return createData;
 }
 

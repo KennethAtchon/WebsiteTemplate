@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { debugLog } from '@/shared/utils/debug';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+import { debugLog } from "@/shared/utils/debug";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 
 /**
  * GET /api/live
@@ -30,33 +30,43 @@ async function getHandler(_request: NextRequest) {
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
       response_time_ms: Date.now() - startTime,
-      ...liveness.details
+      ...liveness.details,
     };
 
     const statusCode = liveness.alive ? 200 : 503;
 
     // Only log if not alive to reduce log noise
     if (!liveness.alive) {
-      debugLog.error('Liveness check failed', {
-        service: 'liveness-check',
-        operation: 'GET'
-      }, liveness.error);
+      debugLog.error(
+        "Liveness check failed",
+        {
+          service: "liveness-check",
+          operation: "GET",
+        },
+        liveness.error
+      );
     }
 
     return NextResponse.json(response, { status: statusCode });
-
   } catch (error) {
-    debugLog.error('Liveness check error', {
-      service: 'liveness-check',
-      operation: 'GET'
-    }, error);
+    debugLog.error(
+      "Liveness check error",
+      {
+        service: "liveness-check",
+        operation: "GET",
+      },
+      error
+    );
 
-    return NextResponse.json({
-      alive: false,
-      timestamp: new Date().toISOString(),
-      error: 'Liveness check failed',
-      response_time_ms: Date.now() - startTime
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        alive: false,
+        timestamp: new Date().toISOString(),
+        error: "Liveness check failed",
+        response_time_ms: Date.now() - startTime,
+      },
+      { status: 500 }
+    );
   }
 }
 
@@ -75,7 +85,7 @@ async function checkProcessLiveness(): Promise<LivenessCheckResult> {
       return {
         alive: false,
         error: `High memory usage: ${totalMemoryMB.toFixed(0)}MB RSS`,
-        details: { memory_mb: Math.round(totalMemoryMB) }
+        details: { memory_mb: Math.round(totalMemoryMB) },
       };
     }
 
@@ -85,7 +95,7 @@ async function checkProcessLiveness(): Promise<LivenessCheckResult> {
 
     // Check 3: Event loop responsiveness
     const eventLoopStart = Date.now();
-    await new Promise(resolve => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
     const eventLoopDelay = Date.now() - eventLoopStart;
 
     // If event loop is delayed by more than 1 second, process might be hung
@@ -93,7 +103,7 @@ async function checkProcessLiveness(): Promise<LivenessCheckResult> {
       return {
         alive: false,
         error: `Event loop blocked: ${eventLoopDelay}ms delay`,
-        details: { event_loop_delay_ms: eventLoopDelay }
+        details: { event_loop_delay_ms: eventLoopDelay },
       };
     }
 
@@ -105,15 +115,15 @@ async function checkProcessLiveness(): Promise<LivenessCheckResult> {
         uptime_seconds: Math.round(uptimeSeconds),
         event_loop_delay_ms: eventLoopDelay,
         node_version: process.version,
-        pid: process.pid
-      }
+        pid: process.pid,
+      },
     };
-
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
       alive: false,
-      error: `Liveness check failed: ${errorMessage}`
+      error: `Liveness check failed: ${errorMessage}`,
     };
   }
 }
@@ -133,6 +143,6 @@ interface LivenessCheckResult {
 
 // API Route Protection
 export const GET = withPublicProtection(getHandler, {
-  rateLimitType: 'health',
-  skipCSRF: true
+  rateLimitType: "health",
+  skipCSRF: true,
 });

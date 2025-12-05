@@ -6,10 +6,10 @@ import { debugLog } from "@/shared/utils/debug";
 
 /**
  * POST /api/customer/fix-stripe-customer
- * 
+ *
  * Fixes invalid Stripe customer IDs by clearing the stripeId field in Firestore.
  * This allows the Firebase Stripe Extension to create a new customer automatically.
- * 
+ *
  * Use this endpoint when you encounter "No such customer" errors during checkout.
  */
 async function postHandler(request: NextRequest) {
@@ -36,7 +36,8 @@ async function postHandler(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "Customer document will be created automatically on next checkout",
+        message:
+          "Customer document will be created automatically on next checkout",
       });
     }
 
@@ -71,10 +72,13 @@ async function postHandler(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Invalid Stripe customer ID cleared. A new one will be created on next checkout.",
+      message:
+        "Invalid Stripe customer ID cleared. A new one will be created on next checkout.",
       clearedStripeId: currentStripeId,
     });
   } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     debugLog.error(
       "Failed to fix Stripe customer ID",
       {
@@ -83,14 +87,14 @@ async function postHandler(request: NextRequest) {
       },
       {
         userId: authResult.user.id,
-        error: error.message,
+        error: errorMessage,
       }
     );
 
     return NextResponse.json(
       {
         error: "Failed to fix Stripe customer ID",
-        details: error.message,
+        details: errorMessage,
       },
       { status: 500 }
     );
@@ -100,4 +104,3 @@ async function postHandler(request: NextRequest) {
 export const POST = withUserProtection(postHandler, {
   rateLimitType: "payment",
 });
-

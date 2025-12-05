@@ -4,10 +4,13 @@
  * This should be imported at the very start of the application
  */
 
-import { installGlobalErrorHandlers, getErrorMetrics } from '../error-handling/global-error-handler';
-import debugLog from '../debug';
-import getRedisConnection from '@/shared/services/db/redis';
-import { systemLogger } from './system-logger';
+import {
+  installGlobalErrorHandlers,
+  getErrorMetrics,
+} from "../error-handling/global-error-handler";
+import debugLog from "../debug";
+import getRedisConnection from "@/shared/services/db/redis";
+import { systemLogger } from "./system-logger";
 
 let isInitialized = false;
 
@@ -59,7 +62,11 @@ export function initializeApp() {
     return;
   }
 
-  systemLogger.lifecycle('info', 'Initializing application with error handling and monitoring', 'init');
+  systemLogger.lifecycle(
+    "info",
+    "Initializing application with error handling and monitoring",
+    "init"
+  );
 
   try {
     // Install global error handlers
@@ -73,9 +80,18 @@ export function initializeApp() {
 
     isInitialized = true;
 
-    systemLogger.lifecycle('info', 'Application initialization completed successfully', 'init');
+    systemLogger.lifecycle(
+      "info",
+      "Application initialization completed successfully",
+      "init"
+    );
   } catch (error) {
-    systemLogger.lifecycle('critical', 'Failed to initialize application', 'init', error);
+    systemLogger.lifecycle(
+      "critical",
+      "Failed to initialize application",
+      "init",
+      error
+    );
 
     // If we can't set up error handling, this is critical
     process.exit(1);
@@ -96,35 +112,43 @@ async function getRedisHealth() {
 
     // Get Redis info
     const info = await redis.info();
-    const memorySection = info.split('\r\n').filter(line =>
-      line.startsWith('used_memory:') ||
-      line.startsWith('used_memory_human:') ||
-      line.startsWith('used_memory_rss:') ||
-      line.startsWith('connected_clients:') ||
-      line.startsWith('blocked_clients:') ||
-      line.startsWith('keyspace_hits:') ||
-      line.startsWith('keyspace_misses:')
-    );
+    const memorySection = info
+      .split("\r\n")
+      .filter(
+        (line) =>
+          line.startsWith("used_memory:") ||
+          line.startsWith("used_memory_human:") ||
+          line.startsWith("used_memory_rss:") ||
+          line.startsWith("connected_clients:") ||
+          line.startsWith("blocked_clients:") ||
+          line.startsWith("keyspace_hits:") ||
+          line.startsWith("keyspace_misses:")
+      );
 
     const metrics: any = {};
-    memorySection.forEach(line => {
-      const [key, value] = line.split(':');
+    memorySection.forEach((line) => {
+      const [key, value] = line.split(":");
       if (key && value) {
         metrics[key] = isNaN(Number(value)) ? value : Number(value);
       }
     });
 
     return {
-      status: 'connected',
+      status: "connected",
       pingTime,
-      metrics
+      metrics,
     };
   } catch (error) {
-    systemLogger.redis('error', 'Redis health check failed', 'health-check', error);
+    systemLogger.redis(
+      "error",
+      "Redis health check failed",
+      "health-check",
+      error
+    );
 
     return {
-      status: 'disconnected',
-      error: error instanceof Error ? error.message : 'Unknown error'
+      status: "disconnected",
+      error: error instanceof Error ? error.message : "Unknown error",
     };
   }
 }
@@ -135,9 +159,9 @@ async function getRedisHealth() {
 function setupProcessMonitoring() {
   // Prevent multiple monitoring intervals
   if ((global as any).__monitoringInterval) {
-    debugLog.warn('Monitoring interval already exists, skipping setup', {
-      service: 'app-monitoring',
-      operation: 'setup'
+    debugLog.warn("Monitoring interval already exists, skipping setup", {
+      service: "app-monitoring",
+      operation: "setup",
     });
     return;
   }
@@ -155,12 +179,12 @@ function setupProcessMonitoring() {
       const now = Date.now();
       const lastAlert = getLastMemoryAlert();
       if (now - lastAlert > MEMORY_ALERT_COOLDOWN) {
-        systemLogger.memory('High memory usage detected', 'check', {
+        systemLogger.memory("High memory usage detected", "check", {
           heapUsedMB,
           heapTotalMB,
           rssMB,
           external: Math.round(memUsage.external / 1024 / 1024),
-          alertCooldownMinutes: MEMORY_ALERT_COOLDOWN / (60 * 1000)
+          alertCooldownMinutes: MEMORY_ALERT_COOLDOWN / (60 * 1000),
         });
         setLastMemoryAlert(now);
       }
@@ -168,40 +192,58 @@ function setupProcessMonitoring() {
 
     // Redis monitoring - with global rate limiting
     const redisHealth = await getRedisHealth();
-    if (redisHealth.status === 'disconnected') {
+    if (redisHealth.status === "disconnected") {
       const now = Date.now();
       const lastAlert = getLastRedisAlert();
       if (now - lastAlert > REDIS_ALERT_COOLDOWN) {
-        systemLogger.redis('warn', 'Redis connection issues detected', 'health-check', redisHealth);
+        systemLogger.redis(
+          "warn",
+          "Redis connection issues detected",
+          "health-check",
+          redisHealth
+        );
         setLastRedisAlert(now);
       }
     } else if (redisHealth.pingTime && redisHealth.pingTime > 100) {
       const now = Date.now();
       const lastAlert = getLastRedisAlert();
       if (now - lastAlert > REDIS_ALERT_COOLDOWN) {
-        systemLogger.redis('warn', 'High Redis latency detected', 'latency-check', {
-          pingTime: redisHealth.pingTime,
-          status: redisHealth.status,
-          alertCooldownMinutes: REDIS_ALERT_COOLDOWN / (60 * 1000)
-        });
+        systemLogger.redis(
+          "warn",
+          "High Redis latency detected",
+          "latency-check",
+          {
+            pingTime: redisHealth.pingTime,
+            status: redisHealth.status,
+            alertCooldownMinutes: REDIS_ALERT_COOLDOWN / (60 * 1000),
+          }
+        );
         setLastRedisAlert(now);
       }
     }
 
     // Redis memory alerts - with global rate limiting
     if (redisHealth.metrics && redisHealth.metrics.used_memory) {
-      const redisMemoryMB = Math.round(redisHealth.metrics.used_memory / 1024 / 1024);
-      if (redisMemoryMB > 512) { // Alert if Redis using more than 512MB
+      const redisMemoryMB = Math.round(
+        redisHealth.metrics.used_memory / 1024 / 1024
+      );
+      if (redisMemoryMB > 512) {
+        // Alert if Redis using more than 512MB
         const now = Date.now();
         const lastAlert = getLastRedisAlert();
         if (now - lastAlert > REDIS_ALERT_COOLDOWN) {
-          systemLogger.redis('warn', 'High Redis memory usage detected', 'memory-check', {
-            usedMemoryMB: redisMemoryMB,
-            connectedClients: redisHealth.metrics.connected_clients,
-            keyspaceHits: redisHealth.metrics.keyspace_hits,
-            keyspaceMisses: redisHealth.metrics.keyspace_misses,
-            alertCooldownMinutes: REDIS_ALERT_COOLDOWN / (60 * 1000)
-          });
+          systemLogger.redis(
+            "warn",
+            "High Redis memory usage detected",
+            "memory-check",
+            {
+              usedMemoryMB: redisMemoryMB,
+              connectedClients: redisHealth.metrics.connected_clients,
+              keyspaceHits: redisHealth.metrics.keyspace_hits,
+              keyspaceMisses: redisHealth.metrics.keyspace_misses,
+              alertCooldownMinutes: REDIS_ALERT_COOLDOWN / (60 * 1000),
+            }
+          );
           setLastRedisAlert(now);
         }
       }
@@ -209,18 +251,29 @@ function setupProcessMonitoring() {
 
     // Log error metrics periodically
     const errorMetrics = getErrorMetrics();
-    if (errorMetrics.unhandledRejections > 0 || errorMetrics.uncaughtExceptions > 0) {
-      systemLogger.error('Error metrics update', {
-        service: 'app-monitoring',
-        operation: 'error-metrics'
-      }, errorMetrics);
+    if (
+      errorMetrics.unhandledRejections > 0 ||
+      errorMetrics.uncaughtExceptions > 0
+    ) {
+      systemLogger.error(
+        "Error metrics update",
+        {
+          service: "app-monitoring",
+          operation: "error-metrics",
+        },
+        errorMetrics
+      );
     }
   }, 60000); // Check every minute
 
   // Store interval ID for cleanup
   (global as any).__monitoringInterval = monitoringInterval;
 
-  systemLogger.lifecycle('info', 'Process and Redis monitoring enabled', 'setup');
+  systemLogger.lifecycle(
+    "info",
+    "Process and Redis monitoring enabled",
+    "setup"
+  );
 }
 
 /**
@@ -228,7 +281,11 @@ function setupProcessMonitoring() {
  */
 function setupGracefulShutdown() {
   const gracefulShutdown = (signal: string) => {
-    systemLogger.lifecycle('info', `${signal} received, initiating graceful shutdown`, 'graceful-shutdown');
+    systemLogger.lifecycle(
+      "info",
+      `${signal} received, initiating graceful shutdown`,
+      "graceful-shutdown"
+    );
 
     // Clear monitoring intervals
     if ((global as any).__monitoringInterval) {
@@ -241,19 +298,27 @@ function setupGracefulShutdown() {
 
     // Give time for cleanup
     setTimeout(() => {
-      systemLogger.lifecycle('info', 'Graceful shutdown completed', 'graceful-shutdown');
+      systemLogger.lifecycle(
+        "info",
+        "Graceful shutdown completed",
+        "graceful-shutdown"
+      );
       process.exit(0);
     }, 3000);
   };
 
   // Handle various shutdown signals
-  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+  process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 
   // Handle nodemon restarts in development
-  process.once('SIGUSR2', () => {
-    systemLogger.lifecycle('info', 'SIGUSR2 received (nodemon restart)', 'nodemon-restart');
-    process.kill(process.pid, 'SIGUSR2');
+  process.once("SIGUSR2", () => {
+    systemLogger.lifecycle(
+      "info",
+      "SIGUSR2 received (nodemon restart)",
+      "nodemon-restart"
+    );
+    process.kill(process.pid, "SIGUSR2");
   });
 }
 
@@ -266,22 +331,22 @@ export function getApplicationHealth() {
   const uptime = process.uptime();
 
   return {
-    status: 'healthy',
+    status: "healthy",
     timestamp: new Date().toISOString(),
     uptime: {
       seconds: Math.floor(uptime),
-      human: formatUptime(uptime)
+      human: formatUptime(uptime),
     },
     memory: {
       heapUsed: Math.round(memUsage.heapUsed / 1024 / 1024),
       heapTotal: Math.round(memUsage.heapTotal / 1024 / 1024),
       rss: Math.round(memUsage.rss / 1024 / 1024),
-      external: Math.round(memUsage.external / 1024 / 1024)
+      external: Math.round(memUsage.external / 1024 / 1024),
     },
     errorMetrics,
     nodeVersion: process.version,
     platform: process.platform,
-    arch: process.arch
+    arch: process.arch,
   };
 }
 
@@ -297,13 +362,14 @@ export async function getApplicationHealthDetailed() {
     redis: {
       status: redisHealth.status,
       pingTime: redisHealth.pingTime,
-      memoryUsed: redisHealth.metrics?.used_memory ?
-        Math.round(redisHealth.metrics.used_memory / 1024 / 1024) : null,
+      memoryUsed: redisHealth.metrics?.used_memory
+        ? Math.round(redisHealth.metrics.used_memory / 1024 / 1024)
+        : null,
       connectedClients: redisHealth.metrics?.connected_clients || null,
       keyspaceHits: redisHealth.metrics?.keyspace_hits || null,
       keyspaceMisses: redisHealth.metrics?.keyspace_misses || null,
-      error: redisHealth.error || null
-    }
+      error: redisHealth.error || null,
+    },
   };
 }
 
@@ -322,12 +388,12 @@ function formatUptime(seconds: number): string {
   if (minutes > 0) parts.push(`${minutes}m`);
   if (secs > 0 || parts.length === 0) parts.push(`${secs}s`);
 
-  return parts.join(' ');
+  return parts.join(" ");
 }
 
 /**
  * Force initialization in production environments
  */
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === "production") {
   initializeApp();
 }

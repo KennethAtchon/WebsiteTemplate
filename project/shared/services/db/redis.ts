@@ -14,7 +14,7 @@ function getRedisConnection(): Redis {
   if (!redis) {
     redis = createRedisConnection();
   }
-  
+
   return redis;
 }
 
@@ -23,11 +23,11 @@ function getRedisConnection(): Redis {
  */
 function createRedisConnection(): Redis {
   const redisUrl = process.env.REDIS_URL;
-  
+
   if (!redisUrl) {
     throw new Error("Environment variable REDIS_URL is required but not set");
   }
-  
+
   const connection = new Redis(`${redisUrl}?family=0`, {
     retryStrategy: (times: number) => {
       return Math.min(times * REDIS_RETRY_BASE_DELAY, REDIS_RETRY_MAX_DELAY);
@@ -35,7 +35,7 @@ function createRedisConnection(): Redis {
   });
 
   setupRedisEventHandlers(connection);
-  
+
   return connection;
 }
 

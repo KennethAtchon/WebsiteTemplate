@@ -1,16 +1,17 @@
 /**
  * FAQ Hero Component - Modern SaaS Design
- * 
+ *
  * Hero section for FAQ page with modern SaaS styling.
  */
 
 import { HelpCircle, Search, Clock } from "lucide-react";
-import { Badge } from '@/shared/components/ui/badge';
+import { Badge } from "@/shared/components/ui/badge";
 
 const HERO_CONTENT = {
   BADGE_TEXT: "Help Center",
   TITLE: "Frequently Asked Questions",
-  DESCRIPTION: "Find answers to common questions about CalcPro, subscriptions, features, and how to use our calculator suite.",
+  DESCRIPTION:
+    "Find answers to common questions about CalcPro, subscriptions, features, and how to use our calculator suite.",
 } as const;
 
 const FAQ_FEATURES = [

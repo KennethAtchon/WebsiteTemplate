@@ -1,6 +1,6 @@
 /**
  * Calculator Service
- * 
+ *
  * Service for performing various financial calculations including
  * mortgage, loan, investment, and retirement calculations.
  */
@@ -16,10 +16,10 @@ import {
   RetirementInputs,
   RetirementResult,
   CalculationResponse,
-} from '../types/calculator.types';
-import { debugLog } from '@/shared/utils/debug';
+} from "../types/calculator.types";
+import { debugLog } from "@/shared/utils/debug";
 
-const SERVICE_NAME = 'calculator-service';
+const SERVICE_NAME = "calculator-service";
 
 export class CalculatorService {
   /**
@@ -44,13 +44,14 @@ export class CalculatorService {
       const numPayments = loanTerm * 12;
 
       // Calculate monthly principal and interest
-      const monthlyPrincipalAndInterest = principal *
-        (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
+      const monthlyPrincipalAndInterest =
+        (principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments))) /
         (Math.pow(1 + monthlyRate, numPayments) - 1);
 
       // Calculate monthly taxes, insurance, and PMI
       const monthlyTaxesAndInsurance = (propertyTax + homeInsurance + pmi) / 12;
-      const monthlyPayment = monthlyPrincipalAndInterest + monthlyTaxesAndInsurance;
+      const monthlyPayment =
+        monthlyPrincipalAndInterest + monthlyTaxesAndInsurance;
 
       // Calculate totals
       const totalPayment = monthlyPayment * numPayments;
@@ -66,27 +67,37 @@ export class CalculatorService {
 
       const calculationTime = Date.now() - startTime;
 
-      debugLog.info('Mortgage calculation completed', {
-        service: SERVICE_NAME,
-        operation: 'calculateMortgage',
-      }, {
-        calculationTime: `${calculationTime}ms`,
-      });
+      debugLog.info(
+        "Mortgage calculation completed",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateMortgage",
+        },
+        {
+          calculationTime: `${calculationTime}ms`,
+        }
+      );
 
       return {
         monthlyPayment: Math.round(monthlyPayment * 100) / 100,
         totalPayment: Math.round(totalPayment * 100) / 100,
         totalInterest: Math.round(totalInterest * 100) / 100,
-        monthlyPrincipalAndInterest: Math.round(monthlyPrincipalAndInterest * 100) / 100,
-        monthlyTaxesAndInsurance: Math.round(monthlyTaxesAndInsurance * 100) / 100,
+        monthlyPrincipalAndInterest:
+          Math.round(monthlyPrincipalAndInterest * 100) / 100,
+        monthlyTaxesAndInsurance:
+          Math.round(monthlyTaxesAndInsurance * 100) / 100,
         amortizationSchedule,
       };
     } catch (error) {
-      debugLog.error('Error calculating mortgage', {
-        service: SERVICE_NAME,
-        operation: 'calculateMortgage',
-      }, error);
-      throw new Error('Failed to calculate mortgage payment');
+      debugLog.error(
+        "Error calculating mortgage",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateMortgage",
+        },
+        error
+      );
+      throw new Error("Failed to calculate mortgage payment");
     }
   }
 
@@ -102,8 +113,8 @@ export class CalculatorService {
       const monthlyRate = interestRate / 100 / 12;
 
       // Calculate monthly payment
-      const monthlyPayment = principal *
-        (monthlyRate * Math.pow(1 + monthlyRate, term)) /
+      const monthlyPayment =
+        (principal * (monthlyRate * Math.pow(1 + monthlyRate, term))) /
         (Math.pow(1 + monthlyRate, term) - 1);
 
       // Calculate totals
@@ -120,12 +131,16 @@ export class CalculatorService {
 
       const calculationTime = Date.now() - startTime;
 
-      debugLog.info('Loan calculation completed', {
-        service: SERVICE_NAME,
-        operation: 'calculateLoan',
-      }, {
-        calculationTime: `${calculationTime}ms`,
-      });
+      debugLog.info(
+        "Loan calculation completed",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateLoan",
+        },
+        {
+          calculationTime: `${calculationTime}ms`,
+        }
+      );
 
       return {
         monthlyPayment: Math.round(monthlyPayment * 100) / 100,
@@ -134,11 +149,15 @@ export class CalculatorService {
         amortizationSchedule,
       };
     } catch (error) {
-      debugLog.error('Error calculating loan', {
-        service: SERVICE_NAME,
-        operation: 'calculateLoan',
-      }, error);
-      throw new Error('Failed to calculate loan payment');
+      debugLog.error(
+        "Error calculating loan",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateLoan",
+        },
+        error
+      );
+      throw new Error("Failed to calculate loan payment");
     }
   }
 
@@ -161,18 +180,20 @@ export class CalculatorService {
       const totalPeriods = years * compoundFrequency;
 
       // Future value of initial investment
-      const futureValueOfInitial = initialInvestment *
-        Math.pow(1 + monthlyRate, totalPeriods);
+      const futureValueOfInitial =
+        initialInvestment * Math.pow(1 + monthlyRate, totalPeriods);
 
       // Future value of monthly contributions
       let futureValueOfContributions = 0;
       if (monthlyContribution > 0) {
-        futureValueOfContributions = monthlyContribution *
+        futureValueOfContributions =
+          monthlyContribution *
           ((Math.pow(1 + monthlyRate, totalPeriods) - 1) / monthlyRate);
       }
 
       const futureValue = futureValueOfInitial + futureValueOfContributions;
-      const totalContributions = initialInvestment + (monthlyContribution * totalPeriods);
+      const totalContributions =
+        initialInvestment + monthlyContribution * totalPeriods;
       const totalInterest = futureValue - totalContributions;
 
       // Generate growth chart
@@ -186,12 +207,16 @@ export class CalculatorService {
 
       const calculationTime = Date.now() - startTime;
 
-      debugLog.info('Investment calculation completed', {
-        service: SERVICE_NAME,
-        operation: 'calculateInvestment',
-      }, {
-        calculationTime: `${calculationTime}ms`,
-      });
+      debugLog.info(
+        "Investment calculation completed",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateInvestment",
+        },
+        {
+          calculationTime: `${calculationTime}ms`,
+        }
+      );
 
       return {
         futureValue: Math.round(futureValue * 100) / 100,
@@ -200,11 +225,15 @@ export class CalculatorService {
         growthChart,
       };
     } catch (error) {
-      debugLog.error('Error calculating investment', {
-        service: SERVICE_NAME,
-        operation: 'calculateInvestment',
-      }, error);
-      throw new Error('Failed to calculate investment future value');
+      debugLog.error(
+        "Error calculating investment",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateInvestment",
+        },
+        error
+      );
+      throw new Error("Failed to calculate investment future value");
     }
   }
 
@@ -231,13 +260,15 @@ export class CalculatorService {
       const totalMonths = yearsToRetirement * 12;
 
       // Calculate retirement savings at retirement age
-      const futureValueOfCurrentSavings = currentSavings *
-        Math.pow(1 + monthlyRate, totalMonths);
+      const futureValueOfCurrentSavings =
+        currentSavings * Math.pow(1 + monthlyRate, totalMonths);
 
-      const futureValueOfContributions = monthlyContribution *
+      const futureValueOfContributions =
+        monthlyContribution *
         ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate);
 
-      const retirementSavings = futureValueOfCurrentSavings + futureValueOfContributions;
+      const retirementSavings =
+        futureValueOfCurrentSavings + futureValueOfContributions;
 
       // Calculate if savings can support retirement spending
       // Using 4% withdrawal rule as a conservative estimate
@@ -246,11 +277,16 @@ export class CalculatorService {
       const requiredSavings = annualRetirementSpending / safeWithdrawalRate;
 
       const isOnTrack = retirementSavings >= requiredSavings;
-      const shortfall = isOnTrack ? undefined : requiredSavings - retirementSavings;
-      const surplus = isOnTrack ? retirementSavings - requiredSavings : undefined;
+      const shortfall = isOnTrack
+        ? undefined
+        : requiredSavings - retirementSavings;
+      const surplus = isOnTrack
+        ? retirementSavings - requiredSavings
+        : undefined;
 
       // Calculate monthly retirement income from savings
-      const monthlyRetirementIncome = (retirementSavings * safeWithdrawalRate) / 12;
+      const monthlyRetirementIncome =
+        (retirementSavings * safeWithdrawalRate) / 12;
 
       // Generate recommendations
       const recommendations: string[] = [];
@@ -269,33 +305,44 @@ export class CalculatorService {
       }
 
       if (yearsToRetirement < 10) {
-        recommendations.push('Consider consulting a financial advisor as you approach retirement.');
+        recommendations.push(
+          "Consider consulting a financial advisor as you approach retirement."
+        );
       }
 
       const calculationTime = Date.now() - startTime;
 
-      debugLog.info('Retirement calculation completed', {
-        service: SERVICE_NAME,
-        operation: 'calculateRetirement',
-      }, {
-        calculationTime: `${calculationTime}ms`,
-      });
+      debugLog.info(
+        "Retirement calculation completed",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateRetirement",
+        },
+        {
+          calculationTime: `${calculationTime}ms`,
+        }
+      );
 
       return {
         retirementSavings: Math.round(retirementSavings * 100) / 100,
         yearsInRetirement,
-        monthlyRetirementIncome: Math.round(monthlyRetirementIncome * 100) / 100,
+        monthlyRetirementIncome:
+          Math.round(monthlyRetirementIncome * 100) / 100,
         isOnTrack,
         shortfall: shortfall ? Math.round(shortfall * 100) / 100 : undefined,
         surplus: surplus ? Math.round(surplus * 100) / 100 : undefined,
         recommendations,
       };
     } catch (error) {
-      debugLog.error('Error calculating retirement', {
-        service: SERVICE_NAME,
-        operation: 'calculateRetirement',
-      }, error);
-      throw new Error('Failed to calculate retirement readiness');
+      debugLog.error(
+        "Error calculating retirement",
+        {
+          service: SERVICE_NAME,
+          operation: "calculateRetirement",
+        },
+        error
+      );
+      throw new Error("Failed to calculate retirement readiness");
     }
   }
 
@@ -382,7 +429,7 @@ export class CalculatorService {
         }
       }
 
-      const contributions = initialInvestment + (monthlyContribution * period);
+      const contributions = initialInvestment + monthlyContribution * period;
       const interest = currentValue - contributions;
 
       chart.push({
@@ -400,30 +447,46 @@ export class CalculatorService {
    * Perform calculation based on type
    * Uses function overloads for type safety
    */
-  static performCalculation(type: 'mortgage', inputs: MortgageInputs): CalculationResponse;
-  static performCalculation(type: 'loan', inputs: LoanInputs): CalculationResponse;
-  static performCalculation(type: 'investment', inputs: InvestmentInputs): CalculationResponse;
-  static performCalculation(type: 'retirement', inputs: RetirementInputs): CalculationResponse;
+  static performCalculation(
+    type: "mortgage",
+    inputs: MortgageInputs
+  ): CalculationResponse;
+  static performCalculation(
+    type: "loan",
+    inputs: LoanInputs
+  ): CalculationResponse;
+  static performCalculation(
+    type: "investment",
+    inputs: InvestmentInputs
+  ): CalculationResponse;
+  static performCalculation(
+    type: "retirement",
+    inputs: RetirementInputs
+  ): CalculationResponse;
   static performCalculation(
     type: CalculationType,
     inputs: MortgageInputs | LoanInputs | InvestmentInputs | RetirementInputs
   ): CalculationResponse {
     const startTime = Date.now();
-    let results: MortgageResult | LoanResult | InvestmentResult | RetirementResult;
+    let results:
+      | MortgageResult
+      | LoanResult
+      | InvestmentResult
+      | RetirementResult;
 
     switch (type) {
-      case 'mortgage':
+      case "mortgage":
         // Type narrowing: TypeScript knows inputs is MortgageInputs when type is 'mortgage'
         // This is safe because the API layer validates inputs before calling this method
         results = this.calculateMortgage(inputs as MortgageInputs);
         break;
-      case 'loan':
+      case "loan":
         results = this.calculateLoan(inputs as LoanInputs);
         break;
-      case 'investment':
+      case "investment":
         results = this.calculateInvestment(inputs as InvestmentInputs);
         break;
-      case 'retirement':
+      case "retirement":
         results = this.calculateRetirement(inputs as RetirementInputs);
         break;
       default: {
@@ -443,4 +506,3 @@ export class CalculatorService {
     };
   }
 }
-

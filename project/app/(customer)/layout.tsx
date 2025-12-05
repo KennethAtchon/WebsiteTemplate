@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode } from "react";
 
 const CUSTOMER_LAYOUT_CLASSES = "min-h-screen bg-background";
 
@@ -12,9 +12,5 @@ interface CustomerLayoutProps {
  * Auth routes (sign-in, sign-up) are handled by (auth)/layout.tsx
  */
 export default function CustomerLayout({ children }: CustomerLayoutProps) {
-  return (
-    <div className={CUSTOMER_LAYOUT_CLASSES}>
-      {children}
-    </div>
-  );
+  return <div className={CUSTOMER_LAYOUT_CLASSES}>{children}</div>;
 }

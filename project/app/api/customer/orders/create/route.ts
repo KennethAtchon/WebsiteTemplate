@@ -1,28 +1,31 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/shared/services/db/prisma'
-import debugLog from '@/shared/utils/debug'
-import { validateCurrencyAmount, sanitizeFinancialData } from '@/shared/utils/validation/api-validation'
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { sendOrderConfirmationEmail } from '@/shared/services/email/resend';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import {
+  validateCurrencyAmount,
+  sanitizeFinancialData,
+} from "@/shared/utils/validation/api-validation";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { sendOrderConfirmationEmail } from "@/shared/services/email/resend";
 
 /**
  * Creates an order for ONE-TIME PURCHASES only
- * 
+ *
  * ARCHITECTURE NOTE:
  * ==================
  * This function creates Orders in Prisma for ONE-TIME purchases only.
- * 
+ *
  * DO NOT use this for subscriptions:
  *   - Subscriptions are handled by Firebase Stripe Extension → stored in Firestore
  *   - Subscriptions checkout: /api/subscriptions/checkout
  *   - Subscriptions view: /admin/subscriptions (queries Firestore)
- * 
+ *
  * Use this for:
  *   - One-time product purchases
  *   - One-time service payments
  *   - Any non-recurring payment
- * 
+ *
  * Separation of concerns:
  *   - Subscriptions → Firestore (via Firebase Extension)
  *   - One-time Orders → Prisma (this function)
@@ -48,10 +51,10 @@ async function createOrder(data: {
         select: {
           id: true,
           name: true,
-          email: true
-        }
-      }
-    }
+          email: true,
+        },
+      },
+    },
   });
 }
 
@@ -67,14 +70,17 @@ async function findExistingOrder(stripeSessionId: string, userId: string) {
     },
     include: {
       user: true,
-    }
+    },
   });
 }
 
 /**
  * Send order confirmation email asynchronously without blocking the response
  */
-async function sendOrderConfirmationEmailAsync(order: Record<string, unknown>, userId: string) {
+async function sendOrderConfirmationEmailAsync(
+  order: Record<string, unknown>,
+  userId: string
+) {
   try {
     // Get customer profile information for the email
     const customer = await prisma.user.findUnique({
@@ -84,65 +90,85 @@ async function sendOrderConfirmationEmailAsync(order: Record<string, unknown>, u
         email: true,
         phone: true,
         address: true,
-        notes: true
-      }
+        notes: true,
+      },
     });
 
     if (!customer) {
-      debugLog.warn('Customer not found for email sending', {
-        service: 'customer-orders-create',
-        operation: 'sendOrderConfirmationEmailAsync'
-      }, { orderId: order.id, userId });
+      debugLog.warn(
+        "Customer not found for email sending",
+        {
+          service: "customer-orders-create",
+          operation: "sendOrderConfirmationEmailAsync",
+        },
+        { orderId: order.id, userId }
+      );
       return;
     }
 
     // Prepare email data
     const emailData = {
-      customerName: customer.name || 'Valued Customer',
+      customerName: customer.name || "Valued Customer",
       customerEmail: customer.email,
-      orderId: order.id,
+      orderId: String(order.id),
       products: [], // Product feature removed
-      totalAmount: order.totalAmount.toString(),
-      address: customer.address || 'Address not provided',
+      totalAmount: String(order.totalAmount),
+      address: customer.address || "Address not provided",
       phone: customer.phone || undefined,
-      notes: customer.notes || undefined
+      notes: customer.notes || undefined,
     };
 
-    debugLog.info('Sending order confirmation email', {
-      service: 'customer-orders-create',
-      operation: 'sendOrderConfirmationEmailAsync'
-    }, {
-      orderId: order.id,
-      customerEmail: customer.email
-    });
+    debugLog.info(
+      "Sending order confirmation email",
+      {
+        service: "customer-orders-create",
+        operation: "sendOrderConfirmationEmailAsync",
+      },
+      {
+        orderId: order.id,
+        customerEmail: customer.email,
+      }
+    );
 
     const emailResult = await sendOrderConfirmationEmail(emailData);
 
     if (emailResult.success) {
-      debugLog.info('Order confirmation email sent successfully', {
-        service: 'customer-orders-create',
-        operation: 'sendOrderConfirmationEmailAsync'
-      }, {
-        orderId: order.id,
-        emailId: emailResult.id
-      });
+      debugLog.info(
+        "Order confirmation email sent successfully",
+        {
+          service: "customer-orders-create",
+          operation: "sendOrderConfirmationEmailAsync",
+        },
+        {
+          orderId: order.id,
+          emailId: emailResult.id,
+        }
+      );
     } else {
-      debugLog.error('Failed to send order confirmation email', {
-        service: 'customer-orders-create',
-        operation: 'sendOrderConfirmationEmailAsync'
-      }, {
-        orderId: order.id,
-        error: emailResult.error
-      });
+      debugLog.error(
+        "Failed to send order confirmation email",
+        {
+          service: "customer-orders-create",
+          operation: "sendOrderConfirmationEmailAsync",
+        },
+        {
+          orderId: order.id,
+          error: emailResult.error,
+        }
+      );
     }
   } catch (error) {
-    debugLog.error('Error in sendOrderConfirmationEmailAsync', {
-      service: 'customer-orders-create',
-      operation: 'sendOrderConfirmationEmailAsync'
-    }, {
-      orderId: order.id,
-      error
-    });
+    debugLog.error(
+      "Error in sendOrderConfirmationEmailAsync",
+      {
+        service: "customer-orders-create",
+        operation: "sendOrderConfirmationEmailAsync",
+      },
+      {
+        orderId: order.id,
+        error,
+      }
+    );
   }
 }
 
@@ -153,12 +179,12 @@ async function sendOrderConfirmationEmailAsync(order: Record<string, unknown>, u
  * ARCHITECTURE NOTE:
  * ==================
  * This route is for ONE-TIME purchases only. Do NOT use for subscriptions.
- * 
+ *
  * For subscriptions:
  *   - Use: /api/subscriptions/checkout
  *   - Subscriptions are stored in Firestore (not Prisma)
  *   - View subscriptions: /admin/subscriptions
- * 
+ *
  * For one-time purchases:
  *   - Use: This route
  *   - Orders are stored in Prisma
@@ -170,47 +196,62 @@ async function sendOrderConfirmationEmailAsync(order: Record<string, unknown>, u
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
   if (authResult instanceof NextResponse) {
-    return authResult // Error response
+    return authResult; // Error response
   }
 
   try {
-    const body = await request.json()
+    const body = await request.json();
     const { totalAmount, status, stripeSessionId, skipPayment } = body;
 
     // Basic validation
-    if (totalAmount === undefined || totalAmount === null || typeof totalAmount !== 'number') {
+    if (
+      totalAmount === undefined ||
+      totalAmount === null ||
+      typeof totalAmount !== "number"
+    ) {
       return NextResponse.json(
-        { error: 'totalAmount is required and must be a number' },
+        { error: "totalAmount is required and must be a number" },
         { status: 400 }
       );
     }
 
     // Validate currency amount
-    validateCurrencyAmount(totalAmount, 'Order total amount');
+    validateCurrencyAmount(totalAmount, "Order total amount");
 
     // Sanitize financial data
     const sanitizedData = sanitizeFinancialData({ totalAmount });
     const finalTotalAmount = sanitizedData.totalAmount;
 
-    debugLog.info('Processing order creation', {
-      service: 'customer-orders-create',
-      operation: 'POST'
-    }, {
-      customerId: authResult.user.id,
-      totalAmount: finalTotalAmount
-    });
+    debugLog.info(
+      "Processing order creation",
+      {
+        service: "customer-orders-create",
+        operation: "POST",
+      },
+      {
+        customerId: authResult.user.id,
+        totalAmount: finalTotalAmount,
+      }
+    );
 
     // Check for duplicate order if stripeSessionId is provided
     if (stripeSessionId) {
-      const existingOrder = await findExistingOrder(stripeSessionId, authResult.user.id);
+      const existingOrder = await findExistingOrder(
+        stripeSessionId,
+        authResult.user.id
+      );
 
       if (existingOrder) {
-        debugLog.info('Returning existing order for Stripe session', {
-          service: 'customer-orders-create',
-          operation: 'POST'
-        }, { orderId: existingOrder.id, stripeSessionId });
+        debugLog.info(
+          "Returning existing order for Stripe session",
+          {
+            service: "customer-orders-create",
+            operation: "POST",
+          },
+          { orderId: existingOrder.id, stripeSessionId }
+        );
 
-        return NextResponse.json({ order: existingOrder })
+        return NextResponse.json({ order: existingOrder });
       }
     }
 
@@ -220,60 +261,78 @@ async function postHandler(request: NextRequest) {
       totalAmount: finalTotalAmount,
       status,
       stripeSessionId,
-      skipPayment
+      skipPayment,
     });
 
-    debugLog.info('Order created successfully', {
-      service: 'customer-orders-create',
-      operation: 'POST'
-    }, {
-      orderId: order.id,
-      customerId: authResult.user.id,
-      totalAmount: order.totalAmount,
-      skipPayment: order.skipPayment
-    });
+    debugLog.info(
+      "Order created successfully",
+      {
+        service: "customer-orders-create",
+        operation: "POST",
+      },
+      {
+        orderId: order.id,
+        customerId: authResult.user.id,
+        totalAmount: order.totalAmount,
+        skipPayment: order.skipPayment,
+      }
+    );
 
     // Send order confirmation email for paid orders
     if (!order.skipPayment) {
       sendOrderConfirmationEmailAsync(order, authResult.user.id);
     } else {
-      debugLog.info('Skipping order confirmation email for skip payment order', {
-        service: 'customer-orders-create',
-        operation: 'POST'
-      }, { orderId: order.id });
+      debugLog.info(
+        "Skipping order confirmation email for skip payment order",
+        {
+          service: "customer-orders-create",
+          operation: "POST",
+        },
+        { orderId: order.id }
+      );
     }
 
-    return NextResponse.json({ order }, { status: 201 })
+    return NextResponse.json({ order }, { status: 201 });
   } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     // Handle specific validation errors
-    if (error.message && error.message.includes('Amount')) {
-      debugLog.warn('Currency validation failed', {
-        service: 'customer-orders-create',
-        operation: 'POST'
-      }, { customerId: authResult.user.id, error: error.message });
+    if (errorMessage.includes("Amount")) {
+      debugLog.warn(
+        "Currency validation failed",
+        {
+          service: "customer-orders-create",
+          operation: "POST",
+        },
+        { customerId: authResult.user.id, error: errorMessage }
+      );
 
       return NextResponse.json(
-        { error: 'Invalid financial data', details: error.message },
+        { error: "Invalid financial data", details: errorMessage },
         { status: 400 }
       );
     }
 
-    debugLog.error('Failed to create order', {
-      service: 'customer-orders-create',
-      operation: 'POST'
-    }, {
-      customerId: authResult.user.id,
-      error
-    });
+    debugLog.error(
+      "Failed to create order",
+      {
+        service: "customer-orders-create",
+        operation: "POST",
+      },
+      {
+        customerId: authResult.user.id,
+        error,
+      }
+    );
 
     return NextResponse.json(
-      { error: 'Failed to create order' },
+      { error: "Failed to create order" },
       { status: 500 }
-    )
+    );
   }
 }
 
 // API Route Protection
 export const POST = withUserProtection(postHandler, {
-  rateLimitType: 'payment'
+  rateLimitType: "payment",
 });

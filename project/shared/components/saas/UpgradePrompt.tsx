@@ -1,15 +1,21 @@
 /**
  * Upgrade Prompt Component
- * 
+ *
  * Component to prompt users to upgrade their subscription tier.
  */
 
-'use client';
+"use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import Link from 'next/link';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import Link from "next/link";
+import { ArrowUp, Sparkles } from "lucide-react";
 
 interface UpgradePromptProps {
   currentTier?: string;
@@ -18,11 +24,16 @@ interface UpgradePromptProps {
   className?: string;
 }
 
-export function UpgradePrompt({ currentTier, requiredTier, featureName, className }: UpgradePromptProps) {
+export function UpgradePrompt({
+  currentTier,
+  requiredTier,
+  featureName,
+  className,
+}: UpgradePromptProps) {
   const tierNames: Record<string, string> = {
-    basic: 'Basic',
-    pro: 'Pro',
-    enterprise: 'Enterprise',
+    basic: "Basic",
+    pro: "Pro",
+    enterprise: "Enterprise",
   };
 
   return (
@@ -33,7 +44,7 @@ export function UpgradePrompt({ currentTier, requiredTier, featureName, classNam
           <CardTitle>Upgrade Required</CardTitle>
         </div>
         <CardDescription>
-          {featureName 
+          {featureName
             ? `This feature requires a ${tierNames[requiredTier] || requiredTier} plan.`
             : `This feature is available in ${tierNames[requiredTier] || requiredTier} and higher plans.`}
         </CardDescription>
@@ -41,7 +52,8 @@ export function UpgradePrompt({ currentTier, requiredTier, featureName, classNam
       <CardContent className="space-y-4">
         {currentTier && (
           <p className="text-sm text-muted-foreground">
-            Your current plan: <span className="font-medium capitalize">{currentTier}</span>
+            Your current plan:{" "}
+            <span className="font-medium capitalize">{currentTier}</span>
           </p>
         )}
         <Button asChild className="w-full">
@@ -57,4 +69,3 @@ export function UpgradePrompt({ currentTier, requiredTier, featureName, classNam
     </Card>
   );
 }
-

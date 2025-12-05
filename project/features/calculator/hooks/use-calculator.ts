@@ -1,16 +1,16 @@
 /**
  * Calculator Hook
- * 
+ *
  * React hook for managing calculator state, performing calculations,
  * and tracking usage with subscription validation.
  */
 
 // External packages
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from "react";
 
 // Features (domain logic)
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import {
   CalculationType,
   MortgageInputs,
@@ -18,12 +18,12 @@ import {
   InvestmentInputs,
   RetirementInputs,
   CalculationResponse,
-} from '../types/calculator.types';
-import { hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
+} from "../types/calculator.types";
+import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permissions";
 
 // Shared (reusable code)
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
-import { debugLog } from '@/shared/utils/debug';
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
 
 interface UseCalculatorResult {
   calculate: (
@@ -78,7 +78,7 @@ export function useCalculator(): UseCalculatorResult {
         currentUsage: number;
         usageLimit: number | null;
         percentageUsed: number;
-      }>('/api/calculator/usage');
+      }>("/api/calculator/usage");
 
       if (statsResponse) {
         setUsageStats({
@@ -97,10 +97,14 @@ export function useCalculator(): UseCalculatorResult {
       setUsageLimitReached(false);
       return { canUse: true, limitReached: false };
     } catch (err) {
-      debugLog.error('Error checking calculator access', {
-        service: 'use-calculator',
-        operation: 'checkAccess',
-      }, err);
+      debugLog.error(
+        "Error checking calculator access",
+        {
+          service: "use-calculator",
+          operation: "checkAccess",
+        },
+        err
+      );
       // Allow usage if stats check fails
       setCanUseCalculator(true);
       setUsageLimitReached(false);
@@ -125,7 +129,7 @@ export function useCalculator(): UseCalculatorResult {
       inputs: MortgageInputs | LoanInputs | InvestmentInputs | RetirementInputs
     ): Promise<CalculationResponse | null> => {
       if (!user) {
-        setError('You must be logged in to use the calculator');
+        setError("You must be logged in to use the calculator");
         return null;
       }
 
@@ -136,12 +140,14 @@ export function useCalculator(): UseCalculatorResult {
         // Check calculator access using centralized permission system
         if (!hasCalculatorAccess(role, type)) {
           if (!role) {
-            setError('You need an active subscription to use this calculator');
+            setError("You need an active subscription to use this calculator");
             setIsLoading(false);
             return null;
           }
 
-          setError(`This calculation type is not available in your ${role} plan. Please upgrade to access this feature.`);
+          setError(
+            `This calculation type is not available in your ${role} plan. Please upgrade to access this feature.`
+          );
           setIsLoading(false);
           return null;
         }
@@ -149,28 +155,33 @@ export function useCalculator(): UseCalculatorResult {
         // Check access and usage limits using checkAccess function
         const accessCheck = await checkAccess();
         if (!accessCheck.canUse) {
-          setError('You do not have access to use the calculator');
+          setError("You do not have access to use the calculator");
           setIsLoading(false);
           return null;
         }
 
         if (accessCheck.limitReached) {
-          setError('You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle.');
+          setError(
+            "You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle."
+          );
           setIsLoading(false);
           return null;
         }
 
         // Perform calculation via API (single source of truth)
-        const result = await authenticatedFetchJson<CalculationResponse>('/api/calculator/calculate', {
-          method: 'POST',
-          body: JSON.stringify({
-            type,
-            inputs,
-          }),
-        });
+        const result = await authenticatedFetchJson<CalculationResponse>(
+          "/api/calculator/calculate",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              type,
+              inputs,
+            }),
+          }
+        );
 
         if (!result) {
-          setError('Failed to perform calculation');
+          setError("Failed to perform calculation");
           setIsLoading(false);
           return null;
         }
@@ -181,13 +192,20 @@ export function useCalculator(): UseCalculatorResult {
         setIsLoading(false);
         return result;
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'An error occurred during calculation';
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : "An error occurred during calculation";
         setError(errorMessage);
         setIsLoading(false);
-        debugLog.error('Error performing calculation', {
-          service: 'use-calculator',
-          operation: 'calculate',
-        }, err);
+        debugLog.error(
+          "Error performing calculation",
+          {
+            service: "use-calculator",
+            operation: "calculate",
+          },
+          err
+        );
         return null;
       }
     },
@@ -203,4 +221,3 @@ export function useCalculator(): UseCalculatorResult {
     usageStats,
   };
 }
-

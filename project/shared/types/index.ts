@@ -9,14 +9,14 @@ export {
   type OrderWithDetails,
   type MockOrder,
   type ProductData,
-  
+
   // Re-exported Prisma types
   type Order,
   type User,
-  
+
   // Helper functions
   generateUserInitials,
-} from '@/shared/utils/config/mock';
+} from "@/shared/utils/config/mock";
 
 // Additional commonly used derived types
 export interface CustomerSummary {

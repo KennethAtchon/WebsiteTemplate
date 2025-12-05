@@ -4,8 +4,11 @@
  * Prevents hanging requests that could crash the application
  */
 
-import { withTimeout, reportError } from '@/shared/utils/error-handling/global-error-handler';
-import { debugLog } from '@/shared/utils/debug';
+import {
+  withTimeout,
+  reportError,
+} from "@/shared/utils/error-handling/global-error-handler";
+import { debugLog } from "@/shared/utils/debug";
 
 export interface SafeFetchOptions extends RequestInit {
   timeout?: number;
@@ -28,7 +31,7 @@ const DEFAULT_RETRY_CONFIG: RetryConfig = {
   attempts: 3,
   delay: 1000, // 1 second
   backoffMultiplier: 2,
-  maxDelay: 10000 // 10 seconds
+  maxDelay: 10000, // 10 seconds
 };
 
 /**
@@ -52,16 +55,20 @@ export async function safeFetch(
   const startTime = Date.now();
 
   if (logRequests) {
-    debugLog.info('External API request started', {
-      service: 'safe-fetch',
-      operation: 'request-start'
-    }, {
-      requestId,
-      url: sanitizeUrl(url),
-      method: fetchOptions.method || 'GET',
-      timeout,
-      retryAttempts
-    });
+    debugLog.info(
+      "External API request started",
+      {
+        service: "safe-fetch",
+        operation: "request-start",
+      },
+      {
+        requestId,
+        url: sanitizeUrl(url),
+        method: fetchOptions.method || "GET",
+        timeout,
+        retryAttempts,
+      }
+    );
   }
 
   let lastError: Error | null = null;
@@ -81,62 +88,71 @@ export async function safeFetch(
       try {
         const response = await fetch(url, {
           ...fetchOptions,
-          signal
+          signal,
         });
 
         clearTimeout(timeoutId);
 
         // Validate response
         if (!validateResponse(response)) {
-          throw new Error(`Invalid response: ${response.status} ${response.statusText}`);
+          throw new Error(
+            `Invalid response: ${response.status} ${response.statusText}`
+          );
         }
 
         const duration = Date.now() - startTime;
 
         if (logRequests) {
-          debugLog.info('External API request completed', {
-            service: 'safe-fetch',
-            operation: 'request-success'
-          }, {
-            requestId,
-            url: sanitizeUrl(url),
-            method: fetchOptions.method || 'GET',
-            statusCode: response.status,
-            duration,
-            attempt: attempt + 1
-          });
+          debugLog.info(
+            "External API request completed",
+            {
+              service: "safe-fetch",
+              operation: "request-success",
+            },
+            {
+              requestId,
+              url: sanitizeUrl(url),
+              method: fetchOptions.method || "GET",
+              statusCode: response.status,
+              duration,
+              attempt: attempt + 1,
+            }
+          );
         }
 
         return response;
-
       } catch (fetchError) {
         clearTimeout(timeoutId);
         throw fetchError;
       }
-
     } catch (error) {
       attempt++;
       const err = error instanceof Error ? error : new Error(String(error));
       lastError = err;
 
-      const isTimeout = err.name === 'AbortError' || err.message.includes('timeout');
+      const isTimeout =
+        err.name === "AbortError" || err.message.includes("timeout");
       const shouldRetry = attempt < retryAttempts + 1 && retryOn(err);
 
       // Log attempt failure
       if (logRequests) {
-        debugLog.warn('External API request attempt failed', {
-          service: 'safe-fetch',
-          operation: 'request-retry'
-        }, {
-          requestId,
-          url: sanitizeUrl(url),
-          method: fetchOptions.method || 'GET',
-          attempt,
-          maxAttempts: retryAttempts + 1,
-          error: err.message,
-          isTimeout,
-          willRetry: shouldRetry
-        });
+        debugLog.warn(
+          "External API request attempt failed",
+          {
+            service: "safe-fetch",
+            operation: "request-retry",
+          },
+          {
+            requestId,
+            url: sanitizeUrl(url),
+            method: fetchOptions.method || "GET",
+            attempt,
+            maxAttempts: retryAttempts + 1,
+            error: err.message,
+            isTimeout,
+            willRetry: shouldRetry,
+          }
+        );
       }
 
       if (!shouldRetry) {
@@ -154,29 +170,34 @@ export async function safeFetch(
 
   // All attempts failed
   const duration = Date.now() - startTime;
-  const finalError = lastError || new Error('All fetch attempts failed with unknown errors');
+  const finalError =
+    lastError || new Error("All fetch attempts failed with unknown errors");
 
   const structuredError = reportError(finalError, {
     additionalData: {
       url: sanitizeUrl(url),
-      method: fetchOptions.method || 'GET',
+      method: fetchOptions.method || "GET",
       attempts: attempt,
-      duration
-    }
+      duration,
+    },
   });
 
-  debugLog.error('External API request failed after all retries', {
-    service: 'safe-fetch',
-    operation: 'request-failed'
-  }, {
-    requestId,
-    url: sanitizeUrl(url),
-    method: fetchOptions.method || 'GET',
-    attempts: attempt,
-    duration,
-    errorId: structuredError.id,
-    error: finalError.message
-  });
+  debugLog.error(
+    "External API request failed after all retries",
+    {
+      service: "safe-fetch",
+      operation: "request-failed",
+    },
+    {
+      requestId,
+      url: sanitizeUrl(url),
+      method: fetchOptions.method || "GET",
+      attempts: attempt,
+      duration,
+      errorId: structuredError.id,
+      error: finalError.message,
+    }
+  );
 
   throw finalError;
 }
@@ -186,20 +207,22 @@ export async function safeFetch(
  */
 function defaultRetryCondition(error: Error): boolean {
   // Retry on network errors
-  if (error.name === 'TypeError' && error.message.includes('fetch')) {
+  if (error.name === "TypeError" && error.message.includes("fetch")) {
     return true;
   }
 
   // Retry on timeout
-  if (error.name === 'AbortError' || error.message.includes('timeout')) {
+  if (error.name === "AbortError" || error.message.includes("timeout")) {
     return true;
   }
 
   // Retry on 5xx server errors (but not 4xx client errors)
-  if (error.message.includes('500') ||
-      error.message.includes('502') ||
-      error.message.includes('503') ||
-      error.message.includes('504')) {
+  if (
+    error.message.includes("500") ||
+    error.message.includes("502") ||
+    error.message.includes("503") ||
+    error.message.includes("504")
+  ) {
     return true;
   }
 
@@ -221,12 +244,12 @@ function combineAbortSignals(signals: AbortSignal[]): AbortSignal {
 
   const onAbort = () => controller.abort();
 
-  signals.forEach(signal => {
+  signals.forEach((signal) => {
     if (signal.aborted) {
       controller.abort();
       return;
     }
-    signal.addEventListener('abort', onAbort);
+    signal.addEventListener("abort", onAbort);
   });
 
   return controller.signal;
@@ -238,18 +261,25 @@ function combineAbortSignals(signals: AbortSignal[]): AbortSignal {
 function sanitizeUrl(url: string): string {
   try {
     const urlObj = new URL(url);
-    const sensitiveParams = ['key', 'token', 'secret', 'password', 'auth', 'api_key'];
+    const sensitiveParams = [
+      "key",
+      "token",
+      "secret",
+      "password",
+      "auth",
+      "api_key",
+    ];
 
-    sensitiveParams.forEach(param => {
+    sensitiveParams.forEach((param) => {
       if (urlObj.searchParams.has(param)) {
-        urlObj.searchParams.set(param, '[REDACTED]');
+        urlObj.searchParams.set(param, "[REDACTED]");
       }
     });
 
     return urlObj.toString();
   } catch {
     // If URL parsing fails, return a generic placeholder
-    return '[URL_PARSE_ERROR]';
+    return "[URL_PARSE_ERROR]";
   }
 }
 
@@ -257,7 +287,7 @@ function sanitizeUrl(url: string): string {
  * Sleep utility for retry delays
  */
 function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -278,7 +308,7 @@ export const externalServiceFetch = {
     safeFetch(url, {
       timeout: 15000, // Stripe can be slow
       retryAttempts: 2,
-      ...options
+      ...options,
     }),
 
   /**
@@ -288,7 +318,7 @@ export const externalServiceFetch = {
     safeFetch(url, {
       timeout: 10000,
       retryAttempts: 3,
-      ...options
+      ...options,
     }),
 
   /**
@@ -298,7 +328,7 @@ export const externalServiceFetch = {
     safeFetch(url, {
       timeout: 8000,
       retryAttempts: 2,
-      ...options
+      ...options,
     }),
 
   /**
@@ -308,10 +338,9 @@ export const externalServiceFetch = {
     safeFetch(url, {
       timeout: 5000,
       retryAttempts: 1,
-      ...options
-    })
+      ...options,
+    }),
 };
 
 // Export the main functions
 export default safeFetch;
-

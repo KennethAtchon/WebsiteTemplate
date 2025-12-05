@@ -3,18 +3,18 @@
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
-import { cn } from '@/shared/utils/helpers/utils';
+import { cn } from "@/shared/utils/helpers/utils";
 
 // Safe sanitization that works in both server and client environments
 function safeSanitize(content: string): string {
   // In server environment or when DOMPurify is not available, return content as-is
   // This is safe for CSS content since we're generating it ourselves
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return content;
   }
 
   try {
-    const DOMPurify = require('dompurify');
+    const DOMPurify = require("dompurify");
     return DOMPurify.sanitize(content);
   } catch {
     // Fallback if DOMPurify fails to load

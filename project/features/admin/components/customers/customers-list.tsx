@@ -3,13 +3,22 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { debugLog } from '@/shared/utils/debug';
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
-import { Badge } from '@/shared/components/ui/badge';
-import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/shared/components/ui/avatar";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +26,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
+} from "@/shared/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -25,7 +34,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/shared/components/ui/table';
+} from "@/shared/components/ui/table";
 
 import { EditCustomerModal } from "./edit-customer-modal";
 
@@ -79,14 +88,14 @@ interface ApiResponse {
  * Generate customer initials from name
  */
 function getCustomerInitials(name: string): string {
-  if (!name || typeof name !== 'string') {
-    return '??';
+  if (!name || typeof name !== "string") {
+    return "??";
   }
 
   return name
-    .split(' ')
-    .map(namePart => namePart.charAt(0))
-    .join('')
+    .split(" ")
+    .map((namePart) => namePart.charAt(0))
+    .join("")
     .toUpperCase()
     .slice(0, MAX_INITIALS_LENGTH);
 }
@@ -99,9 +108,7 @@ function StatusBadge({ status }: { status: CustomerStatus }) {
 
   if (normalizedStatus === STATUS_ACTIVE) {
     return (
-      <Badge className="bg-emerald-500 hover:bg-emerald-600">
-        Active
-      </Badge>
+      <Badge className="bg-emerald-500 hover:bg-emerald-600">Active</Badge>
     );
   }
 
@@ -148,50 +155,62 @@ export function CustomersList({ limit, search }: CustomersListProps) {
   /**
    * Fetch customers from API with pagination
    */
-  const fetchCustomers = useCallback(async (page: number = currentPage): Promise<void> => {
-    setLoading(true);
-    setError(null);
+  const fetchCustomers = useCallback(
+    async (page: number = currentPage): Promise<void> => {
+      setLoading(true);
+      setError(null);
 
-    try {
-      debugLog.info("Fetching customers", { component: COMPONENT_NAME }, { page });
+      try {
+        debugLog.info(
+          "Fetching customers",
+          { component: COMPONENT_NAME },
+          { page }
+        );
 
-      const pageSize = limit || 20;
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: pageSize.toString()
-      });
+        const pageSize = limit || 20;
+        const params = new URLSearchParams({
+          page: page.toString(),
+          limit: pageSize.toString(),
+        });
 
-      // Add search filter if provided
-      if (search && search.trim()) {
-        params.append('search', search.trim());
+        // Add search filter if provided
+        if (search && search.trim()) {
+          params.append("search", search.trim());
+        }
+
+        const url = `/api/users?${params.toString()}`;
+        const data = await authenticatedFetchJson<ApiResponse>(url);
+
+        debugLog.info(
+          "Customers fetched successfully",
+          { component: COMPONENT_NAME },
+          { count: data.users?.length || 0, pagination: data.pagination }
+        );
+
+        setCustomers(data.users || []);
+        setPagination(data.pagination);
+        setCurrentPage(page);
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : "Unknown error occurred while fetching customers";
+
+        debugLog.error(
+          "Failed to fetch customers",
+          { component: COMPONENT_NAME },
+          err
+        );
+
+        setError(errorMessage);
+        setCustomers([]);
+        setPagination(null);
+      } finally {
+        setLoading(false);
       }
-
-      const url = `/api/users?${params.toString()}`;
-      const data = await authenticatedFetchJson<ApiResponse>(url);
-
-      debugLog.info("Customers fetched successfully",
-        { component: COMPONENT_NAME },
-        { count: data.users?.length || 0, pagination: data.pagination }
-      );
-
-      setCustomers(data.users || []);
-      setPagination(data.pagination);
-      setCurrentPage(page);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Unknown error occurred while fetching customers";
-
-      debugLog.error("Failed to fetch customers",
-        { component: COMPONENT_NAME },
-        err
-      );
-
-      setError(errorMessage);
-      setCustomers([]);
-      setPagination(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [authenticatedFetchJson, currentPage, limit, search]);
+    },
+    [authenticatedFetchJson, currentPage, limit, search]
+  );
 
   useEffect(() => {
     const DEBOUNCE_DELAY = 1000; // 1 second debounce
@@ -222,7 +241,8 @@ export function CustomersList({ limit, search }: CustomersListProps) {
    * Open edit modal and populate form with customer data
    */
   const handleEditCustomer = (customer: Customer): void => {
-    debugLog.info("Opening customer edit modal",
+    debugLog.info(
+      "Opening customer edit modal",
       { component: COMPONENT_NAME },
       { customerId: customer.id }
     );
@@ -241,7 +261,9 @@ export function CustomersList({ limit, search }: CustomersListProps) {
   /**
    * Handle form input changes
    */
-  const handleFormChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+  const handleFormChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ): void => {
     const { name, value } = event.target;
     setEditForm((previousForm) => ({
       ...previousForm,
@@ -254,12 +276,15 @@ export function CustomersList({ limit, search }: CustomersListProps) {
    */
   const handleSaveCustomer = async (): Promise<void> => {
     if (!editCustomer) {
-      debugLog.warn("Save attempted without selected customer", { component: COMPONENT_NAME });
+      debugLog.warn("Save attempted without selected customer", {
+        component: COMPONENT_NAME,
+      });
       return;
     }
 
     try {
-      debugLog.info("Saving customer changes",
+      debugLog.info(
+        "Saving customer changes",
         { component: COMPONENT_NAME },
         { customerId: editCustomer.id }
       );
@@ -284,16 +309,19 @@ export function CustomersList({ limit, search }: CustomersListProps) {
 
       setEditOpen(false);
 
-      debugLog.info("Customer updated successfully",
+      debugLog.info(
+        "Customer updated successfully",
         { component: COMPONENT_NAME },
         { customerId: editCustomer.id }
       );
     } catch (err) {
-      const errorMessage = err instanceof Error
-        ? err.message
-        : "An error occurred while updating the customer";
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "An error occurred while updating the customer";
 
-      debugLog.error("Failed to update customer",
+      debugLog.error(
+        "Failed to update customer",
         { component: COMPONENT_NAME },
         err
       );
@@ -324,7 +352,10 @@ export function CustomersList({ limit, search }: CustomersListProps) {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={LOADING_COLUMN_COUNT} className="h-24 text-center">
+                  <TableCell
+                    colSpan={LOADING_COLUMN_COUNT}
+                    className="h-24 text-center"
+                  >
                     <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
                       <Users className="h-6 w-6" />
                       <span>Loading customers...</span>
@@ -333,7 +364,10 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={ERROR_COLUMN_COUNT} className="h-24 text-center">
+                  <TableCell
+                    colSpan={ERROR_COLUMN_COUNT}
+                    className="h-24 text-center"
+                  >
                     <div className="flex flex-col items-center justify-center gap-1 text-destructive">
                       <Users className="h-6 w-6" />
                       <span>{error}</span>
@@ -342,7 +376,10 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 </TableRow>
               ) : displayCustomers.length > 0 ? (
                 displayCustomers.map((customer) => (
-                  <TableRow key={customer.id} className={(customer as any).isDeleted ? "opacity-50" : ""}>
+                  <TableRow
+                    key={customer.id}
+                    className={(customer as any).isDeleted ? "opacity-50" : ""}
+                  >
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         {customer.id}
@@ -356,7 +393,10 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Avatar className="h-8 w-8">
-                          <AvatarImage src={DEFAULT_AVATAR_IMAGE} alt={customer.name} />
+                          <AvatarImage
+                            src={DEFAULT_AVATAR_IMAGE}
+                            alt={customer.name}
+                          />
                           <AvatarFallback>
                             {getCustomerInitials(customer.name)}
                           </AvatarFallback>
@@ -409,7 +449,10 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={TABLE_COLUMN_COUNT} className="h-24 text-center">
+                  <TableCell
+                    colSpan={TABLE_COLUMN_COUNT}
+                    className="h-24 text-center"
+                  >
                     <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
                       <Users className="h-6 w-6" />
                       <span>No customers found</span>
@@ -423,7 +466,8 @@ export function CustomersList({ limit, search }: CustomersListProps) {
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-6 py-4 border-t">
             <div className="text-sm text-muted-foreground">
-              Showing {pagination.from} to {pagination.to} of {pagination.total} customers
+              Showing {pagination.from} to {pagination.to} of {pagination.total}{" "}
+              customers
             </div>
             <div className="flex items-center space-x-2">
               <Button
@@ -436,24 +480,27 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 Previous
               </Button>
               <div className="flex items-center space-x-1">
-                {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                  const startPage = Math.max(1, currentPage - 2);
-                  const page = startPage + i;
-                  if (page <= pagination.totalPages) {
-                    return (
-                      <Button
-                        key={page}
-                        variant={currentPage === page ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => handlePageChange(page)}
-                        className="w-8 h-8 p-0"
-                      >
-                        {page}
-                      </Button>
-                    );
+                {Array.from(
+                  { length: Math.min(5, pagination.totalPages) },
+                  (_, i) => {
+                    const startPage = Math.max(1, currentPage - 2);
+                    const page = startPage + i;
+                    if (page <= pagination.totalPages) {
+                      return (
+                        <Button
+                          key={page}
+                          variant={currentPage === page ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handlePageChange(page)}
+                          className="w-8 h-8 p-0"
+                        >
+                          {page}
+                        </Button>
+                      );
+                    }
+                    return null;
                   }
-                  return null;
-                })}
+                )}
               </div>
               <Button
                 variant="outline"

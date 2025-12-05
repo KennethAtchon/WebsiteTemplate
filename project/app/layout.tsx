@@ -64,10 +64,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className="light">
       <head>
         <StructuredDataStatic
-          data={[
-            organizationSchema,
-            websiteSchema,
-          ]}
+          data={[organizationSchema, websiteSchema]}
           id="global"
         />
       </head>

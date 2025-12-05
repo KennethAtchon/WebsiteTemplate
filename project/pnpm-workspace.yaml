@@ -1,7 +1,7 @@
 onlyBuiltDependencies:
-  - '@firebase/util'
-  - '@prisma/client'
-  - '@prisma/engines'
+  - "@firebase/util"
+  - "@prisma/client"
+  - "@prisma/engines"
   - esbuild
   - prisma
   - protobufjs

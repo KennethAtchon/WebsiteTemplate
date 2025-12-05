@@ -1,9 +1,9 @@
 /**
  * Calculator Permissions Utility
- * 
+ *
  * Centralized permission checking for calculator access.
  * This ensures consistent permission enforcement across the entire application.
- * 
+ *
  * DESIGN PATTERN: Single Source of Truth for Permissions
  * - All calculator access rules defined in one place (calculator.constants.ts)
  * - Used by both frontend and backend
@@ -11,14 +11,14 @@
  * - If a calculator has null tier requirement, it's free (not gated)
  */
 
-import { SubscriptionTier } from '@/shared/constants/subscription.constants';
-import { getTierConfig } from '@/shared/constants/subscription.constants';
+import { SubscriptionTier } from "@/shared/constants/subscription.constants";
+import { getTierConfig } from "@/shared/constants/subscription.constants";
 import {
   CALCULATOR_TIER_REQUIREMENTS,
   type CalculationType,
   isCalculatorFree as isCalculatorFreeFromConfig,
   getCalculatorsForTier,
-} from '@/features/calculator/constants/calculator.constants';
+} from "@/features/calculator/constants/calculator.constants";
 
 // Re-export for backward compatibility
 export { CALCULATOR_TIER_REQUIREMENTS };
@@ -50,7 +50,7 @@ export function hasCalculatorAccess(
   calculatorType: CalculationType
 ): boolean {
   const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculatorType];
-  
+
   // If no tier requirement (null), calculator is free
   if (requiredTier === null) {
     return true;
@@ -97,11 +97,10 @@ export function getAccessibleCalculators(
 ): CalculationType[] {
   if (!userTier) {
     // Return only free calculators
-    return (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as CalculationType[]).filter(
-      (calc) => isCalculatorFree(calc)
-    );
+    return (
+      Object.keys(CALCULATOR_TIER_REQUIREMENTS) as CalculationType[]
+    ).filter((calc) => isCalculatorFree(calc));
   }
-  
+
   return getCalculatorsForTier(userTier);
 }
-

@@ -1,14 +1,14 @@
 /**
  * Terms of Service Page - Modern SaaS Design
- * 
+ *
  * Terms of service page with modern SaaS styling.
  */
 
 import React from "react";
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Badge } from '@/shared/components/ui/badge';
-import { Card, CardContent } from '@/shared/components/ui/card';
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import { Badge } from "@/shared/components/ui/badge";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { FileText, Scale, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 export default function TermsPage() {
@@ -53,51 +53,43 @@ export default function TermsPage() {
           </div>
         </div>
       </section>
-      
+
       <main className="flex-1">
         <div className="container mx-auto max-w-4xl px-4 py-16 md:py-24">
           <Card className="border-2 shadow-lg">
             <CardContent className="p-8 md:p-12 space-y-8">
               <section>
-                <h2 className="text-3xl font-bold mb-4">
-                  Acceptance of Terms
-                </h2>
+                <h2 className="text-3xl font-bold mb-4">Acceptance of Terms</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  By using CalcPro services, you agree to comply with and be bound by
-                  these Terms of Service. If you do not agree, please do not use our
-                  services.
+                  By using CalcPro services, you agree to comply with and be
+                  bound by these Terms of Service. If you do not agree, please
+                  do not use our services.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-3xl font-bold mb-4">
-                  Use of Services
-                </h2>
+                <h2 className="text-3xl font-bold mb-4">Use of Services</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  You agree to use our services only for lawful purposes and in a
-                  way that does not infringe the rights of others or restrict their
-                  use and enjoyment of the services.
+                  You agree to use our services only for lawful purposes and in
+                  a way that does not infringe the rights of others or restrict
+                  their use and enjoyment of the services.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-3xl font-bold mb-4">
-                  User Accounts
-                </h2>
+                <h2 className="text-3xl font-bold mb-4">User Accounts</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  You are responsible for maintaining the confidentiality of your
-                  account information and for all activities that occur under your
-                  account.
+                  You are responsible for maintaining the confidentiality of
+                  your account information and for all activities that occur
+                  under your account.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-3xl font-bold mb-4">
-                  Subscription Terms
-                </h2>
+                <h2 className="text-3xl font-bold mb-4">Subscription Terms</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                  Subscriptions are billed monthly or annually based on your selected plan. 
-                  You can cancel your subscription at any time.
+                  Subscriptions are billed monthly or annually based on your
+                  selected plan. You can cancel your subscription at any time.
                 </p>
                 <ul className="space-y-2 text-muted-foreground">
                   <li className="flex items-start gap-2">
@@ -114,7 +106,10 @@ export default function TermsPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span>Access continues until end of billing period after cancellation</span>
+                    <span>
+                      Access continues until end of billing period after
+                      cancellation
+                    </span>
                   </li>
                 </ul>
               </section>
@@ -124,9 +119,9 @@ export default function TermsPage() {
                   Intellectual Property
                 </h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  All content and materials provided through CalcPro services are the
-                  property of CalcPro or its licensors and are protected by
-                  intellectual property laws.
+                  All content and materials provided through CalcPro services
+                  are the property of CalcPro or its licensors and are protected
+                  by intellectual property laws.
                 </p>
               </section>
 
@@ -135,20 +130,26 @@ export default function TermsPage() {
                   Limitation of Liability
                 </h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  CalcPro provides calculation tools for informational purposes. 
+                  CalcPro provides calculation tools for informational purposes.
                   We are not liable for any damages arising from the use or
-                  inability to use our services, except as required by law. 
-                  Calculations should be verified independently for critical decisions.
+                  inability to use our services, except as required by law.
+                  Calculations should be verified independently for critical
+                  decisions.
                 </p>
               </section>
 
               <section>
-                <h2 className="text-3xl font-bold mb-4">
-                  Contact Us
-                </h2>
+                <h2 className="text-3xl font-bold mb-4">Contact Us</h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
                   If you have any questions about these Terms of Service, please
-                  contact us at <a href="mailto:support@calcpro.com" className="text-primary hover:underline">support@calcpro.com</a>.
+                  contact us at{" "}
+                  <a
+                    href="mailto:support@calcpro.com"
+                    className="text-primary hover:underline"
+                  >
+                    support@calcpro.com
+                  </a>
+                  .
                 </p>
               </section>
             </CardContent>

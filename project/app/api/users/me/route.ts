@@ -1,8 +1,8 @@
-import { prisma } from '@/shared/services/db/prisma';
+import { prisma } from "@/shared/services/db/prisma";
 import { NextResponse, NextRequest } from "next/server";
-import { safeLogError } from '@/shared/utils/security/pii-sanitization';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
+import { safeLogError } from "@/shared/utils/security/pii-sanitization";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -20,7 +20,7 @@ async function getHandler(request: NextRequest) {
     const userData = await prisma.user.findUnique({
       where: {
         firebaseUid: user.firebaseUid,
-        isDeleted: false
+        isDeleted: false,
       },
       select: {
         id: true,
@@ -39,7 +39,10 @@ async function getHandler(request: NextRequest) {
 
     return NextResponse.json(userData);
   } catch (error) {
-    safeLogError('Error fetching user data', error, { service: 'users', operation: 'GET_ME' });
+    safeLogError("Error fetching user data", error, {
+      service: "users",
+      operation: "GET_ME",
+    });
     return NextResponse.json(
       { error: "Failed to fetch user data" },
       { status: 500 }
@@ -47,8 +50,7 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-
 // API Route Protection
 export const GET = withUserProtection(getHandler, {
-  rateLimitType: 'auth'
+  rateLimitType: "auth",
 });

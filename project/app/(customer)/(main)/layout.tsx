@@ -1,5 +1,5 @@
-import { ReactNode } from 'react';
-import { AuthGuard } from '@/features/auth/components/auth-guard';
+import { ReactNode } from "react";
+import { AuthGuard } from "@/features/auth/components/auth-guard";
 
 const MAIN_LAYOUT_CLASSES = "min-h-screen bg-background";
 
@@ -15,11 +15,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
   return (
     <AuthGuard authType="user">
       <div className={MAIN_LAYOUT_CLASSES}>
-        <main>
-          {children}
-        </main>
+        <main>{children}</main>
       </div>
     </AuthGuard>
   );
 }
-

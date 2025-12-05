@@ -1,21 +1,21 @@
 /**
  * Feature Gate Component
- * 
+ *
  * Wrapper component that conditionally renders content based on subscription tier.
  * Shows fallback content if user doesn't have required access.
- * 
+ *
  * DESIGN PATTERN: Defensive Programming
  * - Always checks tier hierarchy correctly
  * - Handles loading states gracefully
  * - Provides clear fallback UI
  */
 
-'use client';
+"use client";
 
-import { ReactNode } from 'react';
-import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
-import { SubscriptionTier } from '@/shared/constants/subscription.constants';
-import { hasTierAccess } from '@/shared/utils/permissions/calculator-permissions';
+import { ReactNode } from "react";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
+import { SubscriptionTier } from "@/shared/constants/subscription.constants";
+import { hasTierAccess } from "@/shared/utils/permissions/calculator-permissions";
 
 interface FeatureGateProps {
   requiredTier: SubscriptionTier;
@@ -30,7 +30,8 @@ export function FeatureGate({
   children,
   showFallbackWhenLoading = true,
 }: FeatureGateProps) {
-  const { role, isLoading, hasBasicAccess, hasProAccess, hasEnterpriseAccess } = useSubscription();
+  const { role, isLoading, hasBasicAccess, hasProAccess, hasEnterpriseAccess } =
+    useSubscription();
 
   if (isLoading && showFallbackWhenLoading) {
     return <>{fallback}</>;
@@ -46,4 +47,3 @@ export function FeatureGate({
 
   return <>{children}</>;
 }
-

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from '@/shared/services/db/prisma';
-import debugLog from '@/shared/utils/debug';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
+import prisma from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
 
 // Returns total revenue and last month's revenue for dashboard analytics
 async function getHandler(_request: NextRequest) {
@@ -69,7 +69,11 @@ async function getHandler(_request: NextRequest) {
       percentChange,
     });
   } catch (error) {
-    debugLog.error('Failed to fetch total revenue', { service: 'customer-orders-revenue', operation: 'GET' }, error);
+    debugLog.error(
+      "Failed to fetch total revenue",
+      { service: "customer-orders-revenue", operation: "GET" },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to fetch total revenue" },
       { status: 500 }
@@ -79,5 +83,5 @@ async function getHandler(_request: NextRequest) {
 
 // API Route Protection
 export const GET = withUserProtection(getHandler, {
-  rateLimitType: 'payment'
+  rateLimitType: "payment",
 });

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from '@/shared/services/db/prisma';
-import debugLog from '@/shared/utils/debug';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
+import prisma from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // GET specific customer order (PROTECTED - only authenticated customers can view their orders)
 async function getHandler(
@@ -19,7 +19,10 @@ async function getHandler(
     const { orderId } = params;
 
     if (!orderId) {
-      return NextResponse.json({ error: "Order ID is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Order ID is required" },
+        { status: 400 }
+      );
     }
 
     // Fetch the specific order
@@ -67,9 +70,12 @@ async function getHandler(
     };
 
     return NextResponse.json({ order: formattedOrder });
-
   } catch (error) {
-    debugLog.error('Failed to fetch customer order', { service: 'customer-orders', operation: 'GET', orderId: params.orderId }, error);
+    debugLog.error(
+      "Failed to fetch customer order",
+      { service: "customer-orders", operation: "GET", orderId: params.orderId },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to fetch order" },
       { status: 500 }
@@ -79,5 +85,5 @@ async function getHandler(
 
 // API Route Protection
 export const GET = withUserProtection(getHandler, {
-  rateLimitType: 'payment'
+  rateLimitType: "payment",
 });

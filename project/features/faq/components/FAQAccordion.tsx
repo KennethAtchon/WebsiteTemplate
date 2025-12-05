@@ -6,9 +6,9 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@/shared/components/ui/accordion';
-import { Badge } from '@/shared/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/shared/components/ui/card';
+} from "@/shared/components/ui/accordion";
+import { Badge } from "@/shared/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
 
 interface FAQItem {
   question: string;
@@ -24,7 +24,7 @@ export default function FAQAccordion({
   items,
   categoryTitle,
 }: FAQAccordionProps) {
-  const badgeText = `${items.length} ${items.length === 1 ? 'FAQ' : 'FAQs'}`;
+  const badgeText = `${items.length} ${items.length === 1 ? "FAQ" : "FAQs"}`;
 
   return (
     <Card className="border-0 bg-white shadow-xl">
@@ -33,9 +33,7 @@ export default function FAQAccordion({
           <div className="rounded-full bg-gradient-to-r from-teal-100 to-blue-100 p-2">
             <HelpCircle className="h-5 w-5 text-teal-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            {categoryTitle}
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-900">{categoryTitle}</h2>
           <Badge variant="outline" className="ml-auto bg-teal-50 text-teal-700">
             {badgeText}
           </Badge>

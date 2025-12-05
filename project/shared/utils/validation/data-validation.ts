@@ -21,21 +21,26 @@ const PHONE_MAX_DIGITS = 11;
 /**
  * Safe date parsing that won't throw errors
  */
-export function safeParseDate(dateString: string | Date | null | undefined): Date | null {
+export function safeParseDate(
+  dateString: string | Date | null | undefined
+): Date | null {
   if (!dateString) return null;
-  
+
   try {
     const date = new Date(dateString);
-    
+
     if (isNaN(date.getTime())) {
       return null;
     }
-    
+
     const year = date.getFullYear();
-    if (year < DATE_VALIDATION_BOUNDS.MIN_YEAR || year > DATE_VALIDATION_BOUNDS.MAX_YEAR) {
+    if (
+      year < DATE_VALIDATION_BOUNDS.MIN_YEAR ||
+      year > DATE_VALIDATION_BOUNDS.MAX_YEAR
+    ) {
       return null;
     }
-    
+
     return date;
   } catch {
     return null;
@@ -46,23 +51,23 @@ export function safeParseDate(dateString: string | Date | null | undefined): Dat
  * Safe time formatting with timezone awareness
  */
 export function safeFormatTimeWithTimezone(
-  dateString: string | Date | null | undefined, 
+  dateString: string | Date | null | undefined,
   timezone: string
 ): string {
   if (!dateString) return FALLBACK_MESSAGES.INVALID_TIME;
-  
+
   try {
-    const utcString = dateString instanceof Date ? dateString.toISOString() : dateString;
+    const utcString =
+      dateString instanceof Date ? dateString.toISOString() : dateString;
     return TimeService.formatWithLabel(
       TimeService.fromUTC(utcString, timezone),
       timezone,
-      'h:mm a zzz'
+      "h:mm a zzz"
     );
   } catch {
     return FALLBACK_MESSAGES.INVALID_TIME;
   }
 }
-
 
 /**
  * Safe date formatting with timezone awareness
@@ -72,13 +77,14 @@ export function safeFormatDateWithTimezone(
   timezone: string
 ): string {
   if (!dateString) return FALLBACK_MESSAGES.INVALID_DATE;
-  
+
   try {
-    const utcString = dateString instanceof Date ? dateString.toISOString() : dateString;
+    const utcString =
+      dateString instanceof Date ? dateString.toISOString() : dateString;
     return TimeService.formatWithLabel(
       TimeService.fromUTC(utcString, timezone),
       timezone,
-      'MMMM d, yyyy zzz'
+      "MMMM d, yyyy zzz"
     );
   } catch {
     return FALLBACK_MESSAGES.INVALID_DATE;
@@ -88,7 +94,9 @@ export function safeFormatDateWithTimezone(
 /**
  * Validate staff object
  */
-export function validateStaff(staff: unknown): staff is { id: string; name: string } {
+export function validateStaff(
+  staff: unknown
+): staff is { id: string; name: string } {
   return !!(
     staff &&
     typeof staff === "object" &&
@@ -148,14 +156,14 @@ export function safeFormatPrice(price: unknown): string {
   if (price === null || price === undefined) {
     return FALLBACK_MESSAGES.DEFAULT_PRICE;
   }
-  
+
   try {
     const numPrice = parsePrice(price);
-    
+
     if (isNaN(numPrice)) {
       return FALLBACK_MESSAGES.DEFAULT_PRICE;
     }
-    
+
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
@@ -168,12 +176,15 @@ export function safeFormatPrice(price: unknown): string {
 /**
  * API response validation
  */
-export function validateApiResponse(response: unknown, expectedFields: string[]): boolean {
+export function validateApiResponse(
+  response: unknown,
+  expectedFields: string[]
+): boolean {
   if (!response || typeof response !== "object" || response === null) {
     return false;
   }
-  
-  return expectedFields.every(field => {
+
+  return expectedFields.every((field) => {
     const value = (response as Record<string, unknown>)[field];
     return value !== null && value !== undefined;
   });
@@ -182,9 +193,12 @@ export function validateApiResponse(response: unknown, expectedFields: string[])
 /**
  * Safe JSON parsing
  */
-export function safeJsonParse<T>(jsonString: string | null | undefined, fallback: T): T {
+export function safeJsonParse<T>(
+  jsonString: string | null | undefined,
+  fallback: T
+): T {
   if (!jsonString || typeof jsonString !== "string") return fallback;
-  
+
   try {
     return JSON.parse(jsonString) as T;
   } catch {
@@ -197,7 +211,7 @@ export function safeJsonParse<T>(jsonString: string | null | undefined, fallback
  */
 export function isValidEmail(email: string | null | undefined): boolean {
   if (!email || typeof email !== "string") return false;
-  
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 }
@@ -207,9 +221,12 @@ export function isValidEmail(email: string | null | undefined): boolean {
  */
 export function isValidPhone(phone: string | null | undefined): boolean {
   if (!phone || typeof phone !== "string") return false;
-  
+
   const digitsOnly = phone.replace(/\D/g, "");
-  return digitsOnly.length >= PHONE_MIN_DIGITS && digitsOnly.length <= PHONE_MAX_DIGITS;
+  return (
+    digitsOnly.length >= PHONE_MIN_DIGITS &&
+    digitsOnly.length <= PHONE_MAX_DIGITS
+  );
 }
 
 /**

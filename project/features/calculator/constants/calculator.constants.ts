@@ -1,16 +1,16 @@
 /**
  * Calculator Constants and Configuration
- * 
+ *
  * Centralized configuration for all calculators in the system.
  * This is the SINGLE SOURCE OF TRUTH for calculator metadata, tier requirements,
  * and UI configuration.
- * 
+ *
  * DESIGN PATTERN: Configuration-Driven Architecture
  * - All calculator definitions in one place
  * - Easy to add new calculators by adding to CALCULATOR_CONFIG
  * - Type-safe with TypeScript inference
  * - Used by both frontend and backend
- * 
+ *
  * To add a new calculator:
  * 1. Add entry to CALCULATOR_CONFIG
  * 2. Add input/output types to calculator.types.ts
@@ -19,92 +19,97 @@
  * 5. Add component to shared/components/calculator/
  */
 
-import { SubscriptionTier } from '@/shared/constants/subscription.constants';
-import { Home, CreditCard, TrendingUp, Target } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { SubscriptionTier } from "@/shared/constants/subscription.constants";
+import { Home, CreditCard, TrendingUp, Target } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 /**
  * Calculator Configuration
- * 
+ *
  * Defines all calculators with their metadata, tier requirements, and UI configuration.
  * null tier requirement = free (not gated)
  */
 export const CALCULATOR_CONFIG = {
   mortgage: {
-    id: 'mortgage' as const,
-    name: 'Mortgage Calculator',
-    shortName: 'Mortgage',
-    description: 'Calculate monthly mortgage payments and amortization schedules',
-    longDescription: 'Calculate monthly mortgage payments, total interest, and complete amortization schedules. Perfect for homebuyers and real estate professionals.',
+    id: "mortgage" as const,
+    name: "Mortgage Calculator",
+    shortName: "Mortgage",
+    description:
+      "Calculate monthly mortgage payments and amortization schedules",
+    longDescription:
+      "Calculate monthly mortgage payments, total interest, and complete amortization schedules. Perfect for homebuyers and real estate professionals.",
     tierRequirement: null as SubscriptionTier | null, // FREE - no subscription required
     icon: Home,
     displayOrder: 1,
     features: [
-      'Principal and interest calculations',
-      'Property tax and insurance estimates',
-      'Complete amortization schedules',
-      'PMI calculations',
-      'Refinancing analysis',
+      "Principal and interest calculations",
+      "Property tax and insurance estimates",
+      "Complete amortization schedules",
+      "PMI calculations",
+      "Refinancing analysis",
     ],
-    availableIn: ['basic', 'pro', 'enterprise'] as const,
-    mobileLabel: 'Home',
+    availableIn: ["basic", "pro", "enterprise"] as const,
+    mobileLabel: "Home",
   },
   loan: {
-    id: 'loan' as const,
-    name: 'Loan Calculator',
-    shortName: 'Loan',
-    description: 'Calculate loan payments and repayment schedules',
-    longDescription: 'Calculate loan payments, interest rates, and repayment schedules for personal loans, auto loans, and more.',
-    tierRequirement: 'basic' as SubscriptionTier,
+    id: "loan" as const,
+    name: "Loan Calculator",
+    shortName: "Loan",
+    description: "Calculate loan payments and repayment schedules",
+    longDescription:
+      "Calculate loan payments, interest rates, and repayment schedules for personal loans, auto loans, and more.",
+    tierRequirement: "basic" as SubscriptionTier,
     icon: CreditCard,
     displayOrder: 2,
     features: [
-      'Fixed and variable rate calculations',
-      'Payment amount optimization',
-      'Interest rate analysis',
-      'Loan term comparisons',
-      'Early payoff calculations',
+      "Fixed and variable rate calculations",
+      "Payment amount optimization",
+      "Interest rate analysis",
+      "Loan term comparisons",
+      "Early payoff calculations",
     ],
-    availableIn: ['basic', 'pro', 'enterprise'] as const,
-    mobileLabel: 'Loan',
+    availableIn: ["basic", "pro", "enterprise"] as const,
+    mobileLabel: "Loan",
   },
   investment: {
-    id: 'investment' as const,
-    name: 'Investment Calculator',
-    shortName: 'Investment',
-    description: 'Plan investments with compound interest calculations',
-    longDescription: 'Plan your investments with compound interest calculations, growth projections, and portfolio analysis tools.',
-    tierRequirement: 'pro' as SubscriptionTier,
+    id: "investment" as const,
+    name: "Investment Calculator",
+    shortName: "Investment",
+    description: "Plan investments with compound interest calculations",
+    longDescription:
+      "Plan your investments with compound interest calculations, growth projections, and portfolio analysis tools.",
+    tierRequirement: "pro" as SubscriptionTier,
     icon: TrendingUp,
     displayOrder: 3,
     features: [
-      'Compound interest calculations',
-      'Future value projections',
-      'Contribution planning',
-      'ROI analysis',
-      'Multiple investment scenarios',
+      "Compound interest calculations",
+      "Future value projections",
+      "Contribution planning",
+      "ROI analysis",
+      "Multiple investment scenarios",
     ],
-    availableIn: ['pro', 'enterprise'] as const,
-    mobileLabel: 'Invest',
+    availableIn: ["pro", "enterprise"] as const,
+    mobileLabel: "Invest",
   },
   retirement: {
-    id: 'retirement' as const,
-    name: 'Retirement Planner',
-    shortName: 'Retirement',
-    description: 'Plan for retirement with savings analysis and projections',
-    longDescription: 'Comprehensive retirement planning with savings analysis, income projections, and retirement readiness assessments.',
-    tierRequirement: 'enterprise' as SubscriptionTier,
+    id: "retirement" as const,
+    name: "Retirement Planner",
+    shortName: "Retirement",
+    description: "Plan for retirement with savings analysis and projections",
+    longDescription:
+      "Comprehensive retirement planning with savings analysis, income projections, and retirement readiness assessments.",
+    tierRequirement: "enterprise" as SubscriptionTier,
     icon: Target,
     displayOrder: 4,
     features: [
-      'Retirement savings goals',
-      'Income projections',
-      'Social Security estimates',
-      'Withdrawal strategies',
-      'Retirement readiness score',
+      "Retirement savings goals",
+      "Income projections",
+      "Social Security estimates",
+      "Withdrawal strategies",
+      "Retirement readiness score",
     ],
-    availableIn: ['enterprise'] as const,
-    mobileLabel: 'Retire',
+    availableIn: ["enterprise"] as const,
+    mobileLabel: "Retire",
   },
 } as const;
 
@@ -135,7 +140,7 @@ export const CALCULATOR_TIER_REQUIREMENTS = Object.fromEntries(
 /**
  * Calculator metadata type
  */
-export type CalculatorMetadata = typeof CALCULATOR_CONFIG[CalculationType];
+export type CalculatorMetadata = (typeof CALCULATOR_CONFIG)[CalculationType];
 
 /**
  * Get calculator configuration by type

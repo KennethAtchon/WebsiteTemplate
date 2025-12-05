@@ -9,7 +9,12 @@ import * as path from "path";
 import { debugLog } from "@/shared/utils/debug";
 import { externalServiceFetch } from "@/shared/services/api/safe-fetch";
 
-import { RESEND_FROM_EMAIL, RESEND_REPLY_TO_EMAIL, RESEND_API_KEY, DEBUG_ENABLED } from '@/shared/utils/config/envUtil';
+import {
+  RESEND_FROM_EMAIL,
+  RESEND_REPLY_TO_EMAIL,
+  RESEND_API_KEY,
+  DEBUG_ENABLED,
+} from "@/shared/utils/config/envUtil";
 
 const SENDING_EMAIL = RESEND_FROM_EMAIL;
 const REPLY_TO_EMAIL = RESEND_REPLY_TO_EMAIL;
@@ -17,7 +22,8 @@ const BUSINESS_NAME = "[BUSINESS_NAME]";
 const RESEND_API_URL = "https://api.resend.com/emails";
 const ORDER_ID_DISPLAY_LENGTH = 8;
 const TEMPLATE_PATH = "public/templates/order-confirmation.html";
-const APPOINTMENT_TEMPLATE_PATH = "public/templates/appointment-confirmation.html";
+const APPOINTMENT_TEMPLATE_PATH =
+  "public/templates/appointment-confirmation.html";
 
 interface EmailOptions {
   to: string[];
@@ -80,37 +86,59 @@ interface AppointmentEmailData {
 }
 
 export async function sendEmail(options: EmailOptions) {
-  debugLog.info("Checking RESEND_API_KEY", { service: "resend" }, {
-    hasKey: !!RESEND_API_KEY,
-    keyLength: RESEND_API_KEY?.length || 0,
-    keyPrefix: RESEND_API_KEY?.substring(0, 10) || 'undefined'
-  });
+  debugLog.info(
+    "Checking RESEND_API_KEY",
+    { service: "resend" },
+    {
+      hasKey: !!RESEND_API_KEY,
+      keyLength: RESEND_API_KEY?.length || 0,
+      keyPrefix: RESEND_API_KEY?.substring(0, 10) || "undefined",
+    }
+  );
 
   if (!RESEND_API_KEY) {
-    debugLog.warn("RESEND_API_KEY not found in environment variables", { service: "resend" });
-    debugLog.info("Email would be sent in production", { service: "resend" }, {
-      to: options.to,
-      subject: options.subject,
-      from: options.from || `${BUSINESS_NAME} <${SENDING_EMAIL}>`
+    debugLog.warn("RESEND_API_KEY not found in environment variables", {
+      service: "resend",
     });
+    debugLog.info(
+      "Email would be sent in production",
+      { service: "resend" },
+      {
+        to: options.to,
+        subject: options.subject,
+        from: options.from || `${BUSINESS_NAME} <${SENDING_EMAIL}>`,
+      }
+    );
     return { success: true, id: "dev-mode" };
   }
 
   // Validate email addresses
-  const allEmails = [...options.to, ...(options.cc || []), ...(options.bcc || [])];
-  const invalidEmails = allEmails.filter(email => !isValidEmail(email));
+  const allEmails = [
+    ...options.to,
+    ...(options.cc || []),
+    ...(options.bcc || []),
+  ];
+  const invalidEmails = allEmails.filter((email) => !isValidEmail(email));
   if (invalidEmails.length > 0) {
-    const error = `Invalid email addresses: ${invalidEmails.join(', ')}`;
-    debugLog.error("Email validation failed", { service: "resend" }, { invalidEmails });
+    const error = `Invalid email addresses: ${invalidEmails.join(", ")}`;
+    debugLog.error(
+      "Email validation failed",
+      { service: "resend" },
+      { invalidEmails }
+    );
     return { success: false, error };
   }
 
   try {
-    debugLog.info("Sending email via Resend API", { service: "resend" }, {
-      to: options.to,
-      subject: options.subject,
-      from: options.from || `${BUSINESS_NAME} <${SENDING_EMAIL}>`
-    });
+    debugLog.info(
+      "Sending email via Resend API",
+      { service: "resend" },
+      {
+        to: options.to,
+        subject: options.subject,
+        from: options.from || `${BUSINESS_NAME} <${SENDING_EMAIL}>`,
+      }
+    );
 
     const emailPayload = {
       from: options.from || `${BUSINESS_NAME} <${SENDING_EMAIL}>`,
@@ -140,23 +168,33 @@ export async function sendEmail(options: EmailOptions) {
         errorDetails = { message: errorText };
       }
 
-      debugLog.error("Resend API error", { service: "resend" }, {
-        status: response.status,
-        statusText: response.statusText,
-        error: errorDetails
-      });
+      debugLog.error(
+        "Resend API error",
+        { service: "resend" },
+        {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorDetails,
+        }
+      );
 
-      throw new Error(`Resend API error (${response.status}): ${errorDetails.message || errorText}`);
+      throw new Error(
+        `Resend API error (${response.status}): ${errorDetails.message || errorText}`
+      );
     }
 
     const result = await response.json();
-    debugLog.info("Email sent successfully", { service: "resend" }, { emailId: result.id });
+    debugLog.info(
+      "Email sent successfully",
+      { service: "resend" },
+      { emailId: result.id }
+    );
     return { success: true, id: result.id };
   } catch (error) {
     debugLog.error("Failed to send email", { service: "resend" }, error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Unknown error"
+      error: error instanceof Error ? error.message : "Unknown error",
     };
   }
 }
@@ -186,7 +224,7 @@ export async function sendTestEmail(testEmail: string) {
           This is an automated test message.
         </p>
       </div>
-    `
+    `,
   });
 }
 
@@ -201,15 +239,22 @@ export function generateOrderConfirmationEmail(data: OrderEmailData): string {
 function loadEmailTemplate(): string {
   try {
     const templatePath = path.join(process.cwd(), TEMPLATE_PATH);
-    
+
     if (fs.existsSync(templatePath)) {
       return fs.readFileSync(templatePath, "utf8");
     } else {
-      debugLog.warn(`Email template not found at ${TEMPLATE_PATH}. Using fallback template`, { service: "resend" });
+      debugLog.warn(
+        `Email template not found at ${TEMPLATE_PATH}. Using fallback template`,
+        { service: "resend" }
+      );
       return generateFallbackTemplate();
     }
   } catch (error) {
-    debugLog.error("Error reading email template", { service: "resend" }, error);
+    debugLog.error(
+      "Error reading email template",
+      { service: "resend" },
+      error
+    );
     debugLog.warn("Using fallback email template", { service: "resend" });
     return generateFallbackTemplate();
   }
@@ -222,23 +267,50 @@ function populateTemplate(template: string, data: OrderEmailData): string {
   let populatedTemplate = template;
 
   // Replace basic template variables
-  populatedTemplate = populatedTemplate.replace(/\{\{CUSTOMER_NAME\}\}/g, data.customerName);
-  populatedTemplate = populatedTemplate.replace(/\{\{CUSTOMER_EMAIL\}\}/g, data.customerEmail);
-  populatedTemplate = populatedTemplate.replace(/\{\{ORDER_ID_SHORT\}\}/g, data.orderId.slice(-ORDER_ID_DISPLAY_LENGTH).toUpperCase());
-  populatedTemplate = populatedTemplate.replace(/\{\{ADDRESS\}\}/g, data.address);
-  populatedTemplate = populatedTemplate.replace(/\{\{TOTAL_AMOUNT\}\}/g, data.totalAmount);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{CUSTOMER_NAME\}\}/g,
+    data.customerName
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{CUSTOMER_EMAIL\}\}/g,
+    data.customerEmail
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{ORDER_ID_SHORT\}\}/g,
+    data.orderId.slice(-ORDER_ID_DISPLAY_LENGTH).toUpperCase()
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{ADDRESS\}\}/g,
+    data.address
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{TOTAL_AMOUNT\}\}/g,
+    data.totalAmount
+  );
 
   // Handle optional sections
   const phoneSection = generatePhoneSection(data.phone);
-  populatedTemplate = populatedTemplate.replace(/\{\{PHONE_SECTION\}\}/g, phoneSection);
-  
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{PHONE_SECTION\}\}/g,
+    phoneSection
+  );
+
   // Generate dynamic sections
   const therapiesList = generateTherapiesList(data.therapies || data.products);
-  populatedTemplate = populatedTemplate.replace(/\{\{THERAPIES_LIST\}\}/g, therapiesList);
-  populatedTemplate = populatedTemplate.replace(/\{\{PRODUCTS_LIST\}\}/g, therapiesList);
-  
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{THERAPIES_LIST\}\}/g,
+    therapiesList
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{PRODUCTS_LIST\}\}/g,
+    therapiesList
+  );
+
   const notesSection = generateNotesSection(data.notes);
-  populatedTemplate = populatedTemplate.replace(/\{\{NOTES_SECTION\}\}/g, notesSection);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{NOTES_SECTION\}\}/g,
+    notesSection
+  );
 
   return populatedTemplate;
 }
@@ -384,12 +456,15 @@ function generatePhoneSection(phone?: string): string {
     : "";
 }
 
-
-function generateTherapiesList(therapies?: OrderEmailData["therapies"] | OrderEmailData["products"]): string {
+function generateTherapiesList(
+  therapies?: OrderEmailData["therapies"] | OrderEmailData["products"]
+): string {
   if (!therapies || therapies.length === 0) {
     return '<div class="therapy-item"><span>No items</span></div>';
   }
-  return therapies.map(therapy => `
+  return therapies
+    .map(
+      (therapy) => `
     <div class="therapy-item">
       <div>
         <span class="therapy-name">${therapy.name}</span>
@@ -397,7 +472,9 @@ function generateTherapiesList(therapies?: OrderEmailData["therapies"] | OrderEm
       </div>
       <span class="therapy-price">$${(parseFloat(therapy.price) * therapy.quantity).toFixed(2)}</span>
     </div>
-  `).join("");
+  `
+    )
+    .join("");
 }
 
 function generateNotesSection(notes?: string): string {
@@ -412,7 +489,9 @@ function generateNotesSection(notes?: string): string {
 /**
  * Generate appointment confirmation email
  */
-export function generateAppointmentConfirmationEmail(data: AppointmentEmailData): string {
+export function generateAppointmentConfirmationEmail(
+  data: AppointmentEmailData
+): string {
   const template = loadAppointmentEmailTemplate();
   return populateAppointmentTemplate(template, data);
 }
@@ -427,12 +506,21 @@ function loadAppointmentEmailTemplate(): string {
     if (fs.existsSync(templatePath)) {
       return fs.readFileSync(templatePath, "utf8");
     } else {
-      debugLog.warn(`Appointment email template not found at ${APPOINTMENT_TEMPLATE_PATH}. Using fallback template`, { service: "resend" });
+      debugLog.warn(
+        `Appointment email template not found at ${APPOINTMENT_TEMPLATE_PATH}. Using fallback template`,
+        { service: "resend" }
+      );
       return generateFallbackAppointmentTemplate();
     }
   } catch (error) {
-    debugLog.error("Error reading appointment email template", { service: "resend" }, error);
-    debugLog.warn("Using fallback appointment email template", { service: "resend" });
+    debugLog.error(
+      "Error reading appointment email template",
+      { service: "resend" },
+      error
+    );
+    debugLog.warn("Using fallback appointment email template", {
+      service: "resend",
+    });
     return generateFallbackAppointmentTemplate();
   }
 }
@@ -440,21 +528,48 @@ function loadAppointmentEmailTemplate(): string {
 /**
  * Populate appointment template with data
  */
-function populateAppointmentTemplate(template: string, data: AppointmentEmailData): string {
+function populateAppointmentTemplate(
+  template: string,
+  data: AppointmentEmailData
+): string {
   let populatedTemplate = template;
 
   // Replace basic template variables
-  populatedTemplate = populatedTemplate.replace(/\{\{CUSTOMER_NAME\}\}/g, data.customerName);
-  populatedTemplate = populatedTemplate.replace(/\{\{CUSTOMER_EMAIL\}\}/g, data.customerEmail);
-  populatedTemplate = populatedTemplate.replace(/\{\{APPOINTMENT_DATE\}\}/g, data.appointmentDate);
-  populatedTemplate = populatedTemplate.replace(/\{\{APPOINTMENT_TIME\}\}/g, data.appointmentTime);
-  populatedTemplate = populatedTemplate.replace(/\{\{APPOINTMENT_TIMEZONE\}\}/g, data.appointmentTimezone);
-  populatedTemplate = populatedTemplate.replace(/\{\{SERVICE_NAME\}\}/g, data.serviceName);
-  populatedTemplate = populatedTemplate.replace(/\{\{STAFF_NAME\}\}/g, data.staffName);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{CUSTOMER_NAME\}\}/g,
+    data.customerName
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{CUSTOMER_EMAIL\}\}/g,
+    data.customerEmail
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{APPOINTMENT_DATE\}\}/g,
+    data.appointmentDate
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{APPOINTMENT_TIME\}\}/g,
+    data.appointmentTime
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{APPOINTMENT_TIMEZONE\}\}/g,
+    data.appointmentTimezone
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{SERVICE_NAME\}\}/g,
+    data.serviceName
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{STAFF_NAME\}\}/g,
+    data.staffName
+  );
 
   // Handle optional sections
   const phoneSection = generatePhoneSection(data.phone);
-  populatedTemplate = populatedTemplate.replace(/\{\{PHONE_SECTION\}\}/g, phoneSection);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{PHONE_SECTION\}\}/g,
+    phoneSection
+  );
 
   const orderIdSection = data.orderId
     ? `<div class="info-row">
@@ -462,7 +577,10 @@ function populateAppointmentTemplate(template: string, data: AppointmentEmailDat
          <span class="info-value">#${data.orderId.slice(-ORDER_ID_DISPLAY_LENGTH).toUpperCase()}</span>
        </div>`
     : "";
-  populatedTemplate = populatedTemplate.replace(/\{\{ORDER_ID_SECTION\}\}/g, orderIdSection);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{ORDER_ID_SECTION\}\}/g,
+    orderIdSection
+  );
 
   const addressSection = data.address
     ? `<div class="info-row">
@@ -470,19 +588,31 @@ function populateAppointmentTemplate(template: string, data: AppointmentEmailDat
          <span class="info-value">${data.address}</span>
        </div>`
     : "";
-  populatedTemplate = populatedTemplate.replace(/\{\{ADDRESS_SECTION\}\}/g, addressSection);
-
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{ADDRESS_SECTION\}\}/g,
+    addressSection
+  );
 
   const zoomSection = generateZoomSection(data);
-  populatedTemplate = populatedTemplate.replace(/\{\{ZOOM_SECTION\}\}/g, zoomSection);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{ZOOM_SECTION\}\}/g,
+    zoomSection
+  );
 
-  const therapiesSection = data.therapies && data.therapies.length > 0
-    ? generateTherapiesSection(data.therapies, data.totalAmount)
-    : "";
-  populatedTemplate = populatedTemplate.replace(/\{\{THERAPIES_SECTION\}\}/g, therapiesSection);
+  const therapiesSection =
+    data.therapies && data.therapies.length > 0
+      ? generateTherapiesSection(data.therapies, data.totalAmount)
+      : "";
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{THERAPIES_SECTION\}\}/g,
+    therapiesSection
+  );
 
   const notesSection = generateNotesSection(data.notes);
-  populatedTemplate = populatedTemplate.replace(/\{\{NOTES_SECTION\}\}/g, notesSection);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{NOTES_SECTION\}\}/g,
+    notesSection
+  );
 
   const preparationInstructions = data.preparationInstructions
     ? `<div class="section">
@@ -490,7 +620,10 @@ function populateAppointmentTemplate(template: string, data: AppointmentEmailDat
          <p style="color: #374151; line-height: 1.8;">${data.preparationInstructions}</p>
        </div>`
     : "";
-  populatedTemplate = populatedTemplate.replace(/\{\{PREPARATION_INSTRUCTIONS\}\}/g, preparationInstructions);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{PREPARATION_INSTRUCTIONS\}\}/g,
+    preparationInstructions
+  );
 
   return populatedTemplate;
 }
@@ -498,11 +631,16 @@ function populateAppointmentTemplate(template: string, data: AppointmentEmailDat
 /**
  * Generate therapies section for appointment email
  */
-function generateTherapiesSection(therapies?: Array<{name: string, quantity: number, price: string}>, totalAmount?: string): string {
+function generateTherapiesSection(
+  therapies?: Array<{ name: string; quantity: number; price: string }>,
+  totalAmount?: string
+): string {
   if (!therapies || therapies.length === 0) {
-    return '';
+    return "";
   }
-  const therapiesList = therapies.map(therapy => `
+  const therapiesList = therapies
+    .map(
+      (therapy) => `
     <div class="therapy-item">
       <div>
         <span class="therapy-name">${therapy.name}</span>
@@ -510,7 +648,9 @@ function generateTherapiesSection(therapies?: Array<{name: string, quantity: num
       </div>
       <span class="therapy-price">$${(parseFloat(therapy.price) * therapy.quantity).toFixed(2)}</span>
     </div>
-  `).join("");
+  `
+    )
+    .join("");
 
   const totalRow = totalAmount
     ? `<div class="total-row">
@@ -542,18 +682,26 @@ function generateZoomSection(data: AppointmentEmailData): string {
       <p style="color: #1e40af; margin-bottom: 16px;">Click the button below to join your appointment via Zoom:</p>
       <a href="${data.zoomJoinUrl}" class="zoom-button">Join Zoom Meeting</a>
       <div class="zoom-details">
-        ${data.zoomMeetingNumber ? `
+        ${
+          data.zoomMeetingNumber
+            ? `
           <div class="zoom-detail-row">
             <div class="zoom-label">Meeting ID</div>
             <div class="zoom-value">${data.zoomMeetingNumber}</div>
           </div>
-        ` : ''}
-        ${data.zoomPassword ? `
+        `
+            : ""
+        }
+        ${
+          data.zoomPassword
+            ? `
           <div class="zoom-detail-row">
             <div class="zoom-label">Password</div>
             <div class="zoom-value">${data.zoomPassword}</div>
           </div>
-        ` : ''}
+        `
+            : ""
+        }
         <div class="zoom-detail-row">
           <div class="zoom-label">Join URL</div>
           <div class="zoom-value" style="word-break: break-all;">${data.zoomJoinUrl}</div>
@@ -600,7 +748,9 @@ function generateFallbackAppointmentTemplate(): string {
 /**
  * Send appointment confirmation email
  */
-export async function sendAppointmentConfirmationEmail(data: AppointmentEmailData) {
+export async function sendAppointmentConfirmationEmail(
+  data: AppointmentEmailData
+) {
   const html = generateAppointmentConfirmationEmail(data);
 
   return await sendEmail({

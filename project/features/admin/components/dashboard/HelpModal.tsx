@@ -1,12 +1,26 @@
 /**
  * Help Modal Component - Modern SaaS Design
- * 
+ *
  * Help modal for admin dashboard with guidance on using each section.
  */
 
 import React from "react";
-import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog';
-import { HelpCircle, LayoutDashboard, CreditCard, ShoppingCart, Users, Mail, Code, Settings } from "lucide-react";
+import {
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+import {
+  HelpCircle,
+  LayoutDashboard,
+  CreditCard,
+  ShoppingCart,
+  Users,
+  Mail,
+  Code,
+  Settings,
+} from "lucide-react";
 
 interface HelpItem {
   section: string;
@@ -17,39 +31,46 @@ interface HelpItem {
 const HELP_ITEMS: HelpItem[] = [
   {
     section: "Dashboard",
-    description: "View a summary of your business, including subscription metrics, revenue, and recent activity.",
+    description:
+      "View a summary of your business, including subscription metrics, revenue, and recent activity.",
     icon: LayoutDashboard,
   },
   {
     section: "Subscriptions",
-    description: "Manage customer subscriptions, view analytics, and track subscription metrics.",
+    description:
+      "Manage customer subscriptions, view analytics, and track subscription metrics.",
     icon: CreditCard,
   },
   {
     section: "Orders",
-    description: "Track and manage customer orders. You can add, edit, or view order details.",
+    description:
+      "Track and manage customer orders. You can add, edit, or view order details.",
     icon: ShoppingCart,
   },
   {
     section: "Customers",
-    description: "View and manage your customer list. Click a customer to see their profile, subscription, and order history.",
+    description:
+      "View and manage your customer list. Click a customer to see their profile, subscription, and order history.",
     icon: Users,
   },
   {
     section: "Contact Messages",
-    description: "Read and respond to messages sent by customers through your contact form.",
+    description:
+      "Read and respond to messages sent by customers through your contact form.",
     icon: Mail,
   },
   {
     section: "Developer",
-    description: "Access developer tools and settings for advanced configuration.",
+    description:
+      "Access developer tools and settings for advanced configuration.",
     icon: Code,
   },
   {
     section: "Settings",
-    description: "Update your account, business information, and dashboard preferences.",
+    description:
+      "Update your account, business information, and dashboard preferences.",
     icon: Settings,
-  }
+  },
 ];
 
 function HelpListItem({ section, description, icon: Icon }: HelpItem) {
@@ -89,7 +110,8 @@ export function HelpModal() {
 
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">
-          If you need further assistance, please contact support or refer to the documentation.
+          If you need further assistance, please contact support or refer to the
+          documentation.
         </p>
       </div>
     </DialogContent>

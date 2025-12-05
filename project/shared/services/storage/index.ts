@@ -30,7 +30,8 @@ class R2Storage implements StorageService {
   }
 
   getPublicUrl(path: string): string {
-    const finalPath = APP_ENV === "development" ? `${TESTING_PREFIX}/${path}` : path;
+    const finalPath =
+      APP_ENV === "development" ? `${TESTING_PREFIX}/${path}` : path;
     return `${R2_PUBLIC_URL}/${finalPath}`;
   }
 }

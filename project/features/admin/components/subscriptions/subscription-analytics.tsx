@@ -1,16 +1,34 @@
 /**
  * Subscription Analytics Component
- * 
+ *
  * Displays subscription analytics including revenue, churn, and tier distribution.
  */
 
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
-import { Loader2 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { Loader2 } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
 
 interface AnalyticsData {
   mrr: number;
@@ -29,7 +47,7 @@ interface AnalyticsData {
   growthRate: number;
 }
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
 export function SubscriptionAnalytics() {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
@@ -45,10 +63,12 @@ export function SubscriptionAnalytics() {
       setLoading(true);
       setError(null);
 
-      const data = await authenticatedFetchJson<AnalyticsData>('/api/admin/subscriptions/analytics');
+      const data = await authenticatedFetchJson<AnalyticsData>(
+        "/api/admin/subscriptions/analytics"
+      );
       setAnalytics(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load analytics');
+      setError(err instanceof Error ? err.message : "Failed to load analytics");
     } finally {
       setLoading(false);
     }
@@ -77,9 +97,9 @@ export function SubscriptionAnalytics() {
   }
 
   const tierDistributionData = [
-    { name: 'Basic', value: analytics.tierDistribution.basic },
-    { name: 'Pro', value: analytics.tierDistribution.pro },
-    { name: 'Enterprise', value: analytics.tierDistribution.enterprise },
+    { name: "Basic", value: analytics.tierDistribution.basic },
+    { name: "Pro", value: analytics.tierDistribution.pro },
+    { name: "Enterprise", value: analytics.tierDistribution.enterprise },
   ];
 
   return (
@@ -94,7 +114,10 @@ export function SubscriptionAnalytics() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${analytics.mrr.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              $
+              {analytics.mrr.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+              })}
             </div>
           </CardContent>
         </Card>
@@ -107,7 +130,10 @@ export function SubscriptionAnalytics() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${analytics.arr.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              $
+              {analytics.arr.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+              })}
             </div>
           </CardContent>
         </Card>
@@ -133,9 +159,14 @@ export function SubscriptionAnalytics() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${analytics.arpu.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              $
+              {analytics.arpu.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+              })}
             </div>
-            <p className="text-xs text-muted-foreground">Average Revenue Per User</p>
+            <p className="text-xs text-muted-foreground">
+              Average Revenue Per User
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -145,7 +176,9 @@ export function SubscriptionAnalytics() {
         <Card>
           <CardHeader>
             <CardTitle>Revenue by Tier</CardTitle>
-            <CardDescription>Monthly revenue breakdown by subscription tier</CardDescription>
+            <CardDescription>
+              Monthly revenue breakdown by subscription tier
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -153,7 +186,11 @@ export function SubscriptionAnalytics() {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="tier" />
                 <YAxis />
-                <Tooltip formatter={(value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`} />
+                <Tooltip
+                  formatter={(value: number) =>
+                    `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                  }
+                />
                 <Bar dataKey="revenue" fill="#8884d8" />
               </BarChart>
             </ResponsiveContainer>
@@ -173,13 +210,18 @@ export function SubscriptionAnalytics() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  label={({ name, percent }) =>
+                    `${name} ${(percent * 100).toFixed(0)}%`
+                  }
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="value"
                 >
                   {tierDistributionData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={COLORS[index % COLORS.length]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -192,4 +234,3 @@ export function SubscriptionAnalytics() {
     </div>
   );
 }
-

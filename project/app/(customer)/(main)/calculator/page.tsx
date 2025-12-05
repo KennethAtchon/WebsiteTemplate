@@ -1,40 +1,52 @@
 /**
  * Calculator Page - Modern SaaS Design
- * 
+ *
  * Main calculator page with calculator type selection and usage tracking.
  */
 
-'use client';
+"use client";
 
 // External packages
-import { useState } from 'react';
-import Link from 'next/link';
-import { Calculator, AlertCircle, ArrowRight, Zap } from 'lucide-react';
+import { useState } from "react";
+import Link from "next/link";
+import { Calculator, AlertCircle, ArrowRight, Zap } from "lucide-react";
 
 // Features (domain logic)
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { useCalculator } from '@/features/calculator/hooks/use-calculator';
-import type { CalculationType } from '@/features/calculator/types/calculator.types';
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import type { CalculationType } from "@/features/calculator/types/calculator.types";
 import {
   getAllCalculatorConfigs,
   getCalculatorIcon,
-} from '@/features/calculator/constants/calculator.constants';
+} from "@/features/calculator/constants/calculator.constants";
 
 // Shared (reusable code)
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
-import { Button } from '@/shared/components/ui/button';
-import { getCalculatorComponent } from '@/shared/components/calculator/calculator-component-map';
-import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
-import { UsageMeter } from '@/shared/components/saas/UsageMeter';
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Button } from "@/shared/components/ui/button";
+import { getCalculatorComponent } from "@/shared/components/calculator/calculator-component-map";
+import { FeatureGate } from "@/shared/components/subscriptions/FeatureGate";
+import { UsageMeter } from "@/shared/components/saas/UsageMeter";
 
 export default function CalculatorPage() {
   const { user } = useAuth();
   const { usageStats, usageLimitReached } = useCalculator();
-  const [selectedCalculator, setSelectedCalculator] = useState<CalculationType>('mortgage');
+  const [selectedCalculator, setSelectedCalculator] =
+    useState<CalculationType>("mortgage");
 
   if (!user) {
     return (
@@ -84,7 +96,8 @@ export default function CalculatorPage() {
                   Financial Calculators
                 </h1>
                 <p className="text-lg text-muted-foreground mt-1">
-                  Professional calculation tools for mortgages, loans, investments, and retirement planning
+                  Professional calculation tools for mortgages, loans,
+                  investments, and retirement planning
                 </p>
               </div>
             </div>
@@ -96,9 +109,14 @@ export default function CalculatorPage() {
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Monthly Usage</p>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Monthly Usage
+                    </p>
                     <p className="text-2xl font-bold">
-                      {usageStats.currentUsage} / {usageStats.usageLimit === null ? '∞' : usageStats.usageLimit.toLocaleString()}
+                      {usageStats.currentUsage} /{" "}
+                      {usageStats.usageLimit === null
+                        ? "∞"
+                        : usageStats.usageLimit.toLocaleString()}
                     </p>
                   </div>
                   {usageStats.usageLimit !== null && (
@@ -112,7 +130,9 @@ export default function CalculatorPage() {
                   {usageStats.usageLimit === null && (
                     <div className="flex items-center gap-2 rounded-lg bg-green-500/10 px-3 py-1.5">
                       <Zap className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-green-600">Unlimited</span>
+                      <span className="text-sm font-medium text-green-600">
+                        Unlimited
+                      </span>
                     </div>
                   )}
                 </div>
@@ -141,22 +161,26 @@ export default function CalculatorPage() {
           {/* Calculator Tabs */}
           <Card className="border-2">
             <CardContent className="p-6">
-              <Tabs 
-                value={selectedCalculator} 
-                onValueChange={(value) => setSelectedCalculator(value as CalculationType)} 
+              <Tabs
+                value={selectedCalculator}
+                onValueChange={(value) =>
+                  setSelectedCalculator(value as CalculationType)
+                }
                 className="space-y-6"
               >
                 <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 h-auto p-1 bg-muted/50">
                   {getAllCalculatorConfigs().map((config) => {
                     const Icon = getCalculatorIcon(config.id);
                     return (
-                      <TabsTrigger 
+                      <TabsTrigger
                         key={config.id}
-                        value={config.id} 
+                        value={config.id}
                         className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
                       >
                         <Icon className="h-4 w-4" />
-                        <span className="hidden sm:inline">{config.shortName}</span>
+                        <span className="hidden sm:inline">
+                          {config.shortName}
+                        </span>
                         <span className="sm:hidden">{config.mobileLabel}</span>
                       </TabsTrigger>
                     );
@@ -166,20 +190,26 @@ export default function CalculatorPage() {
                 {getAllCalculatorConfigs().map((config) => {
                   const CalculatorComponent = getCalculatorComponent(config.id);
                   const requiredTier = config.tierRequirement;
-                  const tierName = requiredTier 
-                    ? requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1)
+                  const tierName = requiredTier
+                    ? requiredTier.charAt(0).toUpperCase() +
+                      requiredTier.slice(1)
                     : null;
                   const Icon = getCalculatorIcon(config.id);
-                  const tierDescription = requiredTier === 'basic' 
-                    ? 'Basic and higher' 
-                    : requiredTier === 'pro' 
-                    ? 'Pro and Enterprise' 
-                    : requiredTier === 'enterprise'
-                    ? 'Enterprise'
-                    : '';
+                  const tierDescription =
+                    requiredTier === "basic"
+                      ? "Basic and higher"
+                      : requiredTier === "pro"
+                        ? "Pro and Enterprise"
+                        : requiredTier === "enterprise"
+                          ? "Enterprise"
+                          : "";
 
                   return (
-                    <TabsContent key={config.id} value={config.id} className="mt-6">
+                    <TabsContent
+                      key={config.id}
+                      value={config.id}
+                      className="mt-6"
+                    >
                       {requiredTier ? (
                         <FeatureGate
                           requiredTier={requiredTier}
@@ -191,7 +221,8 @@ export default function CalculatorPage() {
                                   {tierName} Feature
                                 </CardTitle>
                                 <CardDescription>
-                                  {config.name} is available in {tierDescription} plans
+                                  {config.name} is available in{" "}
+                                  {tierDescription} plans
                                 </CardDescription>
                               </CardHeader>
                               <CardContent className="space-y-4">

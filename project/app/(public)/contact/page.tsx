@@ -1,14 +1,26 @@
 /**
  * Contact Page - Modern SaaS Design
- * 
+ *
  * Contact page with modern SaaS styling and contact form.
  */
 
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Mail, Phone, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
-import ContactPageClient from '@/features/contact/components/ContactPageClient';
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Mail,
+  Phone,
+  MessageSquare,
+  HelpCircle,
+  ArrowRight,
+} from "lucide-react";
+import ContactPageClient from "@/features/contact/components/ContactPageClient";
 
 export default function ContactPage() {
   return (
@@ -22,13 +34,16 @@ export default function ContactPage() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-background/80 px-4 py-2 text-sm backdrop-blur-sm">
                 <MessageSquare className="h-4 w-4 text-primary" />
-                <span className="text-muted-foreground">We're here to help</span>
+                <span className="text-muted-foreground">
+                  We're here to help
+                </span>
               </div>
               <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
                 Get in Touch
               </h1>
               <p className="text-xl text-muted-foreground md:text-2xl max-w-2xl mx-auto">
-                Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+                Have questions? We'd love to hear from you. Send us a message
+                and we'll respond as soon as possible.
               </p>
             </div>
           </div>
@@ -47,7 +62,8 @@ export default function ContactPage() {
                       Send us a Message
                     </CardTitle>
                     <CardDescription>
-                      Fill out the form below and we'll get back to you within 24 hours
+                      Fill out the form below and we'll get back to you within
+                      24 hours
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -60,7 +76,9 @@ export default function ContactPage() {
               <div className="space-y-6">
                 <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
                   <CardHeader>
-                    <CardTitle className="text-xl">Contact Information</CardTitle>
+                    <CardTitle className="text-xl">
+                      Contact Information
+                    </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="flex items-start gap-4">
@@ -69,8 +87,13 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="font-semibold mb-1">Email</p>
-                        <p className="text-sm text-muted-foreground">support@calcpro.com</p>
-                        <a href="mailto:support@calcpro.com" className="text-sm text-primary hover:underline flex items-center gap-1 mt-1">
+                        <p className="text-sm text-muted-foreground">
+                          support@calcpro.com
+                        </p>
+                        <a
+                          href="mailto:support@calcpro.com"
+                          className="text-sm text-primary hover:underline flex items-center gap-1 mt-1"
+                        >
                           Send email
                           <ArrowRight className="h-3 w-3" />
                         </a>
@@ -83,8 +106,12 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="font-semibold mb-1">Phone</p>
-                        <p className="text-sm text-muted-foreground">(123) 456-7890</p>
-                        <p className="text-xs text-muted-foreground mt-1">Mon-Fri, 9am-5pm EST</p>
+                        <p className="text-sm text-muted-foreground">
+                          (123) 456-7890
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Mon-Fri, 9am-5pm EST
+                        </p>
                       </div>
                     </div>
 
@@ -94,8 +121,12 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="font-semibold mb-1">Support</p>
-                        <p className="text-sm text-muted-foreground">Available 24/7 via email</p>
-                        <p className="text-xs text-muted-foreground mt-1">Priority support for Pro & Enterprise</p>
+                        <p className="text-sm text-muted-foreground">
+                          Available 24/7 via email
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Priority support for Pro & Enterprise
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -107,11 +138,17 @@ export default function ContactPage() {
                     <CardTitle className="text-lg">Need Help?</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <a href="/faq" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <a
+                      href="/faq"
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
                       <ArrowRight className="h-4 w-4" />
                       Visit our FAQ page
                     </a>
-                    <a href="/pricing" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <a
+                      href="/pricing"
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
                       <ArrowRight className="h-4 w-4" />
                       View pricing plans
                     </a>

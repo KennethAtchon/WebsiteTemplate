@@ -1,21 +1,34 @@
 /**
  * Dashboard View - Modern SaaS Design
- * 
+ *
  * Main admin dashboard view with metrics, analytics, and quick access to key sections.
  */
 
 "use client";
 
-import { DollarSign, TrendingUp, Users, CreditCard, Loader2, AlertCircle } from "lucide-react";
+import {
+  DollarSign,
+  TrendingUp,
+  Users,
+  CreditCard,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { RecentOrdersList } from "@/features/admin/components/orders/recent-orders-list";
-import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { debugLog } from '@/shared/utils/debug';
+import { Button } from "@/shared/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { debugLog } from "@/shared/utils/debug";
 
 interface CustomersCountResponse {
   totalCustomers: number;
@@ -82,16 +95,16 @@ function useMetricData<T>(
     if (authLoading || !user) return;
 
     let isMounted = true;
-    setState(prev => ({ ...prev, loading: true, error: null }));
+    setState((prev) => ({ ...prev, loading: true, error: null }));
 
     authenticatedFetchJson<T>(endpoint)
       .then((data) => {
         if (!isMounted) return;
 
         debugLog.info(`Successfully fetched ${serviceName} data`, {
-          service: 'dashboard-view',
+          service: "dashboard-view",
           endpoint,
-          userId: user.uid
+          userId: user.uid,
         });
 
         setState({
@@ -103,14 +116,19 @@ function useMetricData<T>(
       .catch((error) => {
         if (!isMounted) return;
 
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
-        debugLog.error(`Failed to fetch ${serviceName} data`, {
-          service: 'dashboard-view',
-          endpoint,
-          userId: user.uid
-        }, error);
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        debugLog.error(
+          `Failed to fetch ${serviceName} data`,
+          {
+            service: "dashboard-view",
+            endpoint,
+            userId: user.uid,
+          },
+          error
+        );
 
-        setState(prev => ({
+        setState((prev) => ({
           ...prev,
           loading: false,
           error: errorMessage,
@@ -142,14 +160,17 @@ function MetricCard({
   change,
   loading,
   error,
-  formatValue
+  formatValue,
 }: MetricCardProps) {
-  const displayValue = formatValue && typeof value === 'number' ? formatValue(value) : value;
+  const displayValue =
+    formatValue && typeof value === "number" ? formatValue(value) : value;
 
   return (
     <Card className="border-2 hover:shadow-lg transition-shadow">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
           <Icon className="h-5 w-5 text-primary" />
         </div>
@@ -167,7 +188,9 @@ function MetricCard({
           </div>
         ) : (
           <>
-            <div className="text-3xl font-bold tracking-tight">{displayValue}</div>
+            <div className="text-3xl font-bold tracking-tight">
+              {displayValue}
+            </div>
             <p className="text-xs text-muted-foreground mt-1">{change}</p>
           </>
         )}
@@ -185,7 +208,14 @@ interface TabSectionProps {
   children: React.ReactNode;
 }
 
-function TabSection({ title, description, icon: Icon, linkHref, linkText, children }: TabSectionProps) {
+function TabSection({
+  title,
+  description,
+  icon: Icon,
+  linkHref,
+  linkText,
+  children,
+}: TabSectionProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -197,9 +227,7 @@ function TabSection({ title, description, icon: Icon, linkHref, linkText, childr
           <p className="text-muted-foreground text-sm mt-1">{description}</p>
         </div>
         <Button asChild variant="outline" className="shadow-sm">
-          <Link href={linkHref}>
-            {linkText}
-          </Link>
+          <Link href={linkHref}>{linkText}</Link>
         </Button>
       </div>
       {children}
@@ -242,7 +270,9 @@ export function DashboardView() {
     <div className="space-y-6">
       {/* Header */}
       <div className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight">Dashboard Overview</h1>
+        <h1 className="text-4xl font-bold tracking-tight">
+          Dashboard Overview
+        </h1>
         <p className="text-muted-foreground text-lg">
           Monitor your business performance and track key metrics at a glance
         </p>
@@ -257,7 +287,9 @@ export function DashboardView() {
           change="Subscription revenue"
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
-          formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
+          formatValue={(value: number) =>
+            value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
+          }
         />
 
         <MetricCard
@@ -277,14 +309,18 @@ export function DashboardView() {
           change={`Churn: ${subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%`}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
-          formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
+          formatValue={(value: number) =>
+            value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
+          }
         />
 
         <MetricCard
           title="Total Customers"
           icon={Users}
           value={customersData.data?.totalCustomers ?? 0}
-          change={formatPercentageChange(customersData.data?.percentChange ?? null)}
+          change={formatPercentageChange(
+            customersData.data?.percentChange ?? null
+          )}
           loading={customersData.loading}
           error={customersData.error}
           formatValue={(value: number) => value.toLocaleString()}
@@ -297,7 +333,9 @@ export function DashboardView() {
           title="Conversion Rate"
           icon={TrendingUp}
           value={`${conversionData.data?.conversionRate ?? 0}%`}
-          change={formatPercentageChange(conversionData.data?.percentChange ?? null)}
+          change={formatPercentageChange(
+            conversionData.data?.percentChange ?? null
+          )}
           loading={conversionData.loading}
           error={conversionData.error}
         />
@@ -306,10 +344,14 @@ export function DashboardView() {
           title="Total Revenue"
           icon={DollarSign}
           value={revenueData.data?.totalRevenue ?? 0}
-          change={formatPercentageChange(revenueData.data?.percentChange ?? null)}
+          change={formatPercentageChange(
+            revenueData.data?.percentChange ?? null
+          )}
           loading={revenueData.loading}
           error={revenueData.error}
-          formatValue={(value: number) => value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)}
+          formatValue={(value: number) =>
+            value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
+          }
         />
       </div>
 
@@ -351,18 +393,31 @@ export function DashboardView() {
                 ) : (
                   <>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Active Subscriptions</span>
-                      <span className="text-2xl font-bold">{subscriptionsData.data?.activeSubscriptions ?? 0}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Monthly Recurring Revenue</span>
-                      <span className="text-lg font-semibold">
-                        {subscriptionsData.data?.mrr?.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS) ?? "$0"}
+                      <span className="text-sm text-muted-foreground">
+                        Active Subscriptions
+                      </span>
+                      <span className="text-2xl font-bold">
+                        {subscriptionsData.data?.activeSubscriptions ?? 0}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Churn Rate</span>
-                      <span className="text-lg font-semibold">{subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%</span>
+                      <span className="text-sm text-muted-foreground">
+                        Monthly Recurring Revenue
+                      </span>
+                      <span className="text-lg font-semibold">
+                        {subscriptionsData.data?.mrr?.toLocaleString(
+                          "en-US",
+                          CURRENCY_FORMAT_OPTIONS
+                        ) ?? "$0"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">
+                        Churn Rate
+                      </span>
+                      <span className="text-lg font-semibold">
+                        {subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%
+                      </span>
                     </div>
                   </>
                 )}

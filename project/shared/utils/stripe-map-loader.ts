@@ -1,6 +1,6 @@
 /**
  * Stripe Map Loader
- * 
+ *
  * Utility to load and access Stripe product and price mappings from stripe.constants.ts
  */
 
@@ -11,7 +11,7 @@ import {
   type StripeTierConfig,
   type StripeTier,
   type BillingCycle,
-} from '@/shared/constants/stripe.constants';
+} from "@/shared/constants/stripe.constants";
 
 // Re-export types for backward compatibility
 export type {
@@ -40,7 +40,10 @@ export function getStripeTierConfig(tier: StripeTier): StripeTierConfig {
 /**
  * Get price ID for a tier and billing cycle
  */
-export function getStripePriceId(tier: StripeTier, billingCycle: BillingCycle): string {
+export function getStripePriceId(
+  tier: StripeTier,
+  billingCycle: BillingCycle
+): string {
   const tierConfig = getStripeTierConfig(tier);
   return tierConfig.prices[billingCycle].priceId;
 }
@@ -48,8 +51,10 @@ export function getStripePriceId(tier: StripeTier, billingCycle: BillingCycle): 
 /**
  * Get price amount for a tier and billing cycle
  */
-export function getStripePriceAmount(tier: StripeTier, billingCycle: BillingCycle): number {
+export function getStripePriceAmount(
+  tier: StripeTier,
+  billingCycle: BillingCycle
+): number {
   const tierConfig = getStripeTierConfig(tier);
   return tierConfig.prices[billingCycle].amount;
 }
-

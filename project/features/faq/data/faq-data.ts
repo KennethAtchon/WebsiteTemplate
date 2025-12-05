@@ -1,6 +1,6 @@
 /**
  * FAQ Data - SaaS Calculator App
- * 
+ *
  * Frequently asked questions about the calculator suite, subscriptions, and features.
  */
 

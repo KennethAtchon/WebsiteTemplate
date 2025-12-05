@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { initializePerformanceMonitoring } from '@/shared/utils/system/web-vitals';
+import { useEffect } from "react";
+import { initializePerformanceMonitoring } from "@/shared/utils/system/web-vitals";
 
 export function WebVitalsReporter() {
   useEffect(() => {

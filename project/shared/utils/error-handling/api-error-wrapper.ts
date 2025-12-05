@@ -4,9 +4,13 @@
  * Ensures no unhandled promise rejections can crash the server
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-import { reportError, withTimeout, ErrorCategory } from './global-error-handler';
-import debugLog from '../debug/debug';
+import { NextRequest, NextResponse } from "next/server";
+import {
+  reportError,
+  withTimeout,
+  ErrorCategory,
+} from "./global-error-handler";
+import debugLog from "../debug/debug";
 
 // Standard HTTP status codes
 export const HTTP_STATUS = {
@@ -23,33 +27,39 @@ export const HTTP_STATUS = {
   INTERNAL_SERVER_ERROR: 500,
   BAD_GATEWAY: 502,
   SERVICE_UNAVAILABLE: 503,
-  GATEWAY_TIMEOUT: 504
+  GATEWAY_TIMEOUT: 504,
 } as const;
 
 // Standard error messages
 export const ERROR_MESSAGES = {
-  INTERNAL_ERROR: 'An internal server error occurred',
-  INVALID_REQUEST: 'Invalid request data',
-  UNAUTHORIZED: 'Authentication required',
-  FORBIDDEN: 'Access denied',
-  NOT_FOUND: 'Resource not found',
-  METHOD_NOT_ALLOWED: 'Method not allowed',
-  RATE_LIMITED: 'Rate limit exceeded',
-  SERVICE_UNAVAILABLE: 'Service temporarily unavailable',
-  TIMEOUT: 'Request timeout',
-  DATABASE_ERROR: 'Database operation failed',
-  EXTERNAL_SERVICE_ERROR: 'External service error'
+  INTERNAL_ERROR: "An internal server error occurred",
+  INVALID_REQUEST: "Invalid request data",
+  UNAUTHORIZED: "Authentication required",
+  FORBIDDEN: "Access denied",
+  NOT_FOUND: "Resource not found",
+  METHOD_NOT_ALLOWED: "Method not allowed",
+  RATE_LIMITED: "Rate limit exceeded",
+  SERVICE_UNAVAILABLE: "Service temporarily unavailable",
+  TIMEOUT: "Request timeout",
+  DATABASE_ERROR: "Database operation failed",
+  EXTERNAL_SERVICE_ERROR: "External service error",
 } as const;
 
 // API route handler type
-type ApiHandler = (request: NextRequest, context?: any) => Promise<NextResponse>;
+type ApiHandler = (
+  request: NextRequest,
+  context?: any
+) => Promise<NextResponse>;
 
 interface ApiWrapperOptions {
   timeoutMs?: number;
   allowedMethods?: string[];
   requireAuth?: boolean;
   rateLimit?: boolean;
-  customErrorHandler?: (error: Error, request: NextRequest) => NextResponse | null;
+  customErrorHandler?: (
+    error: Error,
+    request: NextRequest
+  ) => NextResponse | null;
 }
 
 /**
@@ -62,7 +72,7 @@ export function withApiErrorHandling(
   const {
     timeoutMs = 30000, // 30 second default timeout
     allowedMethods,
-    customErrorHandler
+    customErrorHandler,
   } = options;
 
   return async (request: NextRequest, context?: any): Promise<NextResponse> => {
@@ -70,16 +80,20 @@ export function withApiErrorHandling(
     const startTime = Date.now();
 
     // Log request start
-    debugLog.info('API request started', {
-      service: 'api-wrapper',
-      operation: 'request-start'
-    }, {
-      requestId,
-      method: request.method,
-      url: request.url,
-      userAgent: request.headers.get('user-agent'),
-      ip: getClientIp(request)
-    });
+    debugLog.info(
+      "API request started",
+      {
+        service: "api-wrapper",
+        operation: "request-start",
+      },
+      {
+        requestId,
+        method: request.method,
+        url: request.url,
+        userAgent: request.headers.get("user-agent"),
+        ip: getClientIp(request),
+      }
+    );
 
     try {
       // Method validation
@@ -96,24 +110,27 @@ export function withApiErrorHandling(
       const response = await withTimeout(
         responsePromise,
         timeoutMs,
-        'API request timeout'
+        "API request timeout"
       );
 
       // Log successful completion
       const duration = Date.now() - startTime;
-      debugLog.info('API request completed successfully', {
-        service: 'api-wrapper',
-        operation: 'request-success'
-      }, {
-        requestId,
-        method: request.method,
-        url: request.url,
-        statusCode: response.status,
-        duration
-      });
+      debugLog.info(
+        "API request completed successfully",
+        {
+          service: "api-wrapper",
+          operation: "request-success",
+        },
+        {
+          requestId,
+          method: request.method,
+          url: request.url,
+          statusCode: response.status,
+          duration,
+        }
+      );
 
       return response;
-
     } catch (error) {
       const duration = Date.now() - startTime;
       const err = error instanceof Error ? error : new Error(String(error));
@@ -131,23 +148,27 @@ export function withApiErrorHandling(
         requestId,
         path: new URL(request.url).pathname,
         method: request.method,
-        userAgent: request.headers.get('user-agent') || undefined,
-        ip: getClientIp(request)
+        userAgent: request.headers.get("user-agent") || undefined,
+        ip: getClientIp(request),
       });
 
       // Log error details
-      debugLog.error('API request failed', {
-        service: 'api-wrapper',
-        operation: 'request-error'
-      }, {
-        requestId,
-        method: request.method,
-        url: request.url,
-        duration,
-        errorId: structuredError.id,
-        error: err.message,
-        stack: err.stack
-      });
+      debugLog.error(
+        "API request failed",
+        {
+          service: "api-wrapper",
+          operation: "request-error",
+        },
+        {
+          requestId,
+          method: request.method,
+          url: request.url,
+          duration,
+          errorId: structuredError.id,
+          error: err.message,
+          stack: err.stack,
+        }
+      );
 
       // Return appropriate error response
       return createErrorResponseFromError(err);
@@ -162,8 +183,11 @@ function createErrorResponseFromError(error: Error): NextResponse {
   const message = error.message.toLowerCase();
 
   // Database errors
-  if (message.includes('prisma') || message.includes('database') ||
-      message.includes('connection pool')) {
+  if (
+    message.includes("prisma") ||
+    message.includes("database") ||
+    message.includes("connection pool")
+  ) {
     return createErrorResponse(
       ERROR_MESSAGES.DATABASE_ERROR,
       HTTP_STATUS.SERVICE_UNAVAILABLE
@@ -171,7 +195,7 @@ function createErrorResponseFromError(error: Error): NextResponse {
   }
 
   // Authentication errors
-  if (message.includes('unauthorized') || message.includes('auth')) {
+  if (message.includes("unauthorized") || message.includes("auth")) {
     return createErrorResponse(
       ERROR_MESSAGES.UNAUTHORIZED,
       HTTP_STATUS.UNAUTHORIZED
@@ -179,16 +203,17 @@ function createErrorResponseFromError(error: Error): NextResponse {
   }
 
   // Authorization errors
-  if (message.includes('forbidden') || message.includes('access denied')) {
-    return createErrorResponse(
-      ERROR_MESSAGES.FORBIDDEN,
-      HTTP_STATUS.FORBIDDEN
-    );
+  if (message.includes("forbidden") || message.includes("access denied")) {
+    return createErrorResponse(ERROR_MESSAGES.FORBIDDEN, HTTP_STATUS.FORBIDDEN);
   }
 
   // Validation errors
-  if (message.includes('validation') || message.includes('invalid') ||
-      message.includes('required') || message.includes('schema')) {
+  if (
+    message.includes("validation") ||
+    message.includes("invalid") ||
+    message.includes("required") ||
+    message.includes("schema")
+  ) {
     return createErrorResponse(
       error.message, // Use specific validation message
       HTTP_STATUS.BAD_REQUEST
@@ -196,7 +221,7 @@ function createErrorResponseFromError(error: Error): NextResponse {
   }
 
   // Rate limiting errors
-  if (message.includes('rate limit') || message.includes('too many requests')) {
+  if (message.includes("rate limit") || message.includes("too many requests")) {
     return createErrorResponse(
       ERROR_MESSAGES.RATE_LIMITED,
       HTTP_STATUS.RATE_LIMITED
@@ -204,7 +229,7 @@ function createErrorResponseFromError(error: Error): NextResponse {
   }
 
   // Timeout errors
-  if (message.includes('timeout') || message.includes('timed out')) {
+  if (message.includes("timeout") || message.includes("timed out")) {
     return createErrorResponse(
       ERROR_MESSAGES.TIMEOUT,
       HTTP_STATUS.GATEWAY_TIMEOUT
@@ -212,8 +237,12 @@ function createErrorResponseFromError(error: Error): NextResponse {
   }
 
   // External service errors
-  if (message.includes('fetch') || message.includes('network') ||
-      message.includes('external') || message.includes('api')) {
+  if (
+    message.includes("fetch") ||
+    message.includes("network") ||
+    message.includes("external") ||
+    message.includes("api")
+  ) {
     return createErrorResponse(
       ERROR_MESSAGES.EXTERNAL_SERVICE_ERROR,
       HTTP_STATUS.BAD_GATEWAY
@@ -221,11 +250,8 @@ function createErrorResponseFromError(error: Error): NextResponse {
   }
 
   // Not found errors
-  if (message.includes('not found') || message.includes('does not exist')) {
-    return createErrorResponse(
-      ERROR_MESSAGES.NOT_FOUND,
-      HTTP_STATUS.NOT_FOUND
-    );
+  if (message.includes("not found") || message.includes("does not exist")) {
+    return createErrorResponse(ERROR_MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
   }
 
   // Default to internal server error
@@ -247,7 +273,7 @@ function createErrorResponse(
     error: message,
     status,
     timestamp: new Date().toISOString(),
-    ...additionalData
+    ...additionalData,
   };
 
   return NextResponse.json(response, { status });
@@ -258,10 +284,10 @@ function createErrorResponse(
  */
 function getClientIp(request: NextRequest): string {
   return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    request.headers.get('cf-connecting-ip') ||
-    'unknown'
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    request.headers.get("cf-connecting-ip") ||
+    "unknown"
   );
 }
 
@@ -297,18 +323,22 @@ export function withStandardErrorHandling(handler: ApiHandler) {
     timeoutMs: 30000,
     customErrorHandler: (error, request) => {
       // Log all errors for monitoring
-      debugLog.error('Unhandled API error', {
-        service: 'api-error-handler',
-        operation: 'unhandled-error'
-      }, {
-        method: request.method,
-        url: request.url,
-        error: error.message,
-        stack: error.stack
-      });
+      debugLog.error(
+        "Unhandled API error",
+        {
+          service: "api-error-handler",
+          operation: "unhandled-error",
+        },
+        {
+          method: request.method,
+          url: request.url,
+          error: error.message,
+          stack: error.stack,
+        }
+      );
 
       return null; // Use default error handling
-    }
+    },
   });
 }
 

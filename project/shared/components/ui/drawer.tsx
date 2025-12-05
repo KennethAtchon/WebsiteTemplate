@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
-import { cn } from '@/shared/utils/helpers/utils';
+import { cn } from "@/shared/utils/helpers/utils";
 
 function Drawer({
   ...props

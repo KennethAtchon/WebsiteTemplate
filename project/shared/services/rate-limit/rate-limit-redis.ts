@@ -22,7 +22,10 @@ interface RateLimitResult {
   resetTime: number;
 }
 
-export async function checkRateLimit(ip: string, options?: RateLimitOptions): Promise<boolean> {
+export async function checkRateLimit(
+  ip: string,
+  options?: RateLimitOptions
+): Promise<boolean> {
   try {
     const redis = getRedisConnection();
     const window = options?.window ?? RATE_LIMIT_WINDOW;
@@ -51,12 +54,19 @@ export async function checkRateLimit(ip: string, options?: RateLimitOptions): Pr
     await redis.incr(key);
     return true;
   } catch (error) {
-    debugLog.error("Rate limit check failed", { service: "rate-limit", ip }, error);
+    debugLog.error(
+      "Rate limit check failed",
+      { service: "rate-limit", ip },
+      error
+    );
     return true; // Allow request on error
   }
 }
 
-export async function checkRateLimitWithDetails(ip: string, options?: RateLimitOptions): Promise<RateLimitResult> {
+export async function checkRateLimitWithDetails(
+  ip: string,
+  options?: RateLimitOptions
+): Promise<RateLimitResult> {
   try {
     const redis = getRedisConnection();
     const window = options?.window ?? RATE_LIMIT_WINDOW;
@@ -71,7 +81,7 @@ export async function checkRateLimitWithDetails(ip: string, options?: RateLimitO
       return {
         allowed: false,
         remaining: 0,
-        resetTime
+        resetTime,
       };
     }
 
@@ -82,7 +92,7 @@ export async function checkRateLimitWithDetails(ip: string, options?: RateLimitO
       return {
         allowed: true,
         remaining: maxRequests - 1,
-        resetTime
+        resetTime,
       };
     }
 
@@ -91,7 +101,7 @@ export async function checkRateLimitWithDetails(ip: string, options?: RateLimitO
       return {
         allowed: false,
         remaining: 0,
-        resetTime
+        resetTime,
       };
     }
 
@@ -100,14 +110,19 @@ export async function checkRateLimitWithDetails(ip: string, options?: RateLimitO
     return {
       allowed: true,
       remaining: Math.max(0, maxRequests - count - 1),
-      resetTime
+      resetTime,
     };
   } catch (error) {
-    debugLog.error("Rate limit check with details failed", { service: "rate-limit", ip }, error);
+    debugLog.error(
+      "Rate limit check with details failed",
+      { service: "rate-limit", ip },
+      error
+    );
     return {
       allowed: true, // Allow request on error
       remaining: 0,
-      resetTime: Math.floor(Date.now() / 1000) + (options?.window ?? RATE_LIMIT_WINDOW)
+      resetTime:
+        Math.floor(Date.now() / 1000) + (options?.window ?? RATE_LIMIT_WINDOW),
     };
   }
 }

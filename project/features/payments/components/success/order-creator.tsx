@@ -1,21 +1,21 @@
 /**
  * OrderCreator Component - Creates Orders for ONE-TIME PURCHASES only
- * 
+ *
  * ARCHITECTURE NOTE:
  * ==================
  * This component creates Orders in Prisma for ONE-TIME purchases only.
- * 
+ *
  * DO NOT use this component for subscriptions:
  *   - Subscriptions are handled by Firebase Stripe Extension → stored in Firestore
  *   - Subscription checkout: /api/subscriptions/checkout
  *   - Subscription success page: /payment/success (without OrderCreator)
  *   - Subscriptions are automatically created in Firestore by Firebase Extension
- * 
+ *
  * Use this component for:
  *   - One-time product purchases
  *   - One-time service payments
  *   - Any non-recurring payment that needs an Order record
- * 
+ *
  * Separation of concerns:
  *   - Subscriptions → Firestore (via Firebase Extension, no OrderCreator needed)
  *   - One-time Orders → Prisma (this component)
@@ -23,12 +23,12 @@
 
 "use client";
 
-import { useEffect, useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { Card, CardContent } from '@/shared/components/ui/card';
-import { debugLog } from '@/shared/utils/debug';
+import { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import { debugLog } from "@/shared/utils/debug";
 
 interface OrderCreatorProps {
   sessionId: string;
@@ -46,14 +46,14 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
   // Redirect if not authenticated (like account page does)
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push('/sign-in');
+      router.push("/sign-in");
     }
   }, [authLoading, user, router]);
 
   useEffect(() => {
     // Don't start order creation until auth is ready and we have a user
     if (!user) return;
-    
+
     // Prevent multiple order creation attempts
     if (orderCreationAttempted.current) return;
     orderCreationAttempted.current = true;
@@ -63,7 +63,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
         debugLog.info("OrderCreator: Starting order creation", {
           component: "OrderCreator",
           sessionId,
-          userId: user?.uid
+          userId: user?.uid,
         });
 
         // Only set errors after we're properly initialized
@@ -73,20 +73,26 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
         }
 
         // Create order - SaaS model, no products
-        const orderRes = await authenticatedFetch("/api/customer/orders/create", {
-          method: "POST",
-          body: JSON.stringify({
-            status: "completed",
-            stripeSessionId: sessionId,
-          }),
-        });
+        const orderRes = await authenticatedFetch(
+          "/api/customer/orders/create",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              status: "completed",
+              stripeSessionId: sessionId,
+            }),
+          }
+        );
 
         if (!orderRes.ok) {
-          throw new Error(`Order creation failed with status ${orderRes.status}`);
+          throw new Error(
+            `Order creation failed with status ${orderRes.status}`
+          );
         }
 
         const orderResult = await orderRes.json();
-        const orderId = orderResult.order?.id || orderResult.id || orderResult.data?.id;
+        const orderId =
+          orderResult.order?.id || orderResult.id || orderResult.data?.id;
 
         if (!orderId) {
           throw new Error("No order ID returned from API");
@@ -94,20 +100,25 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
 
         debugLog.info("OrderCreator: Order created successfully", {
           component: "OrderCreator",
-          orderId
+          orderId,
         });
 
         // Redirect to the same page but with order_id parameter
-        router.replace(`/payment/success?session_id=${sessionId}&order_id=${orderId}`);
-
+        router.replace(
+          `/payment/success?session_id=${sessionId}&order_id=${orderId}`
+        );
       } catch (err) {
-        debugLog.error("OrderCreator: Order creation failed", {
-          component: "OrderCreator"
-        }, err);
-        
+        debugLog.error(
+          "OrderCreator: Order creation failed",
+          {
+            component: "OrderCreator",
+          },
+          err
+        );
+
         setError(err instanceof Error ? err.message : "Failed to create order");
         setIsCreating(false);
-        
+
         // Wait 2 seconds before showing the error to prevent premature error screens
         setTimeout(() => {
           setShowError(true);
@@ -134,11 +145,23 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
         <CardContent className="pt-6">
           <div className="text-center">
             <div className="text-red-600 mb-4">
-              <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-12 h-12 mx-auto mb-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-red-800 mb-2">Order Creation Failed</h3>
+            <h3 className="text-lg font-semibold text-red-800 mb-2">
+              Order Creation Failed
+            </h3>
             <p className="text-red-600 mb-4">{error}</p>
             <button
               onClick={handleRetry}
@@ -162,7 +185,9 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
               {authLoading ? "Loading authentication..." : "Loading..."}
             </p>
             <p className="text-sm text-gray-500 mt-2">
-              {authLoading ? "Verifying your account" : "Initializing payment confirmation"}
+              {authLoading
+                ? "Verifying your account"
+                : "Initializing payment confirmation"}
             </p>
           </div>
         </CardContent>
@@ -180,7 +205,9 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Creating your order...</p>
-          <p className="text-sm text-gray-500 mt-2">Please wait while we process your payment</p>
+          <p className="text-sm text-gray-500 mt-2">
+            Please wait while we process your payment
+          </p>
         </div>
       </CardContent>
     </Card>

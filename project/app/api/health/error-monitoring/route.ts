@@ -3,38 +3,38 @@
  * Provides detailed information about error handling status and metrics
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getErrorMetrics } from '@/shared/utils/error-handling/global-error-handler';
-import { getApplicationHealthDetailed } from '@/shared/utils/system/app-initialization';
-import { withStandardErrorHandling } from '@/shared/utils/error-handling/api-error-wrapper';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+import { NextRequest, NextResponse } from "next/server";
+import { getErrorMetrics } from "@/shared/utils/error-handling/global-error-handler";
+import { getApplicationHealthDetailed } from "@/shared/utils/system/app-initialization";
+import { withStandardErrorHandling } from "@/shared/utils/error-handling/api-error-wrapper";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 
 async function handler(_request: NextRequest): Promise<NextResponse> {
   const errorMetrics = getErrorMetrics();
   const appHealth = await getApplicationHealthDetailed();
 
   const healthReport = {
-    status: 'healthy',
+    status: "healthy",
     timestamp: new Date().toISOString(),
     errorHandling: {
-      globalHandlersInstalled: process.listenerCount('unhandledRejection') > 0,
-      unhandledRejectionHandlers: process.listenerCount('unhandledRejection'),
-      uncaughtExceptionHandlers: process.listenerCount('uncaughtException'),
-      processWarningHandlers: process.listenerCount('warning')
+      globalHandlersInstalled: process.listenerCount("unhandledRejection") > 0,
+      unhandledRejectionHandlers: process.listenerCount("unhandledRejection"),
+      uncaughtExceptionHandlers: process.listenerCount("uncaughtException"),
+      processWarningHandlers: process.listenerCount("warning"),
     },
     errorMetrics: {
       ...errorMetrics,
       errorRate: calculateErrorRate(errorMetrics),
-      healthScore: calculateHealthScore(errorMetrics, appHealth)
+      healthScore: calculateHealthScore(errorMetrics, appHealth),
     },
     processInfo: {
       uptime: appHealth.uptime,
       memory: appHealth.memory,
       nodeVersion: appHealth.nodeVersion,
-      platform: appHealth.platform
+      platform: appHealth.platform,
     },
     redis: appHealth.redis,
-    recommendations: generateRecommendations(errorMetrics, appHealth)
+    recommendations: generateRecommendations(errorMetrics, appHealth),
   };
 
   return NextResponse.json(healthReport);
@@ -43,7 +43,23 @@ async function handler(_request: NextRequest): Promise<NextResponse> {
 /**
  * Calculates error rate over the last hour
  */
-function calculateErrorRate(metrics: Record<string, unknown>): number {
+interface ErrorMetrics {
+  unhandledRejections: number;
+  uncaughtExceptions: number;
+  errorsByCategory: Record<string, number>;
+}
+
+interface AppHealth {
+  memory: {
+    heapUsed: number;
+    heapTotal: number;
+  };
+  uptime: {
+    seconds: number;
+  };
+}
+
+function calculateErrorRate(metrics: ErrorMetrics): number {
   const totalErrors = metrics.unhandledRejections + metrics.uncaughtExceptions;
   const uptimeHours = process.uptime() / 3600;
 
@@ -55,7 +71,10 @@ function calculateErrorRate(metrics: Record<string, unknown>): number {
 /**
  * Calculates overall health score (0-100)
  */
-function calculateHealthScore(metrics: Record<string, unknown>, appHealth: Record<string, unknown>): number {
+function calculateHealthScore(
+  metrics: ErrorMetrics,
+  appHealth: AppHealth
+): number {
   let score = 100;
 
   // Deduct points for errors
@@ -63,13 +82,17 @@ function calculateHealthScore(metrics: Record<string, unknown>, appHealth: Recor
   score -= metrics.uncaughtExceptions * 10;
 
   // Deduct points for high memory usage
-  const memoryUsagePercent = (appHealth.memory.heapUsed / appHealth.memory.heapTotal) * 100;
+  const memoryUsagePercent =
+    (appHealth.memory.heapUsed / appHealth.memory.heapTotal) * 100;
   if (memoryUsagePercent > 80) {
     score -= (memoryUsagePercent - 80) * 2;
   }
 
   // Deduct points for high error rates
-  const totalErrors = Object.values(metrics.errorsByCategory as Record<string, number>).reduce((sum: number, count: number) => sum + count, 0);
+  const totalErrors = Object.values(metrics.errorsByCategory).reduce(
+    (sum: number, count: number) => sum + count,
+    0
+  );
   if (totalErrors > 10) {
     score -= (totalErrors - 10) * 2;
   }
@@ -80,33 +103,49 @@ function calculateHealthScore(metrics: Record<string, unknown>, appHealth: Recor
 /**
  * Generates recommendations based on current metrics
  */
-function generateRecommendations(metrics: Record<string, unknown>, appHealth: Record<string, unknown>): string[] {
+function generateRecommendations(
+  metrics: ErrorMetrics,
+  appHealth: AppHealth
+): string[] {
   const recommendations: string[] = [];
 
   if (metrics.unhandledRejections > 0) {
-    recommendations.push('Investigate and fix sources of unhandled promise rejections');
+    recommendations.push(
+      "Investigate and fix sources of unhandled promise rejections"
+    );
   }
 
   if (metrics.uncaughtExceptions > 0) {
-    recommendations.push('Critical: Fix sources of uncaught exceptions immediately');
+    recommendations.push(
+      "Critical: Fix sources of uncaught exceptions immediately"
+    );
   }
 
-  const memoryUsagePercent = (appHealth.memory.heapUsed / appHealth.memory.heapTotal) * 100;
+  const memoryUsagePercent =
+    (appHealth.memory.heapUsed / appHealth.memory.heapTotal) * 100;
   if (memoryUsagePercent > 80) {
-    recommendations.push('High memory usage detected - consider optimizing memory usage or increasing heap size');
+    recommendations.push(
+      "High memory usage detected - consider optimizing memory usage or increasing heap size"
+    );
   }
 
   if (appHealth.uptime.seconds < 3600) {
-    recommendations.push('Application has been restarted recently - monitor for stability issues');
+    recommendations.push(
+      "Application has been restarted recently - monitor for stability issues"
+    );
   }
 
-  const totalErrors = Object.values(metrics.errorsByCategory as Record<string, number>).reduce((sum: number, count: number) => sum + count, 0);
+  const totalErrors = Object.values(
+    metrics.errorsByCategory as Record<string, number>
+  ).reduce((sum: number, count: number) => sum + count, 0);
   if (totalErrors > 20) {
-    recommendations.push('High error count detected - review error logs and fix recurring issues');
+    recommendations.push(
+      "High error count detected - review error logs and fix recurring issues"
+    );
   }
 
   if (recommendations.length === 0) {
-    recommendations.push('Error handling appears to be working correctly');
+    recommendations.push("Error handling appears to be working correctly");
   }
 
   return recommendations;
@@ -117,6 +156,6 @@ const getHandler = withStandardErrorHandling(handler);
 
 // API Route Protection
 export const GET = withPublicProtection(getHandler, {
-  rateLimitType: 'health',
-  skipCSRF: true
+  rateLimitType: "health",
+  skipCSRF: true,
 });

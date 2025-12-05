@@ -1,22 +1,28 @@
 /**
  * Calculator Usage API Route - Modern SaaS Design
- * 
+ *
  * GET: Get current usage statistics for the authenticated user
  * Uses Firebase Auth custom claims (stripeRole) to determine tier limits
  */
 
 // External packages
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 // Features (domain logic)
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // Shared (reusable code)
-import { getTierConfig, toSubscriptionTier } from '@/shared/constants/subscription.constants';
-import { isCalculatorFree, CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
-import { prisma } from '@/shared/services/db/prisma';
-import { debugLog } from '@/shared/utils/debug';
-import { withGetProtection } from '@/shared/middleware/api-route-protection';
+import {
+  getTierConfig,
+  toSubscriptionTier,
+} from "@/shared/constants/subscription.constants";
+import {
+  isCalculatorFree,
+  CALCULATOR_TIER_REQUIREMENTS,
+} from "@/shared/utils/permissions/calculator-permissions";
+import { prisma } from "@/shared/services/db/prisma";
+import { debugLog } from "@/shared/utils/debug";
+import { withGetProtection } from "@/shared/middleware/api-route-protection";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -28,7 +34,7 @@ async function getHandler(request: NextRequest) {
     // Get subscription tier from Firebase Auth custom claims
     // Use type guard instead of unsafe type assertion
     const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
-    
+
     if (!stripeRole) {
       return NextResponse.json({
         currentUsage: 0,
@@ -39,18 +45,22 @@ async function getHandler(request: NextRequest) {
     }
 
     const tierConfig = getTierConfig(stripeRole);
-    const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 
-      ? null 
-      : tierConfig.features.maxCalculationsPerMonth;
+    const usageLimit =
+      tierConfig.features.maxCalculationsPerMonth === -1
+        ? null
+        : tierConfig.features.maxCalculationsPerMonth;
 
     // Count calculations for current month
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    
+
     // Count only gated calculators (exclude free ones)
-    const freeCalculators = (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<keyof typeof CALCULATOR_TIER_REQUIREMENTS>)
-      .filter(calc => isCalculatorFree(calc));
-    
+    const freeCalculators = (
+      Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<
+        keyof typeof CALCULATOR_TIER_REQUIREMENTS
+      >
+    ).filter((calc) => isCalculatorFree(calc));
+
     const currentUsage = await prisma.calculatorUsage.count({
       where: {
         userId: authResult.user.id,
@@ -61,7 +71,10 @@ async function getHandler(request: NextRequest) {
       },
     });
 
-    const percentageUsed = usageLimit === null ? 0 : Math.min(100, (currentUsage / usageLimit) * 100);
+    const percentageUsed =
+      usageLimit === null
+        ? 0
+        : Math.min(100, (currentUsage / usageLimit) * 100);
     const limitReached = usageLimit !== null && currentUsage >= usageLimit;
 
     // Calculate reset date (end of current month)
@@ -75,13 +88,17 @@ async function getHandler(request: NextRequest) {
       resetDate: resetDate.toISOString(),
     });
   } catch (error) {
-    debugLog.error('Error fetching usage stats', {
-      service: 'calculator-api',
-      operation: 'GET',
-    }, error);
+    debugLog.error(
+      "Error fetching usage stats",
+      {
+        service: "calculator-api",
+        operation: "GET",
+      },
+      error
+    );
 
     return NextResponse.json(
-      { error: 'Failed to fetch usage statistics' },
+      { error: "Failed to fetch usage statistics" },
       { status: 500 }
     );
   }
@@ -89,7 +106,6 @@ async function getHandler(request: NextRequest) {
 
 // API Route Protection
 export const GET = withGetProtection(getHandler, {
-  requireAuth: 'user',
-  rateLimitType: 'customer'
+  requireAuth: "user",
+  rateLimitType: "customer",
 });
-

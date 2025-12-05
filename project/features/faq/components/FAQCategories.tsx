@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react";
-import { Badge } from '@/shared/components/ui/badge';
+import { Badge } from "@/shared/components/ui/badge";
 import FAQAccordion from "./FAQAccordion";
 
 interface FAQItem {
@@ -14,7 +14,8 @@ interface FAQCategory {
 
 const EMPTY_STATE = {
   TITLE: "No FAQs Found",
-  DESCRIPTION: "Try adjusting your search terms or browse all categories below.",
+  DESCRIPTION:
+    "Try adjusting your search terms or browse all categories below.",
 } as const;
 
 interface FAQCategoriesProps {
@@ -29,9 +30,7 @@ const EmptyState = () => (
     <h3 className="text-2xl font-bold text-gray-900 mb-2">
       {EMPTY_STATE.TITLE}
     </h3>
-    <p className="text-lg text-gray-600">
-      {EMPTY_STATE.DESCRIPTION}
-    </p>
+    <p className="text-lg text-gray-600">{EMPTY_STATE.DESCRIPTION}</p>
   </div>
 );
 
@@ -40,12 +39,15 @@ export default function FAQCategories({ categories }: FAQCategoriesProps) {
     return <EmptyState />;
   }
 
-  const categoryText = `${categories.length} ${categories.length === 1 ? 'Category' : 'Categories'} Found`;
+  const categoryText = `${categories.length} ${categories.length === 1 ? "Category" : "Categories"} Found`;
 
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8 text-center">
-        <Badge variant="outline" className="bg-white border-teal-200 text-teal-800">
+        <Badge
+          variant="outline"
+          className="bg-white border-teal-200 text-teal-800"
+        >
           <FileText className="w-4 h-4 mr-2" />
           {categoryText}
         </Badge>

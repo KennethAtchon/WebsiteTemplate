@@ -6,39 +6,47 @@ import { z } from "zod";
  */
 
 // Base schemas that match server-side validation
-const nameSchema = z.string()
+const nameSchema = z
+  .string()
   .min(1, "Name is required")
   .max(100, "Name cannot exceed 100 characters")
-  .regex(/^[a-zA-ZÀ-ÿ\u00C0-\u017F\s\-'\.]+$/, "Name can only contain letters, spaces, hyphens, apostrophes, and periods")
+  .regex(
+    /^[a-zA-ZÀ-ÿ\u00C0-\u017F\s\-'\.]+$/,
+    "Name can only contain letters, spaces, hyphens, apostrophes, and periods"
+  )
   .trim();
 
-const emailSchema = z.string()
+const emailSchema = z
+  .string()
   .email("Invalid email format")
   .max(255, "Email must be less than 255 characters")
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email must be a valid format")
-  .refine(
-    (email) => {
-      // Additional business rules for email
-      const domain = email.split('@')[1];
-      return domain && domain.length > 2 && !domain.includes('..');
-    },
-    "Invalid email domain"
-  );
+  .refine((email) => {
+    // Additional business rules for email
+    const domain = email.split("@")[1];
+    return domain && domain.length > 2 && !domain.includes("..");
+  }, "Invalid email domain");
 
-const phoneNumberSchema = z.string()
+const phoneNumberSchema = z
+  .string()
   .min(10, "Phone number must be at least 10 digits")
   .max(17, "Phone number cannot exceed 17 characters")
   .regex(/^[\+]?[\d\s\-\.\(\)]+$/, "Invalid phone number format")
-  .transform((val) => val.replace(/\D/g, ''))
-  .refine((val) => val.length >= 10 && val.length <= 15, "Phone number must be 10-15 digits")
+  .transform((val) => val.replace(/\D/g, ""))
+  .refine(
+    (val) => val.length >= 10 && val.length <= 15,
+    "Phone number must be 10-15 digits"
+  )
   .optional();
 
-const subjectSchema = z.string()
+const subjectSchema = z
+  .string()
   .min(1, "Subject is required")
   .max(200, "Subject cannot exceed 200 characters")
   .trim();
 
-const messageSchema = z.string()
+const messageSchema = z
+  .string()
   .min(10, "Message must be at least 10 characters")
   .max(5000, "Message cannot exceed 5000 characters")
   .trim();
@@ -82,7 +90,7 @@ export const validateContactField = {
 
   phone: (value: string) => {
     // Phone is optional, so empty values are valid
-    if (!value || value.trim() === '') {
+    if (!value || value.trim() === "") {
       return { isValid: true, error: null };
     }
 
@@ -119,22 +127,25 @@ export const validateContactField = {
       }
       return { isValid: false, error: "Invalid message" };
     }
-  }
+  },
 };
 
 // Format phone number for display (matches checkout-validation pattern)
 export const formatContactPhoneNumber = (value: string): string => {
-  const digitsOnly = value.replace(/\D/g, '');
+  const digitsOnly = value.replace(/\D/g, "");
 
-  if (digitsOnly.length === 0) return '';
+  if (digitsOnly.length === 0) return "";
   if (digitsOnly.length <= 3) return digitsOnly;
-  if (digitsOnly.length <= 6) return `(${digitsOnly.slice(0, 3)}) ${digitsOnly.slice(3)}`;
+  if (digitsOnly.length <= 6)
+    return `(${digitsOnly.slice(0, 3)}) ${digitsOnly.slice(3)}`;
 
   return `(${digitsOnly.slice(0, 3)}) ${digitsOnly.slice(3, 6)}-${digitsOnly.slice(6, 10)}`;
 };
 
 // Validate entire form data
-export const validateContactForm = (data: any): { isValid: boolean; errors: Record<string, string> } => {
+export const validateContactForm = (
+  data: any
+): { isValid: boolean; errors: Record<string, string> } => {
   const result = contactFormValidationSchema.safeParse(data);
 
   if (result.success) {

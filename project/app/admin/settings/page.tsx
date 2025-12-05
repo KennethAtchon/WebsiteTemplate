@@ -1,20 +1,33 @@
 /**
  * Admin Settings Page - Modern SaaS Design
- * 
+ *
  * Admin settings page for updating user profile and password.
  */
 
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Input } from '@/shared/components/ui/input';
-import { Button } from '@/shared/components/ui/button';
-import { Label } from '@/shared/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { debugLog } from '@/shared/utils/debug';
-import { Settings, User, Lock, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
+import { Input } from "@/shared/components/ui/input";
+import { Button } from "@/shared/components/ui/button";
+import { Label } from "@/shared/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
+import {
+  Settings,
+  User,
+  Lock,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 interface UpdateData {
   name: string;
@@ -53,7 +66,8 @@ export default function SettingsPage() {
   useEffect(() => {
     async function fetchUserData() {
       try {
-        const userData: UserData = await authenticatedFetchJson("/api/users/me");
+        const userData: UserData =
+          await authenticatedFetchJson("/api/users/me");
 
         setUserId(userData.id);
         setForm({
@@ -67,17 +81,21 @@ export default function SettingsPage() {
           confirmPassword: "",
         });
 
-        debugLog.info('User profile loaded successfully', {
-          service: 'admin-settings',
-          operation: 'fetchUserData',
-          userId: userData.id
+        debugLog.info("User profile loaded successfully", {
+          service: "admin-settings",
+          operation: "fetchUserData",
+          userId: userData.id,
         });
       } catch (error) {
         const errorMessage = (error as Error).message;
-        debugLog.error('Failed to fetch user data', {
-          service: 'admin-settings',
-          operation: 'fetchUserData'
-        }, error);
+        debugLog.error(
+          "Failed to fetch user data",
+          {
+            service: "admin-settings",
+            operation: "fetchUserData",
+          },
+          error
+        );
         setMessage(errorMessage);
       } finally {
         setFetching(false);
@@ -123,11 +141,11 @@ export default function SettingsPage() {
         body: JSON.stringify({ id: userId, ...updateData }),
       });
 
-      debugLog.info('Settings updated successfully', {
-        service: 'admin-settings',
-        operation: 'handleSubmit',
+      debugLog.info("Settings updated successfully", {
+        service: "admin-settings",
+        operation: "handleSubmit",
         userId,
-        hasPasswordUpdate: !!form.newPassword
+        hasPasswordUpdate: !!form.newPassword,
       });
       setMessage("Settings updated successfully.");
       setForm({
@@ -138,11 +156,15 @@ export default function SettingsPage() {
       });
     } catch (error) {
       const errorMessage = (error as Error).message;
-      debugLog.error('Failed to update settings', {
-        service: 'admin-settings',
-        operation: 'handleSubmit',
-        userId
-      }, error);
+      debugLog.error(
+        "Failed to update settings",
+        {
+          service: "admin-settings",
+          operation: "handleSubmit",
+          userId,
+        },
+        error
+      );
       setMessage(errorMessage);
     } finally {
       setLoading(false);
@@ -188,23 +210,55 @@ export default function SettingsPage() {
           <CardContent className="space-y-4">
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">Name</p>
-              <p className="text-base font-semibold">{form.name || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+              <p className="text-base font-semibold">
+                {form.name || (
+                  <span className="text-muted-foreground italic">
+                    Unavailable
+                  </span>
+                )}
+              </p>
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">Email</p>
-              <p className="text-base font-semibold">{form.email || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+              <p className="text-base font-semibold">
+                {form.email || (
+                  <span className="text-muted-foreground italic">
+                    Unavailable
+                  </span>
+                )}
+              </p>
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">Phone</p>
-              <p className="text-base font-semibold">{form.phone || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+              <p className="text-base font-semibold">
+                {form.phone || (
+                  <span className="text-muted-foreground italic">
+                    Unavailable
+                  </span>
+                )}
+              </p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">Address</p>
-              <p className="text-base font-semibold">{form.address || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+              <p className="text-sm font-medium text-muted-foreground">
+                Address
+              </p>
+              <p className="text-base font-semibold">
+                {form.address || (
+                  <span className="text-muted-foreground italic">
+                    Unavailable
+                  </span>
+                )}
+              </p>
             </div>
             <div className="space-y-1 pt-2 border-t">
               <p className="text-sm font-medium text-muted-foreground">Role</p>
-              <p className="text-base font-semibold">{form.role || <span className="text-muted-foreground italic">Unavailable</span>}</p>
+              <p className="text-base font-semibold">
+                {form.role || (
+                  <span className="text-muted-foreground italic">
+                    Unavailable
+                  </span>
+                )}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -216,7 +270,9 @@ export default function SettingsPage() {
               <Lock className="h-5 w-5 text-primary" />
               Account Settings
             </CardTitle>
-            <CardDescription>Update your profile information and password</CardDescription>
+            <CardDescription>
+              Update your profile information and password
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -245,7 +301,9 @@ export default function SettingsPage() {
                     autoComplete="email"
                     className="h-11 bg-muted"
                   />
-                  <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                  <p className="text-xs text-muted-foreground">
+                    Email cannot be changed
+                  </p>
                 </div>
               </div>
 
@@ -307,7 +365,9 @@ export default function SettingsPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                      <Label htmlFor="confirmPassword">
+                        Confirm New Password
+                      </Label>
                       <Input
                         id="confirmPassword"
                         name="confirmPassword"
@@ -324,17 +384,28 @@ export default function SettingsPage() {
               </div>
 
               {message && (
-                <Alert variant={message.includes("successfully") ? "default" : "destructive"} className="border-2">
+                <Alert
+                  variant={
+                    message.includes("successfully") ? "default" : "destructive"
+                  }
+                  className="border-2"
+                >
                   {message.includes("successfully") ? (
                     <CheckCircle2 className="h-4 w-4" />
                   ) : (
                     <AlertCircle className="h-4 w-4" />
                   )}
-                  <AlertDescription className="font-medium">{message}</AlertDescription>
+                  <AlertDescription className="font-medium">
+                    {message}
+                  </AlertDescription>
                 </Alert>
               )}
 
-              <Button type="submit" disabled={loading} className="w-full h-11 font-semibold shadow-sm">
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-11 font-semibold shadow-sm"
+              >
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

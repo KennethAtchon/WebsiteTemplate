@@ -1,18 +1,30 @@
 /**
  * Contact Messages Page - Modern SaaS Design
- * 
+ *
  * Admin page for viewing and managing customer contact messages.
  */
 
 "use client";
 
 import { useEffect, useState } from "react";
-import { MoreHorizontal, Mail, Loader2, AlertCircle, MessageSquare } from "lucide-react";
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { TimeService } from '@/shared/services/timezone/TimeService';
-import { debugLog } from '@/shared/utils/debug';
+import {
+  MoreHorizontal,
+  Mail,
+  Loader2,
+  AlertCircle,
+  MessageSquare,
+} from "lucide-react";
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { TimeService } from "@/shared/services/timezone/TimeService";
+import { debugLog } from "@/shared/utils/debug";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +32,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
+} from "@/shared/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -28,9 +40,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/shared/components/ui/table';
-import { Button } from '@/shared/components/ui/button';
-import { Badge } from '@/shared/components/ui/badge';
+} from "@/shared/components/ui/table";
+import { Button } from "@/shared/components/ui/button";
+import { Badge } from "@/shared/components/ui/badge";
 
 interface ContactMessage {
   id: string;
@@ -52,8 +64,8 @@ interface ContactMessagesResponse {
   };
 }
 
-const DEFAULT_TIMEZONE = 'UTC';
-const DATE_FORMAT = 'MMM d, yyyy h:mm a zzz';
+const DEFAULT_TIMEZONE = "UTC";
+const DATE_FORMAT = "MMM d, yyyy h:mm a zzz";
 
 export default function ContactMessagesPage() {
   const [messages, setMessages] = useState<ContactMessage[]>([]);
@@ -64,10 +76,10 @@ export default function ContactMessagesPage() {
 
   useEffect(() => {
     const detectedTimezone = TimeService.getBrowserTimezone();
-    debugLog.info('Detected admin timezone', {
-      service: 'admin-contact-messages',
-      operation: 'detectTimezone',
-      timezone: detectedTimezone
+    debugLog.info("Detected admin timezone", {
+      service: "admin-contact-messages",
+      operation: "detectTimezone",
+      timezone: detectedTimezone,
     });
     setAdminTimezone(detectedTimezone);
   }, []);
@@ -75,19 +87,25 @@ export default function ContactMessagesPage() {
   useEffect(() => {
     async function fetchMessages() {
       try {
-        const data = await authenticatedFetchJson<ContactMessagesResponse>("/api/shared/contact-messages");
+        const data = await authenticatedFetchJson<ContactMessagesResponse>(
+          "/api/shared/contact-messages"
+        );
         setMessages(data.messages);
-        debugLog.info('Contact messages loaded successfully', {
-          service: 'admin-contact-messages',
-          operation: 'fetchMessages',
-          count: data.messages.length
+        debugLog.info("Contact messages loaded successfully", {
+          service: "admin-contact-messages",
+          operation: "fetchMessages",
+          count: data.messages.length,
         });
       } catch (err) {
         const errorMessage = (err as Error).message;
-        debugLog.error('Failed to fetch contact messages', {
-          service: 'admin-contact-messages',
-          operation: 'fetchMessages'
-        }, err);
+        debugLog.error(
+          "Failed to fetch contact messages",
+          {
+            service: "admin-contact-messages",
+            operation: "fetchMessages",
+          },
+          err
+        );
         setError(errorMessage);
       } finally {
         setLoading(false);
@@ -142,7 +160,8 @@ export default function ContactMessagesPage() {
             <div>
               <CardTitle className="text-2xl">All Messages</CardTitle>
               <CardDescription className="mt-1">
-                {messages.length} {messages.length === 1 ? 'message' : 'messages'} received
+                {messages.length}{" "}
+                {messages.length === 1 ? "message" : "messages"} received
               </CardDescription>
             </div>
             <Badge variant="secondary" className="text-sm">
@@ -168,14 +187,24 @@ export default function ContactMessagesPage() {
               <TableBody>
                 {messages.length > 0 ? (
                   messages.map((msg) => (
-                    <TableRow key={msg.id} className="hover:bg-muted/50 transition-colors">
+                    <TableRow
+                      key={msg.id}
+                      className="hover:bg-muted/50 transition-colors"
+                    >
                       <TableCell className="font-medium">{msg.name}</TableCell>
                       <TableCell>
-                        <a href={`mailto:${msg.email}`} className="text-primary hover:underline">
+                        <a
+                          href={`mailto:${msg.email}`}
+                          className="text-primary hover:underline"
+                        >
                           {msg.email}
                         </a>
                       </TableCell>
-                      <TableCell>{msg.phone || <span className="text-muted-foreground">-</span>}</TableCell>
+                      <TableCell>
+                        {msg.phone || (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="capitalize">
                           {msg.subject}
@@ -194,7 +223,11 @@ export default function ContactMessagesPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                            >
                               <MoreHorizontal className="h-4 w-4" />
                               <span className="sr-only">Actions</span>
                             </Button>
@@ -202,7 +235,10 @@ export default function ContactMessagesPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem disabled className="text-muted-foreground">
+                            <DropdownMenuItem
+                              disabled
+                              className="text-muted-foreground"
+                            >
                               No actions available
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -215,7 +251,9 @@ export default function ContactMessagesPage() {
                     <TableCell colSpan={7} className="h-24 text-center">
                       <div className="flex flex-col items-center justify-center gap-2">
                         <MessageSquare className="h-8 w-8 text-muted-foreground" />
-                        <p className="text-muted-foreground">No contact messages found.</p>
+                        <p className="text-muted-foreground">
+                          No contact messages found.
+                        </p>
                       </div>
                     </TableCell>
                   </TableRow>

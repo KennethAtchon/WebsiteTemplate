@@ -8,13 +8,11 @@ import { z } from "zod";
  */
 
 // Base search term validation - prevents SQL injection patterns
-const searchTermSchema = z.string()
+const searchTermSchema = z
+  .string()
   .trim()
   .max(100, "Search term must be less than 100 characters")
-  .regex(
-    /^[a-zA-Z0-9\s\-_.@]+$/,
-    "Search term contains invalid characters"
-  )
+  .regex(/^[a-zA-Z0-9\s\-_.@]+$/, "Search term contains invalid characters")
   .refine(
     (value) => !containsSqlInjectionPatterns(value),
     "Invalid search pattern detected"
@@ -22,7 +20,8 @@ const searchTermSchema = z.string()
 
 // Pagination parameters validation
 const paginationSchema = z.object({
-  page: z.string()
+  page: z
+    .string()
     .optional()
     .default("1")
     .transform((val) => {
@@ -30,7 +29,8 @@ const paginationSchema = z.object({
       return isNaN(num) ? 1 : Math.max(1, Math.min(10000, num));
     }),
 
-  limit: z.string()
+  limit: z
+    .string()
     .optional()
     .default("20")
     .transform((val) => {
@@ -38,22 +38,24 @@ const paginationSchema = z.object({
       return isNaN(num) ? 20 : Math.max(1, Math.min(100, num));
     }),
 
-  search: z.string()
+  search: z
+    .string()
     .optional()
     .default("")
-    .transform(val => val?.trim() || "")
+    .transform((val) => val?.trim() || ""),
 });
 
 // Customer search validation
 export const customerSearchSchema = z.object({
   page: paginationSchema.shape.page,
   limit: paginationSchema.shape.limit,
-  search: z.union([z.string(), z.null(), z.undefined()])
+  search: z
+    .union([z.string(), z.null(), z.undefined()])
     .optional()
     .default("")
-    .transform(val => {
+    .transform((val) => {
       if (val === null || val === undefined) return "";
-      return typeof val === 'string' ? val.trim() : "";
+      return typeof val === "string" ? val.trim() : "";
     })
     .refine(
       (value) => !value || (value.length >= 2 && value.length <= 100),
@@ -66,19 +68,20 @@ export const customerSearchSchema = z.object({
     .refine(
       (value) => !value || !containsSqlInjectionPatterns(value),
       "Invalid search pattern detected"
-    )
+    ),
 });
 
 // Order search validation
 export const orderSearchSchema = z.object({
   page: paginationSchema.shape.page,
   limit: paginationSchema.shape.limit,
-  search: z.union([z.string(), z.null(), z.undefined()])
+  search: z
+    .union([z.string(), z.null(), z.undefined()])
     .optional()
     .default("")
-    .transform(val => {
+    .transform((val) => {
       if (val === null || val === undefined) return "";
-      return typeof val === 'string' ? val.trim() : "";
+      return typeof val === "string" ? val.trim() : "";
     })
     .refine(
       (value) => !value || (value.length >= 1 && value.length <= 100),
@@ -92,27 +95,33 @@ export const orderSearchSchema = z.object({
       (value) => !value || !containsSqlInjectionPatterns(value),
       "Invalid search pattern detected"
     ),
-  customerId: z.union([z.string(), z.null(), z.undefined()])
+  customerId: z
+    .union([z.string(), z.null(), z.undefined()])
     .optional()
     .default("")
-    .transform(val => {
+    .transform((val) => {
       if (val === null || val === undefined) return "";
-      return typeof val === 'string' ? val.trim() : "";
+      return typeof val === "string" ? val.trim() : "";
     })
     .refine(
-      (value) => !value || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value),
+      (value) =>
+        !value ||
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          value
+        ),
       "Customer ID must be a valid UUID"
-    )
+    ),
 });
 
 // User search validation
 export const userSearchSchema = z.object({
   page: paginationSchema.shape.page,
   limit: paginationSchema.shape.limit,
-  search: z.string()
+  search: z
+    .string()
     .optional()
     .default("")
-    .transform(val => val?.trim() || "")
+    .transform((val) => val?.trim() || "")
     .refine(
       (value) => !value || (value.length >= 2 && value.length <= 100),
       "Search term must be between 2 and 100 characters"
@@ -124,20 +133,22 @@ export const userSearchSchema = z.object({
     .refine(
       (value) => !value || !containsSqlInjectionPatterns(value),
       "Invalid search pattern detected"
-    )
+    ),
 });
 
 // Database health monitoring parameters validation
 export const dbHealthSchema = z.object({
-  minutes: z.coerce.number()
+  minutes: z.coerce
+    .number()
     .int("Minutes must be an integer")
     .min(1, "Minutes must be at least 1")
     .max(1440, "Minutes must be less than 1440 (24 hours)")
-    .default(60)
+    .default(60),
 });
 
 // Generic ID validation for path parameters
-export const idSchema = z.string()
+export const idSchema = z
+  .string()
   .uuid("ID must be a valid UUID")
   .refine(
     (value) => !containsSqlInjectionPatterns(value),
@@ -145,7 +156,8 @@ export const idSchema = z.string()
   );
 
 // Email validation with security checks
-export const emailSchema = z.string()
+export const emailSchema = z
+  .string()
   .email("Invalid email format")
   .max(255, "Email must be less than 255 characters")
   .refine(
@@ -157,9 +169,9 @@ export const emailSchema = z.string()
  * Detects common SQL injection patterns in input
  */
 function containsSqlInjectionPatterns(input: string): boolean {
-  if (!input || typeof input !== 'string') return false;
+  if (!input || typeof input !== "string") return false;
 
-  const normalizedInput = input.toLowerCase().replace(/\s+/g, ' ');
+  const normalizedInput = input.toLowerCase().replace(/\s+/g, " ");
 
   // Common SQL injection patterns
   const sqlInjectionPatterns = [
@@ -199,10 +211,10 @@ function containsSqlInjectionPatterns(input: string): boolean {
     // Comment patterns
     /\/\*.*\*\//,
     /--.*$/,
-    /#.*$/
+    /#.*$/,
   ];
 
-  return sqlInjectionPatterns.some(pattern => pattern.test(normalizedInput));
+  return sqlInjectionPatterns.some((pattern) => pattern.test(normalizedInput));
 }
 
 /**
@@ -218,21 +230,30 @@ export function validateSearchInput(
     return { success: true, data };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const errorMessage = error.errors.map(e => e.message).join(", ");
+      const errorMessage = error.errors.map((e) => e.message).join(", ");
 
       // Log potential security issue
       console.warn(`[SECURITY] Input validation failed in ${context}:`, {
-        input: typeof input === 'string' ? input.substring(0, 100) :
-               typeof input === 'object' && input !== null && 'search' in input && typeof (input as any).search === 'string'
-                 ? (input as any).search.substring(0, 100) : input,
+        input:
+          typeof input === "string"
+            ? input.substring(0, 100)
+            : typeof input === "object" &&
+                input !== null &&
+                "search" in input &&
+                typeof (input as any).search === "string"
+              ? (input as any).search.substring(0, 100)
+              : input,
         errors: error.errors,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
 
       return { success: false, error: errorMessage };
     }
 
-    console.error(`[SECURITY] Unexpected validation error in ${context}:`, error);
+    console.error(
+      `[SECURITY] Unexpected validation error in ${context}:`,
+      error
+    );
     return { success: false, error: "Invalid input" };
   }
 }
@@ -241,11 +262,11 @@ export function validateSearchInput(
  * Sanitizes search terms for safe database queries
  */
 export function sanitizeSearchTerm(term: string): string {
-  if (!term || typeof term !== 'string') return '';
+  if (!term || typeof term !== "string") return "";
 
   return term
     .trim()
-    .replace(/[^\w\s\-_.@]/g, '') // Remove special characters except allowed ones
+    .replace(/[^\w\s\-_.@]/g, "") // Remove special characters except allowed ones
     .substring(0, 100); // Limit length
 }
 

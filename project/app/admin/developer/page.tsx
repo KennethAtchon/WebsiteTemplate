@@ -1,22 +1,46 @@
 /**
  * Developer Page - Modern SaaS Design
- * 
+ *
  * Developer tools for database table visualization and manipulation.
  */
 
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { getTableConfigs, generateExpectedParams, type TableConfig } from '@/shared/utils/system/prisma-introspection';
-import { debugLog } from '@/shared/utils/debug';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import { Label } from '@/shared/components/ui/label';
-import { Textarea } from '@/shared/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
-import { Code, Database, Loader2, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import {
+  getTableConfigs,
+  generateExpectedParams,
+  type TableConfig,
+} from "@/shared/utils/system/prisma-introspection";
+import { debugLog } from "@/shared/utils/debug";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import { Label } from "@/shared/components/ui/label";
+import { Textarea } from "@/shared/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+import {
+  Code,
+  Database,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 export default function DeveloperPage() {
   const { authenticatedFetch } = useAuthenticatedFetch();
@@ -25,9 +49,13 @@ export default function DeveloperPage() {
   const [jsonInput, setJsonInput] = useState<string>("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tableData, setTableData] = useState<Array<Record<string, unknown>> | null>(null);
+  const [tableData, setTableData] = useState<Array<
+    Record<string, unknown>
+  > | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [expectedParamsMap, setExpectedParamsMap] = useState<Record<string, object>>({});
+  const [expectedParamsMap, setExpectedParamsMap] = useState<
+    Record<string, object>
+  >({});
   const [schemaLoading, setSchemaLoading] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
@@ -49,7 +77,7 @@ export default function DeveloperPage() {
         setExpectedParamsMap(paramsMap);
       } catch (err) {
         debugLog.error(`Failed to load schema: ${err}`);
-        setError('Failed to load database schema');
+        setError("Failed to load database schema");
       } finally {
         setSchemaLoading(false);
       }
@@ -58,67 +86,76 @@ export default function DeveloperPage() {
     loadSchema();
   }, []);
 
-  const fetchTableData = useCallback(async (page: number = 1) => {
-    if (!selectedTable) {
-      setTableData(null);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-
-    let fetchUrl = selectedTable.apiEndpoint;
-
-    if (selectedTable.apiEndpoint.includes('/api/users') ||
-        selectedTable.apiEndpoint.includes('/api/admin/') ||
-        selectedTable.apiEndpoint.includes('/api/customer/') ||
-        selectedTable.apiEndpoint.includes('/api/public/')) {
-      const separator = selectedTable.apiEndpoint.includes('?') ? '&' : '?';
-      fetchUrl = `${selectedTable.apiEndpoint}${separator}page=${page}&limit=${pageSize}`;
-
-      if (includeDeleted) {
-        fetchUrl += '&includeDeleted=true';
+  const fetchTableData = useCallback(
+    async (page: number = 1) => {
+      if (!selectedTable) {
+        setTableData(null);
+        return;
       }
-    }
+      setLoading(true);
+      setError(null);
 
-    try {
-      const res = await authenticatedFetch(fetchUrl);
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || res.statusText);
-      }
-      const data = await res.json();
+      let fetchUrl = selectedTable.apiEndpoint;
 
-      if (data.pagination) {
-        setCurrentPage(data.pagination.currentPage);
-        setTotalPages(data.pagination.totalPages);
-        setTotalCount(data.pagination.totalCount);
-        const arr = Object.values(data).find(val => Array.isArray(val));
-        setTableData(Array.isArray(arr) ? arr : []);
-      } else {
-        const arr = Array.isArray(data)
-          ? data
-          : Object.values(data).find(Array.isArray);
-        setTableData(Array.isArray(arr) ? arr : []);
-        setCurrentPage(1);
-        setTotalPages(1);
-        setTotalCount(Array.isArray(arr) ? arr.length : 0);
+      if (
+        selectedTable.apiEndpoint.includes("/api/users") ||
+        selectedTable.apiEndpoint.includes("/api/admin/") ||
+        selectedTable.apiEndpoint.includes("/api/customer/") ||
+        selectedTable.apiEndpoint.includes("/api/public/")
+      ) {
+        const separator = selectedTable.apiEndpoint.includes("?") ? "&" : "?";
+        fetchUrl = `${selectedTable.apiEndpoint}${separator}page=${page}&limit=${pageSize}`;
+
+        if (includeDeleted) {
+          fetchUrl += "&includeDeleted=true";
+        }
       }
-    } catch (err: unknown) {
-      let message = "Unknown error";
-      if (err && typeof err === "object" && "message" in err) {
-        message = (err as Error).message;
+
+      try {
+        const res = await authenticatedFetch(fetchUrl);
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({}));
+          throw new Error(errorData.message || res.statusText);
+        }
+        const data = await res.json();
+
+        if (data.pagination) {
+          setCurrentPage(data.pagination.currentPage);
+          setTotalPages(data.pagination.totalPages);
+          setTotalCount(data.pagination.totalCount);
+          const arr = Object.values(data).find((val) => Array.isArray(val));
+          setTableData(Array.isArray(arr) ? arr : []);
+        } else {
+          const arr = Array.isArray(data)
+            ? data
+            : Object.values(data).find(Array.isArray);
+          setTableData(Array.isArray(arr) ? arr : []);
+          setCurrentPage(1);
+          setTotalPages(1);
+          setTotalCount(Array.isArray(arr) ? arr.length : 0);
+        }
+      } catch (err: unknown) {
+        let message = "Unknown error";
+        if (err && typeof err === "object" && "message" in err) {
+          message = (err as Error).message;
+        }
+        debugLog.error(
+          "Failed to fetch table data",
+          {
+            service: "admin-developer",
+            operation: "fetchTableData",
+            table: selectedTable.name,
+          },
+          err
+        );
+        setError("Failed to fetch data: " + message);
+        setTableData([]);
+      } finally {
+        setLoading(false);
       }
-      debugLog.error('Failed to fetch table data', {
-        service: 'admin-developer',
-        operation: 'fetchTableData',
-        table: selectedTable.name
-      }, err);
-      setError("Failed to fetch data: " + message);
-      setTableData([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedTable, pageSize, includeDeleted, authenticatedFetch]);
+    },
+    [selectedTable, pageSize, includeDeleted, authenticatedFetch]
+  );
 
   useEffect(() => {
     if (selectedTable) {
@@ -166,11 +203,15 @@ export default function DeveloperPage() {
     try {
       parsed = JSON.parse(jsonInput);
     } catch (parseError) {
-      debugLog.error('Invalid JSON input', {
-        service: 'admin-developer',
-        operation: 'handleSubmit',
-        input: jsonInput
-      }, parseError);
+      debugLog.error(
+        "Invalid JSON input",
+        {
+          service: "admin-developer",
+          operation: "handleSubmit",
+          input: jsonInput,
+        },
+        parseError
+      );
       setError("Invalid JSON input.");
       return;
     }
@@ -215,7 +256,9 @@ export default function DeveloperPage() {
       <Card className="border-2">
         <CardHeader>
           <CardTitle>Select Table</CardTitle>
-          <CardDescription>Choose a database table to view and manage</CardDescription>
+          <CardDescription>
+            Choose a database table to view and manage
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {schemaLoading ? (
@@ -259,7 +302,10 @@ export default function DeveloperPage() {
                 onChange={(e) => setIncludeDeleted(e.target.checked)}
                 className="rounded"
               />
-              <Label htmlFor="includeDeleted" className="text-sm font-medium cursor-pointer">
+              <Label
+                htmlFor="includeDeleted"
+                className="text-sm font-medium cursor-pointer"
+              >
                 Include deleted records (developer mode)
               </Label>
             </div>
@@ -282,13 +328,22 @@ export default function DeveloperPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label className="text-sm font-semibold mb-2 block">Expected POST Parameters:</Label>
+                <Label className="text-sm font-semibold mb-2 block">
+                  Expected POST Parameters:
+                </Label>
                 <pre className="bg-muted p-4 rounded-lg overflow-auto text-xs font-mono border">
-                  {JSON.stringify(expectedParamsMap[selectedTable.name], null, 2)}
+                  {JSON.stringify(
+                    expectedParamsMap[selectedTable.name],
+                    null,
+                    2
+                  )}
                 </pre>
               </div>
               <div>
-                <Label htmlFor="json-input" className="text-sm font-semibold mb-2 block">
+                <Label
+                  htmlFor="json-input"
+                  className="text-sm font-semibold mb-2 block"
+                >
                   JSON Input:
                 </Label>
                 <Textarea
@@ -310,7 +365,8 @@ export default function DeveloperPage() {
             <CardHeader>
               <CardTitle>Current {selectedTable.name} Elements</CardTitle>
               <CardDescription>
-                {totalCount > 0 && `Showing ${((currentPage - 1) * pageSize) + 1} to ${Math.min(currentPage * pageSize, totalCount)} of ${totalCount} entries`}
+                {totalCount > 0 &&
+                  `Showing ${(currentPage - 1) * pageSize + 1} to ${Math.min(currentPage * pageSize, totalCount)} of ${totalCount} entries`}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -330,7 +386,10 @@ export default function DeveloperPage() {
                       <thead className="bg-muted">
                         <tr>
                           {selectedTable.keyFields.map((field) => (
-                            <th key={field} className="px-3 py-2 text-left font-semibold text-xs">
+                            <th
+                              key={field}
+                              className="px-3 py-2 text-left font-semibold text-xs"
+                            >
                               {field}
                             </th>
                           ))}
@@ -338,10 +397,19 @@ export default function DeveloperPage() {
                       </thead>
                       <tbody>
                         {tableData.map((row, idx) => (
-                          <tr key={typeof row.id === "string" || typeof row.id === "number" ? row.id : idx} className="border-t hover:bg-muted/50">
+                          <tr
+                            key={
+                              typeof row.id === "string" ||
+                              typeof row.id === "number"
+                                ? row.id
+                                : idx
+                            }
+                            className="border-t hover:bg-muted/50"
+                          >
                             {selectedTable.keyFields.map((field) => (
                               <td key={field} className="px-3 py-2 text-xs">
-                                {typeof row[field] === "object" && row[field] !== null
+                                {typeof row[field] === "object" &&
+                                row[field] !== null
                                   ? JSON.stringify(row[field])
                                   : String(row[field] ?? "")}
                               </td>
@@ -369,29 +437,36 @@ export default function DeveloperPage() {
                           Previous
                         </Button>
                         <div className="flex gap-1">
-                          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                            let pageNum;
-                            if (totalPages <= 5) {
-                              pageNum = i + 1;
-                            } else if (currentPage <= 3) {
-                              pageNum = i + 1;
-                            } else if (currentPage >= totalPages - 2) {
-                              pageNum = totalPages - 4 + i;
-                            } else {
-                              pageNum = currentPage - 2 + i;
+                          {Array.from(
+                            { length: Math.min(5, totalPages) },
+                            (_, i) => {
+                              let pageNum;
+                              if (totalPages <= 5) {
+                                pageNum = i + 1;
+                              } else if (currentPage <= 3) {
+                                pageNum = i + 1;
+                              } else if (currentPage >= totalPages - 2) {
+                                pageNum = totalPages - 4 + i;
+                              } else {
+                                pageNum = currentPage - 2 + i;
+                              }
+                              return (
+                                <Button
+                                  key={pageNum}
+                                  variant={
+                                    currentPage === pageNum
+                                      ? "default"
+                                      : "outline"
+                                  }
+                                  size="sm"
+                                  onClick={() => handlePageJump(pageNum)}
+                                  className="w-10"
+                                >
+                                  {pageNum}
+                                </Button>
+                              );
                             }
-                            return (
-                              <Button
-                                key={pageNum}
-                                variant={currentPage === pageNum ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => handlePageJump(pageNum)}
-                                className="w-10"
-                              >
-                                {pageNum}
-                              </Button>
-                            );
-                          })}
+                          )}
                         </div>
                         <Button
                           variant="outline"
@@ -420,7 +495,9 @@ export default function DeveloperPage() {
       {message && (
         <Alert className="border-green-500/50 bg-green-500/10">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
-          <AlertDescription className="text-green-700 font-medium">{message}</AlertDescription>
+          <AlertDescription className="text-green-700 font-medium">
+            {message}
+          </AlertDescription>
         </Alert>
       )}
       {error && !selectedTable && (

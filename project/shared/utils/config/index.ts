@@ -1,3 +1,2 @@
-export * from './envUtil';
-export * from './mock';
-
+export * from "./envUtil";
+export * from "./mock";

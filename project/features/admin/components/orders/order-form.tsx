@@ -5,10 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { debugLog } from '@/shared/utils/debug';
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
 
-import { Button } from '@/shared/components/ui/button';
+import { Button } from "@/shared/components/ui/button";
 import {
   Form,
   FormControl,
@@ -16,18 +16,22 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/shared/components/ui/form';
-import { Input } from '@/shared/components/ui/input';
-import { DialogHeader, DialogTitle } from '@/shared/components/ui/dialog';
+} from "@/shared/components/ui/form";
+import { Input } from "@/shared/components/ui/input";
+import { DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shared/components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
-import { Check, ChevronDown, Search } from 'lucide-react';
+} from "@/shared/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/shared/components/ui/popover";
+import { Check, ChevronDown, Search } from "lucide-react";
 
 import { Order } from "./orders-list";
 
@@ -60,7 +64,7 @@ const FORM_GRID_COLS = "grid-cols-1 gap-6";
 const CUSTOMER_SELECT_WIDTH = "w-[220px] max-w-full truncate";
 const CONTENT_SELECT_WIDTH = "w-[300px] max-w-full";
 
-type OrderStatus = typeof ORDER_STATUS[keyof typeof ORDER_STATUS];
+type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
 const orderFormSchema = z.object({
   userId: z.string({ required_error: ERROR_MESSAGES.CUSTOMER_REQUIRED }),
@@ -70,7 +74,6 @@ const orderFormSchema = z.object({
 type OrderFormValues = z.infer<typeof orderFormSchema> & {
   id?: string;
 };
-
 
 interface User {
   id: string;
@@ -98,7 +101,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const [usersLoading, setUsersLoading] = useState(true);
 
   // Customer search state
-  const [customerSearchTerm, setCustomerSearchTerm] = useState('');
+  const [customerSearchTerm, setCustomerSearchTerm] = useState("");
   const [customerSearchOpen, setCustomerSearchOpen] = useState(false);
 
   const { authenticatedFetchJson } = useAuthenticatedFetch();
@@ -113,31 +116,48 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   /**
    * Fetch users from API with pagination and search support
    */
-  const fetchUsers = useCallback(async (searchTerm = '') => {
-    setUsersLoading(true);
-    try {
-      debugLog.info("Fetching users for order form", { component: COMPONENT_NAME });
+  const fetchUsers = useCallback(
+    async (searchTerm = "") => {
+      setUsersLoading(true);
+      try {
+        debugLog.info("Fetching users for order form", {
+          component: COMPONENT_NAME,
+        });
 
-      const searchQuery = searchTerm ? `search=${encodeURIComponent(searchTerm)}&` : '';
-      const data = await authenticatedFetchJson<{ users: User[]; pagination?: any }>(`${API_ENDPOINTS.USERS}?${searchQuery}page=1&limit=50`);
+        const searchQuery = searchTerm
+          ? `search=${encodeURIComponent(searchTerm)}&`
+          : "";
+        const data = await authenticatedFetchJson<{
+          users: User[];
+          pagination?: any;
+        }>(`${API_ENDPOINTS.USERS}?${searchQuery}page=1&limit=50`);
 
-      if (Array.isArray(data.users)) {
-        setUsers(data.users);
-        debugLog.info("Users fetched successfully",
+        if (Array.isArray(data.users)) {
+          setUsers(data.users);
+          debugLog.info(
+            "Users fetched successfully",
+            { component: COMPONENT_NAME },
+            { count: data.users.length }
+          );
+        } else {
+          debugLog.warn("Invalid users data structure", {
+            component: COMPONENT_NAME,
+          });
+          setUsers([]);
+        }
+      } catch (error) {
+        debugLog.error(
+          "Failed to fetch users",
           { component: COMPONENT_NAME },
-          { count: data.users.length }
+          error
         );
-      } else {
-        debugLog.warn("Invalid users data structure", { component: COMPONENT_NAME });
         setUsers([]);
+      } finally {
+        setUsersLoading(false);
       }
-    } catch (error) {
-      debugLog.error("Failed to fetch users", { component: COMPONENT_NAME }, error);
-      setUsers([]);
-    } finally {
-      setUsersLoading(false);
-    }
-  }, [authenticatedFetchJson]);
+    },
+    [authenticatedFetchJson]
+  );
 
   // Debounced user search effect
   useEffect(() => {
@@ -178,7 +198,8 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
     const operation = isUpdate ? "update" : "create";
 
     try {
-      debugLog.info(`Starting order ${operation}`,
+      debugLog.info(
+        `Starting order ${operation}`,
         { component: COMPONENT_NAME },
         { orderId: order?.id, userId: data.userId }
       );
@@ -196,7 +217,8 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
         });
       }
 
-      debugLog.info(`Order ${operation} successful`,
+      debugLog.info(
+        `Order ${operation} successful`,
         { component: COMPONENT_NAME },
         { orderId: order?.id }
       );
@@ -208,7 +230,8 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
 
       onClose();
     } catch (error) {
-      debugLog.error(`Failed to ${operation} order`,
+      debugLog.error(
+        `Failed to ${operation} order`,
         { component: COMPONENT_NAME },
         error
       );
@@ -220,9 +243,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
-          {order ? "Edit Order" : "Add New Order"}
-        </DialogTitle>
+        <DialogTitle>{order ? "Edit Order" : "Add New Order"}</DialogTitle>
       </DialogHeader>
       <Form {...form}>
         <form
@@ -236,7 +257,10 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Customer</FormLabel>
-                  <Popover open={customerSearchOpen} onOpenChange={setCustomerSearchOpen}>
+                  <Popover
+                    open={customerSearchOpen}
+                    onOpenChange={setCustomerSearchOpen}
+                  >
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -245,20 +269,28 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                           className="w-full justify-between"
                         >
                           {field.value
-                            ? users.find(user => user.id === field.value)?.name +
-                              ` (${users.find(user => user.id === field.value)?.email})`
+                            ? users.find((user) => user.id === field.value)
+                                ?.name +
+                              ` (${users.find((user) => user.id === field.value)?.email})`
                             : "Search customer by email..."}
                           <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-full p-0" align="start" side="bottom" sideOffset={4}>
+                    <PopoverContent
+                      className="w-full p-0"
+                      align="start"
+                      side="bottom"
+                      sideOffset={4}
+                    >
                       <div className="flex items-center border-b px-3">
                         <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                         <Input
                           placeholder="Type customer email to search..."
                           value={customerSearchTerm}
-                          onChange={(e) => setCustomerSearchTerm(e.target.value)}
+                          onChange={(e) =>
+                            setCustomerSearchTerm(e.target.value)
+                          }
                           className="border-0 focus-visible:ring-0 shadow-none"
                         />
                       </div>
@@ -276,22 +308,28 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                             <div
                               key={user.id}
                               className={`flex items-center px-3 py-2 text-sm cursor-pointer hover:bg-accent hover:text-accent-foreground ${
-                                field.value === user.id ? 'bg-accent text-accent-foreground' : ''
+                                field.value === user.id
+                                  ? "bg-accent text-accent-foreground"
+                                  : ""
                               }`}
                               onClick={() => {
                                 field.onChange(user.id);
                                 setCustomerSearchOpen(false);
-                                setCustomerSearchTerm('');
+                                setCustomerSearchTerm("");
                               }}
                             >
                               <Check
                                 className={`mr-2 h-4 w-4 ${
-                                  field.value === user.id ? 'opacity-100' : 'opacity-0'
+                                  field.value === user.id
+                                    ? "opacity-100"
+                                    : "opacity-0"
                                 }`}
                               />
                               <div className="flex flex-col">
                                 <span className="font-medium">{user.name}</span>
-                                <span className="text-xs text-muted-foreground">{user.email}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {user.email}
+                                </span>
                               </div>
                             </div>
                           ))

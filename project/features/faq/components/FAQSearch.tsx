@@ -1,6 +1,6 @@
 /**
  * FAQ Search Component - Modern SaaS Design
- * 
+ *
  * Search input for FAQ page with modern SaaS styling.
  */
 
@@ -8,11 +8,12 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { Input } from '@/shared/components/ui/input';
+import { Input } from "@/shared/components/ui/input";
 
 const SEARCH_CONFIG = {
   PLACEHOLDER: "Search for answers...",
-  HELP_TEXT: 'Try searching for "subscription", "pricing", "calculators", or "features"',
+  HELP_TEXT:
+    'Try searching for "subscription", "pricing", "calculators", or "features"',
 } as const;
 
 interface FAQSearchProps {

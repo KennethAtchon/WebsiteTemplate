@@ -3,17 +3,17 @@
  * Provides consistent session ID handling across client and server
  */
 
-import { NextRequest } from 'next/server';
-import { randomBytes } from 'crypto';
+import { NextRequest } from "next/server";
+import { randomBytes } from "crypto";
 
-const SESSION_COOKIE_NAME = 'session-id';
-const SESSION_HEADER_NAME = 'X-Session-ID';
+const SESSION_COOKIE_NAME = "session-id";
+const SESSION_HEADER_NAME = "X-Session-ID";
 
 /**
  * Generates a new session ID
  */
 export function generateSessionId(): string {
-  return randomBytes(32).toString('hex');
+  return randomBytes(32).toString("hex");
 }
 
 /**
@@ -55,15 +55,15 @@ export class ClientSessionManager {
   getSessionId(): string {
     if (!this.sessionId) {
       // Try to get from localStorage first
-      if (typeof window !== 'undefined') {
-        this.sessionId = localStorage.getItem('session-id');
+      if (typeof window !== "undefined") {
+        this.sessionId = localStorage.getItem("session-id");
       }
 
       // Generate new one if not found
       if (!this.sessionId) {
         this.sessionId = this.generateClientSessionId();
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('session-id', this.sessionId);
+        if (typeof window !== "undefined") {
+          localStorage.setItem("session-id", this.sessionId);
         }
       }
     }
@@ -76,8 +76,8 @@ export class ClientSessionManager {
    */
   setSessionId(sessionId: string): void {
     this.sessionId = sessionId;
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('session-id', sessionId);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("session-id", sessionId);
     }
   }
 
@@ -86,8 +86,8 @@ export class ClientSessionManager {
    */
   clearSession(): void {
     this.sessionId = null;
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('session-id');
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("session-id");
     }
   }
 
@@ -96,16 +96,18 @@ export class ClientSessionManager {
    */
   private generateClientSessionId(): string {
     // Use crypto.getRandomValues if available, fallback to Math.random
-    if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
       const array = new Uint8Array(32);
       window.crypto.getRandomValues(array);
-      return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+      return Array.from(array, (byte) =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
     }
 
     // Fallback for environments without crypto.getRandomValues
     return Array.from({ length: 64 }, () =>
       Math.floor(Math.random() * 16).toString(16)
-    ).join('');
+    ).join("");
   }
 }
 

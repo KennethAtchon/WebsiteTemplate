@@ -4,7 +4,10 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CreditCard, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { PaymentService, RequiredCustomerData } from "@/features/payments/services/payment-service";
+import {
+  PaymentService,
+  RequiredCustomerData,
+} from "@/features/payments/services/payment-service";
 import { CheckoutLineItem } from "@/features/payments/services/stripe-checkout";
 import { debugLog } from "@/shared/utils/debug";
 
@@ -49,7 +52,8 @@ const LABELS = {
     reconnecting: "🔄 Attempting to reconnect...",
     securityNotice: "🔒 Your payment information is secure and encrypted",
     missingOrderData: "No order data provided. Redirecting to checkout...",
-    invalidOrderFormat: "Invalid order data format. Please try again from the checkout page.",
+    invalidOrderFormat:
+      "Invalid order data format. Please try again from the checkout page.",
     authRequired: "Authentication required. Please sign in and try again.",
   },
   processingStages: {
@@ -65,8 +69,10 @@ const LABELS = {
     missingCustomerInfo: "Missing required customer information",
     invalidEmail: "Invalid email address format",
     invalidZip: "Invalid ZIP code format",
-    networkError: "Network connection error. Please check your internet connection.",
-    timeoutError: "Request timed out. This may be due to slow network or server issues.",
+    networkError:
+      "Network connection error. Please check your internet connection.",
+    timeoutError:
+      "Request timed out. This may be due to slow network or server issues.",
     unavailableItems: "Some items are no longer available.",
     paymentServiceError: "Payment service error. Please try again.",
     unexpectedError: "An unexpected error occurred",
@@ -122,7 +128,9 @@ interface ValidOrderData extends RequiredCustomerData {
 }
 
 export default function StripePaymentFallback() {
-  debugLog.debug("StripePaymentFallback component mounted", { component: COMPONENT_NAME });
+  debugLog.debug("StripePaymentFallback component mounted", {
+    component: COMPONENT_NAME,
+  });
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -133,21 +141,23 @@ export default function StripePaymentFallback() {
   const [error, setError] = useState<ErrorState | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);
-  const [processingStage, setProcessingStage] = useState<string>(LABELS.processingStages.initializing);
-  
+  const [processingStage, setProcessingStage] = useState<string>(
+    LABELS.processingStages.initializing
+  );
+
   // Refs for cleanup and timeout management
   const timeoutRefs = useRef<Set<NodeJS.Timeout>>(new Set());
   const isUnmountedRef = useRef(false);
-  
+
   // Cleanup timeouts on unmount
   useEffect(() => {
     return () => {
       isUnmountedRef.current = true;
       const timeouts = timeoutRefs.current;
-      timeouts.forEach(timeout => clearTimeout(timeout));
+      timeouts.forEach((timeout) => clearTimeout(timeout));
     };
   }, []);
-  
+
   // Stripe payment configuration with rules - moved outside component or memoized
   const paymentConfig: StripePaymentConfig = useMemo(() => {
     debugLog.debug("Creating payment config", { component: COMPONENT_NAME });
@@ -158,153 +168,190 @@ export default function StripePaymentFallback() {
   }, []);
 
   // Utility function for setting timeouts with cleanup
-  const safeSetTimeout = useCallback((callback: () => void, delay: number): NodeJS.Timeout => {
-    const timeout = setTimeout(() => {
-      if (!isUnmountedRef.current) {
-        callback();
-      }
-      timeoutRefs.current.delete(timeout);
-    }, delay);
-    timeoutRefs.current.add(timeout);
-    return timeout;
-  }, []);
+  const safeSetTimeout = useCallback(
+    (callback: () => void, delay: number): NodeJS.Timeout => {
+      const timeout = setTimeout(() => {
+        if (!isUnmountedRef.current) {
+          callback();
+        }
+        timeoutRefs.current.delete(timeout);
+      }, delay);
+      timeoutRefs.current.add(timeout);
+      return timeout;
+    },
+    []
+  );
 
   // Order data validation function
-  const validateOrderData = useCallback((data: any): { isValid: boolean; error?: ErrorState; validData?: ValidOrderData } => {
-    debugLog.debug("Validating order data", { component: COMPONENT_NAME, hasData: !!data });
+  const validateOrderData = useCallback(
+    (
+      data: any
+    ): { isValid: boolean; error?: ErrorState; validData?: ValidOrderData } => {
+      debugLog.debug("Validating order data", {
+        component: COMPONENT_NAME,
+        hasData: !!data,
+      });
 
-    if (!data || typeof data !== "object") {
+      if (!data || typeof data !== "object") {
+        return {
+          isValid: false,
+          error: {
+            message: LABELS.errors.invalidOrderData,
+            type: "validation",
+            retryable: false,
+            details: "Order data is missing or not an object",
+          },
+        };
+      }
+
+      const missingFields = VALIDATION.requiredFields.filter(
+        (field) =>
+          !data[field] ||
+          typeof data[field] !== "string" ||
+          data[field].trim() === ""
+      );
+
+      if (missingFields.length > 0) {
+        return {
+          isValid: false,
+          error: {
+            message: LABELS.errors.missingCustomerInfo,
+            type: "validation",
+            retryable: false,
+            details: `${LABELS.validation.missingFields} ${missingFields.join(", ")}`,
+          },
+        };
+      }
+
+      // Email validation
+      if (!VALIDATION.emailRegex.test(data.email)) {
+        return {
+          isValid: false,
+          error: {
+            message: LABELS.errors.invalidEmail,
+            type: "validation",
+            retryable: false,
+            details: `${LABELS.validation.invalidEmail} ${data.email}`,
+          },
+        };
+      }
+
+      // ZIP code validation (basic US ZIP)
+      if (!VALIDATION.zipRegex.test(data.zip)) {
+        return {
+          isValid: false,
+          error: {
+            message: LABELS.errors.invalidZip,
+            type: "validation",
+            retryable: false,
+            details: `${LABELS.validation.invalidZip} ${data.zip}`,
+          },
+        };
+      }
+
       return {
-        isValid: false,
-        error: {
-          message: LABELS.errors.invalidOrderData,
-          type: "validation",
-          retryable: false,
-          details: "Order data is missing or not an object"
-        }
+        isValid: true,
+        validData: {
+          name: data.name.trim(),
+          email: data.email.trim().toLowerCase(),
+          phone: data.phone?.trim() || undefined,
+          address: data.address.trim(),
+          city: data.city.trim(),
+          state: data.state.trim(),
+          zip: data.zip.trim(),
+          notes: data.notes?.trim() || undefined,
+          contactMethod: data.contactMethod?.trim() || undefined,
+        } as ValidOrderData,
       };
-    }
-
-    const missingFields = VALIDATION.requiredFields.filter(field => !data[field] || typeof data[field] !== "string" || data[field].trim() === "");
-
-    if (missingFields.length > 0) {
-      return {
-        isValid: false,
-        error: {
-          message: LABELS.errors.missingCustomerInfo,
-          type: "validation",
-          retryable: false,
-          details: `${LABELS.validation.missingFields} ${missingFields.join(", ")}`
-        }
-      };
-    }
-
-    // Email validation
-    if (!VALIDATION.emailRegex.test(data.email)) {
-      return {
-        isValid: false,
-        error: {
-          message: LABELS.errors.invalidEmail,
-          type: "validation",
-          retryable: false,
-          details: `${LABELS.validation.invalidEmail} ${data.email}`
-        }
-      };
-    }
-
-    // ZIP code validation (basic US ZIP)
-    if (!VALIDATION.zipRegex.test(data.zip)) {
-      return {
-        isValid: false,
-        error: {
-          message: LABELS.errors.invalidZip,
-          type: "validation",
-          retryable: false,
-          details: `${LABELS.validation.invalidZip} ${data.zip}`
-        }
-      };
-    }
-
-    return {
-      isValid: true,
-      validData: {
-        name: data.name.trim(),
-        email: data.email.trim().toLowerCase(),
-        phone: data.phone?.trim() || undefined,
-        address: data.address.trim(),
-        city: data.city.trim(),
-        state: data.state.trim(),
-        zip: data.zip.trim(),
-        notes: data.notes?.trim() || undefined,
-        contactMethod: data.contactMethod?.trim() || undefined,
-      } as ValidOrderData
-    };
-  }, []);
+    },
+    []
+  );
 
   // Enhanced error handling function
-  const handleError = useCallback((error: unknown, context: string): ErrorState => {
-    debugLog.error(`Error in ${context}`, { component: COMPONENT_NAME, error });
+  const handleError = useCallback(
+    (error: unknown, context: string): ErrorState => {
+      debugLog.error(`Error in ${context}`, {
+        component: COMPONENT_NAME,
+        error,
+      });
 
-    if (error instanceof Error) {
-      // Network errors
-      if (error.message.includes("fetch") || error.message.includes("network") || error.message.includes("NetworkError")) {
+      if (error instanceof Error) {
+        // Network errors
+        if (
+          error.message.includes("fetch") ||
+          error.message.includes("network") ||
+          error.message.includes("NetworkError")
+        ) {
+          return {
+            message: LABELS.errors.networkError,
+            type: "network",
+            retryable: true,
+            details: error.message,
+          };
+        }
+
+        // Timeout errors
+        if (
+          error.message.includes("timeout") ||
+          error.message.includes("Timeout")
+        ) {
+          return {
+            message: LABELS.errors.timeoutError,
+            type: "timeout",
+            retryable: true,
+            details: error.message,
+          };
+        }
+
+        // Payment-specific errors
+        if (error.message.includes("Product not found")) {
+          return {
+            message: LABELS.errors.unavailableItems,
+            type: "validation",
+            retryable: false,
+            details: error.message,
+          };
+        }
+
+        // Stripe/Payment errors
+        if (
+          error.message.includes("stripe") ||
+          error.message.includes("payment") ||
+          error.message.includes("checkout")
+        ) {
+          return {
+            message: LABELS.errors.paymentServiceError,
+            type: "payment",
+            retryable: true,
+            details: error.message,
+          };
+        }
+
         return {
-          message: LABELS.errors.networkError,
-          type: "network",
+          message: error.message,
+          type: "unknown",
           retryable: true,
-          details: error.message
-        };
-      }
-
-      // Timeout errors
-      if (error.message.includes("timeout") || error.message.includes("Timeout")) {
-        return {
-          message: LABELS.errors.timeoutError,
-          type: "timeout",
-          retryable: true,
-          details: error.message
-        };
-      }
-
-      // Payment-specific errors
-      if (error.message.includes("Product not found")) {
-        return {
-          message: LABELS.errors.unavailableItems,
-          type: "validation",
-          retryable: false,
-          details: error.message
-        };
-      }
-
-      // Stripe/Payment errors
-      if (error.message.includes("stripe") || error.message.includes("payment") || error.message.includes("checkout")) {
-        return {
-          message: LABELS.errors.paymentServiceError,
-          type: "payment",
-          retryable: true,
-          details: error.message
+          details: error.stack,
         };
       }
 
       return {
-        message: error.message,
+        message: LABELS.errors.unexpectedError,
         type: "unknown",
         retryable: true,
-        details: error.stack
+        details: String(error),
       };
-    }
-
-    return {
-      message: LABELS.errors.unexpectedError,
-      type: "unknown",
-      retryable: true,
-      details: String(error)
-    };
-  }, []);
+    },
+    []
+  );
 
   // Retry mechanism with exponential backoff
   const retryWithBackoff = useCallback(
-    async (operation: () => Promise<any>, context: string, maxAttempts: number = RETRY_CONFIG.maxAttempts): Promise<any> => {
+    async (
+      operation: () => Promise<any>,
+      context: string,
+      maxAttempts: number = RETRY_CONFIG.maxAttempts
+    ): Promise<any> => {
       let lastError: unknown;
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -312,7 +359,9 @@ export default function StripePaymentFallback() {
           setRetryCount(attempt - 1);
           if (attempt > 1) {
             setIsRetrying(true);
-            setProcessingStage(`Retrying ${context} (attempt ${attempt}/${maxAttempts})...`);
+            setProcessingStage(
+              `Retrying ${context} (attempt ${attempt}/${maxAttempts})...`
+            );
           }
 
           const result = await operation();
@@ -320,11 +369,16 @@ export default function StripePaymentFallback() {
           return result;
         } catch (error) {
           lastError = error;
-          debugLog.warn(`${context} attempt ${attempt}/${maxAttempts} failed`, { component: COMPONENT_NAME, error });
+          debugLog.warn(`${context} attempt ${attempt}/${maxAttempts} failed`, {
+            component: COMPONENT_NAME,
+            error,
+          });
 
           if (attempt < maxAttempts) {
             const delay = RETRY_CONFIG.baseDelay * Math.pow(2, attempt - 1); // Exponential backoff
-            await new Promise(resolve => safeSetTimeout(() => resolve(undefined), delay));
+            await new Promise((resolve) =>
+              safeSetTimeout(() => resolve(undefined), delay)
+            );
           }
         }
       }
@@ -344,18 +398,24 @@ export default function StripePaymentFallback() {
   // Wait for therapies to load with timeout
   const waitForTherapiesToLoad = useCallback((): Promise<void> => {
     return new Promise((resolve, reject) => {
-      if (true) { // Simplified for SaaS
+      if (true) {
+        // Simplified for SaaS
         resolve();
         return;
       }
 
       const timeoutId = safeSetTimeout(() => {
         if (checkInterval) clearInterval(checkInterval);
-        reject(new Error(`${LABELS.errors.therapyTimeout} after ${TIMEOUTS.therapyLoad}ms`));
+        reject(
+          new Error(
+            `${LABELS.errors.therapyTimeout} after ${TIMEOUTS.therapyLoad}ms`
+          )
+        );
       }, TIMEOUTS.therapyLoad);
 
       const checkInterval = setInterval(() => {
-        if (true) { // Simplified for SaaS
+        if (true) {
+          // Simplified for SaaS
           clearInterval(checkInterval);
           timeoutRefs.current.delete(timeoutId);
           clearTimeout(timeoutId);
@@ -366,52 +426,59 @@ export default function StripePaymentFallback() {
   }, [safeSetTimeout]);
 
   // Enhanced payment processing with comprehensive error handling
-  const processPayment = useCallback(async (validOrderData: ValidOrderData): Promise<void> => {
-    return retryWithBackoff(async () => {
-      setProcessingStage(LABELS.processingStages.waitingForTherapies);
-      await waitForTherapiesToLoad();
+  const processPayment = useCallback(
+    async (validOrderData: ValidOrderData): Promise<void> => {
+      return retryWithBackoff(async () => {
+        setProcessingStage(LABELS.processingStages.waitingForTherapies);
+        await waitForTherapiesToLoad();
 
-      setProcessingStage(LABELS.processingStages.creatingPaymentService);
-      const lineItems = createLineItems();
-      
-      if (lineItems.length === 0) {
-        throw new Error('No items to purchase');
-      }
+        setProcessingStage(LABELS.processingStages.creatingPaymentService);
+        const lineItems = createLineItems();
 
-      const paymentService = new PaymentService(
-        userId!,
-        lineItems,
-        0 // subtotal - SaaS model - no products
-      );
+        if (lineItems.length === 0) {
+          throw new Error("No items to purchase");
+        }
 
-      setProcessingStage(LABELS.processingStages.processingPayment);
-      
-      // Add timeout for payment processing
-      const paymentPromise = paymentService.processPayment(validOrderData, {
-        successUrl: paymentConfig.successUrl,
-        cancelUrl: paymentConfig.cancelUrl,
-        collectShippingAddress: false,
-        allowPromotionCodes: false,
-      });
+        const paymentService = new PaymentService(
+          userId!,
+          lineItems,
+          0 // subtotal - SaaS model - no products
+        );
 
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        safeSetTimeout(() => {
-          reject(new Error(`${LABELS.errors.paymentTimeout} after ${TIMEOUTS.paymentProcess}ms`));
-        }, TIMEOUTS.paymentProcess);
-      });
+        setProcessingStage(LABELS.processingStages.processingPayment);
 
-      await Promise.race([paymentPromise, timeoutPromise]);
+        // Add timeout for payment processing
+        const paymentPromise = paymentService.processPayment(validOrderData, {
+          successUrl: paymentConfig.successUrl,
+          cancelUrl: paymentConfig.cancelUrl,
+          collectShippingAddress: false,
+          allowPromotionCodes: false,
+        });
 
-      setProcessingStage(LABELS.processingStages.paymentComplete);
-    }, "payment processing");
-  }, [
-    retryWithBackoff,
-    waitForTherapiesToLoad,
-    createLineItems,
-    userId,
-    paymentConfig,
-    safeSetTimeout
-  ]);
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          safeSetTimeout(() => {
+            reject(
+              new Error(
+                `${LABELS.errors.paymentTimeout} after ${TIMEOUTS.paymentProcess}ms`
+              )
+            );
+          }, TIMEOUTS.paymentProcess);
+        });
+
+        await Promise.race([paymentPromise, timeoutPromise]);
+
+        setProcessingStage(LABELS.processingStages.paymentComplete);
+      }, "payment processing");
+    },
+    [
+      retryWithBackoff,
+      waitForTherapiesToLoad,
+      createLineItems,
+      userId,
+      paymentConfig,
+      safeSetTimeout,
+    ]
+  );
 
   // Get order data and immediately start payment process
   useEffect(() => {
@@ -429,7 +496,7 @@ export default function StripePaymentFallback() {
             message: LABELS.messages.authRequired,
             type: "validation",
             retryable: false,
-            details: `isAuthenticated: ${isAuthenticated}, userId: ${userId}`
+            details: `isAuthenticated: ${isAuthenticated}, userId: ${userId}`,
           });
           return;
         }
@@ -443,25 +510,24 @@ export default function StripePaymentFallback() {
 
         setIsProcessing(true);
         await processPayment(validation.validData);
-
       } catch (error) {
-        const errorState = handleError(error, 'handleInitialPayment');
+        const errorState = handleError(error, "handleInitialPayment");
         setError(errorState);
         setIsProcessing(false);
       }
     };
 
-    const formDataParam = searchParams.get('orderData');
+    const formDataParam = searchParams.get("orderData");
     if (formDataParam) {
       try {
         const decoded = JSON.parse(decodeURIComponent(formDataParam));
         handleInitialPayment(decoded);
       } catch (parseError) {
-        const errorState = handleError(parseError, 'parsing order data');
+        const errorState = handleError(parseError, "parsing order data");
         setError({
           ...errorState,
           message: LABELS.messages.invalidOrderFormat,
-          retryable: false
+          retryable: false,
         });
       }
     } else {
@@ -469,7 +535,7 @@ export default function StripePaymentFallback() {
         message: LABELS.messages.missingOrderData,
         type: "validation",
         retryable: false,
-        details: "orderData parameter missing from URL"
+        details: "orderData parameter missing from URL",
       });
 
       safeSetTimeout(() => {
@@ -486,19 +552,19 @@ export default function StripePaymentFallback() {
     processPayment,
     handleError,
     safeSetTimeout,
-    router
+    router,
   ]);
 
   // Manual retry function
   const handleRetry = useCallback(() => {
     if (!error?.retryable) return;
-    
+
     setError(null);
     setRetryCount(0);
     setIsRetrying(false);
-    
+
     // Re-trigger the effect by forcing a re-run
-    const formDataParam = searchParams.get('orderData');
+    const formDataParam = searchParams.get("orderData");
     if (formDataParam) {
       try {
         const decoded = JSON.parse(decodeURIComponent(formDataParam));
@@ -508,12 +574,17 @@ export default function StripePaymentFallback() {
           processPayment(validation.validData);
         }
       } catch (parseError) {
-        const errorState = handleError(parseError, 'retry parsing order data');
+        const errorState = handleError(parseError, "retry parsing order data");
         setError(errorState);
       }
     }
-  }, [error?.retryable, searchParams, validateOrderData, processPayment, handleError]);
-
+  }, [
+    error?.retryable,
+    searchParams,
+    validateOrderData,
+    processPayment,
+    handleError,
+  ]);
 
   // Enhanced error display with retry functionality
   if (error) {
@@ -551,33 +622,38 @@ export default function StripePaymentFallback() {
       <main className="flex-1 bg-gradient-to-br from-gray-50 to-white py-16 md:py-24">
         <div className="container">
           <div className="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8 text-center">
-            <div className="mb-4">
-              {getErrorIcon()}
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">{getErrorTitle()}</h2>
+            <div className="mb-4">{getErrorIcon()}</div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              {getErrorTitle()}
+            </h2>
             <p className="text-gray-600 mb-4">{error.message}</p>
-            
+
             {/* Show retry count if retrying */}
             {retryCount > 0 && (
               <p className="text-sm text-gray-500 mb-4">
-                {LABELS.validation.attemptedTimes} {retryCount} {retryCount !== 1 ? LABELS.validation.times : LABELS.validation.time}
+                {LABELS.validation.attemptedTimes} {retryCount}{" "}
+                {retryCount !== 1
+                  ? LABELS.validation.times
+                  : LABELS.validation.time}
               </p>
             )}
 
             {/* Error details for debugging (only in development) */}
             {process.env.NODE_ENV === "development" && error.details && (
               <details className="mb-4 text-left">
-                <summary className="text-sm text-gray-500 cursor-pointer">{LABELS.validation.debugDetails}</summary>
+                <summary className="text-sm text-gray-500 cursor-pointer">
+                  {LABELS.validation.debugDetails}
+                </summary>
                 <pre className="text-xs text-gray-400 mt-2 bg-gray-100 p-2 rounded overflow-auto max-h-32">
                   {error.details}
                 </pre>
               </details>
             )}
-            
+
             <div className="space-y-3">
               {/* Retry button for retryable errors */}
               {error.retryable && !isRetrying && (
-                <Button 
+                <Button
                   onClick={handleRetry}
                   className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
                   disabled={isProcessing}
@@ -586,10 +662,10 @@ export default function StripePaymentFallback() {
                   {LABELS.buttons.tryAgain}
                 </Button>
               )}
-              
+
               {/* Show retry in progress */}
               {isRetrying && (
-                <Button 
+                <Button
                   disabled
                   className="w-full bg-gradient-to-r from-blue-600 to-blue-700 opacity-75"
                 >
@@ -597,12 +673,16 @@ export default function StripePaymentFallback() {
                   {LABELS.buttons.retrying}
                 </Button>
               )}
-              
+
               {/* Return to checkout button */}
               <Button
                 onClick={() => router.push(PATHS.checkout)}
                 variant={error.retryable ? "outline" : "default"}
-                className={error.retryable ? "" : "w-full bg-gradient-to-r from-teal-600 to-teal-700"}
+                className={
+                  error.retryable
+                    ? ""
+                    : "w-full bg-gradient-to-r from-teal-600 to-teal-700"
+                }
               >
                 {LABELS.buttons.returnToCheckout}
               </Button>
@@ -629,43 +709,40 @@ export default function StripePaymentFallback() {
               </div>
             )}
           </div>
-          
+
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            {isRetrying ? LABELS.titles.retryingPayment : LABELS.titles.settingUpPayment}
+            {isRetrying
+              ? LABELS.titles.retryingPayment
+              : LABELS.titles.settingUpPayment}
           </h2>
-          
+
           {/* Progress indicator */}
           <div className="mb-4">
-            <div className="text-sm text-gray-600 mb-2">
-              {processingStage}
-            </div>
-            
+            <div className="text-sm text-gray-600 mb-2">{processingStage}</div>
+
             {/* Show retry count if applicable */}
             {isRetrying && retryCount > 0 && (
               <div className="text-xs text-blue-600">
-                {LABELS.validation.attemptOf} {retryCount + 1} {LABELS.validation.of} {RETRY_CONFIG.maxAttempts}
+                {LABELS.validation.attemptOf} {retryCount + 1}{" "}
+                {LABELS.validation.of} {RETRY_CONFIG.maxAttempts}
               </div>
             )}
           </div>
 
           {/* Progress bar (visual representation) */}
           <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
-            <div 
+            <div
               className="bg-gradient-to-r from-teal-600 to-teal-700 h-2 rounded-full transition-all duration-500"
-              style={{ 
-                width: isProcessing ? '75%' : '50%' 
+              style={{
+                width: isProcessing ? "75%" : "50%",
               }}
             />
           </div>
 
           {/* Status messages */}
           <div className="text-sm text-gray-500 space-y-1">
-            {isProcessing && (
-              <p>{LABELS.messages.securingPayment}</p>
-            )}
-            {isRetrying && (
-              <p>{LABELS.messages.reconnecting}</p>
-            )}
+            {isProcessing && <p>{LABELS.messages.securingPayment}</p>}
+            {isRetrying && <p>{LABELS.messages.reconnecting}</p>}
           </div>
 
           {/* Safety notice */}

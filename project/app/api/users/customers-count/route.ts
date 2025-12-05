@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from '@/shared/services/db/prisma';
-import debugLog from '@/shared/utils/debug';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
+import { prisma } from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
 
 async function getHandler(_request: NextRequest) {
   try {
@@ -12,7 +12,7 @@ async function getHandler(_request: NextRequest) {
 
     // Total customers (all time)
     const totalCustomers = await prisma.user.count({
-      where: { 
+      where: {
         role: "user",
         isActive: true,
         isDeleted: false,
@@ -48,7 +48,8 @@ async function getHandler(_request: NextRequest) {
     // Calculate percent change from last month to this month
     let percentChange = null;
     if (lastMonthCustomers > 0) {
-      percentChange = ((thisMonthCustomers - lastMonthCustomers) / lastMonthCustomers) * 100;
+      percentChange =
+        ((thisMonthCustomers - lastMonthCustomers) / lastMonthCustomers) * 100;
     } else if (thisMonthCustomers > 0) {
       percentChange = 100;
     } else {
@@ -62,7 +63,11 @@ async function getHandler(_request: NextRequest) {
       percentChange,
     });
   } catch (error) {
-    debugLog.error('Error fetching customers count', { service: 'users', operation: 'CUSTOMERS_COUNT' }, error);
+    debugLog.error(
+      "Error fetching customers count",
+      { service: "users", operation: "CUSTOMERS_COUNT" },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to fetch customers count" },
       { status: 500 }
@@ -72,5 +77,5 @@ async function getHandler(_request: NextRequest) {
 
 // API Route Protection
 export const GET = withUserProtection(getHandler, {
-  rateLimitType: 'auth'
+  rateLimitType: "auth",
 });

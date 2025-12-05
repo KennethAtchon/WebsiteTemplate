@@ -1,20 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from '@/shared/services/db/prisma';
+import { prisma } from "@/shared/services/db/prisma";
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
-import { debugLog } from '@/shared/utils/debug';
-import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+import { debugLog } from "@/shared/utils/debug";
+import { withAdminProtection } from "@/shared/middleware/api-route-protection";
 
 // Constants
 const HTTP_STATUS = {
   BAD_REQUEST: 400,
   NOT_FOUND: 404,
-  INTERNAL_SERVER_ERROR: 500
+  INTERNAL_SERVER_ERROR: 500,
 } as const;
 
 const ERROR_MESSAGES = {
-  ORDER_ID_REQUIRED: 'Order ID is required',
-  ORDER_NOT_FOUND: 'Order not found',
-  FETCH_FAILED: 'Failed to fetch order'
+  ORDER_ID_REQUIRED: "Order ID is required",
+  ORDER_NOT_FOUND: "Order not found",
+  FETCH_FAILED: "Failed to fetch order",
 } as const;
 
 // Types
@@ -54,15 +54,19 @@ async function getHandler(
       );
     }
 
-    debugLog.info('Fetching order details', {
-      service: 'admin-orders',
-      operation: 'GET_BY_ID'
-    }, { orderId: id });
+    debugLog.info(
+      "Fetching order details",
+      {
+        service: "admin-orders",
+        operation: "GET_BY_ID",
+      },
+      { orderId: id }
+    );
 
     const order = await prisma.order.findUnique({
       where: {
         id,
-        isDeleted: false
+        isDeleted: false,
       },
       include: {
         user: true,
@@ -70,10 +74,14 @@ async function getHandler(
     });
 
     if (!order) {
-      debugLog.warn('Order not found or deleted', {
-        service: 'admin-orders',
-        operation: 'GET_BY_ID'
-      }, { orderId: id });
+      debugLog.warn(
+        "Order not found or deleted",
+        {
+          service: "admin-orders",
+          operation: "GET_BY_ID",
+        },
+        { orderId: id }
+      );
       return NextResponse.json(
         { error: ERROR_MESSAGES.ORDER_NOT_FOUND },
         { status: HTTP_STATUS.NOT_FOUND }
@@ -82,15 +90,20 @@ async function getHandler(
 
     const formattedOrder = formatDetailedOrder(order);
 
-    debugLog.info('Successfully fetched order details', {
-      service: 'admin-orders',
-      operation: 'GET_BY_ID'
-    }, { orderId: id });
+    debugLog.info(
+      "Successfully fetched order details",
+      {
+        service: "admin-orders",
+        operation: "GET_BY_ID",
+      },
+      { orderId: id }
+    );
 
     return NextResponse.json({ order: formattedOrder });
   } catch (error) {
-    debugLog.error('Failed to fetch order details',
-      { service: 'admin-orders', operation: 'GET_BY_ID' },
+    debugLog.error(
+      "Failed to fetch order details",
+      { service: "admin-orders", operation: "GET_BY_ID" },
       error
     );
     return NextResponse.json(
@@ -114,12 +127,12 @@ function formatDetailedOrder(order: OrderWithInclude): DetailedOrder {
       name: customer.name,
       email: customer.email,
     },
-    status: order.status || 'PENDING',
+    status: order.status || "PENDING",
     createdAt: order.createdAt,
   };
 }
 
 // API Route Protection
 export const GET = withAdminProtection(getHandler, {
-  rateLimitType: 'admin'
+  rateLimitType: "admin",
 });

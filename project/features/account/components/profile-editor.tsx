@@ -1,6 +1,6 @@
 /**
  * Profile Editor - Modern SaaS Design
- * 
+ *
  * Modern profile editing component with improved UX and SaaS styling.
  */
 
@@ -8,12 +8,28 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/features/auth/components/firebase-provider";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
-import { User, Phone, MapPin, FileText, Loader2, Save, CheckCircle2, AlertCircle, Shield } from "lucide-react";
+import {
+  User,
+  Phone,
+  MapPin,
+  FileText,
+  Loader2,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  Shield,
+} from "lucide-react";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
@@ -28,8 +44,10 @@ const MESSAGES = {
   fetchError: "Failed to fetch profile",
   updateError: "Failed to update profile",
   emailChangeNote: "Changing your email will update your login credentials.",
-  oauthEmailNote: "Email cannot be changed for Google/OAuth accounts. Please update through your OAuth provider.",
-  notesPrivacy: "This information helps us provide you with better service. All information is kept confidential.",
+  oauthEmailNote:
+    "Email cannot be changed for Google/OAuth accounts. Please update through your OAuth provider.",
+  notesPrivacy:
+    "This information helps us provide you with better service. All information is kept confidential.",
 } as const;
 
 interface Profile {
@@ -49,10 +67,10 @@ interface ProfileResponse {
 }
 
 export function ProfileEditor() {
-  const { user } = useAuth()
-  const { authenticatedFetchJson } = useAuthenticatedFetch()
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [isOAuthUser, setIsOAuthUser] = useState(false)
+  const { user } = useAuth();
+  const { authenticatedFetchJson } = useAuthenticatedFetch();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isOAuthUser, setIsOAuthUser] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -80,8 +98,13 @@ export function ProfileEditor() {
         notes: data.profile.notes || "",
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : MESSAGES.fetchError;
-      debugLog.error("Failed to fetch profile", { component: COMPONENT_NAME }, err);
+      const errorMessage =
+        err instanceof Error ? err.message : MESSAGES.fetchError;
+      debugLog.error(
+        "Failed to fetch profile",
+        { component: COMPONENT_NAME },
+        err
+      );
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -90,12 +113,12 @@ export function ProfileEditor() {
 
   useEffect(() => {
     if (user) {
-      fetchProfile()
+      fetchProfile();
     }
-  }, [user, fetchProfile])
+  }, [user, fetchProfile]);
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     setSuccess(false);
     setError("");
   };
@@ -127,12 +150,17 @@ export function ProfileEditor() {
       setProfile(data.profile);
       setSuccess(true);
       toast.success(MESSAGES.success);
-      
+
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : MESSAGES.updateError;
-      debugLog.error("Failed to update profile", { component: COMPONENT_NAME }, err);
+      const errorMessage =
+        err instanceof Error ? err.message : MESSAGES.updateError;
+      debugLog.error(
+        "Failed to update profile",
+        { component: COMPONENT_NAME },
+        err
+      );
       setError(errorMessage);
     } finally {
       setSaving(false);
@@ -155,7 +183,9 @@ export function ProfileEditor() {
       <Card className="border-2">
         <CardContent className="py-16 text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-          <p className="mt-4 text-sm text-muted-foreground">Loading profile...</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Loading profile...
+          </p>
         </CardContent>
       </Card>
     );
@@ -169,12 +199,10 @@ export function ProfileEditor() {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
-          <Button onClick={fetchProfile}>
-            Try Again
-          </Button>
+          <Button onClick={fetchProfile}>Try Again</Button>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -194,9 +222,7 @@ export function ProfileEditor() {
                 Manage your account information and preferences
               </CardDescription>
             </div>
-            {isOAuthUser && (
-              <Badge variant="secondary">OAuth Account</Badge>
-            )}
+            {isOAuthUser && <Badge variant="secondary">OAuth Account</Badge>}
           </div>
         </CardHeader>
       </Card>
@@ -231,7 +257,7 @@ export function ProfileEditor() {
                 Your primary account details
               </p>
             </div>
-            
+
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-sm font-medium">
@@ -260,7 +286,9 @@ export function ProfileEditor() {
                   className="h-11"
                 />
                 <p className="text-xs text-muted-foreground">
-                  {isOAuthUser ? MESSAGES.oauthEmailNote : MESSAGES.emailChangeNote}
+                  {isOAuthUser
+                    ? MESSAGES.oauthEmailNote
+                    : MESSAGES.emailChangeNote}
                 </p>
               </div>
             </div>
@@ -277,7 +305,7 @@ export function ProfileEditor() {
                 How we can reach you
               </p>
             </div>
-            
+
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="phone" className="text-sm font-medium">
@@ -294,7 +322,10 @@ export function ProfileEditor() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="address" className="text-sm font-medium flex items-center gap-2">
+                <Label
+                  htmlFor="address"
+                  className="text-sm font-medium flex items-center gap-2"
+                >
                   <MapPin className="h-3 w-3" />
                   Address
                 </Label>
@@ -321,7 +352,7 @@ export function ProfileEditor() {
                 Share any preferences or notes
               </p>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="notes" className="text-sm font-medium">
                 Notes & Preferences
@@ -344,7 +375,12 @@ export function ProfileEditor() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-6">
             <div className="text-sm text-muted-foreground">
               {profile && (
-                <span>Last updated: {profile.updatedAt ? new Date(profile.updatedAt).toLocaleDateString() : "N/A"}</span>
+                <span>
+                  Last updated:{" "}
+                  {profile.updatedAt
+                    ? new Date(profile.updatedAt).toLocaleDateString()
+                    : "N/A"}
+                </span>
               )}
             </div>
             <Button
@@ -385,11 +421,15 @@ export function ProfileEditor() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Information is only shared with authorized personnel</span>
+                  <span>
+                    Information is only shared with authorized personnel
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>You can update or delete your information at any time</span>
+                  <span>
+                    You can update or delete your information at any time
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -401,6 +441,5 @@ export function ProfileEditor() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
-

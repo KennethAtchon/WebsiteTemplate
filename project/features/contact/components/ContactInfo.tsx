@@ -1,13 +1,18 @@
 /**
  * Contact Info Component - Modern SaaS Design
- * 
+ *
  * Contact information display component with modern SaaS styling.
  */
 
-import React from 'react';
+import React from "react";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { Badge } from '@/shared/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Badge } from "@/shared/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 
 const CONTACT_INFO = {
   EMAIL: {
@@ -57,9 +62,7 @@ const CONTACT_CARDS = [
     icon: Clock,
     title: "Support Hours",
     content: (
-      <p className="text-lg text-muted-foreground">
-        {CONTACT_INFO.HOURS}
-      </p>
+      <p className="text-lg text-muted-foreground">{CONTACT_INFO.HOURS}</p>
     ),
   },
 ] as const;
@@ -68,20 +71,25 @@ export default function ContactInfo() {
   return (
     <div>
       <div className="mb-8">
-        <Badge variant="outline" className="mb-4 bg-primary/10 border-primary/20 text-primary">
+        <Badge
+          variant="outline"
+          className="mb-4 bg-primary/10 border-primary/20 text-primary"
+        >
           Contact Details
         </Badge>
-        <h2 className="text-3xl font-bold mb-4">
-          Contact Information
-        </h2>
+        <h2 className="text-3xl font-bold mb-4">Contact Information</h2>
         <p className="text-lg text-muted-foreground leading-relaxed">
-          Reach out to us directly using the contact information below. We're here to help!
+          Reach out to us directly using the contact information below. We're
+          here to help!
         </p>
       </div>
 
       <div className="grid gap-6">
         {CONTACT_CARDS.map(({ id, icon: Icon, title, content }) => (
-          <Card key={id} className="group border-2 hover:border-primary/50 transition-all duration-300 hover:shadow-lg">
+          <Card
+            key={id}
+            className="group border-2 hover:border-primary/50 transition-all duration-300 hover:shadow-lg"
+          >
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-3">
                 <div className="rounded-xl bg-primary/10 p-2">
@@ -90,9 +98,7 @@ export default function ContactInfo() {
                 {title}
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              {content}
-            </CardContent>
+            <CardContent>{content}</CardContent>
           </Card>
         ))}
       </div>

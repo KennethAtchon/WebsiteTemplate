@@ -23,7 +23,7 @@ export interface Product {
   currency?: string;
   category: string;
   image?: string;
-  availability?: 'InStock' | 'OutOfStock' | 'PreOrder';
+  availability?: "InStock" | "OutOfStock" | "PreOrder";
   brand?: string;
 }
 
@@ -34,15 +34,15 @@ export interface FAQ {
 
 export function generateOrganizationSchema(business: BusinessInfo) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization', // Generic organization type - customize as needed
+    "@context": "https://schema.org",
+    "@type": "Organization", // Generic organization type - customize as needed
     name: business.name,
     description: business.description,
     url: business.url,
     telephone: business.telephone,
     email: business.email,
     address: {
-      '@type': 'PostalAddress',
+      "@type": "PostalAddress",
       streetAddress: business.address.streetAddress,
       addressLocality: business.address.addressLocality,
       addressRegion: business.address.addressRegion,
@@ -50,12 +50,12 @@ export function generateOrganizationSchema(business: BusinessInfo) {
       addressCountry: business.address.addressCountry,
     },
     ...(business.openingHours && {
-      openingHoursSpecification: business.openingHours.map(hours => ({
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: hours.split(' ')[0],
-        opens: hours.split(' ')[1],
-        closes: hours.split(' ')[3],
-      }))
+      openingHoursSpecification: business.openingHours.map((hours) => ({
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: hours.split(" ")[0],
+        opens: hours.split(" ")[1],
+        closes: hours.split(" ")[3],
+      })),
     }),
     ...(business.priceRange && { priceRange: business.priceRange }),
     ...(business.image && { image: business.image }),
@@ -79,16 +79,16 @@ export function generateOrganizationSchema(business: BusinessInfo) {
 
 export function generateLocalBusinessSchema(business: BusinessInfo) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    '@id': business.url,
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": business.url,
     name: business.name,
     description: business.description,
     url: business.url,
     telephone: business.telephone,
     email: business.email,
     address: {
-      '@type': 'PostalAddress',
+      "@type": "PostalAddress",
       streetAddress: business.address.streetAddress,
       addressLocality: business.address.addressLocality,
       addressRegion: business.address.addressRegion,
@@ -98,65 +98,73 @@ export function generateLocalBusinessSchema(business: BusinessInfo) {
     ...(business.priceRange && { priceRange: business.priceRange }),
     ...(business.image && { image: business.image }),
     serviceArea: {
-      '@type': 'GeoCircle',
+      "@type": "GeoCircle",
       geoMidpoint: {
-        '@type': 'GeoCoordinates',
-        latitude: '40.7128',
-        longitude: '-74.0060'
+        "@type": "GeoCoordinates",
+        latitude: "40.7128",
+        longitude: "-74.0060",
       },
-      geoRadius: '50000'
+      geoRadius: "50000",
     },
   };
 }
 
-export function generateProductSchema(product: Product, businessUrl: string, businessName?: string) {
-  const defaultBusinessName = businessName || '[BUSINESS_NAME]';
-  
+export function generateProductSchema(
+  product: Product,
+  businessUrl: string,
+  businessName?: string
+) {
+  const defaultBusinessName = businessName || "[BUSINESS_NAME]";
+
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
+    "@context": "https://schema.org",
+    "@type": "Product",
     name: product.name,
     description: product.description,
     category: product.category,
     brand: {
-      '@type': 'Brand',
-      name: product.brand || defaultBusinessName
+      "@type": "Brand",
+      name: product.brand || defaultBusinessName,
     },
     ...(product.image && { image: product.image }),
     offers: {
-      '@type': 'Offer',
+      "@type": "Offer",
       url: businessUrl,
-      priceCurrency: product.currency || 'USD',
+      priceCurrency: product.currency || "USD",
       ...(product.price != null && { price: product.price.toString() }),
-      availability: `https://schema.org/${product.availability || 'InStock'}`,
+      availability: `https://schema.org/${product.availability || "InStock"}`,
       seller: {
-        '@type': 'Organization',
-        name: defaultBusinessName
-      }
+        "@type": "Organization",
+        name: defaultBusinessName,
+      },
     },
   };
 }
 
-export function generateServiceSchema(service: Product, businessUrl: string, businessName?: string) {
-  const defaultBusinessName = businessName || '[BUSINESS_NAME]';
-  
+export function generateServiceSchema(
+  service: Product,
+  businessUrl: string,
+  businessName?: string
+) {
+  const defaultBusinessName = businessName || "[BUSINESS_NAME]";
+
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Service', // Generic Service type - customize as needed (e.g., 'MedicalProcedure', 'ProfessionalService')
+    "@context": "https://schema.org",
+    "@type": "Service", // Generic Service type - customize as needed (e.g., 'MedicalProcedure', 'ProfessionalService')
     name: service.name,
     description: service.description,
     category: service.category,
     provider: {
-      '@type': 'Organization',
+      "@type": "Organization",
       name: defaultBusinessName,
       url: businessUrl,
     },
     offers: {
-      '@type': 'Offer',
+      "@type": "Offer",
       url: businessUrl,
-      priceCurrency: service.currency || 'USD',
+      priceCurrency: service.currency || "USD",
       ...(service.price != null && { price: service.price.toString() }),
-      availability: `https://schema.org/${service.availability || 'InStock'}`,
+      availability: `https://schema.org/${service.availability || "InStock"}`,
     },
     // Add domain-specific fields here as needed
     // e.g., procedureType: '[PROCEDURE_TYPE]',
@@ -165,52 +173,58 @@ export function generateServiceSchema(service: Product, businessUrl: string, bus
 
 export function generateFAQSchema(faqs: FAQ[]) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(faq => ({
-      '@type': 'Question',
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
       name: faq.question,
       acceptedAnswer: {
-        '@type': 'Answer',
+        "@type": "Answer",
         text: faq.answer,
       },
     })),
   };
 }
 
-export function generateWebsiteSchema(businessUrl: string, businessName: string, description?: string) {
-  const defaultDescription = description || '[BUSINESS_DESCRIPTION]';
-  
+export function generateWebsiteSchema(
+  businessUrl: string,
+  businessName: string,
+  description?: string
+) {
+  const defaultDescription = description || "[BUSINESS_DESCRIPTION]";
+
   return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${businessUrl}#website`,
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${businessUrl}#website`,
     url: businessUrl,
     name: businessName,
     description: defaultDescription,
     publisher: {
-      '@type': 'Organization',
-      '@id': `${businessUrl}#organization`,
+      "@type": "Organization",
+      "@id": `${businessUrl}#organization`,
     },
     potentialAction: [
       {
-        '@type': 'SearchAction',
+        "@type": "SearchAction",
         target: {
-          '@type': 'EntryPoint',
+          "@type": "EntryPoint",
           urlTemplate: `${businessUrl}/search?q={search_term_string}`,
         },
-        'query-input': 'required name=search_term_string',
+        "query-input": "required name=search_term_string",
       },
     ],
   };
 }
 
-export function generateBreadcrumbSchema(items: Array<{ name: string; url: string }>) {
+export function generateBreadcrumbSchema(
+  items: Array<{ name: string; url: string }>
+) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
+      "@type": "ListItem",
       position: index + 1,
       name: item.name,
       item: item.url,
@@ -219,25 +233,25 @@ export function generateBreadcrumbSchema(items: Array<{ name: string; url: strin
 }
 
 export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
-  name: '[BUSINESS_NAME]',
-  description: '[BUSINESS_DESCRIPTION]',
-  url: process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]',
-  telephone: '[BUSINESS_PHONE]',
-  email: '[BUSINESS_EMAIL]',
+  name: "[BUSINESS_NAME]",
+  description: "[BUSINESS_DESCRIPTION]",
+  url: process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
+  telephone: "[BUSINESS_PHONE]",
+  email: "[BUSINESS_EMAIL]",
   address: {
-    streetAddress: '[STREET_ADDRESS]',
-    addressLocality: '[CITY]',
-    addressRegion: '[STATE]',
-    postalCode: '[ZIP_CODE]',
-    addressCountry: '[COUNTRY]',
+    streetAddress: "[STREET_ADDRESS]",
+    addressLocality: "[CITY]",
+    addressRegion: "[STATE]",
+    postalCode: "[ZIP_CODE]",
+    addressCountry: "[COUNTRY]",
   },
   openingHours: [
-    'Monday 9:00-17:00',
-    'Tuesday 9:00-17:00',
-    'Wednesday 9:00-17:00',
-    'Thursday 9:00-17:00',
-    'Friday 9:00-17:00',
-    'Saturday 10:00-16:00',
+    "Monday 9:00-17:00",
+    "Tuesday 9:00-17:00",
+    "Wednesday 9:00-17:00",
+    "Thursday 9:00-17:00",
+    "Friday 9:00-17:00",
+    "Saturday 10:00-16:00",
   ],
-  priceRange: '$$',
+  priceRange: "$$",
 };

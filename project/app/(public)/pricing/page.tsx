@@ -1,58 +1,76 @@
 /**
  * Pricing Page - Modern SaaS Design
- * 
+ *
  * Display all subscription tiers with features and pricing in a modern SaaS layout.
  */
 
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { PricingCard } from '@/shared/components/saas/PricingCard';
-import { FeatureComparison } from '@/shared/components/saas/FeatureComparison';
-import { Card, CardContent } from '@/shared/components/ui/card';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion';
-import { Button } from '@/shared/components/ui/button';
-import { Badge } from '@/shared/components/ui/badge';
-import { getTierConfig, SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+import { useState, useEffect } from "react";
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import { PricingCard } from "@/shared/components/saas/PricingCard";
+import { FeatureComparison } from "@/shared/components/saas/FeatureComparison";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/shared/components/ui/accordion";
+import { Button } from "@/shared/components/ui/button";
+import { Badge } from "@/shared/components/ui/badge";
+import {
+  getTierConfig,
+  SUBSCRIPTION_TIERS,
+} from "@/shared/constants/subscription.constants";
+import { CheckCircle2, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 
 const pricingFAQs = [
   {
-    question: 'Can I change my plan later?',
-    answer: 'Yes! You can upgrade or downgrade your plan at any time. Changes will be reflected in your next billing cycle.',
+    question: "Can I change my plan later?",
+    answer:
+      "Yes! You can upgrade or downgrade your plan at any time. Changes will be reflected in your next billing cycle.",
   },
   {
-    question: 'What happens if I exceed my calculation limit?',
-    answer: 'If you exceed your monthly calculation limit, you\'ll need to wait until the next billing cycle or upgrade to a higher tier. Enterprise plans have unlimited calculations.',
+    question: "What happens if I exceed my calculation limit?",
+    answer:
+      "If you exceed your monthly calculation limit, you'll need to wait until the next billing cycle or upgrade to a higher tier. Enterprise plans have unlimited calculations.",
   },
   {
-    question: 'Do you offer refunds?',
-    answer: 'We offer a 14-day money-back guarantee. If you\'re not satisfied, contact us within 14 days of your purchase for a full refund.',
+    question: "Do you offer refunds?",
+    answer:
+      "We offer a 14-day money-back guarantee. If you're not satisfied, contact us within 14 days of your purchase for a full refund.",
   },
   {
-    question: 'Can I cancel anytime?',
-    answer: 'Yes, you can cancel your subscription at any time. Your access will continue until the end of your current billing period.',
+    question: "Can I cancel anytime?",
+    answer:
+      "Yes, you can cancel your subscription at any time. Your access will continue until the end of your current billing period.",
   },
   {
-    question: 'What payment methods do you accept?',
-    answer: 'We accept all major credit cards, debit cards, and ACH transfers through our secure payment processor.',
+    question: "What payment methods do you accept?",
+    answer:
+      "We accept all major credit cards, debit cards, and ACH transfers through our secure payment processor.",
   },
   {
-    question: 'Is there a free trial?',
-    answer: 'Yes! All plans come with a 14-day free trial. No credit card required to start your trial.',
+    question: "Is there a free trial?",
+    answer:
+      "Yes! All plans come with a 14-day free trial. No credit card required to start your trial.",
   },
 ];
 
 export default function PricingPage() {
   const { user } = useAuth();
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
+    "monthly"
+  );
   const [currentTier, setCurrentTier] = useState<string | null>(null);
-  const [currentBillingCycle, setCurrentBillingCycle] = useState<'monthly' | 'annual' | null>(null);
+  const [currentBillingCycle, setCurrentBillingCycle] = useState<
+    "monthly" | "annual" | null
+  >(null);
 
   // Fetch user's current subscription
   useEffect(() => {
@@ -64,19 +82,22 @@ export default function PricingPage() {
       try {
         const subscriptionData = await authenticatedFetchJson<{
           tier: string | null;
-          billingCycle: 'monthly' | 'annual' | null;
-        }>('/api/subscriptions/current');
-        
+          billingCycle: "monthly" | "annual" | null;
+        }>("/api/subscriptions/current");
+
         setCurrentTier(subscriptionData.tier);
         setCurrentBillingCycle(subscriptionData.billingCycle);
-        
+
         // Set billing cycle toggle to match current subscription if available
         if (subscriptionData.billingCycle) {
           setBillingCycle(subscriptionData.billingCycle);
         }
       } catch (error) {
         // User might not have a subscription, which is fine
-        console.debug('No subscription found or error fetching subscription:', error);
+        console.debug(
+          "No subscription found or error fetching subscription:",
+          error
+        );
         setCurrentTier(null);
         setCurrentBillingCycle(null);
       }
@@ -86,9 +107,11 @@ export default function PricingPage() {
   }, [user]);
 
   // Calculate savings for annual billing
-  const getAnnualSavings = (tier: typeof SUBSCRIPTION_TIERS[keyof typeof SUBSCRIPTION_TIERS]) => {
-    const monthlyConfig = getTierConfig(tier, 'monthly');
-    const annualConfig = getTierConfig(tier, 'annual');
+  const getAnnualSavings = (
+    tier: (typeof SUBSCRIPTION_TIERS)[keyof typeof SUBSCRIPTION_TIERS]
+  ) => {
+    const monthlyConfig = getTierConfig(tier, "monthly");
+    const annualConfig = getTierConfig(tier, "annual");
     const monthlyTotal = monthlyConfig.price * 12;
     const savings = monthlyTotal - annualConfig.price;
     const percentage = Math.round((savings / monthlyTotal) * 100);
@@ -110,7 +133,9 @@ export default function PricingPage() {
             <div className="mx-auto max-w-4xl text-center">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-background/80 px-4 py-2 text-sm backdrop-blur-sm">
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <span className="text-muted-foreground">14-day free trial • No credit card required</span>
+                <span className="text-muted-foreground">
+                  14-day free trial • No credit card required
+                </span>
               </div>
               <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
                 <span>Simple, Transparent</span>
@@ -119,33 +144,55 @@ export default function PricingPage() {
                 </span>
               </h1>
               <p className="mb-8 text-xl text-muted-foreground md:text-2xl max-w-2xl mx-auto">
-                Choose the plan that's right for you. All plans include a 14-day free trial with full access.
+                Choose the plan that's right for you. All plans include a 14-day
+                free trial with full access.
               </p>
-              
+
               {/* Billing Cycle Toggle */}
               <div className="flex items-center justify-center gap-4 mt-8">
-                <span className={`text-sm font-medium ${billingCycle === 'monthly' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                <span
+                  className={`text-sm font-medium ${billingCycle === "monthly" ? "text-foreground" : "text-muted-foreground"}`}
+                >
                   Monthly
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'annual' : 'monthly')}
+                  onClick={() =>
+                    setBillingCycle(
+                      billingCycle === "monthly" ? "annual" : "monthly"
+                    )
+                  }
                   className="relative w-14 h-7 rounded-full"
                 >
                   <span
                     className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-primary transition-transform ${
-                      billingCycle === 'annual' ? 'translate-x-7' : 'translate-x-0'
+                      billingCycle === "annual"
+                        ? "translate-x-7"
+                        : "translate-x-0"
                     }`}
                   />
                 </Button>
                 <div className="flex items-center gap-2">
-                  <span className={`text-sm font-medium ${billingCycle === 'annual' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                  <span
+                    className={`text-sm font-medium ${billingCycle === "annual" ? "text-foreground" : "text-muted-foreground"}`}
+                  >
                     Annual
                   </span>
-                  {(basicSavings.percentage > 0 || proSavings.percentage > 0 || enterpriseSavings.percentage > 0) && (
-                    <Badge variant="secondary" className="bg-green-500/10 text-green-700">
-                      Save up to {Math.max(basicSavings.percentage, proSavings.percentage, enterpriseSavings.percentage)}%
+                  {(basicSavings.percentage > 0 ||
+                    proSavings.percentage > 0 ||
+                    enterpriseSavings.percentage > 0) && (
+                    <Badge
+                      variant="secondary"
+                      className="bg-green-500/10 text-green-700"
+                    >
+                      Save up to{" "}
+                      {Math.max(
+                        basicSavings.percentage,
+                        proSavings.percentage,
+                        enterpriseSavings.percentage
+                      )}
+                      %
                     </Badge>
                   )}
                 </div>
@@ -215,7 +262,11 @@ export default function PricingPage() {
               <CardContent className="p-6">
                 <Accordion type="single" collapsible className="w-full">
                   {pricingFAQs.map((faq, index) => (
-                    <AccordionItem key={index} value={`item-${index}`} className="border-b">
+                    <AccordionItem
+                      key={index}
+                      value={`item-${index}`}
+                      className="border-b"
+                    >
                       <AccordionTrigger className="text-left font-semibold hover:no-underline">
                         {faq.question}
                       </AccordionTrigger>
@@ -242,13 +293,24 @@ export default function PricingPage() {
                   Start your 14-day free trial today. No credit card required.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
-                    <Link href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=${billingCycle}`}>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="text-lg px-8 h-12 shadow-lg"
+                  >
+                    <Link
+                      href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=${billingCycle}`}
+                    >
                       Start Free Trial
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" className="text-lg px-8 h-12 border-2">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="text-lg px-8 h-12 border-2"
+                  >
                     <Link href="/contact">Contact Sales</Link>
                   </Button>
                 </div>

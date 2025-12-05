@@ -1,25 +1,39 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { MoreHorizontal, Package, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  MoreHorizontal,
+  Package,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import Link from "next/link";
 
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { debugLog } from '@/shared/utils/debug';
-import { formatDateWithTimezone } from '@/shared/utils/helpers/date';
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
+import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { OrderWithDetails } from "@/shared/types";
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
-import { Badge } from '@/shared/components/ui/badge';
-import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/shared/components/ui/avatar";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
+} from "@/shared/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -27,8 +41,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/shared/components/ui/table';
-import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+} from "@/shared/components/ui/table";
+import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 
 import { OrderForm } from "./order-form";
 import { OrderProductsButton } from "./helper/order-products-button";
@@ -47,7 +61,7 @@ const ORDER_STATUS = {
   CANCELLED: "cancelled",
 } as const;
 
-type OrderStatus = typeof ORDER_STATUS[keyof typeof ORDER_STATUS];
+type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
 // Extend centralized types with component-specific fields
 interface OrderAppointment {
@@ -57,7 +71,7 @@ interface OrderAppointment {
 }
 
 // Extended order type for orders list with component-specific fields
-export interface Order extends Omit<OrderWithDetails, 'totalAmount'> {
+export interface Order extends Omit<OrderWithDetails, "totalAmount"> {
   userId: string;
   products?: OrderProduct[];
   totalAmount: string | number; // API returns various formats
@@ -98,14 +112,14 @@ interface OrdersApiResponse {
  * Generate customer initials from name
  */
 function getCustomerInitials(name: string): string {
-  if (!name || typeof name !== 'string') {
-    return '??';
+  if (!name || typeof name !== "string") {
+    return "??";
   }
 
   return name
-    .split(' ')
-    .map(namePart => namePart.charAt(0))
-    .join('')
+    .split(" ")
+    .map((namePart) => namePart.charAt(0))
+    .join("")
     .toUpperCase()
     .slice(0, MAX_INITIALS_LENGTH);
 }
@@ -119,9 +133,7 @@ function StatusBadge({ status }: { status: OrderStatus | string }) {
   switch (normalizedStatus) {
     case ORDER_STATUS.PAID:
       return (
-        <Badge className="bg-emerald-500 hover:bg-emerald-600">
-          Paid
-        </Badge>
+        <Badge className="bg-emerald-500 hover:bg-emerald-600">Paid</Badge>
       );
     case ORDER_STATUS.PENDING:
       return (
@@ -130,11 +142,7 @@ function StatusBadge({ status }: { status: OrderStatus | string }) {
         </Badge>
       );
     case ORDER_STATUS.CANCELLED:
-      return (
-        <Badge variant="destructive">
-          Cancelled
-        </Badge>
-      );
+      return <Badge variant="destructive">Cancelled</Badge>;
     default:
       return (
         <Badge variant="secondary">
@@ -162,7 +170,9 @@ export function OrdersList({
   const [editOpen, setEditOpen] = useState(false);
 
   // Product viewing modal state
-  const [viewProductsOrder, setViewProductsOrder] = useState<Order | null>(null);
+  const [viewProductsOrder, setViewProductsOrder] = useState<Order | null>(
+    null
+  );
   const [viewProductsOpen, setViewProductsOpen] = useState(false);
 
   const { authenticatedFetchJson } = useAuthenticatedFetch();
@@ -170,44 +180,56 @@ export function OrdersList({
   /**
    * Fetch orders from API with pagination
    */
-  const fetchOrders = useCallback(async (page: number = currentPage): Promise<void> => {
-    try {
-      debugLog.info("Fetching orders", { component: COMPONENT_NAME }, { page });
+  const fetchOrders = useCallback(
+    async (page: number = currentPage): Promise<void> => {
+      try {
+        debugLog.info(
+          "Fetching orders",
+          { component: COMPONENT_NAME },
+          { page }
+        );
 
-      const pageSize = limit || 20;
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: pageSize.toString()
-      });
+        const pageSize = limit || 20;
+        const params = new URLSearchParams({
+          page: page.toString(),
+          limit: pageSize.toString(),
+        });
 
-      // Add search and status filters if provided
-      if (searchQuery && searchQuery.trim()) {
-        params.append('search', searchQuery.trim());
+        // Add search and status filters if provided
+        if (searchQuery && searchQuery.trim()) {
+          params.append("search", searchQuery.trim());
+        }
+        if (statusFilter && statusFilter.trim()) {
+          params.append("status", statusFilter.trim());
+        }
+
+        const url = `${API_ENDPOINT}?${params.toString()}`;
+        const data = await authenticatedFetchJson<OrdersApiResponse>(url);
+
+        const fetchedOrders: Order[] = data.orders || [];
+        const paginationData = data.pagination;
+
+        debugLog.info(
+          "Orders fetched successfully",
+          { component: COMPONENT_NAME },
+          { count: fetchedOrders.length, pagination: paginationData }
+        );
+
+        setOrders(fetchedOrders);
+        setPagination(paginationData);
+        setCurrentPage(page);
+      } catch (error) {
+        debugLog.error(
+          "Failed to fetch orders",
+          { component: COMPONENT_NAME },
+          error
+        );
+        setOrders([]);
+        setPagination(null);
       }
-      if (statusFilter && statusFilter.trim()) {
-        params.append('status', statusFilter.trim());
-      }
-
-      const url = `${API_ENDPOINT}?${params.toString()}`;
-      const data = await authenticatedFetchJson<OrdersApiResponse>(url);
-
-      const fetchedOrders: Order[] = data.orders || [];
-      const paginationData = data.pagination;
-
-      debugLog.info("Orders fetched successfully",
-        { component: COMPONENT_NAME },
-        { count: fetchedOrders.length, pagination: paginationData }
-      );
-
-      setOrders(fetchedOrders);
-      setPagination(paginationData);
-      setCurrentPage(page);
-    } catch (error) {
-      debugLog.error("Failed to fetch orders", { component: COMPONENT_NAME }, error);
-      setOrders([]);
-      setPagination(null);
-    }
-  }, [authenticatedFetchJson, currentPage, limit, searchQuery, statusFilter]);
+    },
+    [authenticatedFetchJson, currentPage, limit, searchQuery, statusFilter]
+  );
 
   useEffect(() => {
     const DEBOUNCE_DELAY = 1000; // 1 second debounce
@@ -239,7 +261,8 @@ export function OrdersList({
    * Handle editing an order
    */
   const handleEditOrder = (order: Order): void => {
-    debugLog.info("Opening order edit modal",
+    debugLog.info(
+      "Opening order edit modal",
       { component: COMPONENT_NAME },
       { orderId: order.id }
     );
@@ -304,7 +327,10 @@ export function OrdersList({
             <TableBody>
               {displayOrders.length > 0 ? (
                 displayOrders.map((order) => (
-                  <TableRow key={order.id} className={(order as any).isDeleted ? "opacity-50" : ""}>
+                  <TableRow
+                    key={order.id}
+                    className={(order as any).isDeleted ? "opacity-50" : ""}
+                  >
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         {order.id}
@@ -336,14 +362,22 @@ export function OrdersList({
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{formatDateWithTimezone(order.createdAt instanceof Date ? order.createdAt.toISOString() : order.createdAt)}</TableCell>
+                    <TableCell>
+                      {formatDateWithTimezone(
+                        order.createdAt instanceof Date
+                          ? order.createdAt.toISOString()
+                          : order.createdAt
+                      )}
+                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
-                        {(order as any).orderType || 'one_time'}
+                        {(order as any).orderType || "one_time"}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <StatusBadge status={order.status || ORDER_STATUS.PENDING} />
+                      <StatusBadge
+                        status={order.status || ORDER_STATUS.PENDING}
+                      />
                     </TableCell>
                     <TableCell className="text-right">
                       {order.totalAmount}
@@ -374,7 +408,10 @@ export function OrdersList({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={TABLE_COLUMN_COUNT} className="h-24 text-center">
+                  <TableCell
+                    colSpan={TABLE_COLUMN_COUNT}
+                    className="h-24 text-center"
+                  >
                     <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
                       <Package className="h-6 w-6" />
                       <span>No orders found</span>
@@ -388,7 +425,8 @@ export function OrdersList({
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-6 py-4 border-t">
             <div className="text-sm text-muted-foreground">
-              Showing {pagination.from} to {pagination.to} of {pagination.total} orders
+              Showing {pagination.from} to {pagination.to} of {pagination.total}{" "}
+              orders
             </div>
             <div className="flex items-center space-x-2">
               <Button
@@ -401,24 +439,27 @@ export function OrdersList({
                 Previous
               </Button>
               <div className="flex items-center space-x-1">
-                {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-                  const startPage = Math.max(1, currentPage - 2);
-                  const page = startPage + i;
-                  if (page <= pagination.totalPages) {
-                    return (
-                      <Button
-                        key={page}
-                        variant={currentPage === page ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => handlePageChange(page)}
-                        className="w-8 h-8 p-0"
-                      >
-                        {page}
-                      </Button>
-                    );
+                {Array.from(
+                  { length: Math.min(5, pagination.totalPages) },
+                  (_, i) => {
+                    const startPage = Math.max(1, currentPage - 2);
+                    const page = startPage + i;
+                    if (page <= pagination.totalPages) {
+                      return (
+                        <Button
+                          key={page}
+                          variant={currentPage === page ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handlePageChange(page)}
+                          className="w-8 h-8 p-0"
+                        >
+                          {page}
+                        </Button>
+                      );
+                    }
+                    return null;
                   }
-                  return null;
-                })}
+                )}
               </div>
               <Button
                 variant="outline"
@@ -438,10 +479,7 @@ export function OrdersList({
         onOpenChange={handleViewProductsModalChange}
         order={viewProductsOrder}
       />
-      <Dialog
-        open={editOpen}
-        onOpenChange={handleEditModalChange}
-      >
+      <Dialog open={editOpen} onOpenChange={handleEditModalChange}>
         <DialogContent className="max-w-lg w-full">
           {editOrder && (
             <OrderForm

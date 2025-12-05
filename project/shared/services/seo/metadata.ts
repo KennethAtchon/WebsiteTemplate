@@ -1,11 +1,15 @@
 /**
  * SEO Metadata Generation - Modern SaaS Design
- * 
+ *
  * Generates SEO-optimized metadata for CalcPro calculator suite pages.
  */
 
-import { Metadata } from 'next';
-import { BUSINESS_NAME, BUSINESS_DESCRIPTION, BASE_URL } from '@/shared/utils/config/envUtil';
+import { Metadata } from "next";
+import {
+  BUSINESS_NAME,
+  BUSINESS_DESCRIPTION,
+  BASE_URL,
+} from "@/shared/utils/config/envUtil";
 
 export interface SEOConfig {
   title: string;
@@ -18,20 +22,20 @@ export interface SEOConfig {
 }
 
 const DEFAULT_CONFIG = {
-  siteName: BUSINESS_NAME || 'CalcPro',
-  baseUrl: BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]',
-  defaultImage: '/images/og-default.jpg',
-  twitterHandle: '@calcpro',
+  siteName: BUSINESS_NAME || "CalcPro",
+  baseUrl: BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
+  defaultImage: "/images/og-default.jpg",
+  twitterHandle: "@calcpro",
   defaultKeywords: [
-    'financial calculator',
-    'mortgage calculator',
-    'loan calculator',
-    'investment calculator',
-    'retirement planner',
-    'financial planning',
-    'SaaS calculator',
-    'professional calculator',
-    'calculator suite',
+    "financial calculator",
+    "mortgage calculator",
+    "loan calculator",
+    "investment calculator",
+    "retirement planner",
+    "financial planning",
+    "SaaS calculator",
+    "professional calculator",
+    "calculator suite",
   ],
 };
 
@@ -57,7 +61,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
   return {
     title: fullTitle,
     description,
-    keywords: allKeywords.length > 0 ? allKeywords.join(', ') : undefined,
+    keywords: allKeywords.length > 0 ? allKeywords.join(", ") : undefined,
     authors: [{ name: DEFAULT_CONFIG.siteName }],
     creator: DEFAULT_CONFIG.siteName,
     publisher: DEFAULT_CONFIG.siteName,
@@ -67,13 +71,13 @@ export function generateMetadata(config: SEOConfig): Metadata {
       googleBot: {
         index: !noIndex,
         follow: !noFollow,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
       },
     },
     openGraph: {
-      type: 'website',
+      type: "website",
       siteName: DEFAULT_CONFIG.siteName,
       title: fullTitle,
       description,
@@ -88,7 +92,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
       ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       site: DEFAULT_CONFIG.twitterHandle,
       creator: DEFAULT_CONFIG.twitterHandle,
       title: fullTitle,
@@ -99,22 +103,29 @@ export function generateMetadata(config: SEOConfig): Metadata {
       canonical: canonicalUrl,
     },
     other: {
-      'theme-color': '#1f2937',
+      "theme-color": "#1f2937",
     },
   };
 }
 
-export function generateBusinessMetadata(config: Omit<SEOConfig, 'title' | 'description'> & { title: string; description: string }): Metadata {
+export function generateBusinessMetadata(
+  config: Omit<SEOConfig, "title" | "description"> & {
+    title: string;
+    description: string;
+  }
+): Metadata {
   const businessName = DEFAULT_CONFIG.siteName;
-  const businessDescription = BUSINESS_DESCRIPTION || 'Professional calculator suite with subscription-based access';
+  const businessDescription =
+    BUSINESS_DESCRIPTION ||
+    "Professional calculator suite with subscription-based access";
 
   return generateMetadata({
     keywords: [
       ...DEFAULT_CONFIG.defaultKeywords,
-      'SaaS',
-      'subscription',
-      'financial tools',
-      'business calculator',
+      "SaaS",
+      "subscription",
+      "financial tools",
+      "business calculator",
     ],
     ...config,
   });
@@ -130,11 +141,11 @@ export function generateProductMetadata(
 
   return generateMetadata({
     title: `${productName} - ${businessName}`,
-    description: `${description} Professional calculator from ${businessName}. ${price !== undefined ? `Starting at $${price}` : 'Learn more today'}.`,
+    description: `${description} Professional calculator from ${businessName}. ${price !== undefined ? `Starting at $${price}` : "Learn more today"}.`,
     keywords: [
       productName.toLowerCase(),
-      'calculator',
-      'financial calculator',
+      "calculator",
+      "financial calculator",
       ...DEFAULT_CONFIG.defaultKeywords,
     ],
     ...config,

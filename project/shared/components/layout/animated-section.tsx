@@ -23,7 +23,7 @@ const DEFAULT_DELAY = 0;
 /**
  * A reusable component that animates children into view when they enter the viewport.
  * Uses Framer Motion for smooth fade-in and slide-up animations.
- * 
+ *
  * @param children - Content to animate
  * @param delay - Animation delay in seconds (default: 0)
  */
@@ -32,9 +32,9 @@ export default function AnimatedSection({
   delay = DEFAULT_DELAY,
 }: AnimatedSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { 
-    once: true, 
-    margin: INTERSECTION_MARGIN 
+  const isInView = useInView(ref, {
+    once: true,
+    margin: INTERSECTION_MARGIN,
   });
 
   return (

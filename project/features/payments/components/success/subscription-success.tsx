@@ -1,15 +1,21 @@
 /**
  * Subscription Success Component
- * 
+ *
  * Displays success message and next steps for subscription purchases.
  * Used when payment type is 'subscription'.
  */
 
 "use client";
 
-import { Card, CardContent } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import { CheckCircle2, Sparkles, ArrowRight, Calculator, Zap } from 'lucide-react';
+import { Card, CardContent } from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import {
+  CheckCircle2,
+  Sparkles,
+  ArrowRight,
+  Calculator,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 
 interface SubscriptionSuccessProps {
@@ -29,9 +35,10 @@ export function SubscriptionSuccess({ sessionId }: SubscriptionSuccessProps) {
             Welcome to CalcPro!
           </h1>
           <p className="mb-8 text-lg text-muted-foreground">
-            Your subscription has been activated successfully. You now have full access to all features.
+            Your subscription has been activated successfully. You now have full
+            access to all features.
           </p>
-          
+
           {/* Success Details */}
           <div className="mb-8 space-y-3 rounded-lg border bg-background/50 p-6">
             <div className="flex items-center justify-center gap-2 text-sm">
@@ -54,7 +61,12 @@ export function SubscriptionSuccess({ sessionId }: SubscriptionSuccessProps) {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="h-12 border-2">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-12 border-2"
+            >
               <Link href="/account">
                 <Zap className="mr-2 h-5 w-5" />
                 View Account
@@ -108,4 +120,3 @@ export function SubscriptionSuccess({ sessionId }: SubscriptionSuccessProps) {
     </>
   );
 }
-

@@ -1,15 +1,25 @@
 /**
  * FAQ Page - Modern SaaS Design
- * 
+ *
  * Frequently asked questions page with modern SaaS styling.
  */
 
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion';
-import { HelpCircle, Sparkles, ArrowRight } from 'lucide-react';
-import { faqCategories } from '@/features/faq/data/faq-data';
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/shared/components/ui/accordion";
+import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
+import { faqCategories } from "@/features/faq/data/faq-data";
 
 export default function FAQPage() {
   return (
@@ -23,7 +33,9 @@ export default function FAQPage() {
             <div className="mx-auto max-w-3xl text-center">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-background/80 px-4 py-2 text-sm backdrop-blur-sm">
                 <HelpCircle className="h-4 w-4 text-primary" />
-                <span className="text-muted-foreground">Common questions answered</span>
+                <span className="text-muted-foreground">
+                  Common questions answered
+                </span>
               </div>
               <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
                 Frequently Asked
@@ -32,7 +44,8 @@ export default function FAQPage() {
                 </span>
               </h1>
               <p className="text-xl text-muted-foreground md:text-2xl max-w-2xl mx-auto">
-                Find answers to common questions about CalcPro, subscriptions, and features
+                Find answers to common questions about CalcPro, subscriptions,
+                and features
               </p>
             </div>
           </div>
@@ -54,8 +67,8 @@ export default function FAQPage() {
                 <CardContent>
                   <Accordion type="single" collapsible className="w-full">
                     {category.items.map((item, itemIndex) => (
-                      <AccordionItem 
-                        key={itemIndex} 
+                      <AccordionItem
+                        key={itemIndex}
                         value={`category-${categoryIndex}-item-${itemIndex}`}
                         className="border-b last:border-b-0"
                       >
@@ -86,10 +99,11 @@ export default function FAQPage() {
                   Still have questions?
                 </h2>
                 <p className="mb-8 text-lg text-muted-foreground">
-                  Can't find what you're looking for? Our support team is here to help.
+                  Can't find what you're looking for? Our support team is here
+                  to help.
                 </p>
-                <a 
-                  href="/contact" 
+                <a
+                  href="/contact"
                   className="inline-flex items-center gap-2 text-primary hover:underline font-semibold"
                 >
                   Contact Support

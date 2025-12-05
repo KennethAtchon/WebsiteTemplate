@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma, getQueryStats } from '@/shared/services/db/prisma';
-import getRedisConnection from '@/shared/services/db/redis';
-import { debugLog } from '@/shared/utils/debug';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+import { prisma, getQueryStats } from "@/shared/services/db/prisma";
+import getRedisConnection from "@/shared/services/db/redis";
+import { debugLog } from "@/shared/utils/debug";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 
 // Health check timeout constants
 // Health check timeout constants (HEALTH_CHECK_TIMEOUT removed as unused)
@@ -27,59 +27,74 @@ async function getHandler(_request: NextRequest) {
       checkDatabaseHealth(),
       checkRedisHealth(),
       checkServiceHealth(),
-      checkDatabasePerformance()
+      checkDatabasePerformance(),
     ]);
 
     const [dbResult, redisResult, serviceResult, dbPerfResult] = healthChecks;
 
     // Build health report
     const health = {
-      status: 'healthy',
+      status: "healthy",
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
-      version: process.env.npm_package_version || 'unknown',
-      environment: process.env.NODE_ENV || 'unknown',
+      version: process.env.npm_package_version || "unknown",
+      environment: process.env.NODE_ENV || "unknown",
       checks: {
-        database: extractHealthResult(dbResult, 'database'),
-        redis: extractHealthResult(redisResult, 'redis'),
-        service: extractHealthResult(serviceResult, 'service'),
-        database_performance: extractHealthResult(dbPerfResult, 'database_performance')
+        database: extractHealthResult(dbResult, "database"),
+        redis: extractHealthResult(redisResult, "redis"),
+        service: extractHealthResult(serviceResult, "service"),
+        database_performance: extractHealthResult(
+          dbPerfResult,
+          "database_performance"
+        ),
       },
-      response_time_ms: Date.now() - startTime
+      response_time_ms: Date.now() - startTime,
     };
 
     // Determine overall status
-    const allHealthy = Object.values(health.checks).every(check => check.status === 'healthy');
-    health.status = allHealthy ? 'healthy' : 'unhealthy';
+    const allHealthy = Object.values(health.checks).every(
+      (check) => check.status === "healthy"
+    );
+    health.status = allHealthy ? "healthy" : "unhealthy";
 
-    const statusCode = health.status === 'healthy' ? 200 : 503;
+    const statusCode = health.status === "healthy" ? 200 : 503;
 
-    debugLog.info('Health check completed', {
-      service: 'health-check',
-      operation: 'GET'
-    }, {
-      status: health.status,
-      responseTimeMs: health.response_time_ms,
-      checks: Object.keys(health.checks).map(key => ({
-        name: key,
-        status: health.checks[key as keyof typeof health.checks].status
-      }))
-    });
+    debugLog.info(
+      "Health check completed",
+      {
+        service: "health-check",
+        operation: "GET",
+      },
+      {
+        status: health.status,
+        responseTimeMs: health.response_time_ms,
+        checks: Object.keys(health.checks).map((key) => ({
+          name: key,
+          status: health.checks[key as keyof typeof health.checks].status,
+        })),
+      }
+    );
 
     return NextResponse.json(health, { status: statusCode });
-
   } catch (error) {
-    debugLog.error('Health check failed', {
-      service: 'health-check',
-      operation: 'GET'
-    }, error);
+    debugLog.error(
+      "Health check failed",
+      {
+        service: "health-check",
+        operation: "GET",
+      },
+      error
+    );
 
-    return NextResponse.json({
-      status: 'unhealthy',
-      timestamp: new Date().toISOString(),
-      error: 'Health check failed',
-      response_time_ms: Date.now() - startTime
-    }, { status: 503 });
+    return NextResponse.json(
+      {
+        status: "unhealthy",
+        timestamp: new Date().toISOString(),
+        error: "Health check failed",
+        response_time_ms: Date.now() - startTime,
+      },
+      { status: 503 }
+    );
   }
 }
 
@@ -91,26 +106,30 @@ async function checkDatabaseHealth(): Promise<HealthCheckResult> {
 
   try {
     // Timeout wrapper for database check
-    const dbCheck = await Promise.race([
+    const dbCheck = (await Promise.race([
       performDatabaseCheck(),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Database health check timeout')), DB_TIMEOUT)
-      )
-    ]);
+      new Promise<Record<string, unknown>>((_, reject) =>
+        setTimeout(
+          () => reject(new Error("Database health check timeout")),
+          DB_TIMEOUT
+        )
+      ),
+    ])) as Record<string, unknown>;
 
     return {
-      status: 'healthy',
-      message: 'Database connection successful',
+      status: "healthy",
+      message: "Database connection successful",
       response_time_ms: Date.now() - startTime,
-      details: dbCheck
+      details: dbCheck,
     };
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       message: `Database check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: errorMessage
+      error: errorMessage,
     };
   }
 }
@@ -126,9 +145,9 @@ async function performDatabaseCheck() {
   await prisma.$queryRaw`SELECT COUNT(*) as user_count FROM "User" LIMIT 1`;
 
   return {
-    connection: 'active',
-    query_test: 'passed',
-    write_test: 'passed'
+    connection: "active",
+    query_test: "passed",
+    write_test: "passed",
   };
 }
 
@@ -143,34 +162,38 @@ async function checkRedisHealth(): Promise<HealthCheckResult> {
     // Redis is required - fail if not configured
     if (!process.env.REDIS_URL) {
       return {
-        status: 'unhealthy',
-        message: 'Redis not configured (required for rate limiting and CSRF)',
+        status: "unhealthy",
+        message: "Redis not configured (required for rate limiting and CSRF)",
         response_time_ms: Date.now() - startTime,
-        error: 'REDIS_URL environment variable not set'
+        error: "REDIS_URL environment variable not set",
       };
     }
 
     // Timeout wrapper for Redis check
-    const redisCheck = await Promise.race([
+    const redisCheck = (await Promise.race([
       performRedisCheck(),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Redis health check timeout')), REDIS_TIMEOUT)
-      )
-    ]);
+      new Promise<Record<string, unknown>>((_, reject) =>
+        setTimeout(
+          () => reject(new Error("Redis health check timeout")),
+          REDIS_TIMEOUT
+        )
+      ),
+    ])) as Record<string, unknown>;
 
     return {
-      status: 'healthy',
-      message: 'Redis connection successful',
+      status: "healthy",
+      message: "Redis connection successful",
       response_time_ms: Date.now() - startTime,
-      details: redisCheck
+      details: redisCheck,
     };
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       message: `Redis check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: errorMessage
+      error: errorMessage,
     };
   }
 }
@@ -186,18 +209,18 @@ async function performRedisCheck() {
 
   // Test Redis read/write capability with temporary key
   const testKey = `health_check_${Date.now()}`;
-  await redis.set(testKey, 'ok', 'EX', 5); // 5 second expiration
+  await redis.set(testKey, "ok", "EX", 5); // 5 second expiration
   const getValue = await redis.get(testKey);
   await redis.del(testKey); // Cleanup
 
-  if (getValue !== 'ok') {
-    throw new Error('Redis read/write test failed');
+  if (getValue !== "ok") {
+    throw new Error("Redis read/write test failed");
   }
 
   return {
-    connection: 'active',
+    connection: "active",
     ping: pingResult,
-    read_write_test: 'passed'
+    read_write_test: "passed",
   };
 }
 
@@ -213,25 +236,29 @@ async function checkDatabasePerformance(): Promise<HealthCheckResult> {
     // Get basic connection info from PostgreSQL
     let connectionInfo = {};
     try {
-      const connResult = await prisma.$queryRaw<Array<{ active_connections: bigint }>>`
+      const connResult = await prisma.$queryRaw<
+        Array<{ active_connections: bigint }>
+      >`
         SELECT count(*) as active_connections
         FROM pg_stat_activity
         WHERE datname = current_database() AND state = 'active'
       `;
 
       connectionInfo = {
-        active_connections: Number(connResult[0]?.active_connections || 0)
+        active_connections: Number(connResult[0]?.active_connections || 0),
       };
     } catch {
       // Connection check is optional - don't fail the whole health check
-      connectionInfo = { active_connections: 'unavailable' };
+      connectionInfo = { active_connections: "unavailable" };
     }
 
-    const isHealthy = queryStats.slowQueries === 0 && queryStats.errorQueries === 0;
-    const status = isHealthy ? 'healthy' : 'unhealthy';
-    const message = status === 'healthy'
-      ? 'Database performance is optimal'
-      : 'Database performance issues detected';
+    const isHealthy =
+      queryStats.slowQueries === 0 && queryStats.errorQueries === 0;
+    const status = isHealthy ? "healthy" : "unhealthy";
+    const message =
+      status === "healthy"
+        ? "Database performance is optimal"
+        : "Database performance issues detected";
 
     return {
       status,
@@ -242,16 +269,17 @@ async function checkDatabasePerformance(): Promise<HealthCheckResult> {
         avg_query_time_ms: queryStats.averageTime,
         slow_queries: queryStats.slowQueries,
         error_queries: queryStats.errorQueries,
-        ...connectionInfo
-      }
+        ...connectionInfo,
+      },
     };
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       message: `Database performance check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: errorMessage
+      error: errorMessage,
     };
   }
 }
@@ -268,28 +296,29 @@ async function checkServiceHealth(): Promise<HealthCheckResult> {
       rss: Math.round(memUsage.rss / 1024 / 1024),
       heapUsed: Math.round(memUsage.heapUsed / 1024 / 1024),
       heapTotal: Math.round(memUsage.heapTotal / 1024 / 1024),
-      external: Math.round(memUsage.external / 1024 / 1024)
+      external: Math.round(memUsage.external / 1024 / 1024),
     };
 
     return {
-      status: 'healthy',
-      message: 'Service metrics normal',
+      status: "healthy",
+      message: "Service metrics normal",
       response_time_ms: Date.now() - startTime,
       details: {
         uptime: process.uptime(),
         memory_usage_mb: memUsageMB,
         node_version: process.version,
         platform: process.platform,
-        cpu_usage: process.cpuUsage()
-      }
+        cpu_usage: process.cpuUsage(),
+      },
     };
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       message: `Service check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: errorMessage
+      error: errorMessage,
     };
   }
 }
@@ -297,22 +326,25 @@ async function checkServiceHealth(): Promise<HealthCheckResult> {
 /**
  * Extract health result from Promise.allSettled result
  */
-function extractHealthResult(result: PromiseSettledResult<HealthCheckResult>, checkName: string): HealthCheckResult {
-  if (result.status === 'fulfilled') {
+function extractHealthResult(
+  result: PromiseSettledResult<HealthCheckResult>,
+  checkName: string
+): HealthCheckResult {
+  if (result.status === "fulfilled") {
     return result.value;
   } else {
     return {
-      status: 'unhealthy',
+      status: "unhealthy",
       message: `${checkName} check failed`,
       response_time_ms: 0,
-      error: result.reason?.message || 'Unknown error'
+      error: result.reason?.message || "Unknown error",
     };
   }
 }
 
 // Type definitions
 interface HealthCheckResult {
-  status: 'healthy' | 'unhealthy';
+  status: "healthy" | "unhealthy";
   message: string;
   response_time_ms: number;
   details?: Record<string, unknown>;
@@ -321,6 +353,6 @@ interface HealthCheckResult {
 
 // API Route Protection
 export const GET = withPublicProtection(getHandler, {
-  rateLimitType: 'health',
-  skipCSRF: true
+  rateLimitType: "health",
+  skipCSRF: true,
 });

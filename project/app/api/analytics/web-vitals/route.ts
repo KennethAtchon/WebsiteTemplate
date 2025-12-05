@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { debugLog } from '@/shared/utils/debug';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+import { NextRequest, NextResponse } from "next/server";
+import { debugLog } from "@/shared/utils/debug";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 
 async function postHandler(request: NextRequest) {
   try {
@@ -8,16 +8,20 @@ async function postHandler(request: NextRequest) {
     const webVitalData = JSON.parse(body);
 
     // Log web vital metrics for monitoring
-    debugLog.info('Web Vitals metric received', {
-      service: 'analytics',
-      operation: 'web-vitals'
-    }, {
-      metric: webVitalData.name,
-      value: webVitalData.value,
-      rating: webVitalData.rating,
-      url: webVitalData.url,
-      userAgent: webVitalData.userAgent
-    });
+    debugLog.info(
+      "Web Vitals metric received",
+      {
+        service: "analytics",
+        operation: "web-vitals",
+      },
+      {
+        metric: webVitalData.name,
+        value: webVitalData.value,
+        rating: webVitalData.rating,
+        url: webVitalData.url,
+        userAgent: webVitalData.userAgent,
+      }
+    );
 
     // In a production environment, you might want to:
     // 1. Store metrics in a database
@@ -26,25 +30,34 @@ async function postHandler(request: NextRequest) {
     // 4. Set up alerts for poor performance metrics
 
     // For now, we'll just acknowledge receipt
-    return NextResponse.json({
-      success: true,
-      message: 'Web vital metric recorded'
-    }, {
-      status: 200
-    });
-
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Web vital metric recorded",
+      },
+      {
+        status: 200,
+      }
+    );
   } catch (error) {
-    debugLog.error('Error processing web vitals data', {
-      service: 'analytics',
-      operation: 'web-vitals'
-    }, error);
+    debugLog.error(
+      "Error processing web vitals data",
+      {
+        service: "analytics",
+        operation: "web-vitals",
+      },
+      error
+    );
 
-    return NextResponse.json({
-      success: false,
-      error: 'Failed to process web vitals data'
-    }, {
-      status: 500
-    });
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Failed to process web vitals data",
+      },
+      {
+        status: 500,
+      }
+    );
   }
 }
 
@@ -54,9 +67,9 @@ async function optionsHandler() {
 
 // API Route Protection
 export const POST = withPublicProtection(postHandler, {
-  rateLimitType: 'public'
+  rateLimitType: "public",
 });
 
 export const OPTIONS = withPublicProtection(optionsHandler, {
-  skipRateLimit: true
+  skipRateLimit: true,
 });

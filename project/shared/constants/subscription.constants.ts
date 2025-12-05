@@ -1,33 +1,37 @@
 /**
  * Subscription Tier Constants and Configuration
- * 
+ *
  * Defines the three subscription tiers (Basic, Pro, Enterprise) with their
  * features, pricing, and Stripe price IDs.
  */
 
-import { getStripePriceId, getStripePriceAmount } from '@/shared/utils/stripe-map-loader';
+import {
+  getStripePriceId,
+  getStripePriceAmount,
+} from "@/shared/utils/stripe-map-loader";
 
 export const SUBSCRIPTION_TIERS = {
-  BASIC: 'basic',
-  PRO: 'pro',
-  ENTERPRISE: 'enterprise',
+  BASIC: "basic",
+  PRO: "pro",
+  ENTERPRISE: "enterprise",
 } as const;
 
-export type SubscriptionTier = typeof SUBSCRIPTION_TIERS[keyof typeof SUBSCRIPTION_TIERS];
+export type SubscriptionTier =
+  (typeof SUBSCRIPTION_TIERS)[keyof typeof SUBSCRIPTION_TIERS];
 
-export type SubscriptionStatus = 
-  | 'active' 
-  | 'canceled' 
-  | 'past_due' 
-  | 'trialing' 
-  | 'incomplete' 
-  | 'incomplete_expired';
+export type SubscriptionStatus =
+  | "active"
+  | "canceled"
+  | "past_due"
+  | "trialing"
+  | "incomplete"
+  | "incomplete_expired";
 
 export interface SubscriptionTierFeatures {
   maxCalculationsPerMonth: number; // -1 means unlimited
   calculationTypes: string[];
   exportFormats: string[];
-  supportLevel: 'email' | 'priority' | 'dedicated';
+  supportLevel: "email" | "priority" | "dedicated";
   apiAccess: boolean;
   customBranding: boolean;
 }
@@ -35,7 +39,7 @@ export interface SubscriptionTierFeatures {
 export interface SubscriptionTierConfig {
   name: string;
   price: number;
-  billingCycle: 'monthly' | 'annual';
+  billingCycle: "monthly" | "annual";
   features: SubscriptionTierFeatures;
   stripePriceId: string;
 }
@@ -46,25 +50,25 @@ export interface SubscriptionTierConfig {
 const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   [SUBSCRIPTION_TIERS.BASIC]: {
     maxCalculationsPerMonth: 50,
-    calculationTypes: ['loan'],
-    exportFormats: ['pdf'],
-    supportLevel: 'email',
+    calculationTypes: ["loan"],
+    exportFormats: ["pdf"],
+    supportLevel: "email",
     apiAccess: false,
     customBranding: false,
   },
   [SUBSCRIPTION_TIERS.PRO]: {
     maxCalculationsPerMonth: 500,
-    calculationTypes: ['loan', 'investment'],
-    exportFormats: ['pdf', 'excel', 'csv'],
-    supportLevel: 'priority',
+    calculationTypes: ["loan", "investment"],
+    exportFormats: ["pdf", "excel", "csv"],
+    supportLevel: "priority",
     apiAccess: true,
     customBranding: false,
   },
   [SUBSCRIPTION_TIERS.ENTERPRISE]: {
     maxCalculationsPerMonth: -1, // unlimited
-    calculationTypes: ['loan', 'investment', 'retirement', 'custom'],
-    exportFormats: ['pdf', 'excel', 'csv', 'api'],
-    supportLevel: 'dedicated',
+    calculationTypes: ["loan", "investment", "retirement", "custom"],
+    exportFormats: ["pdf", "excel", "csv", "api"],
+    supportLevel: "dedicated",
     apiAccess: true,
     customBranding: true,
   },
@@ -72,9 +76,9 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
 
 // Tier names
 const TIER_NAMES: Record<SubscriptionTier, string> = {
-  [SUBSCRIPTION_TIERS.BASIC]: 'Basic',
-  [SUBSCRIPTION_TIERS.PRO]: 'Pro',
-  [SUBSCRIPTION_TIERS.ENTERPRISE]: 'Enterprise',
+  [SUBSCRIPTION_TIERS.BASIC]: "Basic",
+  [SUBSCRIPTION_TIERS.PRO]: "Pro",
+  [SUBSCRIPTION_TIERS.ENTERPRISE]: "Enterprise",
 };
 
 /**
@@ -82,7 +86,7 @@ const TIER_NAMES: Record<SubscriptionTier, string> = {
  */
 export function getTierConfig(
   tier: SubscriptionTier,
-  billingCycle: 'monthly' | 'annual' = 'monthly'
+  billingCycle: "monthly" | "annual" = "monthly"
 ): SubscriptionTierConfig {
   return {
     name: TIER_NAMES[tier],
@@ -93,12 +97,13 @@ export function getTierConfig(
   };
 }
 
-
-
 /**
  * Check if a tier has access to a specific export format
  */
-export function tierHasExportFormat(tier: SubscriptionTier, format: string): boolean {
+export function tierHasExportFormat(
+  tier: SubscriptionTier,
+  format: string
+): boolean {
   const config = getTierConfig(tier);
   return config.features.exportFormats.includes(format);
 }
@@ -120,5 +125,7 @@ export function isUsageLimitReached(
  * Type guard to check if a value is a valid SubscriptionTier
  * Re-exported from type-guards for convenience
  */
-export { isSubscriptionTier, toSubscriptionTier } from '@/shared/utils/type-guards/subscription-type-guards';
-
+export {
+  isSubscriptionTier,
+  toSubscriptionTier,
+} from "@/shared/utils/type-guards/subscription-type-guards";

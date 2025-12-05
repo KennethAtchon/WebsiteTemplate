@@ -1,16 +1,16 @@
 /**
  * Calculator Types
- * 
+ *
  * TypeScript types for calculator-related data structures.
- * 
+ *
  * NOTE: CalculationType and VALID_CALCULATION_TYPES are now exported from
  * calculator.constants.ts to ensure single source of truth.
  * Import them from '@/features/calculator/constants/calculator.constants'
  */
 
 // Re-export from constants for backward compatibility
-import type { CalculationType } from '../constants/calculator.constants';
-import { VALID_CALCULATION_TYPES } from '../constants/calculator.constants';
+import type { CalculationType } from "../constants/calculator.constants";
+import { VALID_CALCULATION_TYPES } from "../constants/calculator.constants";
 
 export type { CalculationType };
 export { VALID_CALCULATION_TYPES };
@@ -117,4 +117,3 @@ export interface CalculationHistory {
   results: Record<string, unknown>;
   createdAt: Date;
 }
-

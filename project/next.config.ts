@@ -6,17 +6,17 @@ const nextConfig: NextConfig = {
   compress: true,
   env: {
     // Disable OpenTelemetry tracing to prevent Prisma errors
-    OTEL_SDK_DISABLED: 'true',
-    PRISMA_DISABLE_TRACING: 'true',
-    NEXT_OTEL_VERBOSE: '0',
+    OTEL_SDK_DISABLED: "true",
+    PRISMA_DISABLE_TRACING: "true",
+    NEXT_OTEL_VERBOSE: "0",
   },
   images: {
-    formats: ['image/webp', 'image/avif'],
+    formats: ["image/webp", "image/avif"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60,
     dangerouslyAllowSVG: true,
-    contentDispositionType: 'attachment',
+    contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       {
@@ -38,41 +38,44 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: [
-      'lucide-react',
-      '@radix-ui/react-icons',
-      'framer-motion',
-      'recharts'
+      "lucide-react",
+      "@radix-ui/react-icons",
+      "framer-motion",
+      "recharts",
     ],
   },
   async headers() {
     return [
       {
-        source: '/api/(.*)',
+        source: "/api/(.*)",
         headers: [
           {
-            key: 'Access-Control-Allow-Origin',
-            value: process.env.NODE_ENV === 'production'
-              ? process.env.CORS_ALLOWED_ORIGINS || 'https://calcpro.com,https://backup.calcpro.com,https://calcpro-production.up.railway.app'
-              : 'http://localhost:3000'
+            key: "Access-Control-Allow-Origin",
+            value:
+              process.env.NODE_ENV === "production"
+                ? process.env.CORS_ALLOWED_ORIGINS ||
+                  "https://calcpro.com,https://backup.calcpro.com,https://calcpro-production.up.railway.app"
+                : "http://localhost:3000",
           },
           {
-            key: 'Access-Control-Allow-Methods',
-            value: 'GET, POST, PUT, DELETE, PATCH, OPTIONS'
+            key: "Access-Control-Allow-Methods",
+            value: "GET, POST, PUT, DELETE, PATCH, OPTIONS",
           },
           {
-            key: 'Access-Control-Allow-Headers',
-            value: 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name'
+            key: "Access-Control-Allow-Headers",
+            value:
+              "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name",
           },
           {
-            key: 'Access-Control-Allow-Credentials',
-            value: 'true'
+            key: "Access-Control-Allow-Credentials",
+            value: "true",
           },
           {
-            key: 'Access-Control-Max-Age',
-            value: '86400'
-          }
-        ]
-      }
+            key: "Access-Control-Max-Age",
+            value: "86400",
+          },
+        ],
+      },
     ];
   },
 };

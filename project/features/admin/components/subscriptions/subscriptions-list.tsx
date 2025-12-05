@@ -1,31 +1,50 @@
 /**
  * Subscriptions List Component - Modern SaaS Design
- * 
+ *
  * Displays a list of all subscriptions with filtering and search.
  */
 
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Input } from '@/shared/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
-import { Badge } from '@/shared/components/ui/badge';
-import { Button } from '@/shared/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
-import { Subscription } from '@/features/subscriptions/types/subscription.types';
-import { Loader2, Search, AlertCircle } from 'lucide-react';
-import Link from 'next/link';
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
+import { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Input } from "@/shared/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { Subscription } from "@/features/subscriptions/types/subscription.types";
+import { Loader2, Search, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 export function SubscriptionsList() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [tierFilter, setTierFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [tierFilter, setTierFilter] = useState<string>("all");
 
   useEffect(() => {
     loadSubscriptions();
@@ -37,22 +56,24 @@ export function SubscriptionsList() {
       setError(null);
 
       const params = new URLSearchParams();
-      if (statusFilter !== 'all') params.append('status', statusFilter);
-      if (tierFilter !== 'all') params.append('tier', tierFilter);
+      if (statusFilter !== "all") params.append("status", statusFilter);
+      if (tierFilter !== "all") params.append("tier", tierFilter);
 
-      const data = await authenticatedFetchJson<{ subscriptions: Subscription[] }>(
-        `/api/admin/subscriptions?${params.toString()}`
-      );
+      const data = await authenticatedFetchJson<{
+        subscriptions: Subscription[];
+      }>(`/api/admin/subscriptions?${params.toString()}`);
       setSubscriptions(data.subscriptions || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load subscriptions');
+      setError(
+        err instanceof Error ? err.message : "Failed to load subscriptions"
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const filteredSubscriptions = subscriptions.filter((sub) => {
-    const matchesSearch = 
+    const matchesSearch =
       sub.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       sub.tier.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesSearch;
@@ -60,16 +81,16 @@ export function SubscriptionsList() {
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case 'active':
-        return 'default';
-      case 'trialing':
-        return 'secondary';
-      case 'past_due':
-        return 'destructive';
-      case 'canceled':
-        return 'outline';
+      case "active":
+        return "default";
+      case "trialing":
+        return "secondary";
+      case "past_due":
+        return "destructive";
+      case "canceled":
+        return "outline";
       default:
-        return 'secondary';
+        return "secondary";
     }
   };
 
@@ -164,15 +185,23 @@ export function SubscriptionsList() {
             <TableBody>
               {filteredSubscriptions.length > 0 ? (
                 filteredSubscriptions.map((sub) => (
-                  <TableRow key={sub.id} className="hover:bg-muted/50 transition-colors">
-                    <TableCell className="font-medium">{sub.userId.substring(0, 8)}...</TableCell>
+                  <TableRow
+                    key={sub.id}
+                    className="hover:bg-muted/50 transition-colors"
+                  >
+                    <TableCell className="font-medium">
+                      {sub.userId.substring(0, 8)}...
+                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
                         {sub.tier}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={getStatusBadgeVariant(sub.status)} className="capitalize">
+                      <Badge
+                        variant={getStatusBadgeVariant(sub.status)}
+                        className="capitalize"
+                      >
                         {sub.status}
                       </Badge>
                     </TableCell>
@@ -186,7 +215,7 @@ export function SubscriptionsList() {
                     <TableCell className="text-sm text-muted-foreground">
                       {sub.currentPeriodStart && sub.currentPeriodEnd
                         ? `${new Date(sub.currentPeriodStart).toLocaleDateString()} - ${new Date(sub.currentPeriodEnd).toLocaleDateString()}`
-                        : 'N/A'}
+                        : "N/A"}
                     </TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" asChild>
@@ -202,7 +231,9 @@ export function SubscriptionsList() {
                   <TableCell colSpan={6} className="h-24 text-center">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <AlertCircle className="h-8 w-8 text-muted-foreground" />
-                      <p className="text-muted-foreground">No subscriptions found.</p>
+                      <p className="text-muted-foreground">
+                        No subscriptions found.
+                      </p>
                     </div>
                   </TableCell>
                 </TableRow>

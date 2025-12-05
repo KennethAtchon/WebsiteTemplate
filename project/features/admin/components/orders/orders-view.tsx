@@ -1,6 +1,6 @@
 /**
  * Orders View Component - Modern SaaS Design
- * 
+ *
  * Orders management view with search, filtering, and creation capabilities.
  */
 
@@ -9,10 +9,15 @@
 import { useState } from "react";
 import { Plus, Search, ShoppingCart } from "lucide-react";
 
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
-import { Dialog, DialogContent } from '@/shared/components/ui/dialog';
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
+import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 
 import { OrdersList } from "@/features/admin/components/orders/orders-list";
 import { OrderForm } from "@/features/admin/components/orders/order-form";
@@ -87,7 +92,11 @@ export function OrdersView() {
       </div>
 
       {/* Status Tabs */}
-      <Tabs value={statusFilter} onValueChange={handleStatusFilterChange} className="space-y-6">
+      <Tabs
+        value={statusFilter}
+        onValueChange={handleStatusFilterChange}
+        className="space-y-6"
+      >
         <TabsList className="grid w-full grid-cols-4 h-auto p-1 bg-muted/50">
           {STATUS_TABS.map((tab) => (
             <TabsTrigger
@@ -112,7 +121,10 @@ export function OrdersView() {
       {/* Add Order Dialog */}
       <Dialog open={isAddOrderOpen} onOpenChange={setIsAddOrderOpen}>
         <DialogContent className={MODAL_MAX_WIDTH}>
-          <OrderForm onSubmit={handleAddOrderSubmit} onClose={handleAddOrderClose} />
+          <OrderForm
+            onSubmit={handleAddOrderSubmit}
+            onClose={handleAddOrderClose}
+          />
         </DialogContent>
       </Dialog>
     </div>

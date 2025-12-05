@@ -6,7 +6,6 @@ import { TimeService } from "@/shared/services/timezone/TimeService";
 const DEFAULT_FORMAT = "MMM dd, yyyy";
 const DEFAULT_FALLBACK = "N/A";
 
-
 /**
  * Safely format a date string with timezone awareness
  * @param dateValue - UTC date string, Date object, null, or undefined
@@ -27,7 +26,8 @@ export function safeFormatDateWithTimezone(
 
   try {
     // Convert Date object to ISO string
-    const utcString = dateValue instanceof Date ? dateValue.toISOString() : dateValue;
+    const utcString =
+      dateValue instanceof Date ? dateValue.toISOString() : dateValue;
 
     // Validate the date first to avoid TimeService errors
     const parsedDate = parseISO(utcString);
@@ -36,7 +36,7 @@ export function safeFormatDateWithTimezone(
     }
 
     // For UTC timezone, use date-fns-tz directly to avoid TimeService validation issues
-    if (timezone === 'UTC') {
+    if (timezone === "UTC") {
       return formatInTimeZone(parsedDate, timezone, formatString);
     }
 
@@ -47,11 +47,14 @@ export function safeFormatDateWithTimezone(
       formatString
     );
   } catch (error) {
-    debugLog.warn("Timezone-aware date formatting error", { utility: "date", timezone }, error);
+    debugLog.warn(
+      "Timezone-aware date formatting error",
+      { utility: "date", timezone },
+      error
+    );
     return fallback;
   }
 }
-
 
 /**
  * Format date with automatic timezone detection

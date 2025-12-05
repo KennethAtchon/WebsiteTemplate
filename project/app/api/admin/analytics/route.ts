@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from '@/shared/services/db/prisma';
-import { debugLog } from '@/shared/utils/debug';
-import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+import prisma from "@/shared/services/db/prisma";
+import { debugLog } from "@/shared/utils/debug";
+import { withAdminProtection } from "@/shared/middleware/api-route-protection";
 
 // Constants
-const USER_ROLE = 'user';
-const PAID_ORDER_STATUS = 'paid';
+const USER_ROLE = "user";
+const PAID_ORDER_STATUS = "paid";
 // Appointments feature removed
 const PERCENT_MULTIPLIER = 100;
 const FULL_IMPROVEMENT_PERCENT = 100;
@@ -102,19 +102,24 @@ async function getHandler(_request: NextRequest) {
     });
 
     // Calculate conversion rates
-    const conversionRate = totalCustomers > 0 
-      ? (customersWithPaidOrders / totalCustomers) * PERCENT_MULTIPLIER 
-      : 0;
-    const lastMonthConversionRate = lastMonthCustomers > 0
-      ? (lastMonthCustomersWithPaidOrders / lastMonthCustomers) * PERCENT_MULTIPLIER
-      : 0;
-    const thisMonthConversionRate = thisMonthCustomers > 0
-      ? (thisMonthCustomersWithPaidOrders / thisMonthCustomers) * PERCENT_MULTIPLIER
-      : 0;
+    const conversionRate =
+      totalCustomers > 0
+        ? (customersWithPaidOrders / totalCustomers) * PERCENT_MULTIPLIER
+        : 0;
+    const lastMonthConversionRate =
+      lastMonthCustomers > 0
+        ? (lastMonthCustomersWithPaidOrders / lastMonthCustomers) *
+          PERCENT_MULTIPLIER
+        : 0;
+    const thisMonthConversionRate =
+      thisMonthCustomers > 0
+        ? (thisMonthCustomersWithPaidOrders / thisMonthCustomers) *
+          PERCENT_MULTIPLIER
+        : 0;
 
     // Calculate percent change from last month to this month
     const percentChange = calculatePercentChange(
-      lastMonthConversionRate, 
+      lastMonthConversionRate,
       thisMonthConversionRate
     );
 
@@ -131,8 +136,9 @@ async function getHandler(_request: NextRequest) {
       appointmentPercentChange,
     });
   } catch (error) {
-    debugLog.error('Failed to fetch analytics data', 
-      { service: 'admin-analytics', operation: 'GET' },
+    debugLog.error(
+      "Failed to fetch analytics data",
+      { service: "admin-analytics", operation: "GET" },
       error
     );
     return NextResponse.json(
@@ -158,8 +164,7 @@ function calculatePercentChange(oldValue: number, newValue: number): number {
   return 0;
 }
 
-
 // API Route Protection
 export const GET = withAdminProtection(getHandler, {
-  rateLimitType: 'admin'
+  rateLimitType: "admin",
 });

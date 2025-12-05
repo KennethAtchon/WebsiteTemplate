@@ -1,108 +1,139 @@
 /**
  * Sign Up Page - Modern SaaS Design
- * 
+ *
  * Modern sign-up page with form validation and Google OAuth support.
  */
 
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useAuth } from '@/features/auth/components/firebase-provider'
-import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
-import { Label } from '@/shared/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
-import { Alert, AlertDescription } from '@/shared/components/ui/alert'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Eye, EyeOff, ArrowLeft, UserPlus, Sparkles, Loader2 } from 'lucide-react'
-import { debugLog } from '@/shared/utils/debug'
+import { useState, useEffect } from "react";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  UserPlus,
+  Sparkles,
+  Loader2,
+} from "lucide-react";
+import { debugLog } from "@/shared/utils/debug";
 
-const REDIRECT_PATH = '/'
-const SIGN_IN_PATH = '/sign-in'
-const MIN_PASSWORD_LENGTH = 6
+const REDIRECT_PATH = "/";
+const SIGN_IN_PATH = "/sign-in";
+const MIN_PASSWORD_LENGTH = 6;
 
 export default function SignUpPage() {
-  const [name, setName] = useState<string>('')
-  const [email, setEmail] = useState<string>('')
-  const [password, setPassword] = useState<string>('')
-  const [confirmPassword, setConfirmPassword] = useState<string>('')
-  const [showPassword, setShowPassword] = useState<boolean>(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false)
-  const [loading, setLoading] = useState<boolean>(false)
-  const [error, setError] = useState<string>('')
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
 
-  const { signUp, signInWithGoogle, user, loading: authLoading } = useAuth()
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const redirectUrl = searchParams.get('redirect_url')
+  const { signUp, signInWithGoogle, user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get("redirect_url");
 
   // Redirect authenticated users away from sign-up page
   useEffect(() => {
     if (!authLoading && user) {
       // User is already authenticated, redirect them
-      const destination = redirectUrl ? decodeURIComponent(redirectUrl) : REDIRECT_PATH
-      router.push(destination)
+      const destination = redirectUrl
+        ? decodeURIComponent(redirectUrl)
+        : REDIRECT_PATH;
+      router.push(destination);
     }
-  }, [user, authLoading, redirectUrl, router])
+  }, [user, authLoading, redirectUrl, router]);
 
-  const validatePassword = (password: string, confirmPassword: string): string | null => {
+  const validatePassword = (
+    password: string,
+    confirmPassword: string
+  ): string | null => {
     if (password !== confirmPassword) {
-      return 'Passwords do not match'
+      return "Passwords do not match";
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      return `Password must be at least ${MIN_PASSWORD_LENGTH} characters long`
+      return `Password must be at least ${MIN_PASSWORD_LENGTH} characters long`;
     }
 
-    return null
-  }
+    return null;
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
-    const passwordError = validatePassword(password, confirmPassword)
+    const passwordError = validatePassword(password, confirmPassword);
     if (passwordError) {
-      setError(passwordError)
-      setLoading(false)
-      return
+      setError(passwordError);
+      setLoading(false);
+      return;
     }
 
     try {
-      await signUp(email, password, name)
-      router.push(redirectUrl || REDIRECT_PATH)
+      await signUp(email, password, name);
+      router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to create account'
-      debugLog.error('Sign-up failed', {
-        service: 'auth',
-        operation: 'signUp'
-      }, error)
-      setError(errorMessage)
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to create account";
+      debugLog.error(
+        "Sign-up failed",
+        {
+          service: "auth",
+          operation: "signUp",
+        },
+        error
+      );
+      setError(errorMessage);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleGoogleSignUp = async () => {
-    setLoading(true)
-    setError('')
+    setLoading(true);
+    setError("");
 
     try {
-      await signInWithGoogle()
-      router.push(redirectUrl || REDIRECT_PATH)
+      await signInWithGoogle();
+      router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to sign up with Google'
-      debugLog.error('Google sign-up failed', {
-        service: 'auth',
-        operation: 'signInWithGoogle'
-      }, error)
-      setError(errorMessage)
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to sign up with Google";
+      debugLog.error(
+        "Google sign-up failed",
+        {
+          service: "auth",
+          operation: "signInWithGoogle",
+        },
+        error
+      );
+      setError(errorMessage);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   // Show loading state while checking authentication or if user is authenticated (will redirect)
   if (authLoading || user) {
@@ -110,7 +141,7 @@ export default function SignUpPage() {
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
-    )
+    );
   }
 
   return (
@@ -133,15 +164,20 @@ export default function SignUpPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                 <UserPlus className="h-6 w-6 text-primary" />
               </div>
-              <CardTitle className="text-3xl font-bold">Create an account</CardTitle>
+              <CardTitle className="text-3xl font-bold">
+                Create an account
+              </CardTitle>
               <CardDescription className="text-base">
-                Start your free trial and get access to professional financial calculators
+                Start your free trial and get access to professional financial
+                calculators
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm font-medium">Full Name</Label>
+                  <Label htmlFor="name" className="text-sm font-medium">
+                    Full Name
+                  </Label>
                   <Input
                     id="name"
                     type="text"
@@ -155,7 +191,9 @@ export default function SignUpPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+                  <Label htmlFor="email" className="text-sm font-medium">
+                    Email
+                  </Label>
                   <Input
                     id="email"
                     type="email"
@@ -167,13 +205,15 @@ export default function SignUpPage() {
                     className="h-11"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                  <Label htmlFor="password" className="text-sm font-medium">
+                    Password
+                  </Label>
                   <div className="relative">
                     <Input
                       id="password"
-                      type={showPassword ? 'text' : 'password'}
+                      type={showPassword ? "text" : "password"}
                       placeholder={`Create a password (min. ${MIN_PASSWORD_LENGTH} characters)`}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -190,17 +230,26 @@ export default function SignUpPage() {
                       onClick={() => setShowPassword(!showPassword)}
                       disabled={loading}
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-sm font-medium">Confirm Password</Label>
+                  <Label
+                    htmlFor="confirmPassword"
+                    className="text-sm font-medium"
+                  >
+                    Confirm Password
+                  </Label>
                   <div className="relative">
                     <Input
                       id="confirmPassword"
-                      type={showConfirmPassword ? 'text' : 'password'}
+                      type={showConfirmPassword ? "text" : "password"}
                       placeholder="Confirm your password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
@@ -213,22 +262,34 @@ export default function SignUpPage() {
                       variant="ghost"
                       size="sm"
                       className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
                       disabled={loading}
                     >
-                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showConfirmPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>
 
                 {error && (
                   <Alert variant="destructive" className="border-2">
-                    <AlertDescription className="font-medium">{error}</AlertDescription>
+                    <AlertDescription className="font-medium">
+                      {error}
+                    </AlertDescription>
                   </Alert>
                 )}
 
-                <Button type="submit" className="w-full h-11 font-semibold shadow-sm" disabled={loading}>
-                  {loading ? 'Creating account...' : 'Create Account'}
+                <Button
+                  type="submit"
+                  className="w-full h-11 font-semibold shadow-sm"
+                  disabled={loading}
+                >
+                  {loading ? "Creating account..." : "Create Account"}
                 </Button>
               </form>
 
@@ -237,7 +298,9 @@ export default function SignUpPage() {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                  <span className="bg-background px-2 text-muted-foreground">
+                    Or continue with
+                  </span>
                 </div>
               </div>
 
@@ -270,8 +333,13 @@ export default function SignUpPage() {
               </Button>
 
               <div className="text-center text-sm pt-2">
-                <span className="text-muted-foreground">Already have an account? </span>
-                <Link href={SIGN_IN_PATH} className="text-primary hover:underline font-medium">
+                <span className="text-muted-foreground">
+                  Already have an account?{" "}
+                </span>
+                <Link
+                  href={SIGN_IN_PATH}
+                  className="text-primary hover:underline font-medium"
+                >
                   Sign in
                 </Link>
               </div>
@@ -292,5 +360,5 @@ export default function SignUpPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

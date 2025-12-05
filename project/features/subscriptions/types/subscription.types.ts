@@ -1,10 +1,13 @@
 /**
  * Subscription Types
- * 
+ *
  * TypeScript types for subscription-related data structures.
  */
 
-import { SubscriptionTier, SubscriptionStatus } from '@/shared/constants/subscription.constants';
+import {
+  SubscriptionTier,
+  SubscriptionStatus,
+} from "@/shared/constants/subscription.constants";
 
 export interface Subscription {
   id: string;
@@ -55,4 +58,3 @@ export interface SubscriptionBillingInfo {
   currency: string;
   cancelAtPeriodEnd: boolean;
 }
-

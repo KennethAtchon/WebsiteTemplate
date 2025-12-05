@@ -20,13 +20,15 @@ interface ThemeProviderWrapperProps {
 /**
  * Wrapper component for next-themes ThemeProvider with application-specific configuration.
  * Currently configured to force light theme across the application.
- * 
+ *
  * @param children - Child components that will have access to theme context
  * @returns Themed provider wrapper
  */
-export default function ThemeProviderWrapper({ children }: ThemeProviderWrapperProps) {
+export default function ThemeProviderWrapper({
+  children,
+}: ThemeProviderWrapperProps) {
   return (
-    <ThemeProvider 
+    <ThemeProvider
       attribute={THEME_ATTRIBUTE}
       defaultTheme={DEFAULT_THEME}
       forcedTheme={FORCED_THEME}

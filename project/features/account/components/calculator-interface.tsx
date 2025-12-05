@@ -1,24 +1,35 @@
 /**
  * Calculator Interface Component
- * 
+ *
  * Main calculator interface integrated into the account page.
  */
 
-'use client';
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
 import {
   MortgageCalculator,
   LoanCalculator,
   InvestmentCalculator,
   RetirementCalculator,
-} from '@/shared/components/calculator';
-import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
-import { CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import Link from 'next/link';
-import { Home, CreditCard, TrendingUp, Target } from 'lucide-react';
+} from "@/shared/components/calculator";
+import { FeatureGate } from "@/shared/components/subscriptions/FeatureGate";
+import { CALCULATOR_TIER_REQUIREMENTS } from "@/shared/utils/permissions/calculator-permissions";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import Link from "next/link";
+import { Home, CreditCard, TrendingUp, Target } from "lucide-react";
 
 export function CalculatorInterface() {
   return (
@@ -59,7 +70,8 @@ export function CalculatorInterface() {
                 <CardHeader>
                   <CardTitle>Pro Feature</CardTitle>
                   <CardDescription>
-                    Investment calculator is available in Pro and Enterprise plans
+                    Investment calculator is available in Pro and Enterprise
+                    plans
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -100,4 +112,3 @@ export function CalculatorInterface() {
     </div>
   );
 }
-

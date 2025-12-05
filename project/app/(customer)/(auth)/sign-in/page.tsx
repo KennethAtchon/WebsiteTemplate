@@ -1,85 +1,105 @@
 /**
  * Sign In Page - Modern SaaS Design
- * 
+ *
  * Modern sign-in page with email/password and Google OAuth support.
  */
 
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useAuth } from '@/features/auth/components/firebase-provider'
-import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
-import { Label } from '@/shared/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
-import { Alert, AlertDescription } from '@/shared/components/ui/alert'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles, Loader2 } from 'lucide-react'
-import { debugLog } from '@/shared/utils/debug'
+import { useState, useEffect } from "react";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles, Loader2 } from "lucide-react";
+import { debugLog } from "@/shared/utils/debug";
 
-const REDIRECT_PATH = '/'
-const SIGN_UP_PATH = '/sign-up'
+const REDIRECT_PATH = "/";
+const SIGN_UP_PATH = "/sign-up";
 
 export default function SignInPage() {
-  const [email, setEmail] = useState<string>('')
-  const [password, setPassword] = useState<string>('')
-  const [showPassword, setShowPassword] = useState<boolean>(false)
-  const [loading, setLoading] = useState<boolean>(false)
-  const [error, setError] = useState<string>('')
-  const searchParams = useSearchParams()
-  const redirectUrl = searchParams.get('redirect_url')
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get("redirect_url");
 
-  const { signIn, signInWithGoogle, user, loading: authLoading } = useAuth()
-  const router = useRouter()
+  const { signIn, signInWithGoogle, user, loading: authLoading } = useAuth();
+  const router = useRouter();
 
   // Redirect authenticated users away from sign-in page
   useEffect(() => {
     if (!authLoading && user) {
       // User is already authenticated, redirect them
-      const destination = redirectUrl ? decodeURIComponent(redirectUrl) : REDIRECT_PATH
-      router.push(destination)
+      const destination = redirectUrl
+        ? decodeURIComponent(redirectUrl)
+        : REDIRECT_PATH;
+      router.push(destination);
     }
-  }, [user, authLoading, redirectUrl, router])
+  }, [user, authLoading, redirectUrl, router]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
     try {
-      await signIn(email, password)
-      router.push(redirectUrl || REDIRECT_PATH)
+      await signIn(email, password);
+      router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to sign in'
-      debugLog.error('Sign-in failed', {
-        service: 'auth',
-        operation: 'signIn'
-      }, error)
-      setError(errorMessage)
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to sign in";
+      debugLog.error(
+        "Sign-in failed",
+        {
+          service: "auth",
+          operation: "signIn",
+        },
+        error
+      );
+      setError(errorMessage);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleGoogleSignIn = async () => {
-    setLoading(true)
-    setError('')
+    setLoading(true);
+    setError("");
 
     try {
-      await signInWithGoogle()
-      router.push(redirectUrl || REDIRECT_PATH)
+      await signInWithGoogle();
+      router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to sign in with Google'
-      debugLog.error('Google sign-in failed', {
-        service: 'auth',
-        operation: 'signInWithGoogle'
-      }, error)
-      setError(errorMessage)
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to sign in with Google";
+      debugLog.error(
+        "Google sign-in failed",
+        {
+          service: "auth",
+          operation: "signInWithGoogle",
+        },
+        error
+      );
+      setError(errorMessage);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   // Show loading state while checking authentication or if user is authenticated (will redirect)
   if (authLoading || user) {
@@ -87,7 +107,7 @@ export default function SignInPage() {
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
-    )
+    );
   }
 
   return (
@@ -118,7 +138,9 @@ export default function SignInPage() {
             <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+                  <Label htmlFor="email" className="text-sm font-medium">
+                    Email
+                  </Label>
                   <Input
                     id="email"
                     type="email"
@@ -130,13 +152,15 @@ export default function SignInPage() {
                     className="h-11"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                  <Label htmlFor="password" className="text-sm font-medium">
+                    Password
+                  </Label>
                   <div className="relative">
                     <Input
                       id="password"
-                      type={showPassword ? 'text' : 'password'}
+                      type={showPassword ? "text" : "password"}
                       placeholder="Enter your password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -152,19 +176,29 @@ export default function SignInPage() {
                       onClick={() => setShowPassword(!showPassword)}
                       disabled={loading}
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>
 
                 {error && (
                   <Alert variant="destructive" className="border-2">
-                    <AlertDescription className="font-medium">{error}</AlertDescription>
+                    <AlertDescription className="font-medium">
+                      {error}
+                    </AlertDescription>
                   </Alert>
                 )}
 
-                <Button type="submit" className="w-full h-11 font-semibold shadow-sm" disabled={loading}>
-                  {loading ? 'Signing in...' : 'Sign In'}
+                <Button
+                  type="submit"
+                  className="w-full h-11 font-semibold shadow-sm"
+                  disabled={loading}
+                >
+                  {loading ? "Signing in..." : "Sign In"}
                 </Button>
               </form>
 
@@ -173,7 +207,9 @@ export default function SignInPage() {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                  <span className="bg-background px-2 text-muted-foreground">
+                    Or continue with
+                  </span>
                 </div>
               </div>
 
@@ -206,8 +242,13 @@ export default function SignInPage() {
               </Button>
 
               <div className="text-center text-sm pt-2">
-                <span className="text-muted-foreground">Don't have an account? </span>
-                <Link href={SIGN_UP_PATH} className="text-primary hover:underline font-medium">
+                <span className="text-muted-foreground">
+                  Don't have an account?{" "}
+                </span>
+                <Link
+                  href={SIGN_UP_PATH}
+                  className="text-primary hover:underline font-medium"
+                >
                   Sign up
                 </Link>
               </div>
@@ -228,5 +269,5 @@ export default function SignInPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

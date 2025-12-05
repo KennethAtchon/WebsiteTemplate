@@ -1,15 +1,15 @@
 /**
  * Calculator Calculate API Route - Modern SaaS Design
- * 
+ *
  * POST: Perform a calculation based on type and inputs
  */
 
 // External packages
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 // Features (domain logic)
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { CalculatorService } from '@/features/calculator/services/calculator-service';
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { CalculatorService } from "@/features/calculator/services/calculator-service";
 import {
   CalculationType,
   VALID_CALCULATION_TYPES,
@@ -18,21 +18,28 @@ import {
   InvestmentInputs,
   RetirementInputs,
   CalculationResponse,
-} from '@/features/calculator/types/calculator.types';
+} from "@/features/calculator/types/calculator.types";
 import {
   mortgageInputSchema,
   loanInputSchema,
   investmentInputSchema,
   retirementInputSchema,
   validateCalculatorInput,
-} from '@/features/calculator/types/calculator-validation';
+} from "@/features/calculator/types/calculator-validation";
 
 // Shared (reusable code)
-import { getTierConfig, toSubscriptionTier } from '@/shared/constants/subscription.constants';
-import { hasCalculatorAccess, CALCULATOR_TIER_REQUIREMENTS, isCalculatorFree } from '@/shared/utils/permissions/calculator-permissions';
-import { prisma } from '@/shared/services/db/prisma';
-import { debugLog } from '@/shared/utils/debug';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
+import {
+  getTierConfig,
+  toSubscriptionTier,
+} from "@/shared/constants/subscription.constants";
+import {
+  hasCalculatorAccess,
+  CALCULATOR_TIER_REQUIREMENTS,
+  isCalculatorFree,
+} from "@/shared/utils/permissions/calculator-permissions";
+import { prisma } from "@/shared/services/db/prisma";
+import { debugLog } from "@/shared/utils/debug";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -47,7 +54,7 @@ async function postHandler(request: NextRequest) {
     // Validate calculation type
     if (!type || !VALID_CALCULATION_TYPES.includes(type as CalculationType)) {
       return NextResponse.json(
-        { error: 'Invalid calculation type' },
+        { error: "Invalid calculation type" },
         { status: 400 }
       );
     }
@@ -55,47 +62,57 @@ async function postHandler(request: NextRequest) {
     const calculationType = type as CalculationType;
 
     // Validate inputs based on calculation type
-    let validatedInputs: MortgageInputs | LoanInputs | InvestmentInputs | RetirementInputs;
-    
+    let validatedInputs:
+      | MortgageInputs
+      | LoanInputs
+      | InvestmentInputs
+      | RetirementInputs;
+
     switch (calculationType) {
-      case 'mortgage': {
+      case "mortgage": {
         const validation = validateCalculatorInput(mortgageInputSchema, inputs);
         if (!validation.success) {
           return NextResponse.json(
-            { error: 'Invalid mortgage inputs', details: validation.details },
+            { error: "Invalid mortgage inputs", details: validation.details },
             { status: 422 }
           );
         }
         validatedInputs = validation.data;
         break;
       }
-      case 'loan': {
+      case "loan": {
         const validation = validateCalculatorInput(loanInputSchema, inputs);
         if (!validation.success) {
           return NextResponse.json(
-            { error: 'Invalid loan inputs', details: validation.details },
+            { error: "Invalid loan inputs", details: validation.details },
             { status: 422 }
           );
         }
         validatedInputs = validation.data;
         break;
       }
-      case 'investment': {
-        const validation = validateCalculatorInput(investmentInputSchema, inputs);
+      case "investment": {
+        const validation = validateCalculatorInput(
+          investmentInputSchema,
+          inputs
+        );
         if (!validation.success) {
           return NextResponse.json(
-            { error: 'Invalid investment inputs', details: validation.details },
+            { error: "Invalid investment inputs", details: validation.details },
             { status: 422 }
           );
         }
         validatedInputs = validation.data;
         break;
       }
-      case 'retirement': {
-        const validation = validateCalculatorInput(retirementInputSchema, inputs);
+      case "retirement": {
+        const validation = validateCalculatorInput(
+          retirementInputSchema,
+          inputs
+        );
         if (!validation.success) {
           return NextResponse.json(
-            { error: 'Invalid retirement inputs', details: validation.details },
+            { error: "Invalid retirement inputs", details: validation.details },
             { status: 422 }
           );
         }
@@ -104,7 +121,7 @@ async function postHandler(request: NextRequest) {
       }
       default:
         return NextResponse.json(
-          { error: 'Unsupported calculation type' },
+          { error: "Unsupported calculation type" },
           { status: 400 }
         );
     }
@@ -112,29 +129,29 @@ async function postHandler(request: NextRequest) {
     // Centralized permission check using single source of truth
     // Use type guard instead of unsafe type assertion
     const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
-    
+
     // Check calculator access using centralized permission system
     if (!hasCalculatorAccess(stripeRole, calculationType)) {
       const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculationType];
-      
+
       if (requiredTier === null) {
         // Mortgage - should never reach here, but handle gracefully
         return NextResponse.json(
-          { error: 'Unexpected error checking calculator access' },
+          { error: "Unexpected error checking calculator access" },
           { status: 500 }
         );
       }
-      
+
       if (!stripeRole) {
         return NextResponse.json(
-          { error: 'Active subscription required to use this calculator' },
+          { error: "Active subscription required to use this calculator" },
           { status: 403 }
         );
       }
-      
+
       return NextResponse.json(
-        { 
-          error: `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}. Please upgrade to access this feature.` 
+        {
+          error: `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}. Please upgrade to access this feature.`,
         },
         { status: 403 }
       );
@@ -146,13 +163,19 @@ async function postHandler(request: NextRequest) {
         const now = new Date();
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
         const tierConfig = getTierConfig(stripeRole);
-        const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 ? null : tierConfig.features.maxCalculationsPerMonth;
-        
+        const usageLimit =
+          tierConfig.features.maxCalculationsPerMonth === -1
+            ? null
+            : tierConfig.features.maxCalculationsPerMonth;
+
         if (usageLimit !== null) {
           // Count only gated calculators (exclude free ones)
-          const freeCalculators = (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<keyof typeof CALCULATOR_TIER_REQUIREMENTS>)
-            .filter(calc => isCalculatorFree(calc));
-          
+          const freeCalculators = (
+            Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<
+              keyof typeof CALCULATOR_TIER_REQUIREMENTS
+            >
+          ).filter((calc) => isCalculatorFree(calc));
+
           const usageCount = await prisma.calculatorUsage.count({
             where: {
               userId: authResult.user.id,
@@ -165,7 +188,10 @@ async function postHandler(request: NextRequest) {
 
           if (usageCount >= usageLimit) {
             return NextResponse.json(
-              { error: 'Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle.' },
+              {
+                error:
+                  "Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle.",
+              },
               { status: 403 }
             );
           }
@@ -178,27 +204,27 @@ async function postHandler(request: NextRequest) {
     // Use switch to ensure type narrowing works with function overloads
     let calculationResponse: CalculationResponse;
     switch (calculationType) {
-      case 'mortgage':
+      case "mortgage":
         calculationResponse = CalculatorService.performCalculation(
-          'mortgage',
+          "mortgage",
           validatedInputs as MortgageInputs
         );
         break;
-      case 'loan':
+      case "loan":
         calculationResponse = CalculatorService.performCalculation(
-          'loan',
+          "loan",
           validatedInputs as LoanInputs
         );
         break;
-      case 'investment':
+      case "investment":
         calculationResponse = CalculatorService.performCalculation(
-          'investment',
+          "investment",
           validatedInputs as InvestmentInputs
         );
         break;
-      case 'retirement':
+      case "retirement":
         calculationResponse = CalculatorService.performCalculation(
-          'retirement',
+          "retirement",
           validatedInputs as RetirementInputs
         );
         break;
@@ -228,16 +254,20 @@ async function postHandler(request: NextRequest) {
         },
       });
     } catch (error) {
-      debugLog.warn('Failed to save calculation history', {
-        service: 'calculator-api',
-        operation: 'POST',
-      }, error);
+      debugLog.warn(
+        "Failed to save calculation history",
+        {
+          service: "calculator-api",
+          operation: "POST",
+        },
+        error
+      );
       // Don't fail the request if history save fails
     }
 
-    debugLog.info('Calculation performed', {
-      service: 'calculator-api',
-      operation: 'POST',
+    debugLog.info("Calculation performed", {
+      service: "calculator-api",
+      operation: "POST",
       userId: authResult.user.id,
       type: calculationType,
       calculationTime: calculationResponse.calculationTime,
@@ -245,21 +275,22 @@ async function postHandler(request: NextRequest) {
 
     return NextResponse.json(calculationResponse);
   } catch (error) {
-    debugLog.error('Error performing calculation', {
-      service: 'calculator-api',
-      operation: 'POST',
-    }, error);
-
-    const errorMessage = error instanceof Error ? error.message : 'Failed to perform calculation';
-    return NextResponse.json(
-      { error: errorMessage },
-      { status: 500 }
+    debugLog.error(
+      "Error performing calculation",
+      {
+        service: "calculator-api",
+        operation: "POST",
+      },
+      error
     );
+
+    const errorMessage =
+      error instanceof Error ? error.message : "Failed to perform calculation";
+    return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
 
 // API Route Protection
 export const POST = withUserProtection(postHandler, {
-  rateLimitType: 'customer'
+  rateLimitType: "customer",
 });
-

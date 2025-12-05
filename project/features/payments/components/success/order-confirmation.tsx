@@ -1,16 +1,30 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { Button } from '@/shared/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Badge } from '@/shared/components/ui/badge';
-import { Separator } from '@/shared/components/ui/separator';
-import { Calendar, ShoppingBag, User, Phone, Mail, MapPin, FileText, CheckCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { Button } from "@/shared/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Badge } from "@/shared/components/ui/badge";
+import { Separator } from "@/shared/components/ui/separator";
+import {
+  Calendar,
+  ShoppingBag,
+  User,
+  Phone,
+  Mail,
+  MapPin,
+  FileText,
+  CheckCircle,
+} from "lucide-react";
 import Link from "next/link";
-import { debugLog } from '@/shared/utils/debug';
+import { debugLog } from "@/shared/utils/debug";
 
 interface OrderConfirmationProps {
   orderId: string;
@@ -61,7 +75,7 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
   // Redirect if not authenticated (like account page does)
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push('/sign-in');
+      router.push("/sign-in");
     }
   }, [authLoading, user, router]);
 
@@ -69,15 +83,17 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
   useEffect(() => {
     const fetchOrderDetails = async () => {
       if (!user) return; // Don't fetch if no authenticated user
-      
+
       try {
         debugLog.info("OrderConfirmation: Fetching order details", {
           component: "OrderConfirmation",
-          orderId
+          orderId,
         });
 
-        const response = await authenticatedFetch(`/api/customer/orders/${orderId}`);
-        
+        const response = await authenticatedFetch(
+          `/api/customer/orders/${orderId}`
+        );
+
         if (!response.ok) {
           if (response.status === 404) {
             throw new Error("Order not found");
@@ -86,24 +102,30 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
         }
 
         const data = await response.json();
-        
+
         if (!data.order) {
           throw new Error("Invalid order data received");
         }
 
         debugLog.info("OrderConfirmation: Order details fetched successfully", {
           component: "OrderConfirmation",
-          orderId: data.order.id
+          orderId: data.order.id,
         });
 
         setOrderDetails(data.order);
       } catch (err) {
-        debugLog.error("OrderConfirmation: Failed to fetch order details", {
-          component: "OrderConfirmation",
-          orderId
-        }, err);
-        
-        setError(err instanceof Error ? err.message : "Failed to load order details");
+        debugLog.error(
+          "OrderConfirmation: Failed to fetch order details",
+          {
+            component: "OrderConfirmation",
+            orderId,
+          },
+          err
+        );
+
+        setError(
+          err instanceof Error ? err.message : "Failed to load order details"
+        );
       } finally {
         setLoading(false);
       }
@@ -133,7 +155,9 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto mb-4"></div>
             <p className="text-gray-600">
-              {authLoading ? "Loading authentication..." : "Loading order details..."}
+              {authLoading
+                ? "Loading authentication..."
+                : "Loading order details..."}
             </p>
           </div>
         </CardContent>
@@ -151,11 +175,23 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
         <CardContent className="pt-6">
           <div className="text-center">
             <div className="text-red-600 mb-4">
-              <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-12 h-12 mx-auto mb-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-red-800 mb-2">Failed to Load Order</h3>
+            <h3 className="text-lg font-semibold text-red-800 mb-2">
+              Failed to Load Order
+            </h3>
             <p className="text-red-600 mb-4">{error}</p>
             <div className="flex gap-4 justify-center">
               <button
@@ -165,9 +201,7 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
                 Try Again
               </button>
               <Button asChild variant="outline">
-                <Link href="/account">
-                  Go to Account
-                </Link>
+                <Link href="/account">Go to Account</Link>
               </Button>
             </div>
           </div>
@@ -187,7 +221,9 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
         <div className="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
           <CheckCircle className="w-12 h-12 text-green-600" />
         </div>
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">Payment Successful!</h1>
+        <h1 className="text-4xl font-bold text-gray-900 mb-2">
+          Payment Successful!
+        </h1>
         <p className="text-xl text-gray-600">
           Your order has been processed successfully.
         </p>
@@ -202,26 +238,42 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
               Order Summary
             </CardTitle>
             <div className="flex items-center gap-2">
-              <Badge variant={orderDetails.status === 'completed' ? 'default' : 'secondary'}>
+              <Badge
+                variant={
+                  orderDetails.status === "completed" ? "default" : "secondary"
+                }
+              >
                 {orderDetails.status}
               </Badge>
-              <span className="text-sm text-gray-500">#{orderDetails.id.slice(-8)}</span>
+              <span className="text-sm text-gray-500">
+                #{orderDetails.id.slice(-8)}
+              </span>
             </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {orderDetails.therapies.map((therapy) => (
-                <div key={therapy.id} className="flex justify-between items-start">
+                <div
+                  key={therapy.id}
+                  className="flex justify-between items-start"
+                >
                   <div className="flex-1">
                     <h4 className="font-medium">{therapy.name}</h4>
-                    <p className="text-sm text-gray-500">Quantity: {therapy.quantity}</p>
+                    <p className="text-sm text-gray-500">
+                      Quantity: {therapy.quantity}
+                    </p>
                     {therapy.duration && (
-                      <p className="text-sm text-gray-500">{therapy.duration} minutes</p>
+                      <p className="text-sm text-gray-500">
+                        {therapy.duration} minutes
+                      </p>
                     )}
                   </div>
                   <div className="text-right">
                     <p className="font-medium">
-                      ${(parseFloat(therapy.price) * therapy.quantity).toFixed(2)}
+                      $
+                      {(parseFloat(therapy.price) * therapy.quantity).toFixed(
+                        2
+                      )}
                     </p>
                   </div>
                 </div>
@@ -268,7 +320,9 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
               {orderDetails.customer.address && (
                 <div className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
-                  <span className="text-sm">{orderDetails.customer.address}</span>
+                  <span className="text-sm">
+                    {orderDetails.customer.address}
+                  </span>
                 </div>
               )}
               {orderDetails.customer.medicalInfo && (
@@ -286,11 +340,14 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
       <Card className="border-teal-200">
         <CardContent className="pt-6">
           <div className="text-center">
-            <h3 className="text-lg font-semibold mb-2">Ready to Schedule Your Appointment?</h3>
+            <h3 className="text-lg font-semibold mb-2">
+              Ready to Schedule Your Appointment?
+            </h3>
             <p className="text-gray-600 mb-4">
-              Schedule your appointment for the ordered therapy session{orderDetails.therapies.length !== 1 ? 's' : ''}.
+              Schedule your appointment for the ordered therapy session
+              {orderDetails.therapies.length !== 1 ? "s" : ""}.
             </p>
-            <Button 
+            <Button
               onClick={handleScheduleAppointment}
               className="bg-teal-600 hover:bg-teal-700"
             >

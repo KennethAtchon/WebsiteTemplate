@@ -1,9 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getCSRFTokenResponse } from '@/shared/services/csrf/csrf-protection';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
-import { getSessionId, getOrCreateSessionId } from '@/shared/services/session/session-manager';
-import { debugLog } from '@/shared/utils/debug';
-import { shouldUseSecureCookies } from '@/shared/utils/config/envUtil';
+import { NextRequest, NextResponse } from "next/server";
+import { getCSRFTokenResponse } from "@/shared/services/csrf/csrf-protection";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
+import {
+  getSessionId,
+  getOrCreateSessionId,
+} from "@/shared/services/session/session-manager";
+import { debugLog } from "@/shared/utils/debug";
+import { shouldUseSecureCookies } from "@/shared/utils/config/envUtil";
 
 /**
  * CSRF Token API
@@ -21,26 +24,30 @@ async function getHandler(request: NextRequest) {
     const response = NextResponse.json(tokenData, {
       status: 200,
       headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-        'Pragma': 'no-cache'
-      }
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        Pragma: "no-cache",
+      },
     });
 
     // Set session ID in cookie if it was newly created
     if (!existingSessionId) {
-      response.cookies.set('session-id', sessionId, {
+      response.cookies.set("session-id", sessionId, {
         httpOnly: true,
         secure: shouldUseSecureCookies(),
-        sameSite: 'strict',
-        maxAge: 24 * 60 * 60 // 24 hours
+        sameSite: "strict",
+        maxAge: 24 * 60 * 60, // 24 hours
       });
     }
 
     return response;
   } catch (error) {
-    debugLog.error('CSRF token generation error', { service: 'csrf-api' }, error);
+    debugLog.error(
+      "CSRF token generation error",
+      { service: "csrf-api" },
+      error
+    );
     return NextResponse.json(
-      { error: 'Failed to generate CSRF token' },
+      { error: "Failed to generate CSRF token" },
       { status: 500 }
     );
   }
@@ -52,9 +59,9 @@ async function optionsHandler() {
 
 // API Route Protection
 export const GET = withPublicProtection(getHandler, {
-  rateLimitType: 'public',
-  skipCSRF: true
+  rateLimitType: "public",
+  skipCSRF: true,
 });
 export const OPTIONS = withPublicProtection(optionsHandler, {
-  rateLimitType: 'public'
+  rateLimitType: "public",
 });

@@ -1,6 +1,6 @@
 /**
  * Dashboard Layout - Modern SaaS Design
- * 
+ *
  * Modern admin dashboard layout with sidebar navigation and responsive design.
  */
 
@@ -23,15 +23,15 @@ import {
   HelpCircle,
 } from "lucide-react";
 
-import { Button } from '@/shared/components/ui/button';
+import { Button } from "@/shared/components/ui/button";
 import { HelpModal } from "@/features/admin/components/dashboard/HelpModal";
-import { Dialog } from '@/shared/components/ui/dialog';
-import { cn } from '@/shared/utils/helpers/utils';
+import { Dialog } from "@/shared/components/ui/dialog";
+import { cn } from "@/shared/utils/helpers/utils";
 
 interface AdminNavItem {
-  href: string
-  icon: React.ElementType
-  label: string
+  href: string;
+  icon: React.ElementType;
+  label: string;
 }
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
@@ -49,70 +49,73 @@ const BRAND_CONFIG = {
 } as const;
 
 function findNavItemByPath(pathname: string): AdminNavItem | undefined {
-  return ADMIN_NAV_ITEMS.find((item) => item.href === pathname)
+  return ADMIN_NAV_ITEMS.find((item) => item.href === pathname);
 }
 
 function findParentNavItem(pathname: string): AdminNavItem | undefined {
-  const parentMatches = ADMIN_NAV_ITEMS
-    .filter((item) => {
-      const normalizedHref = item.href.endsWith("/") ? item.href : `${item.href}/`
-      return pathname.startsWith(normalizedHref) && item.href !== pathname
-    })
-    .sort((a, b) => b.href.length - a.href.length)
+  const parentMatches = ADMIN_NAV_ITEMS.filter((item) => {
+    const normalizedHref = item.href.endsWith("/")
+      ? item.href
+      : `${item.href}/`;
+    return pathname.startsWith(normalizedHref) && item.href !== pathname;
+  }).sort((a, b) => b.href.length - a.href.length);
 
-  return parentMatches[0]
+  return parentMatches[0];
 }
 
 function capitalizeWords(text: string): string {
   return text
     .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ")
+    .join(" ");
 }
 
 function createSubPageTitle(parentLabel: string, subPath: string): string {
-  const cleanSubPath = subPath
-    .replace(/^\//, "")
-    .replace(/-/g, " ")
+  const cleanSubPath = subPath.replace(/^\//, "").replace(/-/g, " ");
 
-  const capitalizedSubPath = capitalizeWords(cleanSubPath)
+  const capitalizedSubPath = capitalizeWords(cleanSubPath);
 
-  return capitalizedSubPath ? `${parentLabel}: ${capitalizedSubPath}` : parentLabel
+  return capitalizedSubPath
+    ? `${parentLabel}: ${capitalizedSubPath}`
+    : parentLabel;
 }
 
 function getPageTitle(pathname: string): string {
-  const exactMatch = findNavItemByPath(pathname)
+  const exactMatch = findNavItemByPath(pathname);
   if (exactMatch) {
-    return exactMatch.label
+    return exactMatch.label;
   }
 
-  const parentMatch = findParentNavItem(pathname)
+  const parentMatch = findParentNavItem(pathname);
   if (parentMatch && pathname.startsWith(parentMatch.href)) {
-    const subPath = pathname.substring(parentMatch.href.length)
-    return createSubPageTitle(parentMatch.label, subPath)
+    const subPath = pathname.substring(parentMatch.href.length);
+    return createSubPageTitle(parentMatch.label, subPath);
   }
 
   if (pathname === "/admin/" || pathname === "/admin") {
-    return "Dashboard"
+    return "Dashboard";
   }
 
-  const pathParts = pathname.split("/")
-  const lastPart = pathParts.pop() || ""
-  const cleanPath = lastPart.replace(/-/g, " ")
+  const pathParts = pathname.split("/");
+  const lastPart = pathParts.pop() || "";
+  const cleanPath = lastPart.replace(/-/g, " ");
 
-  return capitalizeWords(cleanPath) || "Dashboard"
+  return capitalizeWords(cleanPath) || "Dashboard";
 }
 
 interface SidebarProps {
-  pathname: string
+  pathname: string;
 }
 
 function BrandHeader() {
-  const BrandIcon = BRAND_CONFIG.icon
+  const BrandIcon = BRAND_CONFIG.icon;
 
   return (
     <div className="flex h-16 items-center border-b border-border bg-gradient-to-r from-primary/5 to-purple-500/5 px-6">
-      <Link href="/admin/dashboard" className="flex items-center gap-3 font-bold text-lg">
+      <Link
+        href="/admin/dashboard"
+        className="flex items-center gap-3 font-bold text-lg"
+      >
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
           <BrandIcon className="h-5 w-5 text-primary" />
         </div>
@@ -121,11 +124,17 @@ function BrandHeader() {
         </span>
       </Link>
     </div>
-  )
+  );
 }
 
-function NavigationLink({ item, isActive }: { item: AdminNavItem; isActive: boolean }) {
-  const Icon = item.icon
+function NavigationLink({
+  item,
+  isActive,
+}: {
+  item: AdminNavItem;
+  isActive: boolean;
+}) {
+  const Icon = item.icon;
 
   return (
     <Link
@@ -140,7 +149,7 @@ function NavigationLink({ item, isActive }: { item: AdminNavItem; isActive: bool
       <Icon className="h-4 w-4" />
       <span>{item.label}</span>
     </Link>
-  )
+  );
 }
 
 function DesktopSidebar({ pathname }: SidebarProps) {
@@ -162,21 +171,24 @@ function DesktopSidebar({ pathname }: SidebarProps) {
         <UserButton />
       </div>
     </div>
-  )
+  );
 }
 
 interface MobileSidebarProps {
-  isOpen: boolean
-  onClose: () => void
-  pathname: string
+  isOpen: boolean;
+  onClose: () => void;
+  pathname: string;
 }
 
 function MobileBrandHeader({ onClose }: { onClose: () => void }) {
-  const BrandIcon = BRAND_CONFIG.icon
+  const BrandIcon = BRAND_CONFIG.icon;
 
   return (
     <div className="flex h-16 items-center justify-between border-b border-border bg-gradient-to-r from-primary/5 to-purple-500/5 px-6">
-      <Link href="/admin/dashboard" className="flex items-center gap-3 font-bold text-lg">
+      <Link
+        href="/admin/dashboard"
+        className="flex items-center gap-3 font-bold text-lg"
+      >
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
           <BrandIcon className="h-5 w-5 text-primary" />
         </div>
@@ -188,7 +200,7 @@ function MobileBrandHeader({ onClose }: { onClose: () => void }) {
         <X className="h-5 w-5" />
       </Button>
     </div>
-  )
+  );
 }
 
 function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
@@ -232,43 +244,44 @@ function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
         </div>
       </div>
     </>
-  )
+  );
 }
 
 interface DashboardLayoutProps {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 interface LayoutState {
-  helpOpen: boolean
-  mobileNavOpen: boolean
+  helpOpen: boolean;
+  mobileNavOpen: boolean;
 }
 
 const INITIAL_LAYOUT_STATE: LayoutState = {
   helpOpen: false,
   mobileNavOpen: false,
-}
+};
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [layoutState, setLayoutState] = useState<LayoutState>(INITIAL_LAYOUT_STATE)
-  const pathname = usePathname()
+  const [layoutState, setLayoutState] =
+    useState<LayoutState>(INITIAL_LAYOUT_STATE);
+  const pathname = usePathname();
 
   const updateLayoutState = (updates: Partial<LayoutState>) => {
-    setLayoutState(prev => ({ ...prev, ...updates }))
-  }
+    setLayoutState((prev) => ({ ...prev, ...updates }));
+  };
 
   useEffect(() => {
-    updateLayoutState({ mobileNavOpen: false })
-  }, [pathname])
+    updateLayoutState({ mobileNavOpen: false });
+  }, [pathname]);
 
   useEffect(() => {
-    const bodyStyle = document.body.style
-    bodyStyle.overflow = layoutState.mobileNavOpen ? "hidden" : "unset"
+    const bodyStyle = document.body.style;
+    bodyStyle.overflow = layoutState.mobileNavOpen ? "hidden" : "unset";
 
     return () => {
-      bodyStyle.overflow = "unset"
-    }
-  }, [layoutState.mobileNavOpen])
+      bodyStyle.overflow = "unset";
+    };
+  }, [layoutState.mobileNavOpen]);
 
   return (
     <div className="flex h-screen bg-gradient-to-br from-background via-background to-muted/20">
@@ -291,7 +304,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             <span className="sr-only">Toggle navigation menu</span>
           </Button>
           <div className="flex-1">
-            <h1 className="text-xl font-bold tracking-tight">{getPageTitle(pathname)}</h1>
+            <h1 className="text-xl font-bold tracking-tight">
+              {getPageTitle(pathname)}
+            </h1>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -306,12 +321,17 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
 
-      <Dialog open={layoutState.helpOpen} onOpenChange={(open) => updateLayoutState({ helpOpen: open })}>
+      <Dialog
+        open={layoutState.helpOpen}
+        onOpenChange={(open) => updateLayoutState({ helpOpen: open })}
+      >
         <HelpModal />
       </Dialog>
     </div>
-  )
+  );
 }

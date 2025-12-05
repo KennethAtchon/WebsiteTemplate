@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ChevronRight, Home } from 'lucide-react';
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronRight, Home } from "lucide-react";
 import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
-import { generateBreadcrumbSchema } from '@/shared/services/seo/structured-data';
+import { generateBreadcrumbSchema } from "@/shared/services/seo/structured-data";
 
 interface BreadcrumbItem {
   name: string;
@@ -19,58 +19,58 @@ interface BreadcrumbProps {
 
 // Path to label mapping for automatic breadcrumb generation
 const pathLabels: Record<string, string> = {
-  '': 'Home',
-  'about': 'About Us',
-  'therapies': 'IV Therapies',
-  'contact': 'Contact',
-  'faq': 'FAQ',
-  'booking': 'Book Appointment',
-  'checkout': 'Checkout',
-  'account': 'My Account',
-  'locations': 'Locations',
-  'chicago': 'Chicago',
-  'northwest-indiana': 'Northwest Indiana',
-  'sign-in': 'Sign In',
-  'sign-up': 'Sign Up',
-  'privacy': 'Privacy Policy',
-  'terms': 'Terms of Service'
+  "": "Home",
+  about: "About Us",
+  therapies: "IV Therapies",
+  contact: "Contact",
+  faq: "FAQ",
+  booking: "Book Appointment",
+  checkout: "Checkout",
+  account: "My Account",
+  locations: "Locations",
+  chicago: "Chicago",
+  "northwest-indiana": "Northwest Indiana",
+  "sign-in": "Sign In",
+  "sign-up": "Sign Up",
+  privacy: "Privacy Policy",
+  terms: "Terms of Service",
 };
 
 function generateBreadcrumbsFromPath(pathname: string): BreadcrumbItem[] {
-  const pathSegments = pathname.split('/').filter(Boolean);
-  const breadcrumbs: BreadcrumbItem[] = [
-    { name: 'Home', href: '/' }
-  ];
+  const pathSegments = pathname.split("/").filter(Boolean);
+  const breadcrumbs: BreadcrumbItem[] = [{ name: "Home", href: "/" }];
 
-  let currentPath = '';
+  let currentPath = "";
 
   pathSegments.forEach((segment) => {
     currentPath += `/${segment}`;
-    const label = pathLabels[segment] || segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+    const label =
+      pathLabels[segment] ||
+      segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " ");
 
     breadcrumbs.push({
       name: label,
-      href: currentPath
+      href: currentPath,
     });
   });
 
   return breadcrumbs;
 }
 
-export function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
+export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
   const pathname = usePathname();
   const breadcrumbs = items || generateBreadcrumbsFromPath(pathname);
 
   // Don't show breadcrumbs on homepage
-  if (pathname === '/' || breadcrumbs.length <= 1) {
+  if (pathname === "/" || breadcrumbs.length <= 1) {
     return null;
   }
 
   // Generate structured data for breadcrumbs
   const breadcrumbSchema = generateBreadcrumbSchema(
-    breadcrumbs.map(item => ({
+    breadcrumbs.map((item) => ({
       name: item.name,
-      url: `${process.env.NEXT_PUBLIC_BASE_URL || '[BASE_URL]'}${item.href}`
+      url: `${process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]"}${item.href}`,
     }))
   );
 
@@ -126,30 +126,28 @@ interface MedicalBreadcrumbProps {
 export function MedicalBreadcrumb({
   therapyName,
   categoryName,
-  className = ''
+  className = "",
 }: MedicalBreadcrumbProps) {
   const breadcrumbs: BreadcrumbItem[] = [
-    { name: 'Home', href: '/' },
-    { name: 'IV Therapies', href: '/therapies' }
+    { name: "Home", href: "/" },
+    { name: "IV Therapies", href: "/therapies" },
   ];
 
   if (categoryName) {
     breadcrumbs.push({
       name: categoryName,
-      href: `/therapies?category=${encodeURIComponent(categoryName)}`
+      href: `/therapies?category=${encodeURIComponent(categoryName)}`,
     });
   }
 
   if (therapyName) {
     breadcrumbs.push({
       name: therapyName,
-      href: `/therapies/${therapyName.toLowerCase().replace(/\s+/g, '-')}`
+      href: `/therapies/${therapyName.toLowerCase().replace(/\s+/g, "-")}`,
     });
   }
 
-  return (
-    <Breadcrumb items={breadcrumbs} className={className} />
-  );
+  return <Breadcrumb items={breadcrumbs} className={className} />;
 }
 
 // Location-specific breadcrumb component
@@ -158,14 +156,18 @@ interface LocationBreadcrumbProps {
   className?: string;
 }
 
-export function LocationBreadcrumb({ locationName, className = '' }: LocationBreadcrumbProps) {
+export function LocationBreadcrumb({
+  locationName,
+  className = "",
+}: LocationBreadcrumbProps) {
   const breadcrumbs: BreadcrumbItem[] = [
-    { name: 'Home', href: '/' },
-    { name: 'Service Locations', href: '/locations' },
-    { name: locationName, href: `/locations/${locationName.toLowerCase().replace(/\s+/g, '-')}` }
+    { name: "Home", href: "/" },
+    { name: "Service Locations", href: "/locations" },
+    {
+      name: locationName,
+      href: `/locations/${locationName.toLowerCase().replace(/\s+/g, "-")}`,
+    },
   ];
 
-  return (
-    <Breadcrumb items={breadcrumbs} className={className} />
-  );
+  return <Breadcrumb items={breadcrumbs} className={className} />;
 }

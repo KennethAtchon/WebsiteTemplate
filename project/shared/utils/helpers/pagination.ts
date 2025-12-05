@@ -39,13 +39,9 @@ export function parsePaginationParams(
   searchParams: PaginationParams,
   options: PaginationOptions = {}
 ): { page: number; limit: number; skip: number; search: string } {
-  const {
-    defaultLimit = 20,
-    maxLimit = 100,
-    minLimit = 1
-  } = options;
+  const { defaultLimit = 20, maxLimit = 100, minLimit = 1 } = options;
 
-  const parsedPage = parseInt(searchParams.page || '1');
+  const parsedPage = parseInt(searchParams.page || "1");
   const page = isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
 
   const limitStr = searchParams.limit || defaultLimit.toString();
@@ -59,7 +55,7 @@ export function parsePaginationParams(
     // Valid non-negative numbers (parseInt truncates decimals): enforce min/max bounds
     limit = Math.min(maxLimit, Math.max(minLimit, parsedLimit));
   }
-  const search = searchParams.search?.trim() || '';
+  const search = searchParams.search?.trim() || "";
   const skip = (page - 1) * limit;
 
   return { page, limit, skip, search };
@@ -88,7 +84,7 @@ export function createPaginationMeta(
     hasPrevious,
     showing: resultCount,
     from: skip + 1,
-    to: skip + resultCount
+    to: skip + resultCount,
   };
 }
 
@@ -105,7 +101,7 @@ export function createPaginatedResponse<T>(
 
   return {
     data,
-    pagination
+    pagination,
   };
 }
 
@@ -122,18 +118,18 @@ export function createSearchConditions(
     return {
       [fields[0]]: {
         contains: search,
-        mode: 'insensitive' as const
-      }
+        mode: "insensitive" as const,
+      },
     };
   }
 
   return {
-    OR: fields.map(field => ({
+    OR: fields.map((field) => ({
       [field]: {
         contains: search,
-        mode: 'insensitive' as const
-      }
-    }))
+        mode: "insensitive" as const,
+      },
+    })),
   };
 }
 
@@ -143,7 +139,7 @@ export function createSearchConditions(
 export function createDateRangeConditions(
   dateFrom?: string | null,
   dateTo?: string | null,
-  dateField = 'createdAt'
+  dateField = "createdAt"
 ): Record<string, any> | undefined {
   if (!dateFrom && !dateTo) return undefined;
 

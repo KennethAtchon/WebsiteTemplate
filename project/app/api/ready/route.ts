@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from '@/shared/services/db/prisma';
-import getRedisConnection from '@/shared/services/db/redis';
-import { debugLog } from '@/shared/utils/debug';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+import { prisma } from "@/shared/services/db/prisma";
+import getRedisConnection from "@/shared/services/db/redis";
+import { debugLog } from "@/shared/utils/debug";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 
 // Readiness check timeout - faster than health check for load balancer efficiency
 // Readiness check timeout (READINESS_TIMEOUT removed as unused)
@@ -26,7 +26,7 @@ async function getHandler(_request: NextRequest) {
     // Perform readiness checks on critical services only
     const readinessChecks = await Promise.allSettled([
       checkDatabaseReadiness(),
-      checkCriticalServicesReadiness()
+      checkCriticalServicesReadiness(),
     ]);
 
     const [dbResult, servicesResult] = readinessChecks;
@@ -37,45 +37,57 @@ async function getHandler(_request: NextRequest) {
       timestamp: new Date().toISOString(),
       checks: {
         database: extractReadinessResult(dbResult),
-        services: extractReadinessResult(servicesResult)
+        services: extractReadinessResult(servicesResult),
       },
-      response_time_ms: Date.now() - startTime
+      response_time_ms: Date.now() - startTime,
     };
 
     // Determine if service is ready
-    const isReady = Object.values(readiness.checks).every(check => check.ready);
+    const isReady = Object.values(readiness.checks).every(
+      (check) => check.ready
+    );
     readiness.ready = isReady;
 
     const statusCode = readiness.ready ? 200 : 503;
 
     // Log only failures to reduce noise in production logs
     if (!readiness.ready) {
-      debugLog.warn('Service not ready', {
-        service: 'readiness-check',
-        operation: 'GET'
-      }, {
-        ready: readiness.ready,
-        responseTimeMs: readiness.response_time_ms,
-        failedChecks: Object.entries(readiness.checks)
-          .filter(([, check]) => !check.ready)
-          .map(([name]) => name)
-      });
+      debugLog.warn(
+        "Service not ready",
+        {
+          service: "readiness-check",
+          operation: "GET",
+        },
+        {
+          ready: readiness.ready,
+          responseTimeMs: readiness.response_time_ms,
+          failedChecks: Object.entries(readiness.checks)
+            .filter(([, check]) => !check.ready)
+            .map(([name]) => name),
+        }
+      );
     }
 
     return NextResponse.json(readiness, { status: statusCode });
-
   } catch (error) {
-    debugLog.error('Readiness check failed', {
-      service: 'readiness-check',
-      operation: 'GET'
-    }, error);
+    debugLog.error(
+      "Readiness check failed",
+      {
+        service: "readiness-check",
+        operation: "GET",
+      },
+      error
+    );
 
-    return NextResponse.json({
-      ready: false,
-      timestamp: new Date().toISOString(),
-      error: 'Readiness check failed',
-      response_time_ms: Date.now() - startTime
-    }, { status: 503 });
+    return NextResponse.json(
+      {
+        ready: false,
+        timestamp: new Date().toISOString(),
+        error: "Readiness check failed",
+        response_time_ms: Date.now() - startTime,
+      },
+      { status: 503 }
+    );
   }
 }
 
@@ -91,20 +103,24 @@ async function checkDatabaseReadiness(): Promise<ReadinessCheckResult> {
     await Promise.race([
       prisma.$queryRaw`SELECT 1`,
       new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Database readiness timeout')), CRITICAL_SERVICES_TIMEOUT)
-      )
+        setTimeout(
+          () => reject(new Error("Database readiness timeout")),
+          CRITICAL_SERVICES_TIMEOUT
+        )
+      ),
     ]);
 
     return {
       ready: true,
-      response_time_ms: Date.now() - startTime
+      response_time_ms: Date.now() - startTime,
     };
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
       ready: false,
       response_time_ms: Date.now() - startTime,
-      error: errorMessage
+      error: errorMessage,
     };
   }
 }
@@ -127,21 +143,24 @@ async function checkCriticalServicesReadiness(): Promise<ReadinessCheckResult> {
     }
 
     // Check if process has been running long enough to be considered stable
-    if (process.uptime() < 5) { // Less than 5 seconds uptime
-      throw new Error('Service still starting up');
+    if (process.uptime() < 5) {
+      // Less than 5 seconds uptime
+      throw new Error("Service still starting up");
     }
 
     // Redis is required - fail readiness if not configured or not responsive
     if (!process.env.REDIS_URL) {
-      throw new Error('Redis not configured (required for rate limiting and CSRF)');
+      throw new Error(
+        "Redis not configured (required for rate limiting and CSRF)"
+      );
     }
 
     const redis = getRedisConnection();
     await Promise.race([
       redis.ping(),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Redis timeout')), 200) // Very fast Redis check
-      )
+      new Promise(
+        (_, reject) => setTimeout(() => reject(new Error("Redis timeout")), 200) // Very fast Redis check
+      ),
     ]);
 
     return {
@@ -150,15 +169,16 @@ async function checkCriticalServicesReadiness(): Promise<ReadinessCheckResult> {
       details: {
         memory_usage_percent: heapUsedPercentage.toFixed(1),
         uptime: process.uptime(),
-        redis: 'connected'
-      }
+        redis: "connected",
+      },
     };
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
     return {
       ready: false,
       response_time_ms: Date.now() - startTime,
-      error: errorMessage
+      error: errorMessage,
     };
   }
 }
@@ -166,14 +186,16 @@ async function checkCriticalServicesReadiness(): Promise<ReadinessCheckResult> {
 /**
  * Extract readiness result from Promise.allSettled result
  */
-function extractReadinessResult(result: PromiseSettledResult<ReadinessCheckResult>): ReadinessCheckResult {
-  if (result.status === 'fulfilled') {
+function extractReadinessResult(
+  result: PromiseSettledResult<ReadinessCheckResult>
+): ReadinessCheckResult {
+  if (result.status === "fulfilled") {
     return result.value;
   } else {
     return {
       ready: false,
       response_time_ms: 0,
-      error: result.reason?.message || 'Check failed'
+      error: result.reason?.message || "Check failed",
     };
   }
 }
@@ -188,6 +210,6 @@ interface ReadinessCheckResult {
 
 // API Route Protection
 export const GET = withPublicProtection(getHandler, {
-  rateLimitType: 'health',
-  skipCSRF: true
+  rateLimitType: "health",
+  skipCSRF: true,
 });

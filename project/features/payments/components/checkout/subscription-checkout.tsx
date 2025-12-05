@@ -1,6 +1,6 @@
 /**
  * Subscription Checkout Component
- * 
+ *
  * Handles subscription checkout UI and logic.
  */
 
@@ -38,14 +38,14 @@ import { createSubscriptionCheckout } from "@/features/payments/services/stripe-
 
 interface SubscriptionCheckoutProps {
   tier: SubscriptionTier;
-  billingCycle: 'monthly' | 'annual';
-  onBillingCycleChange: (cycle: 'monthly' | 'annual') => void;
+  billingCycle: "monthly" | "annual";
+  onBillingCycleChange: (cycle: "monthly" | "annual") => void;
 }
 
-export function SubscriptionCheckout({ 
-  tier, 
-  billingCycle, 
-  onBillingCycleChange 
+export function SubscriptionCheckout({
+  tier,
+  billingCycle,
+  onBillingCycleChange,
 }: SubscriptionCheckoutProps) {
   const { user } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -67,40 +67,53 @@ export function SubscriptionCheckout({
         setIsProcessing(false);
         return;
       }
-      
+
       // Use client-side subscription checkout (preferred approach)
       // This uses real-time Firestore listening via onSnapshot
-      const trialDays = parseInt(process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14");
+      const trialDays = parseInt(
+        process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
+      );
       const baseUrl = window.location.origin;
-      
-      const result = await createSubscriptionCheckout(user.uid, tierConfig.stripePriceId, {
-        success_url: `${baseUrl}/payment/success?type=subscription&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${baseUrl}/payment/cancel`,
-        trial_period_days: trialDays > 0 ? trialDays : undefined,
-        metadata: {
-          userId: user.uid,
-          tier: tier,
-          billingCycle: billingCycle,
-          userEmail: user.email || "",
-        },
-      });
+
+      const result = await createSubscriptionCheckout(
+        user.uid,
+        tierConfig.stripePriceId,
+        {
+          success_url: `${baseUrl}/payment/success?type=subscription&session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${baseUrl}/payment/cancel`,
+          trial_period_days: trialDays > 0 ? trialDays : undefined,
+          metadata: {
+            userId: user.uid,
+            tier: tier,
+            billingCycle: billingCycle,
+            userEmail: user.email || "",
+          },
+        }
+      );
 
       if (result.url) {
         window.location.href = result.url;
       } else if (result.error) {
-        const errorMessage = result.error.message || "Failed to create checkout session";
-        
+        const errorMessage =
+          result.error.message || "Failed to create checkout session";
+
         // Check if it's an invalid customer ID error
-        if (errorMessage.includes("Payment account error") || errorMessage.includes("No such customer")) {
+        if (
+          errorMessage.includes("Payment account error") ||
+          errorMessage.includes("No such customer")
+        ) {
           // Try to fix the customer ID automatically
           try {
-            const fixResponse = await fetch("/api/customer/fix-stripe-customer", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-            });
-            
+            const fixResponse = await fetch(
+              "/api/customer/fix-stripe-customer",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
             if (fixResponse.ok) {
               // Retry checkout after fixing
               setError("Fixed payment account issue. Please try again.");
@@ -116,7 +129,7 @@ export function SubscriptionCheckout({
             console.error("Failed to fix customer ID:", fixError);
           }
         }
-        
+
         setError(errorMessage);
         setIsProcessing(false);
       } else {
@@ -134,12 +147,12 @@ export function SubscriptionCheckout({
   };
 
   const tierConfig = getTierConfig(tier, billingCycle);
-  const monthlyConfig = getTierConfig(tier, 'monthly');
-  const annualConfig = getTierConfig(tier, 'annual');
+  const monthlyConfig = getTierConfig(tier, "monthly");
+  const annualConfig = getTierConfig(tier, "annual");
   const trialDays = parseInt(
     process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
   );
-  
+
   // Calculate annual savings percentage
   const monthlyTotal = monthlyConfig.price * 12;
   const annualSavings = monthlyTotal - annualConfig.price;
@@ -149,9 +162,7 @@ export function SubscriptionCheckout({
     <>
       {error && (
         <Alert variant="destructive" className="mb-6 border-2">
-          <AlertDescription className="font-medium">
-            {error}
-          </AlertDescription>
+          <AlertDescription className="font-medium">{error}</AlertDescription>
         </Alert>
       )}
 
@@ -165,27 +176,30 @@ export function SubscriptionCheckout({
                 <span className="text-sm font-medium">Billing Cycle</span>
                 <div className="flex items-center gap-2">
                   <Button
-                    variant={billingCycle === 'monthly' ? 'default' : 'outline'}
+                    variant={billingCycle === "monthly" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => onBillingCycleChange('monthly')}
+                    onClick={() => onBillingCycleChange("monthly")}
                   >
                     Monthly
                   </Button>
                   <Button
-                    variant={billingCycle === 'annual' ? 'default' : 'outline'}
+                    variant={billingCycle === "annual" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => onBillingCycleChange('annual')}
+                    onClick={() => onBillingCycleChange("annual")}
                   >
                     Annual
                     {savingsPercentage > 0 && (
-                      <Badge variant="secondary" className="ml-2 bg-green-500/10 text-green-700">
+                      <Badge
+                        variant="secondary"
+                        className="ml-2 bg-green-500/10 text-green-700"
+                      >
                         Save {savingsPercentage}%
                       </Badge>
                     )}
                   </Button>
                 </div>
               </div>
-              {billingCycle === 'annual' && savingsPercentage > 0 && (
+              {billingCycle === "annual" && savingsPercentage > 0 && (
                 <p className="text-sm text-muted-foreground">
                   Save ${annualSavings.toFixed(2)} per year with annual billing
                 </p>
@@ -219,9 +233,9 @@ export function SubscriptionCheckout({
                   ${tierConfig.price.toFixed(2)}
                 </span>
                 <span className="text-xl text-muted-foreground">
-                  {billingCycle === 'monthly' ? '/month' : '/year'}
+                  {billingCycle === "monthly" ? "/month" : "/year"}
                 </span>
-                {billingCycle === 'annual' && (
+                {billingCycle === "annual" && (
                   <span className="text-sm text-muted-foreground">
                     (${(tierConfig.price / 12).toFixed(2)}/month)
                   </span>
@@ -305,9 +319,7 @@ export function SubscriptionCheckout({
                         <Check className="h-3.5 w-3.5 text-primary" />
                       </div>
                       <span className="text-sm">
-                        <span className="font-semibold">
-                          Custom Branding
-                        </span>{" "}
+                        <span className="font-semibold">Custom Branding</span>{" "}
                         available
                       </span>
                     </li>
@@ -327,8 +339,8 @@ export function SubscriptionCheckout({
                 <div className="flex-1">
                   <p className="font-semibold">Secure Payment Processing</p>
                   <p className="text-sm text-muted-foreground">
-                    Your payment is processed securely by Stripe. We never
-                    store your card details.
+                    Your payment is processed securely by Stripe. We never store
+                    your card details.
                   </p>
                 </div>
               </div>
@@ -351,23 +363,24 @@ export function SubscriptionCheckout({
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Billing</span>
-                  <span className="font-medium capitalize">
-                    {billingCycle}
-                  </span>
+                  <span className="font-medium capitalize">{billingCycle}</span>
                 </div>
-                {billingCycle === 'annual' && savingsPercentage > 0 && (
+                {billingCycle === "annual" && savingsPercentage > 0 && (
                   <div className="flex items-center justify-between text-sm pt-2 border-t">
-                    <span className="text-muted-foreground">Annual Savings</span>
-                    <Badge variant="secondary" className="bg-green-500/10 text-green-700">
+                    <span className="text-muted-foreground">
+                      Annual Savings
+                    </span>
+                    <Badge
+                      variant="secondary"
+                      className="bg-green-500/10 text-green-700"
+                    >
                       Save ${annualSavings.toFixed(2)}
                     </Badge>
                   </div>
                 )}
                 {trialDays > 0 && (
                   <div className="flex items-center justify-between text-sm pt-2 border-t">
-                    <span className="text-muted-foreground">
-                      Trial Period
-                    </span>
+                    <span className="text-muted-foreground">Trial Period</span>
                     <Badge
                       variant="secondary"
                       className="bg-green-500/10 text-green-700"
@@ -387,7 +400,8 @@ export function SubscriptionCheckout({
                       <div className="space-y-1">
                         <div className="text-2xl font-bold">$0.00</div>
                         <div className="text-sm text-muted-foreground line-through">
-                          ${tierConfig.price.toFixed(2)}${billingCycle === 'monthly' ? '/month' : '/year'}
+                          ${tierConfig.price.toFixed(2)}$
+                          {billingCycle === "monthly" ? "/month" : "/year"}
                         </div>
                         <div className="text-xs text-green-600 font-medium">
                           First {trialDays} days free
@@ -397,7 +411,7 @@ export function SubscriptionCheckout({
                       <div className="text-2xl font-bold">
                         ${tierConfig.price.toFixed(2)}
                         <span className="text-sm text-muted-foreground font-normal">
-                          {billingCycle === 'monthly' ? '/month' : '/year'}
+                          {billingCycle === "monthly" ? "/month" : "/year"}
                         </span>
                       </div>
                     )}
@@ -405,7 +419,8 @@ export function SubscriptionCheckout({
                 </div>
                 {trialDays > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    After trial: ${tierConfig.price.toFixed(2)}${billingCycle === 'monthly' ? '/month' : '/year'}
+                    After trial: ${tierConfig.price.toFixed(2)}$
+                    {billingCycle === "monthly" ? "/month" : "/year"}
                   </p>
                 )}
               </div>
@@ -474,4 +489,3 @@ export function SubscriptionCheckout({
     </>
   );
 }
-

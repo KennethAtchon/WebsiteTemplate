@@ -1,20 +1,22 @@
-import { PrismaClient, Prisma } from "@/infrastructure/database/lib/generated/prisma";
+import {
+  PrismaClient,
+  Prisma,
+} from "@/infrastructure/database/lib/generated/prisma";
 import { encrypt, decrypt } from "@/shared/utils/security/encryption";
 import { APP_ENV } from "@/shared/utils/config/envUtil";
 import debugLog from "@/shared/utils/debug/debug";
 import { sanitizeObject } from "@/shared/utils/security/pii-sanitization";
-
 
 declare global {
   var prisma: ExtendedPrismaClient;
 }
 
 const CONTACT_MESSAGE_ENCRYPTED_FIELDS = [
-  "name", 
-  "email", 
-  "phone", 
-  "subject", 
-  "message"
+  "name",
+  "email",
+  "phone",
+  "subject",
+  "message",
 ] as const;
 
 type ContactMessageData = Record<string, unknown>;
@@ -23,10 +25,10 @@ type ExtendedPrismaClient = ReturnType<typeof createPrismaClient>;
 
 function encryptContactFields(data: ContactMessageData): void {
   if (!data) return;
-  
+
   for (const field of CONTACT_MESSAGE_ENCRYPTED_FIELDS) {
     const value = data[field];
-    
+
     if (isStringValue(value)) {
       data[field] = encrypt(value);
     } else if (isStringFieldUpdate(value)) {
@@ -39,10 +41,10 @@ function encryptContactFields(data: ContactMessageData): void {
 
 function decryptContactFields(data: ContactMessageData): void {
   if (!data) return;
-  
+
   for (const field of CONTACT_MESSAGE_ENCRYPTED_FIELDS) {
     const value = data[field];
-    
+
     if (isStringValue(value)) {
       try {
         data[field] = decrypt(value);
@@ -67,11 +69,7 @@ function isStringValue(value: unknown): value is string {
 }
 
 function isStringFieldUpdate(value: unknown): value is StringFieldUpdate {
-  return (
-    typeof value === "object" && 
-    value !== null && 
-    "set" in value
-  );
+  return typeof value === "object" && value !== null && "set" in value;
 }
 
 // Performance monitoring state
@@ -99,13 +97,13 @@ const poolMetricsInterval = 30000; // 30 seconds
 
 // Database connection pool constants
 const CONNECTION_POOL_CONFIG = {
-  maxConnections: 20,        // Maximum concurrent connections
-  poolTimeout: 10,          // Connection pool timeout in seconds
-  queryTimeout: 5000,       // Individual query timeout in milliseconds
-  retryAttempts: 3,         // Number of retry attempts for failed connections
-  retryDelay: 1000,         // Base delay between retries in milliseconds
+  maxConnections: 20, // Maximum concurrent connections
+  poolTimeout: 10, // Connection pool timeout in seconds
+  queryTimeout: 5000, // Individual query timeout in milliseconds
+  retryAttempts: 3, // Number of retry attempts for failed connections
+  retryDelay: 1000, // Base delay between retries in milliseconds
   healthCheckInterval: 30000, // Health check interval in milliseconds
-  connectionWarningThreshold: 0.8 // Warn when pool usage exceeds this percentage
+  connectionWarningThreshold: 0.8, // Warn when pool usage exceeds this percentage
 } as const;
 
 // Connection pool configuration for production readiness
@@ -114,11 +112,17 @@ const getConnectionPoolConfig = (): Prisma.PrismaClientOptions => {
   const isTestEnv = APP_ENV === "test" || process.env.NODE_ENV === "test";
 
   const config: Prisma.PrismaClientOptions = {
-    log: isProduction ? ['error'] : (isTestEnv ? [] : ['query', 'info', 'warn', 'error']),
+    log: isProduction
+      ? ["error"]
+      : isTestEnv
+        ? []
+        : ["query", "info", "warn", "error"],
     // Use datasourceUrl with connection pooling (skip pooling params in test to avoid hangs)
-    datasourceUrl: isTestEnv ? process.env.DATABASE_URL : getDatabaseUrlWithPooling(),
+    datasourceUrl: isTestEnv
+      ? process.env.DATABASE_URL
+      : getDatabaseUrlWithPooling(),
     // Error formatting for better debugging
-    errorFormat: 'colorless',
+    errorFormat: "colorless",
   };
 
   return config;
@@ -140,13 +144,13 @@ function getDatabaseUrlWithPooling(): string {
   // Connection pool settings for high availability
   const poolParams = new URLSearchParams({
     // Maximum number of connections in the pool (critical for preventing exhaustion)
-    'connection_limit': maxConnections.toString(),
+    connection_limit: maxConnections.toString(),
     // Maximum time a connection can be idle before being closed
-    'pool_timeout': CONNECTION_POOL_CONFIG.poolTimeout.toString(),
+    pool_timeout: CONNECTION_POOL_CONFIG.poolTimeout.toString(),
     // Enable connection pooling
-    'pool': 'true',
+    pool: "true",
     // Schema (preserve existing if present)
-    'schema': url.searchParams.get('schema') || 'public'
+    schema: url.searchParams.get("schema") || "public",
   });
 
   // Preserve existing search params and override with pool params
@@ -175,10 +179,10 @@ function createPrismaClient() {
 
             // Record query metrics
             recordQueryMetric({
-              model: model || 'unknown',
+              model: model || "unknown",
               operation,
               duration,
-              timestamp: new Date()
+              timestamp: new Date(),
             });
 
             // Alert on slow queries
@@ -191,25 +195,29 @@ function createPrismaClient() {
             const duration = Date.now() - start;
 
             recordQueryMetric({
-              model: model || 'unknown',
+              model: model || "unknown",
               operation: `${operation}_ERROR`,
               duration,
-              timestamp: new Date()
+              timestamp: new Date(),
             });
 
-            debugLog.error('Database query error', {
-              service: 'prisma-client',
-              operation: 'query'
-            }, {
-              model,
-              operation,
-              duration,
-              error: error instanceof Error ? error.message : 'Unknown error'
-            });
+            debugLog.error(
+              "Database query error",
+              {
+                service: "prisma-client",
+                operation: "query",
+              },
+              {
+                model,
+                operation,
+                duration,
+                error: error instanceof Error ? error.message : "Unknown error",
+              }
+            );
 
             throw error;
           }
-        }
+        },
       },
 
       contactMessage: {
@@ -222,7 +230,7 @@ function createPrismaClient() {
           decryptContactFields(result);
           return result;
         },
-        
+
         async update({ args, query }) {
           if (args.data) {
             encryptContactFields(args.data);
@@ -231,7 +239,7 @@ function createPrismaClient() {
           decryptContactFields(result);
           return result;
         },
-        
+
         async upsert({ args, query }) {
           if (args.create) {
             encryptContactFields(args.create);
@@ -243,7 +251,7 @@ function createPrismaClient() {
           decryptContactFields(result);
           return result;
         },
-        
+
         // Read operations - decrypt after retrieval
         async findFirst({ args, query }) {
           const result = await query(args);
@@ -252,7 +260,7 @@ function createPrismaClient() {
           }
           return result;
         },
-        
+
         async findFirstOrThrow({ args, query }) {
           const result = await query(args);
           if (result) {
@@ -260,7 +268,7 @@ function createPrismaClient() {
           }
           return result;
         },
-        
+
         async findUnique({ args, query }) {
           const result = await query(args);
           if (result) {
@@ -268,7 +276,7 @@ function createPrismaClient() {
           }
           return result;
         },
-        
+
         async findUniqueOrThrow({ args, query }) {
           const result = await query(args);
           if (result) {
@@ -276,7 +284,7 @@ function createPrismaClient() {
           }
           return result;
         },
-        
+
         async findMany({ args, query }) {
           const result = await query(args);
           if (Array.isArray(result)) {
@@ -299,25 +307,34 @@ function recordQueryMetric(metric: QueryMetrics) {
   }
 }
 
-function handleSlowQuery(model: string, operation: string, duration: number, args: any) {
+function handleSlowQuery(
+  model: string,
+  operation: string,
+  duration: number,
+  args: any
+) {
   const criticalThreshold = slowQueryThreshold * 10; // 1000ms
-  const level = duration > criticalThreshold ? 'error' : 'warn';
+  const level = duration > criticalThreshold ? "error" : "warn";
 
-  debugLog[level]('Slow database query detected', {
-    service: 'prisma-client',
-    operation: 'slow-query-alert'
-  }, {
-    model,
-    operation,
-    duration: `${duration}ms`,
-    threshold: `${slowQueryThreshold}ms`,
-    args: sanitizeArgs(args)
-  });
+  debugLog[level](
+    "Slow database query detected",
+    {
+      service: "prisma-client",
+      operation: "slow-query-alert",
+    },
+    {
+      model,
+      operation,
+      duration: `${duration}ms`,
+      threshold: `${slowQueryThreshold}ms`,
+      args: sanitizeArgs(args),
+    }
+  );
 }
 
 function sanitizeArgs(args: any): any {
   if (!args) return args;
-  
+
   // Use centralized PII sanitization
   return sanitizeObject({ ...args });
 }
@@ -329,44 +346,58 @@ function recordConnectionPoolMetric() {
     activeConnections: getActiveConnectionCount(),
     idleConnections: getIdleConnectionCount(),
     waitingConnections: 0, // Prisma doesn't expose this directly
-    timestamp: new Date()
+    timestamp: new Date(),
   };
 
   connectionPoolMetrics.push(metric);
 
   // Keep only recent metrics to prevent memory leaks
   if (connectionPoolMetrics.length > maxMetricsHistory) {
-    connectionPoolMetrics.splice(0, connectionPoolMetrics.length - maxMetricsHistory);
+    connectionPoolMetrics.splice(
+      0,
+      connectionPoolMetrics.length - maxMetricsHistory
+    );
   }
 
   // Alert on high connection usage
-  const connectionUsagePercent = (metric.activeConnections / CONNECTION_POOL_CONFIG.maxConnections) * 100;
-  if (connectionUsagePercent > CONNECTION_POOL_CONFIG.connectionWarningThreshold * 100) {
-    debugLog.warn('High database connection usage detected', {
-      service: 'prisma-client',
-      operation: 'connection-pool-monitoring'
-    }, {
-      totalConnections: metric.totalConnections,
-      activeConnections: metric.activeConnections,
-      usagePercent: `${Math.round(connectionUsagePercent)}%`,
-      threshold: `${CONNECTION_POOL_CONFIG.connectionWarningThreshold * 100}%`
-    });
+  const connectionUsagePercent =
+    (metric.activeConnections / CONNECTION_POOL_CONFIG.maxConnections) * 100;
+  if (
+    connectionUsagePercent >
+    CONNECTION_POOL_CONFIG.connectionWarningThreshold * 100
+  ) {
+    debugLog.warn(
+      "High database connection usage detected",
+      {
+        service: "prisma-client",
+        operation: "connection-pool-monitoring",
+      },
+      {
+        totalConnections: metric.totalConnections,
+        activeConnections: metric.activeConnections,
+        usagePercent: `${Math.round(connectionUsagePercent)}%`,
+        threshold: `${CONNECTION_POOL_CONFIG.connectionWarningThreshold * 100}%`,
+      }
+    );
   }
 }
 
 // Connection counting helpers (approximations since Prisma doesn't expose exact counts)
 function getConnectionCount(): number {
   // This is an approximation - in production you'd want proper monitoring
-  return Math.max(1, queryMetrics.filter(m =>
-    Date.now() - m.timestamp.getTime() < 60000
-  ).length);
+  return Math.max(
+    1,
+    queryMetrics.filter((m) => Date.now() - m.timestamp.getTime() < 60000)
+      .length
+  );
 }
 
 function getActiveConnectionCount(): number {
   // Estimate based on recent query activity
-  return Math.max(1, queryMetrics.filter(m =>
-    Date.now() - m.timestamp.getTime() < 5000
-  ).length);
+  return Math.max(
+    1,
+    queryMetrics.filter((m) => Date.now() - m.timestamp.getTime() < 5000).length
+  );
 }
 
 function getIdleConnectionCount(): number {
@@ -384,28 +415,36 @@ async function ensureConnectionHealth(): Promise<boolean> {
       await basePrisma.$queryRaw`SELECT 1`;
       return true;
     } catch (error) {
-      debugLog.warn('Database connection attempt failed', {
-        service: 'prisma-client',
-        operation: 'connection-health-check'
-      }, {
-        attempt,
-        maxRetries,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
+      debugLog.warn(
+        "Database connection attempt failed",
+        {
+          service: "prisma-client",
+          operation: "connection-health-check",
+        },
+        {
+          attempt,
+          maxRetries,
+          error: error instanceof Error ? error.message : "Unknown error",
+        }
+      );
 
       if (attempt === maxRetries) {
-        debugLog.error('Database connection health check failed after all retries', {
-          service: 'prisma-client',
-          operation: 'connection-health-check'
-        }, {
-          attempts: maxRetries,
-          error: error instanceof Error ? error.message : 'Unknown error'
-        });
+        debugLog.error(
+          "Database connection health check failed after all retries",
+          {
+            service: "prisma-client",
+            operation: "connection-health-check",
+          },
+          {
+            attempts: maxRetries,
+            error: error instanceof Error ? error.message : "Unknown error",
+          }
+        );
         return false;
       }
 
       // Wait before retry
-      await new Promise(resolve => setTimeout(resolve, retryDelay * attempt));
+      await new Promise((resolve) => setTimeout(resolve, retryDelay * attempt));
     }
   }
 
@@ -414,24 +453,28 @@ async function ensureConnectionHealth(): Promise<boolean> {
 
 // Graceful connection cleanup
 async function gracefulShutdown(): Promise<void> {
-  debugLog.info('Initiating graceful database shutdown', {
-    service: 'prisma-client',
-    operation: 'graceful-shutdown'
+  debugLog.info("Initiating graceful database shutdown", {
+    service: "prisma-client",
+    operation: "graceful-shutdown",
   });
 
   try {
     await basePrisma.$disconnect();
-    debugLog.info('Database connections closed successfully', {
-      service: 'prisma-client',
-      operation: 'graceful-shutdown'
+    debugLog.info("Database connections closed successfully", {
+      service: "prisma-client",
+      operation: "graceful-shutdown",
     });
   } catch (error) {
-    debugLog.error('Error during database shutdown', {
-      service: 'prisma-client',
-      operation: 'graceful-shutdown'
-    }, {
-      error: error instanceof Error ? error.message : 'Unknown error'
-    });
+    debugLog.error(
+      "Error during database shutdown",
+      {
+        service: "prisma-client",
+        operation: "graceful-shutdown",
+      },
+      {
+        error: error instanceof Error ? error.message : "Unknown error",
+      }
+    );
   }
 }
 
@@ -447,21 +490,25 @@ function startConnectionPoolMonitoring() {
     recordConnectionPoolMetric();
   }, poolMetricsInterval);
 
-  debugLog.info('Connection pool monitoring started', {
-    service: 'prisma-client',
-    operation: 'pool-monitoring'
-  }, {
-    interval: `${poolMetricsInterval / 1000}s`
-  });
+  debugLog.info(
+    "Connection pool monitoring started",
+    {
+      service: "prisma-client",
+      operation: "pool-monitoring",
+    },
+    {
+      interval: `${poolMetricsInterval / 1000}s`,
+    }
+  );
 }
 
 function stopConnectionPoolMonitoring() {
   if (poolMonitoringInterval) {
     clearInterval(poolMonitoringInterval);
     poolMonitoringInterval = null;
-    debugLog.info('Connection pool monitoring stopped', {
-      service: 'prisma-client',
-      operation: 'pool-monitoring'
+    debugLog.info("Connection pool monitoring stopped", {
+      service: "prisma-client",
+      operation: "pool-monitoring",
     });
   }
 }
@@ -469,7 +516,7 @@ function stopConnectionPoolMonitoring() {
 // Export monitoring functions
 export function getQueryStats(minutes: number = 60) {
   const cutoff = new Date(Date.now() - minutes * 60 * 1000);
-  const recentMetrics = queryMetrics.filter(m => m.timestamp >= cutoff);
+  const recentMetrics = queryMetrics.filter((m) => m.timestamp >= cutoff);
 
   if (recentMetrics.length === 0) {
     return {
@@ -477,22 +524,26 @@ export function getQueryStats(minutes: number = 60) {
       averageTime: 0,
       slowQueries: 0,
       errorQueries: 0,
-      topSlowQueries: []
+      topSlowQueries: [],
     };
   }
 
   const totalTime = recentMetrics.reduce((sum, m) => sum + m.duration, 0);
-  const slowQueries = recentMetrics.filter(m => m.duration > slowQueryThreshold);
-  const errorQueries = recentMetrics.filter(m => m.operation.includes('ERROR'));
+  const slowQueries = recentMetrics.filter(
+    (m) => m.duration > slowQueryThreshold
+  );
+  const errorQueries = recentMetrics.filter((m) =>
+    m.operation.includes("ERROR")
+  );
 
   const topSlowQueries = recentMetrics
     .sort((a, b) => b.duration - a.duration)
     .slice(0, 10)
-    .map(m => ({
+    .map((m) => ({
       model: m.model,
       operation: m.operation,
       duration: m.duration,
-      timestamp: m.timestamp
+      timestamp: m.timestamp,
     }));
 
   return {
@@ -500,13 +551,15 @@ export function getQueryStats(minutes: number = 60) {
     averageTime: Math.round(totalTime / recentMetrics.length),
     slowQueries: slowQueries.length,
     errorQueries: errorQueries.length,
-    topSlowQueries
+    topSlowQueries,
   };
 }
 
 export function getConnectionPoolStats(minutes: number = 60) {
   const cutoff = new Date(Date.now() - minutes * 60 * 1000);
-  const recentMetrics = connectionPoolMetrics.filter(m => m.timestamp >= cutoff);
+  const recentMetrics = connectionPoolMetrics.filter(
+    (m) => m.timestamp >= cutoff
+  );
 
   if (recentMetrics.length === 0) {
     return {
@@ -514,28 +567,40 @@ export function getConnectionPoolStats(minutes: number = 60) {
       averageActiveConnections: 0,
       averageIdleConnections: 0,
       peakConnections: 0,
-      poolUtilization: 0
+      poolUtilization: 0,
     };
   }
 
   const avgActive = Math.round(
-    recentMetrics.reduce((sum, m) => sum + m.activeConnections, 0) / recentMetrics.length
+    recentMetrics.reduce((sum, m) => sum + m.activeConnections, 0) /
+      recentMetrics.length
   );
   const avgIdle = Math.round(
-    recentMetrics.reduce((sum, m) => sum + m.idleConnections, 0) / recentMetrics.length
+    recentMetrics.reduce((sum, m) => sum + m.idleConnections, 0) /
+      recentMetrics.length
   );
-  const peakConnections = Math.max(...recentMetrics.map(m => m.totalConnections));
+  const peakConnections = Math.max(
+    ...recentMetrics.map((m) => m.totalConnections)
+  );
 
   return {
-    totalConnections: recentMetrics[recentMetrics.length - 1]?.totalConnections || 0,
+    totalConnections:
+      recentMetrics[recentMetrics.length - 1]?.totalConnections || 0,
     averageActiveConnections: avgActive,
     averageIdleConnections: avgIdle,
     peakConnections,
-    poolUtilization: Math.round((avgActive / CONNECTION_POOL_CONFIG.maxConnections) * 100)
+    poolUtilization: Math.round(
+      (avgActive / CONNECTION_POOL_CONFIG.maxConnections) * 100
+    ),
   };
 }
 
-export { ensureConnectionHealth, gracefulShutdown, startConnectionPoolMonitoring, stopConnectionPoolMonitoring };
+export {
+  ensureConnectionHealth,
+  gracefulShutdown,
+  startConnectionPoolMonitoring,
+  stopConnectionPoolMonitoring,
+};
 
 // Initialize Prisma client with connection pooling and monitoring
 if (APP_ENV === "production") {
@@ -554,15 +619,15 @@ if (APP_ENV === "production") {
 }
 
 // Handle graceful shutdown
-process.on('SIGINT', async () => {
-  debugLog.info('SIGINT received, shutting down gracefully');
+process.on("SIGINT", async () => {
+  debugLog.info("SIGINT received, shutting down gracefully");
   stopConnectionPoolMonitoring();
   await gracefulShutdown();
   process.exit(0);
 });
 
-process.on('SIGTERM', async () => {
-  debugLog.info('SIGTERM received, shutting down gracefully');
+process.on("SIGTERM", async () => {
+  debugLog.info("SIGTERM received, shutting down gracefully");
   stopConnectionPoolMonitoring();
   await gracefulShutdown();
   process.exit(0);
@@ -570,52 +635,72 @@ process.on('SIGTERM', async () => {
 
 // Enhanced prisma client with connection health checks
 // Only enable health checks and timeouts in production or when explicitly enabled
-const shouldEnableHealthChecks = APP_ENV === "production" || process.env.ENABLE_DB_HEALTH_CHECKS === "true";
+const shouldEnableHealthChecks =
+  APP_ENV === "production" || process.env.ENABLE_DB_HEALTH_CHECKS === "true";
 
 const enhancedPrisma = new Proxy(prisma, {
   get(target, prop) {
     const originalMethod = target[prop as keyof typeof target];
 
     // Intercept database operations to ensure connection health (only in production)
-    if (typeof originalMethod === 'object' && originalMethod !== null && shouldEnableHealthChecks) {
+    if (
+      typeof originalMethod === "object" &&
+      originalMethod !== null &&
+      shouldEnableHealthChecks
+    ) {
       return new Proxy(originalMethod, {
         get(modelTarget, modelProp) {
-          const modelMethod = modelTarget[modelProp as keyof typeof modelTarget];
+          const modelMethod =
+            modelTarget[modelProp as keyof typeof modelTarget];
 
-          if (typeof modelMethod === 'function') {
+          if (typeof modelMethod === "function") {
             return async (...args: any[]) => {
               // Ensure connection health before executing operations
               const isHealthy = await ensureConnectionHealth();
               if (!isHealthy) {
-                throw new Error('Database connection is unhealthy. Please try again.');
+                throw new Error(
+                  "Database connection is unhealthy. Please try again."
+                );
               }
 
               try {
                 // Add query timeout
                 const timeoutPromise = new Promise((_, reject) => {
                   setTimeout(() => {
-                    reject(new Error(`Database query timed out after ${CONNECTION_POOL_CONFIG.queryTimeout}ms`));
+                    reject(
+                      new Error(
+                        `Database query timed out after ${CONNECTION_POOL_CONFIG.queryTimeout}ms`
+                      )
+                    );
                   }, CONNECTION_POOL_CONFIG.queryTimeout);
                 });
 
-                const queryPromise = (modelMethod as Function).apply(modelTarget, args);
+                const queryPromise = (modelMethod as Function).apply(
+                  modelTarget,
+                  args
+                );
 
                 return await Promise.race([queryPromise, timeoutPromise]);
               } catch (error) {
                 // Log connection errors for monitoring
-                if (error instanceof Error && (
-                  error.message.includes('connection') ||
-                  error.message.includes('timeout') ||
-                  error.message.includes('pool')
-                )) {
-                  debugLog.error('Database connection error detected', {
-                    service: 'prisma-client',
-                    operation: 'connection-error'
-                  }, {
-                    model: String(prop),
-                    method: String(modelProp),
-                    error: error.message
-                  });
+                if (
+                  error instanceof Error &&
+                  (error.message.includes("connection") ||
+                    error.message.includes("timeout") ||
+                    error.message.includes("pool"))
+                ) {
+                  debugLog.error(
+                    "Database connection error detected",
+                    {
+                      service: "prisma-client",
+                      operation: "connection-error",
+                    },
+                    {
+                      model: String(prop),
+                      method: String(modelProp),
+                      error: error.message,
+                    }
+                  );
                 }
                 throw error;
               }
@@ -623,12 +708,12 @@ const enhancedPrisma = new Proxy(prisma, {
           }
 
           return modelMethod;
-        }
+        },
       });
     }
 
     return originalMethod;
-  }
+  },
 });
 
 export default enhancedPrisma;

@@ -1,6 +1,6 @@
 /**
  * Admin Orders Page - Modern SaaS Design
- * 
+ *
  * Orders management page for viewing and managing customer orders.
  */
 

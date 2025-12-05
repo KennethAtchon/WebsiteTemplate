@@ -1,4 +1,4 @@
-export type CommunicationMethod = 'email' | 'sms' | 'both';
+export type CommunicationMethod = "email" | "sms" | "both";
 
 export interface CustomerAddress {
   street: string;

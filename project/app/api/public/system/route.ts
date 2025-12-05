@@ -1,14 +1,14 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/shared/services/db/prisma';
-import debugLog from '@/shared/utils/debug';
-import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+import { NextResponse } from "next/server";
+import { prisma } from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 
 async function getHandler() {
   try {
     // Check if there are any admin users (staff members)
     const adminCount = await prisma.user.count({
       where: {
-        role: 'admin',
+        role: "admin",
         isActive: true,
         isDeleted: false,
       },
@@ -36,18 +36,23 @@ async function getHandler() {
 
     // Identify specific issues
     if (!systemStatus.hasStaff) {
-      systemStatus.issues.push('No staff members available. Please add admin users.');
+      systemStatus.issues.push(
+        "No staff members available. Please add admin users."
+      );
     }
 
     return NextResponse.json({
       success: true,
       system: systemStatus,
     });
-
   } catch (error) {
-    debugLog.error('Failed to check system status', { service: 'public-system', operation: 'GET' }, error);
+    debugLog.error(
+      "Failed to check system status",
+      { service: "public-system", operation: "GET" },
+      error
+    );
     return NextResponse.json(
-      { success: false, error: 'Failed to check system status' },
+      { success: false, error: "Failed to check system status" },
       { status: 500 }
     );
   }
@@ -55,6 +60,6 @@ async function getHandler() {
 
 // API Route Protection
 export const GET = withPublicProtection(getHandler, {
-  rateLimitType: 'public',
-  skipCSRF: true
+  rateLimitType: "public",
+  skipCSRF: true,
 });

@@ -1,6 +1,6 @@
 /**
  * Order Checkout Component
- * 
+ *
  * Handles one-time order checkout UI and logic.
  */
 
@@ -27,7 +27,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/features/auth/components/firebase-provider";
-import { createProductCheckout, CheckoutLineItem } from "@/features/payments/services/stripe-checkout";
+import {
+  createProductCheckout,
+  CheckoutLineItem,
+} from "@/features/payments/services/stripe-checkout";
 import { ORDER_PRODUCTS } from "@/shared/constants/order.constants";
 
 interface OrderItem {
@@ -43,7 +46,10 @@ interface OrderCheckoutProps {
   onItemsChange?: (items: OrderItem[]) => void;
 }
 
-export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProps) {
+export function OrderCheckout({
+  initialItems,
+  onItemsChange,
+}: OrderCheckoutProps) {
   const { user } = useAuth();
   const [items, setItems] = useState<OrderItem[]>(initialItems);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -153,7 +159,7 @@ export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProp
     ]);
   };
 
-  const addProduct = (product: typeof ORDER_PRODUCTS[0]) => {
+  const addProduct = (product: (typeof ORDER_PRODUCTS)[0]) => {
     updateItems([
       ...items,
       {
@@ -260,7 +266,10 @@ export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProp
                           min="0"
                           value={item.price.toFixed(2)}
                           onChange={(e) =>
-                            updateItemPrice(index, parseFloat(e.target.value) || 0)
+                            updateItemPrice(
+                              index,
+                              parseFloat(e.target.value) || 0
+                            )
                           }
                         />
                       </div>
@@ -293,11 +302,7 @@ export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProp
                   )}
                 </div>
               ))}
-              <Button
-                variant="outline"
-                onClick={addItem}
-                className="w-full"
-              >
+              <Button variant="outline" onClick={addItem} className="w-full">
                 <Package className="mr-2 h-4 w-4" />
                 Add Item
               </Button>
@@ -317,10 +322,7 @@ export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProp
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 {items.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between text-sm"
-                  >
+                  <div key={index} className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
                       {item.name} × {item.quantity}
                     </span>
@@ -377,8 +379,8 @@ export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProp
                 One-Time Purchase
               </h3>
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                This is a one-time purchase. For recurring subscriptions,
-                please visit{" "}
+                This is a one-time purchase. For recurring subscriptions, please
+                visit{" "}
                 <Link
                   href="/pricing"
                   className="underline font-medium hover:text-blue-900"
@@ -394,4 +396,3 @@ export function OrderCheckout({ initialItems, onItemsChange }: OrderCheckoutProp
     </>
   );
 }
-

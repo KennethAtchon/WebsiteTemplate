@@ -1,6 +1,6 @@
 /**
  * Admin Layout - Modern SaaS Design
- * 
+ *
  * Root layout for admin pages with authentication guard.
  */
 
@@ -11,7 +11,8 @@ import { DashboardLayout } from "@/features/admin/components/dashboard/dashboard
 import { AuthGuard } from "@/features/auth/components/auth-guard";
 
 const ADMIN_TITLE = "CalcPro Admin Dashboard";
-const ADMIN_DESCRIPTION = "Admin dashboard for managing subscriptions, orders, and customers";
+const ADMIN_DESCRIPTION =
+  "Admin dashboard for managing subscriptions, orders, and customers";
 
 export const metadata: Metadata = {
   title: ADMIN_TITLE,

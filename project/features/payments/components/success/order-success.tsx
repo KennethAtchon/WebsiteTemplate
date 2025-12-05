@@ -1,15 +1,15 @@
 /**
  * Order Success Component
- * 
+ *
  * Displays success message and next steps for one-time order purchases.
  * Used when payment type is 'order' or when OrderCreator is present.
  */
 
 "use client";
 
-import { Card, CardContent } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import { CheckCircle2, ShoppingCart, ArrowRight } from 'lucide-react';
+import { Card, CardContent } from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import { CheckCircle2, ShoppingCart, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 interface OrderSuccessProps {
@@ -30,9 +30,10 @@ export function OrderSuccess({ sessionId, orderId }: OrderSuccessProps) {
             Payment Successful!
           </h1>
           <p className="mb-8 text-lg text-muted-foreground">
-            Your order has been processed successfully. Thank you for your purchase!
+            Your order has been processed successfully. Thank you for your
+            purchase!
           </p>
-          
+
           {/* Success Details */}
           <div className="mb-8 space-y-3 rounded-lg border bg-background/50 p-6">
             <div className="flex items-center justify-center gap-2 text-sm">
@@ -60,7 +61,12 @@ export function OrderSuccess({ sessionId, orderId }: OrderSuccessProps) {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="h-12 border-2">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-12 border-2"
+            >
               <Link href="/">
                 <ArrowRight className="mr-2 h-5 w-5" />
                 Back to Home
@@ -72,4 +78,3 @@ export function OrderSuccess({ sessionId, orderId }: OrderSuccessProps) {
     </>
   );
 }
-

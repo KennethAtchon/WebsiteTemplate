@@ -1,6 +1,6 @@
 /**
  * Admin Dashboard Page - Modern SaaS Design
- * 
+ *
  * Main admin dashboard page with business metrics and analytics.
  */
 

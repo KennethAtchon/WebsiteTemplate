@@ -1,5 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getAllowedCorsOrigins, IS_PRODUCTION } from '@/shared/utils/config/envUtil';
+import { NextRequest, NextResponse } from "next/server";
+import {
+  getAllowedCorsOrigins,
+  IS_PRODUCTION,
+} from "@/shared/utils/config/envUtil";
 
 /**
  * CORS configuration with strict origin validation
@@ -19,7 +22,7 @@ const isOriginAllowed = (origin: string | null): boolean => {
  * Handles CORS preflight requests
  */
 const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
-  const origin = request.headers.get('origin');
+  const origin = request.headers.get("origin");
 
   if (!isOriginAllowed(origin)) {
     return new NextResponse(null, { status: 403 });
@@ -28,11 +31,17 @@ const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
   const response = new NextResponse(null, { status: 200 });
 
   // Set CORS headers for preflight
-  response.headers.set('Access-Control-Allow-Origin', origin || '*');
-  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token');
-  response.headers.set('Access-Control-Allow-Credentials', 'true');
-  response.headers.set('Access-Control-Max-Age', '86400');
+  response.headers.set("Access-Control-Allow-Origin", origin || "*");
+  response.headers.set(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+  );
+  response.headers.set(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token"
+  );
+  response.headers.set("Access-Control-Allow-Credentials", "true");
+  response.headers.set("Access-Control-Max-Age", "86400");
 
   return response;
 };
@@ -40,17 +49,29 @@ const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
 /**
  * Applies CORS headers to the response
  */
-const applyCorsHeaders = (response: NextResponse, request: NextRequest): void => {
-  const origin = request.headers.get('origin');
+const applyCorsHeaders = (
+  response: NextResponse,
+  request: NextRequest
+): void => {
+  const origin = request.headers.get("origin");
 
   if (isOriginAllowed(origin)) {
-    response.headers.set('Access-Control-Allow-Origin', origin || '*');
-    response.headers.set('Access-Control-Allow-Credentials', 'true');
+    response.headers.set("Access-Control-Allow-Origin", origin || "*");
+    response.headers.set("Access-Control-Allow-Credentials", "true");
   }
 
-  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token');
-  response.headers.set('Access-Control-Expose-Headers', 'X-Total-Count, X-Rate-Limit-Limit, X-Rate-Limit-Remaining, X-Rate-Limit-Reset');
+  response.headers.set(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+  );
+  response.headers.set(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token"
+  );
+  response.headers.set(
+    "Access-Control-Expose-Headers",
+    "X-Total-Count, X-Rate-Limit-Limit, X-Rate-Limit-Remaining, X-Rate-Limit-Reset"
+  );
 };
 
 /**
@@ -62,7 +83,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Handle CORS preflight requests for API routes
-  if (request.method === 'OPTIONS' && pathname.startsWith('/api/')) {
+  if (request.method === "OPTIONS" && pathname.startsWith("/api/")) {
     return handleCorsPreflightRequest(request);
   }
 
@@ -70,13 +91,16 @@ export async function middleware(request: NextRequest) {
   // to prevent traceparent header issues with undici library
 
   // Validate origin for API requests (except OPTIONS which are handled above)
-  if (pathname.startsWith('/api/')) {
-    const origin = request.headers.get('origin');
+  if (pathname.startsWith("/api/")) {
+    const origin = request.headers.get("origin");
     if (origin && !isOriginAllowed(origin)) {
-      return new NextResponse(JSON.stringify({ error: 'CORS: Origin not allowed' }), {
-        status: 403,
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return new NextResponse(
+        JSON.stringify({ error: "CORS: Origin not allowed" }),
+        {
+          status: 403,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     }
 
     // CSRF protection is handled at the API route level due to edge runtime limitations
@@ -102,61 +126,72 @@ export async function middleware(request: NextRequest) {
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "base-uri 'self'",
-    "form-action 'self'"
-  ].join('; ');
+    "form-action 'self'",
+  ].join("; ");
 
   // Set comprehensive security headers
-  response.headers.set('Content-Security-Policy', csp);
+  response.headers.set("Content-Security-Policy", csp);
 
   // Cross-Origin-Opener-Policy for popup authentication
-  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  response.headers.set(
+    "Cross-Origin-Opener-Policy",
+    "same-origin-allow-popups"
+  );
 
   // Prevent clickjacking attacks
-  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set("X-Frame-Options", "DENY");
 
   // Prevent MIME type sniffing
-  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set("X-Content-Type-Options", "nosniff");
 
   // Control referrer information
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
   // Force HTTPS (only in production)
   if (IS_PRODUCTION) {
-    response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains; preload"
+    );
   }
 
   // Permissions policy to restrict dangerous features
   const permissionsPolicy = [
-    'camera=()',
-    'microphone=()',
-    'geolocation=()',
-    'interest-cohort=()',
-    'payment=(self)',
-    'usb=()',
-    'serial=()',
-    'accelerometer=()',
-    'gyroscope=()',
-    'magnetometer=()',
-    'fullscreen=(self)'
-  ].join(', ');
+    "camera=()",
+    "microphone=()",
+    "geolocation=()",
+    "interest-cohort=()",
+    "payment=(self)",
+    "usb=()",
+    "serial=()",
+    "accelerometer=()",
+    "gyroscope=()",
+    "magnetometer=()",
+    "fullscreen=(self)",
+  ].join(", ");
 
-  response.headers.set('Permissions-Policy', permissionsPolicy);
+  response.headers.set("Permissions-Policy", permissionsPolicy);
 
   // Additional security headers
-  response.headers.set('X-XSS-Protection', '1; mode=block');
-  response.headers.set('X-DNS-Prefetch-Control', 'off');
-  response.headers.set('X-Permitted-Cross-Domain-Policies', 'none');
+  response.headers.set("X-XSS-Protection", "1; mode=block");
+  response.headers.set("X-DNS-Prefetch-Control", "off");
+  response.headers.set("X-Permitted-Cross-Domain-Policies", "none");
 
   // Prevent caching of sensitive pages
-  if (request.nextUrl.pathname.startsWith('/admin') ||
-      request.nextUrl.pathname.startsWith('/api/')) {
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    response.headers.set('Pragma', 'no-cache');
-    response.headers.set('Expires', '0');
+  if (
+    request.nextUrl.pathname.startsWith("/admin") ||
+    request.nextUrl.pathname.startsWith("/api/")
+  ) {
+    response.headers.set(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate"
+    );
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("Expires", "0");
   }
 
   // Apply CORS headers to API responses
-  if (pathname.startsWith('/api/')) {
+  if (pathname.startsWith("/api/")) {
     applyCorsHeaders(response, request);
   }
 
@@ -168,6 +203,6 @@ export async function middleware(request: NextRequest) {
  */
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)',
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)",
   ],
 };

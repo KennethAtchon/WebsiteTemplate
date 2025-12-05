@@ -1,21 +1,21 @@
 /**
  * Calculator Input Component
- * 
+ *
  * Standardized input component for calculator forms with validation and formatting.
  */
 
-'use client';
+"use client";
 
-import { Input } from '@/shared/components/ui/input';
-import { Label } from '@/shared/components/ui/label';
-import { cn } from '@/shared/utils/helpers/utils';
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { cn } from "@/shared/utils/helpers/utils";
 
 interface CalculatorInputProps {
   label: string;
   name: string;
   value: number;
   onChange: (value: number) => void;
-  type?: 'number' | 'currency' | 'percentage';
+  type?: "number" | "currency" | "percentage";
   placeholder?: string;
   required?: boolean;
   min?: number;
@@ -33,7 +33,7 @@ export function CalculatorInput({
   name,
   value,
   onChange,
-  type = 'number',
+  type = "number",
   placeholder,
   required = false,
   min,
@@ -47,10 +47,10 @@ export function CalculatorInput({
 }: CalculatorInputProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
-    
-    if (type === 'currency' || type === 'percentage') {
+
+    if (type === "currency" || type === "percentage") {
       // Remove non-numeric characters except decimal point
-      const numericValue = inputValue.replace(/[^\d.]/g, '');
+      const numericValue = inputValue.replace(/[^\d.]/g, "");
       const num = parseFloat(numericValue) || 0;
       onChange(num);
     } else {
@@ -60,25 +60,32 @@ export function CalculatorInput({
   };
 
   const formatDisplayValue = (val: number): string => {
-    if (isNaN(val) || val === 0) return '';
-    
-    if (type === 'currency') {
-      return val.toLocaleString('en-US', {
+    if (isNaN(val) || val === 0) return "";
+
+    if (type === "currency") {
+      return val.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
-    } else if (type === 'percentage') {
+    } else if (type === "percentage") {
       return val.toFixed(2);
     }
-    
+
     return val.toString();
   };
 
-  const displayValue = value > 0 ? formatDisplayValue(value) : '';
+  const displayValue = value > 0 ? formatDisplayValue(value) : "";
 
   return (
-    <div className={cn('space-y-2', className)}>
-      <Label htmlFor={name} className={required ? 'after:content-["*"] after:ml-0.5 after:text-destructive' : ''}>
+    <div className={cn("space-y-2", className)}>
+      <Label
+        htmlFor={name}
+        className={
+          required
+            ? 'after:content-["*"] after:ml-0.5 after:text-destructive'
+            : ""
+        }
+      >
         {label}
       </Label>
       <div className="relative">
@@ -100,10 +107,10 @@ export function CalculatorInput({
           step={step}
           disabled={disabled}
           className={cn(
-            prefix && 'pl-8',
-            suffix && 'pr-8',
-            error && 'border-destructive',
-            'w-full'
+            prefix && "pl-8",
+            suffix && "pr-8",
+            error && "border-destructive",
+            "w-full"
           )}
           aria-invalid={!!error}
           aria-describedby={error ? `${name}-error` : undefined}
@@ -122,4 +129,3 @@ export function CalculatorInput({
     </div>
   );
 }
-

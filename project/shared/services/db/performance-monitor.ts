@@ -5,7 +5,10 @@
  * as required by ticket #4 to prevent database performance degradation.
  */
 
-import { PrismaClient, Prisma } from "@/infrastructure/database/lib/generated/prisma";
+import {
+  PrismaClient,
+  Prisma,
+} from "@/infrastructure/database/lib/generated/prisma";
 import debugLog from "@/shared/utils/debug";
 import { sanitizeObject } from "@/shared/utils/security/pii-sanitization";
 
@@ -53,15 +56,15 @@ class DatabasePerformanceMonitor {
   private setupQueryMonitoring() {
     // Try to set up query event monitoring if logging is enabled
     try {
-      this.prisma.$on('query' as any, (event: any) => {
+      this.prisma.$on("query" as any, (event: any) => {
         const duration = event.duration;
 
         this.recordQueryMetric({
           model: event.target,
-          operation: 'query',
+          operation: "query",
           duration,
           timestamp: event.timestamp,
-          args: event.params
+          args: event.params,
         });
 
         // Alert on slow queries
@@ -72,10 +75,13 @@ class DatabasePerformanceMonitor {
     } catch (error) {
       // If query events aren't available (e.g., logging not enabled),
       // we'll use a wrapper approach instead
-      debugLog.warn('Query event monitoring not available, falling back to wrapper monitoring', {
-        service: 'db-performance-monitor',
-        operation: 'setup'
-      });
+      debugLog.warn(
+        "Query event monitoring not available, falling back to wrapper monitoring",
+        {
+          service: "db-performance-monitor",
+          operation: "setup",
+        }
+      );
     }
   }
 
@@ -96,27 +102,31 @@ class DatabasePerformanceMonitor {
    */
   private handleSlowQueryFromEvent(event: Prisma.QueryEvent, duration: number) {
     const criticalThreshold = this.thresholds.slowQueryThreshold * 10; // 1000ms
-    const level = duration > criticalThreshold ? 'error' : 'warn';
+    const level = duration > criticalThreshold ? "error" : "warn";
 
-    debugLog[level]('Slow database query detected', {
-      service: 'db-performance-monitor',
-      operation: 'slow-query-alert'
-    }, {
-      target: event.target,
-      query: event.query,
-      duration: `${duration}ms`,
-      threshold: `${this.thresholds.slowQueryThreshold}ms`,
-      params: this.sanitizeArgs(event.params)
-    });
+    debugLog[level](
+      "Slow database query detected",
+      {
+        service: "db-performance-monitor",
+        operation: "slow-query-alert",
+      },
+      {
+        target: event.target,
+        query: event.query,
+        duration: `${duration}ms`,
+        threshold: `${this.thresholds.slowQueryThreshold}ms`,
+        params: this.sanitizeArgs(event.params),
+      }
+    );
 
     // In production, you might want to send this to an external monitoring service
     // like DataDog, New Relic, or AWS CloudWatch
-    if (level === 'error') {
-      this.sendCriticalAlert('CRITICAL_SLOW_QUERY', {
+    if (level === "error") {
+      this.sendCriticalAlert("CRITICAL_SLOW_QUERY", {
         target: event.target,
         query: event.query,
         duration,
-        timestamp: event.timestamp.toISOString()
+        timestamp: event.timestamp.toISOString(),
       });
     }
   }
@@ -130,10 +140,14 @@ class DatabasePerformanceMonitor {
       try {
         await this.checkConnectionPool();
       } catch (error) {
-        debugLog.error('Connection pool monitoring error', {
-          service: 'db-performance-monitor',
-          operation: 'connection-pool-check'
-        }, error);
+        debugLog.error(
+          "Connection pool monitoring error",
+          {
+            service: "db-performance-monitor",
+            operation: "connection-pool-check",
+          },
+          error
+        );
       }
     }, 30000);
   }
@@ -144,15 +158,16 @@ class DatabasePerformanceMonitor {
   private async checkConnectionPool() {
     try {
       // Use Prisma's $queryRaw with template literals for safe parameterized queries
-      const currentDatabase = await this.prisma.$queryRaw`SELECT current_database() as dbname` as any[];
+      const currentDatabase = (await this.prisma
+        .$queryRaw`SELECT current_database() as dbname`) as any[];
       const dbName = currentDatabase[0]?.dbname;
 
       if (!dbName) {
-        throw new Error('Could not determine current database name');
+        throw new Error("Could not determine current database name");
       }
 
       // Use safe parameterized queries with Prisma.sql
-      const poolStats = await this.prisma.$queryRaw`
+      const poolStats = (await this.prisma.$queryRaw`
         SELECT
           count(*) as active_connections,
           current_setting('max_connections')::int as max_connections,
@@ -160,7 +175,7 @@ class DatabasePerformanceMonitor {
           count(*) filter (where state = 'active') as busy_connections
         FROM pg_stat_activity
         WHERE datname = ${dbName}
-      ` as any[];
+      `) as any[];
 
       if (poolStats && poolStats[0]) {
         const stats = poolStats[0];
@@ -169,25 +184,43 @@ class DatabasePerformanceMonitor {
           activeConnections: Number(stats.busy_connections),
           idleConnections: Number(stats.idle_connections),
           waitingConnections: 0, // PostgreSQL doesn't directly expose this
-          timestamp: new Date()
+          timestamp: new Date(),
         };
 
         this.recordConnectionMetric(metrics);
 
         // Check for connection pool alerts
-        const utilizationPercentage = (metrics.totalConnections / Number(stats.max_connections)) * 100;
+        const utilizationPercentage =
+          (metrics.totalConnections / Number(stats.max_connections)) * 100;
 
-        if (utilizationPercentage > this.thresholds.connectionPoolCriticalThreshold) {
-          this.handleConnectionPoolAlert('CRITICAL', metrics, utilizationPercentage);
-        } else if (utilizationPercentage > this.thresholds.connectionPoolWarningThreshold) {
-          this.handleConnectionPoolAlert('WARNING', metrics, utilizationPercentage);
+        if (
+          utilizationPercentage >
+          this.thresholds.connectionPoolCriticalThreshold
+        ) {
+          this.handleConnectionPoolAlert(
+            "CRITICAL",
+            metrics,
+            utilizationPercentage
+          );
+        } else if (
+          utilizationPercentage > this.thresholds.connectionPoolWarningThreshold
+        ) {
+          this.handleConnectionPoolAlert(
+            "WARNING",
+            metrics,
+            utilizationPercentage
+          );
         }
       }
     } catch (error) {
-      debugLog.error('Failed to query connection pool stats', {
-        service: 'db-performance-monitor',
-        operation: 'connection-pool-stats'
-      }, error);
+      debugLog.error(
+        "Failed to query connection pool stats",
+        {
+          service: "db-performance-monitor",
+          operation: "connection-pool-stats",
+        },
+        error
+      );
     }
   }
 
@@ -198,35 +231,46 @@ class DatabasePerformanceMonitor {
     this.connectionMetrics.push(metric);
 
     if (this.connectionMetrics.length > this.maxMetricsHistory) {
-      this.connectionMetrics = this.connectionMetrics.slice(-this.maxMetricsHistory);
+      this.connectionMetrics = this.connectionMetrics.slice(
+        -this.maxMetricsHistory
+      );
     }
   }
 
   /**
    * Handles connection pool alerts
    */
-  private handleConnectionPoolAlert(level: 'WARNING' | 'CRITICAL', metrics: ConnectionPoolMetrics, utilization: number) {
-    const logLevel = level === 'CRITICAL' ? 'error' : 'warn';
+  private handleConnectionPoolAlert(
+    level: "WARNING" | "CRITICAL",
+    metrics: ConnectionPoolMetrics,
+    utilization: number
+  ) {
+    const logLevel = level === "CRITICAL" ? "error" : "warn";
 
-    debugLog[logLevel]('Database connection pool alert', {
-      service: 'db-performance-monitor',
-      operation: 'connection-pool-alert'
-    }, {
-      level,
-      utilization: `${utilization.toFixed(1)}%`,
-      totalConnections: metrics.totalConnections,
-      activeConnections: metrics.activeConnections,
-      idleConnections: metrics.idleConnections,
-      threshold: level === 'CRITICAL'
-        ? `${this.thresholds.connectionPoolCriticalThreshold}%`
-        : `${this.thresholds.connectionPoolWarningThreshold}%`
-    });
+    debugLog[logLevel](
+      "Database connection pool alert",
+      {
+        service: "db-performance-monitor",
+        operation: "connection-pool-alert",
+      },
+      {
+        level,
+        utilization: `${utilization.toFixed(1)}%`,
+        totalConnections: metrics.totalConnections,
+        activeConnections: metrics.activeConnections,
+        idleConnections: metrics.idleConnections,
+        threshold:
+          level === "CRITICAL"
+            ? `${this.thresholds.connectionPoolCriticalThreshold}%`
+            : `${this.thresholds.connectionPoolWarningThreshold}%`,
+      }
+    );
 
-    if (level === 'CRITICAL') {
-      this.sendCriticalAlert('CRITICAL_CONNECTION_POOL', {
+    if (level === "CRITICAL") {
+      this.sendCriticalAlert("CRITICAL_CONNECTION_POOL", {
         utilization,
         metrics,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     }
   }
@@ -242,14 +286,18 @@ class DatabasePerformanceMonitor {
     // - AWS SNS
     // - DataDog/New Relic alerts
 
-    debugLog.error('CRITICAL DATABASE ALERT', {
-      service: 'db-performance-monitor',
-      operation: 'critical-alert'
-    }, {
-      alertType: type,
-      data,
-      action: 'IMMEDIATE_ATTENTION_REQUIRED'
-    });
+    debugLog.error(
+      "CRITICAL DATABASE ALERT",
+      {
+        service: "db-performance-monitor",
+        operation: "critical-alert",
+      },
+      {
+        alertType: type,
+        data,
+        action: "IMMEDIATE_ATTENTION_REQUIRED",
+      }
+    );
   }
 
   /**
@@ -265,7 +313,9 @@ class DatabasePerformanceMonitor {
    */
   public getQueryStats(minutes: number = 60) {
     const cutoff = new Date(Date.now() - minutes * 60 * 1000);
-    const recentMetrics = this.queryMetrics.filter(m => m.timestamp >= cutoff);
+    const recentMetrics = this.queryMetrics.filter(
+      (m) => m.timestamp >= cutoff
+    );
 
     if (recentMetrics.length === 0) {
       return {
@@ -273,22 +323,26 @@ class DatabasePerformanceMonitor {
         averageTime: 0,
         slowQueries: 0,
         errorQueries: 0,
-        topSlowQueries: []
+        topSlowQueries: [],
       };
     }
 
     const totalTime = recentMetrics.reduce((sum, m) => sum + m.duration, 0);
-    const slowQueries = recentMetrics.filter(m => m.duration > this.thresholds.slowQueryThreshold);
-    const errorQueries = recentMetrics.filter(m => m.operation.includes('ERROR'));
+    const slowQueries = recentMetrics.filter(
+      (m) => m.duration > this.thresholds.slowQueryThreshold
+    );
+    const errorQueries = recentMetrics.filter((m) =>
+      m.operation.includes("ERROR")
+    );
 
     const topSlowQueries = recentMetrics
       .sort((a, b) => b.duration - a.duration)
       .slice(0, 10)
-      .map(m => ({
+      .map((m) => ({
         model: m.model,
         operation: m.operation,
         duration: m.duration,
-        timestamp: m.timestamp
+        timestamp: m.timestamp,
       }));
 
     return {
@@ -296,7 +350,7 @@ class DatabasePerformanceMonitor {
       averageTime: Math.round(totalTime / recentMetrics.length),
       slowQueries: slowQueries.length,
       errorQueries: errorQueries.length,
-      topSlowQueries
+      topSlowQueries,
     };
   }
 
@@ -308,22 +362,23 @@ class DatabasePerformanceMonitor {
 
     if (!latest) {
       return {
-        status: 'NO_DATA',
-        message: 'No connection metrics available'
+        status: "NO_DATA",
+        message: "No connection metrics available",
       };
     }
 
-    const utilization = latest.totalConnections > 0
-      ? (latest.activeConnections / latest.totalConnections) * 100
-      : 0;
+    const utilization =
+      latest.totalConnections > 0
+        ? (latest.activeConnections / latest.totalConnections) * 100
+        : 0;
 
     return {
-      status: 'OK',
+      status: "OK",
       totalConnections: latest.totalConnections,
       activeConnections: latest.activeConnections,
       idleConnections: latest.idleConnections,
       utilizationPercentage: Math.round(utilization),
-      lastUpdated: latest.timestamp
+      lastUpdated: latest.timestamp,
     };
   }
 
@@ -334,15 +389,16 @@ class DatabasePerformanceMonitor {
     const queryStats = this.getQueryStats(5); // Last 5 minutes
     const connectionStats = this.getConnectionStats();
 
-    const isHealthy = queryStats.slowQueries === 0 &&
-                     queryStats.errorQueries === 0 &&
-                     connectionStats.status === 'OK';
+    const isHealthy =
+      queryStats.slowQueries === 0 &&
+      queryStats.errorQueries === 0 &&
+      connectionStats.status === "OK";
 
     return {
       healthy: isHealthy,
       timestamp: new Date().toISOString(),
       queries: queryStats,
-      connections: connectionStats
+      connections: connectionStats,
     };
   }
 }
@@ -350,7 +406,7 @@ class DatabasePerformanceMonitor {
 // Export singleton instance with logging enabled for monitoring
 export const dbPerformanceMonitor = new DatabasePerformanceMonitor(
   new PrismaClient({
-    log: ['query', 'info', 'warn', 'error'],
+    log: ["query", "info", "warn", "error"],
   })
 );
 

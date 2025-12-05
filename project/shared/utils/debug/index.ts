@@ -1,3 +1,2 @@
-export * from './debug';
-export { default } from './debug';
-
+export * from "./debug";
+export { default } from "./debug";

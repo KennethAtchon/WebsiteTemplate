@@ -1,22 +1,22 @@
 /**
  * Calculator Types API Route - Modern SaaS Design
- * 
+ *
  * GET: List available calculator types based on subscription tier
  * Uses Firebase Auth custom claims (stripeRole) to check subscription tier
  */
 
 // External packages
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 // Features (domain logic)
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // Shared (reusable code)
-import { toSubscriptionTier } from '@/shared/constants/subscription.constants';
-import { hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
-import { getAllCalculatorConfigs } from '@/features/calculator/constants/calculator.constants';
-import { debugLog } from '@/shared/utils/debug';
-import { withGetProtection } from '@/shared/middleware/api-route-protection';
+import { toSubscriptionTier } from "@/shared/constants/subscription.constants";
+import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permissions";
+import { getAllCalculatorConfigs } from "@/features/calculator/constants/calculator.constants";
+import { debugLog } from "@/shared/utils/debug";
+import { withGetProtection } from "@/shared/middleware/api-route-protection";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -51,13 +51,17 @@ async function getHandler(request: NextRequest) {
       currentTier: stripeRole,
     });
   } catch (error) {
-    debugLog.error('Error fetching calculator types', {
-      service: 'calculator-api',
-      operation: 'GET',
-    }, error);
+    debugLog.error(
+      "Error fetching calculator types",
+      {
+        service: "calculator-api",
+        operation: "GET",
+      },
+      error
+    );
 
     return NextResponse.json(
-      { error: 'Failed to fetch calculator types' },
+      { error: "Failed to fetch calculator types" },
       { status: 500 }
     );
   }
@@ -65,7 +69,6 @@ async function getHandler(request: NextRequest) {
 
 // API Route Protection
 export const GET = withGetProtection(getHandler, {
-  requireAuth: 'user',
-  rateLimitType: 'customer'
+  requireAuth: "user",
+  rateLimitType: "customer",
 });
-

@@ -1,23 +1,37 @@
 /**
  * Retirement Calculator Component
- * 
+ *
  * Calculator for retirement readiness and planning.
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import { CalculatorInput } from './calculator-input';
-import { useCalculator } from '@/features/calculator/hooks/use-calculator';
-import { RetirementInputs, RetirementResult } from '@/features/calculator/types/calculator.types';
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
-import { Loader2, Target } from 'lucide-react';
-import { CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import { CalculatorInput } from "./calculator-input";
+import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import {
+  RetirementInputs,
+  RetirementResult,
+} from "@/features/calculator/types/calculator.types";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Loader2, Target } from "lucide-react";
+import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 
 export function RetirementCalculator() {
-  const { calculate, isLoading, error: calcError, usageLimitReached } = useCalculator();
+  const {
+    calculate,
+    isLoading,
+    error: calcError,
+    usageLimitReached,
+  } = useCalculator();
   const [inputs, setInputs] = useState<RetirementInputs>({
     currentAge: 0,
     retirementAge: 0,
@@ -34,22 +48,24 @@ export function RetirementCalculator() {
     const newErrors: Record<string, string> = {};
 
     if (inputs.currentAge <= 0 || inputs.currentAge >= 100) {
-      newErrors.currentAge = 'Current age must be between 1 and 99';
+      newErrors.currentAge = "Current age must be between 1 and 99";
     }
     if (inputs.retirementAge <= inputs.currentAge) {
-      newErrors.retirementAge = 'Retirement age must be greater than current age';
+      newErrors.retirementAge =
+        "Retirement age must be greater than current age";
     }
     if (inputs.currentSavings < 0) {
-      newErrors.currentSavings = 'Current savings cannot be negative';
+      newErrors.currentSavings = "Current savings cannot be negative";
     }
     if (inputs.monthlyContribution < 0) {
-      newErrors.monthlyContribution = 'Monthly contribution cannot be negative';
+      newErrors.monthlyContribution = "Monthly contribution cannot be negative";
     }
     if (inputs.annualReturnRate < 0 || inputs.annualReturnRate > 100) {
-      newErrors.annualReturnRate = 'Return rate must be between 0 and 100';
+      newErrors.annualReturnRate = "Return rate must be between 0 and 100";
     }
     if (inputs.expectedRetirementSpending <= 0) {
-      newErrors.expectedRetirementSpending = 'Expected retirement spending must be greater than 0';
+      newErrors.expectedRetirementSpending =
+        "Expected retirement spending must be greater than 0";
     }
 
     setErrors(newErrors);
@@ -61,7 +77,7 @@ export function RetirementCalculator() {
       return;
     }
 
-    const calculationResult = await calculate('retirement', inputs);
+    const calculationResult = await calculate("retirement", inputs);
     if (calculationResult) {
       setResult(calculationResult.results as RetirementResult);
     }
@@ -96,7 +112,9 @@ export function RetirementCalculator() {
               label="Retirement Age"
               name="retirementAge"
               value={inputs.retirementAge}
-              onChange={(value) => setInputs({ ...inputs, retirementAge: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, retirementAge: value })
+              }
               suffix="years"
               required
               min={inputs.currentAge + 1}
@@ -106,7 +124,9 @@ export function RetirementCalculator() {
               label="Current Savings"
               name="currentSavings"
               value={inputs.currentSavings}
-              onChange={(value) => setInputs({ ...inputs, currentSavings: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, currentSavings: value })
+              }
               type="currency"
               prefix="$"
               min={0}
@@ -116,7 +136,9 @@ export function RetirementCalculator() {
               label="Monthly Contribution"
               name="monthlyContribution"
               value={inputs.monthlyContribution}
-              onChange={(value) => setInputs({ ...inputs, monthlyContribution: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, monthlyContribution: value })
+              }
               type="currency"
               prefix="$"
               required
@@ -127,7 +149,9 @@ export function RetirementCalculator() {
               label="Expected Annual Return Rate"
               name="annualReturnRate"
               value={inputs.annualReturnRate}
-              onChange={(value) => setInputs({ ...inputs, annualReturnRate: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, annualReturnRate: value })
+              }
               type="percentage"
               suffix="%"
               required
@@ -139,7 +163,9 @@ export function RetirementCalculator() {
               label="Expected Monthly Retirement Spending"
               name="expectedRetirementSpending"
               value={inputs.expectedRetirementSpending}
-              onChange={(value) => setInputs({ ...inputs, expectedRetirementSpending: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, expectedRetirementSpending: value })
+              }
               type="currency"
               prefix="$"
               required
@@ -150,7 +176,9 @@ export function RetirementCalculator() {
               label="Life Expectancy"
               name="lifeExpectancy"
               value={inputs.lifeExpectancy || 85}
-              onChange={(value) => setInputs({ ...inputs, lifeExpectancy: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, lifeExpectancy: value })
+              }
               suffix="years"
               min={inputs.retirementAge + 1}
               max={120}
@@ -166,7 +194,8 @@ export function RetirementCalculator() {
           {usageLimitReached && (
             <Alert>
               <AlertDescription>
-                You have reached your monthly calculation limit. Please upgrade your plan to continue.
+                You have reached your monthly calculation limit. Please upgrade
+                your plan to continue.
               </AlertDescription>
             </Alert>
           )}
@@ -183,7 +212,7 @@ export function RetirementCalculator() {
                 Calculating...
               </>
             ) : (
-              'Calculate Retirement Readiness'
+              "Calculate Retirement Readiness"
             )}
           </Button>
         </CardContent>
@@ -195,7 +224,7 @@ export function RetirementCalculator() {
             <CardTitle>Retirement Analysis</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Alert variant={result.isOnTrack ? 'default' : 'destructive'}>
+            <Alert variant={result.isOnTrack ? "default" : "destructive"}>
               <div className="flex items-center gap-2">
                 {result.isOnTrack ? (
                   <CheckCircle2 className="h-5 w-5 text-green-600" />
@@ -203,36 +232,64 @@ export function RetirementCalculator() {
                   <XCircle className="h-5 w-5" />
                 )}
                 <AlertDescription className="font-semibold">
-                  {result.isOnTrack 
-                    ? 'You are on track for retirement!' 
-                    : 'You may need to adjust your retirement plan'}
+                  {result.isOnTrack
+                    ? "You are on track for retirement!"
+                    : "You may need to adjust your retirement plan"}
                 </AlertDescription>
               </div>
             </Alert>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <p className="text-sm text-muted-foreground">Retirement Savings at Retirement Age</p>
-                <p className="text-2xl font-bold">${result.retirementSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                <p className="text-sm text-muted-foreground">
+                  Retirement Savings at Retirement Age
+                </p>
+                <p className="text-2xl font-bold">
+                  $
+                  {result.retirementSavings.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
+                </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Years in Retirement</p>
-                <p className="text-xl font-semibold">{result.yearsInRetirement} years</p>
+                <p className="text-sm text-muted-foreground">
+                  Years in Retirement
+                </p>
+                <p className="text-xl font-semibold">
+                  {result.yearsInRetirement} years
+                </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Monthly Retirement Income</p>
-                <p className="text-xl font-semibold">${result.monthlyRetirementIncome.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                <p className="text-sm text-muted-foreground">
+                  Monthly Retirement Income
+                </p>
+                <p className="text-xl font-semibold">
+                  $
+                  {result.monthlyRetirementIncome.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
+                </p>
               </div>
               {result.shortfall && (
                 <div>
                   <p className="text-sm text-muted-foreground">Shortfall</p>
-                  <p className="text-xl font-semibold text-destructive">${result.shortfall.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                  <p className="text-xl font-semibold text-destructive">
+                    $
+                    {result.shortfall.toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                    })}
+                  </p>
                 </div>
               )}
               {result.surplus && (
                 <div>
                   <p className="text-sm text-muted-foreground">Surplus</p>
-                  <p className="text-xl font-semibold text-green-600">${result.surplus.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                  <p className="text-xl font-semibold text-green-600">
+                    $
+                    {result.surplus.toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                    })}
+                  </p>
                 </div>
               )}
             </div>
@@ -259,4 +316,3 @@ export function RetirementCalculator() {
     </div>
   );
 }
-

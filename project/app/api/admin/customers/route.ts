@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from '@/shared/services/db/prisma';
-import { debugLog } from '@/shared/utils/debug';
-import { customerSearchSchema, validateSearchInput } from '@/shared/utils/validation/search-validation';
-import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+import prisma from "@/shared/services/db/prisma";
+import { debugLog } from "@/shared/utils/debug";
+import {
+  customerSearchSchema,
+  validateSearchInput,
+} from "@/shared/utils/validation/search-validation";
+import { withAdminProtection } from "@/shared/middleware/api-route-protection";
 
 /**
  * GET /api/admin/customers
@@ -20,18 +23,22 @@ async function getHandler(request: NextRequest) {
     const validationResult = validateSearchInput(
       customerSearchSchema,
       {
-        page: searchParams.get('page'),
-        limit: searchParams.get('limit'),
-        search: searchParams.get('search')
+        page: searchParams.get("page"),
+        limit: searchParams.get("limit"),
+        search: searchParams.get("search"),
       },
-      'admin-customers-search'
+      "admin-customers-search"
     );
 
     if (!validationResult.success) {
-      debugLog.warn('Invalid search parameters for customer search', {
-        service: 'admin-customers',
-        operation: 'GET'
-      }, { error: validationResult.error });
+      debugLog.warn(
+        "Invalid search parameters for customer search",
+        {
+          service: "admin-customers",
+          operation: "GET",
+        },
+        { error: validationResult.error }
+      );
 
       return NextResponse.json(
         { error: `Invalid search parameters: ${validationResult.error}` },
@@ -43,18 +50,22 @@ async function getHandler(request: NextRequest) {
     const { page, limit, search } = validatedData;
     const skip = (page - 1) * limit;
 
-    debugLog.info('Fetching paginated customers', {
-      service: 'admin-customers',
-      operation: 'GET'
-    }, { page, limit, skip, search });
+    debugLog.info(
+      "Fetching paginated customers",
+      {
+        service: "admin-customers",
+        operation: "GET",
+      },
+      { page, limit, skip, search }
+    );
 
     // Build search filter conditions
     const whereConditions = {
       // Admin can see all customers including deleted ones for audit purposes
       // Only filtering by role and search criteria
-      role: 'user',
+      role: "user",
       ...(search && {
-        email: { contains: search, mode: 'insensitive' as const },
+        email: { contains: search, mode: "insensitive" as const },
       }),
     };
 
@@ -77,17 +88,17 @@ async function getHandler(request: NextRequest) {
         isActive: true,
       },
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
       take: limit,
       skip: skip,
     });
 
     // Transform the data to match the expected format
-    const customerSelect = customers.map(customer => ({
+    const customerSelect = customers.map((customer) => ({
       id: customer.id,
-      name: customer.name || '',
-      email: customer.email || '',
+      name: customer.name || "",
+      email: customer.email || "",
       phone: customer.phone || null,
       address: customer.address || null,
       createdAt: customer.createdAt,
@@ -109,21 +120,26 @@ async function getHandler(request: NextRequest) {
       hasPrevious,
       showing: customers.length,
       from: skip + 1,
-      to: skip + customers.length
+      to: skip + customers.length,
     };
 
-    debugLog.info('Successfully fetched paginated customers', {
-      service: 'admin-customers',
-      operation: 'GET'
-    }, { ...paginationMeta });
+    debugLog.info(
+      "Successfully fetched paginated customers",
+      {
+        service: "admin-customers",
+        operation: "GET",
+      },
+      { ...paginationMeta }
+    );
 
     return NextResponse.json({
       customers: customerSelect,
-      pagination: paginationMeta
+      pagination: paginationMeta,
     });
   } catch (error) {
-    debugLog.error('Failed to fetch customers',
-      { service: 'admin-customers', operation: 'GET' },
+    debugLog.error(
+      "Failed to fetch customers",
+      { service: "admin-customers", operation: "GET" },
       error
     );
     return NextResponse.json(
@@ -133,8 +149,7 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-
 // API Route Protection
 export const GET = withAdminProtection(getHandler, {
-  rateLimitType: 'admin'
+  rateLimitType: "admin",
 });

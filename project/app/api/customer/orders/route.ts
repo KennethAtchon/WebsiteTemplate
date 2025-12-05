@@ -1,25 +1,25 @@
 /**
  * Customer Orders API Route - ONE-TIME PURCHASES only
- * 
+ *
  * ARCHITECTURE NOTE:
  * ==================
  * This route handles ONE-TIME ORDERS only (stored in Prisma).
- * 
+ *
  * For subscriptions:
  *   - Subscriptions are stored in Firestore (not Prisma)
  *   - View subscriptions: Use useSubscription hook or /account/subscription page
  *   - Subscriptions are managed by Firebase Stripe Extension
- * 
+ *
  * Separation:
  *   - One-time Orders → Prisma (this route)
  *   - Subscriptions → Firestore (managed by Firebase Extension)
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import prisma from '@/shared/services/db/prisma';
-import debugLog from '@/shared/utils/debug';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
+import prisma from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // GET customer orders (PROTECTED - only authenticated customers can view their ONE-TIME orders)
 async function getHandler(request: NextRequest) {
@@ -32,8 +32,8 @@ async function getHandler(request: NextRequest) {
 
     // Check if requesting a specific order (via query parameter)
     const url = new URL(request.url);
-    const orderId = url.searchParams.get('id');
-    const includeDeleted = url.searchParams.get('includeDeleted') === 'true';
+    const orderId = url.searchParams.get("id");
+    const includeDeleted = url.searchParams.get("includeDeleted") === "true";
 
     if (orderId) {
       // Fetch the specific order
@@ -57,10 +57,10 @@ async function getHandler(request: NextRequest) {
       const customer = order.user;
       const initials = customer.name
         ? customer.name
-          .split(" ")
-          .map((n: string) => n[0])
-          .join("")
-          .toUpperCase()
+            .split(" ")
+            .map((n: string) => n[0])
+            .join("")
+            .toUpperCase()
         : "";
 
       const formattedOrder = {
@@ -87,30 +87,37 @@ async function getHandler(request: NextRequest) {
       const {
         parsePaginationParams,
         createPaginatedResponse,
-        createDateRangeConditions
-      } = await import('@/shared/utils/helpers/pagination');
+        createDateRangeConditions,
+      } = await import("@/shared/utils/helpers/pagination");
 
-      const { page, limit, skip } = parsePaginationParams({
-        page: searchParams.get('page'),
-        limit: searchParams.get('limit'),
-        search: null // No text search for customer orders
-      }, {
-        defaultLimit: 20,
-        maxLimit: 50
-      });
+      const { page, limit, skip } = parsePaginationParams(
+        {
+          page: searchParams.get("page"),
+          limit: searchParams.get("limit"),
+          search: null, // No text search for customer orders
+        },
+        {
+          defaultLimit: 20,
+          maxLimit: 50,
+        }
+      );
 
-      const status = searchParams.get('status');
-      const dateFrom = searchParams.get('dateFrom');
-      const dateTo = searchParams.get('dateTo');
+      const status = searchParams.get("status");
+      const dateFrom = searchParams.get("dateFrom");
+      const dateTo = searchParams.get("dateTo");
 
       // Build filter conditions
-      const dateConditions = createDateRangeConditions(dateFrom, dateTo, 'createdAt');
+      const dateConditions = createDateRangeConditions(
+        dateFrom,
+        dateTo,
+        "createdAt"
+      );
       const whereConditions = {
         userId: authResult.user.id,
         // Only show active orders to customers unless includeDeleted is true
         ...(includeDeleted ? {} : { isDeleted: false }),
         ...dateConditions,
-        ...(status && { status })
+        ...(status && { status }),
       };
 
       // Get total count for pagination metadata
@@ -125,21 +132,21 @@ async function getHandler(request: NextRequest) {
           user: true,
         },
         orderBy: {
-          createdAt: 'desc',
+          createdAt: "desc",
         },
         take: limit,
         skip: skip,
       });
 
       // Format orders for the response
-      const formattedOrders = orders.map(order => {
+      const formattedOrders = orders.map((order) => {
         const customer = order.user;
         const initials = customer.name
           ? customer.name
-            .split(" ")
-            .map((n: string) => n[0])
-            .join("")
-            .toUpperCase()
+              .split(" ")
+              .map((n: string) => n[0])
+              .join("")
+              .toUpperCase()
           : "";
 
         return {
@@ -158,15 +165,24 @@ async function getHandler(request: NextRequest) {
         };
       });
 
-      const response = createPaginatedResponse(formattedOrders, totalCount, page, limit);
+      const response = createPaginatedResponse(
+        formattedOrders,
+        totalCount,
+        page,
+        limit
+      );
 
       return NextResponse.json({
         orders: response.data,
-        pagination: response.pagination
+        pagination: response.pagination,
       });
     }
   } catch (error) {
-    debugLog.error('Failed to fetch customer orders', { service: 'customer-orders', operation: 'GET' }, error);
+    debugLog.error(
+      "Failed to fetch customer orders",
+      { service: "customer-orders", operation: "GET" },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to fetch orders" },
       { status: 500 }
@@ -211,10 +227,10 @@ async function postHandler(request: Request) {
     const customer = order.user;
     const initials = customer.name
       ? customer.name
-        .split(" ")
-        .map((n: string) => n[0])
-        .join("")
-        .toUpperCase()
+          .split(" ")
+          .map((n: string) => n[0])
+          .join("")
+          .toUpperCase()
       : "";
 
     const formattedOrder = {
@@ -234,7 +250,11 @@ async function postHandler(request: Request) {
 
     return NextResponse.json({ order: formattedOrder });
   } catch (error) {
-    debugLog.error('Failed to create customer order', { service: 'customer-orders', operation: 'POST' }, error);
+    debugLog.error(
+      "Failed to create customer order",
+      { service: "customer-orders", operation: "POST" },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to create order" },
       { status: 500 }
@@ -244,8 +264,8 @@ async function postHandler(request: Request) {
 
 // API Route Protection
 export const GET = withUserProtection(getHandler, {
-  rateLimitType: 'customer'
+  rateLimitType: "customer",
 });
 export const POST = withUserProtection(postHandler, {
-  rateLimitType: 'customer'
+  rateLimitType: "customer",
 });

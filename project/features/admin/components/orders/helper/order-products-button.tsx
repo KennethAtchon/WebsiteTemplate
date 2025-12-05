@@ -1,7 +1,7 @@
 import React from "react";
 import { Package } from "lucide-react";
 
-import { Button } from '@/shared/components/ui/button';
+import { Button } from "@/shared/components/ui/button";
 
 // Constants
 const BUTTON_LABEL = "View products";

@@ -1,6 +1,6 @@
 /**
  * Contact Form Component - Modern SaaS Design
- * 
+ *
  * Contact form with modern SaaS styling, validation, and error handling.
  */
 
@@ -8,14 +8,18 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { Label } from '@/shared/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group';
-import { Textarea } from '@/shared/components/ui/textarea';
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
+import { Textarea } from "@/shared/components/ui/textarea";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
-import { validateContactField, formatContactPhoneNumber, validateContactForm } from "@/shared/utils/validation/contact-validation";
+import {
+  validateContactField,
+  formatContactPhoneNumber,
+  validateContactForm,
+} from "@/shared/utils/validation/contact-validation";
 
 const CONTACT_SUBJECTS = {
   GENERAL: "general",
@@ -46,7 +50,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     subject: CONTACT_SUBJECTS.GENERAL,
     message: "",
   }));
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>(
+    {}
+  );
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -55,11 +61,14 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   }, []);
 
   const validateAndSetError = (fieldName: string, value: string) => {
-    const validation = validateContactField[fieldName as keyof typeof validateContactField]?.(value);
+    const validation =
+      validateContactField[fieldName as keyof typeof validateContactField]?.(
+        value
+      );
     if (validation) {
-      setFieldErrors(prev => ({
+      setFieldErrors((prev) => ({
         ...prev,
-        [fieldName]: validation.isValid ? null : validation.error
+        [fieldName]: validation.isValid ? null : validation.error,
       }));
     }
   };
@@ -71,7 +80,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
     // Format phone number on change
     let formattedValue = value;
-    if (name === 'phone') {
+    if (name === "phone") {
       formattedValue = formatContactPhoneNumber(value);
     }
 
@@ -79,13 +88,15 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
     // Validate if field has been touched
     if (touched[name]) {
-      validateAndSetError(name, name === 'phone' ? value : formattedValue);
+      validateAndSetError(name, name === "phone" ? value : formattedValue);
     }
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleBlur = (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setTouched(prev => ({ ...prev, [name]: true }));
+    setTouched((prev) => ({ ...prev, [name]: true }));
     validateAndSetError(name, value);
   };
 
@@ -115,7 +126,11 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     if (fieldErrors[fieldName] && touched[fieldName]) {
       return `${baseClasses} border-destructive/50 focus:border-destructive focus:ring-destructive/20`;
     }
-    if (!fieldErrors[fieldName] && touched[fieldName] && formData[fieldName as keyof ContactFormData]) {
+    if (
+      !fieldErrors[fieldName] &&
+      touched[fieldName] &&
+      formData[fieldName as keyof ContactFormData]
+    ) {
       return `${baseClasses} border-green-500/50 focus:border-green-500`;
     }
     return `${baseClasses} border-border focus:border-primary focus:ring-primary/20`;
@@ -127,17 +142,20 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
     debugLog.info("Contact form submission started", {
       component: "ContactForm",
-      subject: formData.subject
+      subject: formData.subject,
     });
 
     // Validate all fields before submission
     const validation = validateContactForm(formData);
     if (!validation.isValid) {
       // Mark all fields as touched to show errors
-      const allFieldsTouched = Object.keys(formData).reduce((acc, key) => {
-        acc[key] = true;
-        return acc;
-      }, {} as Record<string, boolean>);
+      const allFieldsTouched = Object.keys(formData).reduce(
+        (acc, key) => {
+          acc[key] = true;
+          return acc;
+        },
+        {} as Record<string, boolean>
+      );
 
       setTouched(allFieldsTouched);
       setFieldErrors(validation.errors);
@@ -159,20 +177,28 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Failed to submit form: ${response.status}`);
+        throw new Error(
+          errorData.error || `Failed to submit form: ${response.status}`
+        );
       }
 
       debugLog.info("Contact form submitted successfully", {
-        component: "ContactForm"
+        component: "ContactForm",
       });
 
-      toast.success("Your message has been sent successfully! We'll get back to you soon.");
+      toast.success(
+        "Your message has been sent successfully! We'll get back to you soon."
+      );
       onSuccess();
       resetForm();
     } catch (error) {
-      debugLog.error("Contact form submission failed", {
-        component: "ContactForm"
-      }, error);
+      debugLog.error(
+        "Contact form submission failed",
+        {
+          component: "ContactForm",
+        },
+        error
+      );
       toast.error("There was an error submitting the form. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -197,7 +223,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="name" className="text-sm font-medium flex items-center gap-2">
+        <Label
+          htmlFor="name"
+          className="text-sm font-medium flex items-center gap-2"
+        >
           Your Name <span className="text-destructive">*</span>
           {getFieldIcon("name")}
         </Label>
@@ -221,7 +250,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-medium flex items-center gap-2">
+        <Label
+          htmlFor="email"
+          className="text-sm font-medium flex items-center gap-2"
+        >
           Email Address <span className="text-destructive">*</span>
           {getFieldIcon("email")}
         </Label>
@@ -246,8 +278,14 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="phone" className="text-sm font-medium flex items-center gap-2">
-          Phone Number <span className="text-xs text-muted-foreground font-normal">(Optional)</span>
+        <Label
+          htmlFor="phone"
+          className="text-sm font-medium flex items-center gap-2"
+        >
+          Phone Number{" "}
+          <span className="text-xs text-muted-foreground font-normal">
+            (Optional)
+          </span>
           {getFieldIcon("phone")}
         </Label>
         <Input
@@ -271,7 +309,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
       <div className="space-y-3">
         <Label className="text-sm font-medium flex items-center gap-2">
-          What are you contacting us about? <span className="text-destructive">*</span>
+          What are you contacting us about?{" "}
+          <span className="text-destructive">*</span>
           {getFieldIcon("subject")}
         </Label>
         <RadioGroup
@@ -288,31 +327,49 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         >
           <div className="flex items-center space-x-2">
             <RadioGroupItem value={CONTACT_SUBJECTS.GENERAL} id="general" />
-            <Label htmlFor="general" className="text-sm font-normal cursor-pointer">
+            <Label
+              htmlFor="general"
+              className="text-sm font-normal cursor-pointer"
+            >
               General Inquiry
             </Label>
           </div>
           <div className="flex items-center space-x-2">
-            <RadioGroupItem value={CONTACT_SUBJECTS.SUBSCRIPTION} id="subscription" />
-            <Label htmlFor="subscription" className="text-sm font-normal cursor-pointer">
+            <RadioGroupItem
+              value={CONTACT_SUBJECTS.SUBSCRIPTION}
+              id="subscription"
+            />
+            <Label
+              htmlFor="subscription"
+              className="text-sm font-normal cursor-pointer"
+            >
               Subscription Question
             </Label>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value={CONTACT_SUBJECTS.BILLING} id="billing" />
-            <Label htmlFor="billing" className="text-sm font-normal cursor-pointer">
+            <Label
+              htmlFor="billing"
+              className="text-sm font-normal cursor-pointer"
+            >
               Billing & Payment
             </Label>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value={CONTACT_SUBJECTS.TECHNICAL} id="technical" />
-            <Label htmlFor="technical" className="text-sm font-normal cursor-pointer">
+            <Label
+              htmlFor="technical"
+              className="text-sm font-normal cursor-pointer"
+            >
               Technical Support
             </Label>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value={CONTACT_SUBJECTS.OTHER} id="other" />
-            <Label htmlFor="other" className="text-sm font-normal cursor-pointer">
+            <Label
+              htmlFor="other"
+              className="text-sm font-normal cursor-pointer"
+            >
               Other
             </Label>
           </div>
@@ -326,7 +383,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="message" className="text-sm font-medium flex items-center gap-2">
+        <Label
+          htmlFor="message"
+          className="text-sm font-medium flex items-center gap-2"
+        >
           Your Message <span className="text-destructive">*</span>
           {getFieldIcon("message")}
         </Label>
@@ -341,10 +401,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           disabled={isSubmitting}
           className={`min-h-[150px] resize-none text-base border-2 rounded-lg transition-all ${
             fieldErrors.message && touched.message
-              ? 'border-destructive/50 focus:border-destructive focus:ring-destructive/20'
+              ? "border-destructive/50 focus:border-destructive focus:ring-destructive/20"
               : !fieldErrors.message && touched.message && formData.message
-              ? 'border-green-500/50 focus:border-green-500'
-              : 'border-border focus:border-primary focus:ring-primary/20'
+                ? "border-green-500/50 focus:border-green-500"
+                : "border-border focus:border-primary focus:ring-primary/20"
           }`}
         />
         {fieldErrors.message && touched.message && (

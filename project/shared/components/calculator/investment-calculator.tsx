@@ -1,23 +1,46 @@
 /**
  * Investment Calculator Component
- * 
+ *
  * Calculator for investment future value with compound interest.
  */
 
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import { CalculatorInput } from './calculator-input';
-import { useCalculator } from '@/features/calculator/hooks/use-calculator';
-import { InvestmentInputs, InvestmentResult } from '@/features/calculator/types/calculator.types';
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
-import { Loader2, TrendingUp } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import { CalculatorInput } from "./calculator-input";
+import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import {
+  InvestmentInputs,
+  InvestmentResult,
+} from "@/features/calculator/types/calculator.types";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Loader2, TrendingUp } from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 
 export function InvestmentCalculator() {
-  const { calculate, isLoading, error: calcError, usageLimitReached } = useCalculator();
+  const {
+    calculate,
+    isLoading,
+    error: calcError,
+    usageLimitReached,
+  } = useCalculator();
   const [inputs, setInputs] = useState<InvestmentInputs>({
     initialInvestment: 0,
     monthlyContribution: 0,
@@ -32,16 +55,16 @@ export function InvestmentCalculator() {
     const newErrors: Record<string, string> = {};
 
     if (inputs.initialInvestment < 0) {
-      newErrors.initialInvestment = 'Initial investment cannot be negative';
+      newErrors.initialInvestment = "Initial investment cannot be negative";
     }
     if (inputs.monthlyContribution && inputs.monthlyContribution < 0) {
-      newErrors.monthlyContribution = 'Monthly contribution cannot be negative';
+      newErrors.monthlyContribution = "Monthly contribution cannot be negative";
     }
     if (inputs.annualInterestRate < 0 || inputs.annualInterestRate > 100) {
-      newErrors.annualInterestRate = 'Interest rate must be between 0 and 100';
+      newErrors.annualInterestRate = "Interest rate must be between 0 and 100";
     }
     if (inputs.years <= 0) {
-      newErrors.years = 'Investment period must be greater than 0';
+      newErrors.years = "Investment period must be greater than 0";
     }
 
     setErrors(newErrors);
@@ -53,18 +76,19 @@ export function InvestmentCalculator() {
       return;
     }
 
-    const calculationResult = await calculate('investment', inputs);
+    const calculationResult = await calculate("investment", inputs);
     if (calculationResult) {
       setResult(calculationResult.results as InvestmentResult);
     }
   };
 
-  const chartData = result?.growthChart?.map(entry => ({
-    year: entry.year,
-    value: entry.value,
-    contributions: entry.contributions,
-    interest: entry.interest,
-  })) || [];
+  const chartData =
+    result?.growthChart?.map((entry) => ({
+      year: entry.year,
+      value: entry.value,
+      contributions: entry.contributions,
+      interest: entry.interest,
+    })) || [];
 
   return (
     <div className="space-y-6">
@@ -75,7 +99,8 @@ export function InvestmentCalculator() {
             Investment Calculator
           </CardTitle>
           <CardDescription>
-            Calculate the future value of your investments with compound interest
+            Calculate the future value of your investments with compound
+            interest
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -84,7 +109,9 @@ export function InvestmentCalculator() {
               label="Initial Investment"
               name="initialInvestment"
               value={inputs.initialInvestment}
-              onChange={(value) => setInputs({ ...inputs, initialInvestment: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, initialInvestment: value })
+              }
               type="currency"
               prefix="$"
               min={0}
@@ -94,7 +121,9 @@ export function InvestmentCalculator() {
               label="Monthly Contribution"
               name="monthlyContribution"
               value={inputs.monthlyContribution || 0}
-              onChange={(value) => setInputs({ ...inputs, monthlyContribution: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, monthlyContribution: value })
+              }
               type="currency"
               prefix="$"
               min={0}
@@ -104,7 +133,9 @@ export function InvestmentCalculator() {
               label="Annual Interest Rate"
               name="annualInterestRate"
               value={inputs.annualInterestRate}
-              onChange={(value) => setInputs({ ...inputs, annualInterestRate: value })}
+              onChange={(value) =>
+                setInputs({ ...inputs, annualInterestRate: value })
+              }
               type="percentage"
               suffix="%"
               required
@@ -134,7 +165,8 @@ export function InvestmentCalculator() {
           {usageLimitReached && (
             <Alert>
               <AlertDescription>
-                You have reached your monthly calculation limit. Please upgrade your plan to continue.
+                You have reached your monthly calculation limit. Please upgrade
+                your plan to continue.
               </AlertDescription>
             </Alert>
           )}
@@ -151,7 +183,7 @@ export function InvestmentCalculator() {
                 Calculating...
               </>
             ) : (
-              'Calculate Future Value'
+              "Calculate Future Value"
             )}
           </Button>
         </CardContent>
@@ -166,30 +198,67 @@ export function InvestmentCalculator() {
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <p className="text-sm text-muted-foreground">Future Value</p>
-                <p className="text-2xl font-bold">${result.futureValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                <p className="text-2xl font-bold">
+                  $
+                  {result.futureValue.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
+                </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Total Contributions</p>
-                <p className="text-xl font-semibold">${result.totalContributions.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                <p className="text-sm text-muted-foreground">
+                  Total Contributions
+                </p>
+                <p className="text-xl font-semibold">
+                  $
+                  {result.totalContributions.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
+                </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Total Interest Earned</p>
-                <p className="text-xl font-semibold text-green-600">${result.totalInterest.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                <p className="text-sm text-muted-foreground">
+                  Total Interest Earned
+                </p>
+                <p className="text-xl font-semibold text-green-600">
+                  $
+                  {result.totalInterest.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
+                </p>
               </div>
             </div>
 
             {chartData.length > 0 && (
               <div className="mt-6">
-                <h3 className="mb-4 text-lg font-semibold">Investment Growth Over Time</h3>
+                <h3 className="mb-4 text-lg font-semibold">
+                  Investment Growth Over Time
+                </h3>
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="year" />
                     <YAxis />
-                    <Tooltip formatter={(value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`} />
+                    <Tooltip
+                      formatter={(value: number) =>
+                        `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                      }
+                    />
                     <Legend />
-                    <Line type="monotone" dataKey="value" stroke="#8884d8" name="Total Value" strokeWidth={2} />
-                    <Line type="monotone" dataKey="contributions" stroke="#82ca9d" name="Contributions" strokeWidth={2} />
+                    <Line
+                      type="monotone"
+                      dataKey="value"
+                      stroke="#8884d8"
+                      name="Total Value"
+                      strokeWidth={2}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="contributions"
+                      stroke="#82ca9d"
+                      name="Contributions"
+                      strokeWidth={2}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -200,4 +269,3 @@ export function InvestmentCalculator() {
     </div>
   );
 }
-

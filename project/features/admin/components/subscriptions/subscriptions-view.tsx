@@ -1,20 +1,31 @@
 /**
  * Subscriptions View Component - Modern SaaS Design
- * 
+ *
  * Main admin view for subscriptions with list, filters, and analytics.
  */
 
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
-import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
-import { useAuth } from '@/features/auth/components/firebase-provider';
-import { Loader2, CreditCard, AlertCircle } from 'lucide-react';
-import { SubscriptionsList } from './subscriptions-list';
-import { SubscriptionAnalytics } from './subscription-analytics';
-import { Alert, AlertDescription } from '@/shared/components/ui/alert';
+import { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useAuth } from "@/features/auth/components/firebase-provider";
+import { Loader2, CreditCard, AlertCircle } from "lucide-react";
+import { SubscriptionsList } from "./subscriptions-list";
+import { SubscriptionAnalytics } from "./subscription-analytics";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 interface SubscriptionStats {
   total: number;
@@ -46,10 +57,16 @@ export function SubscriptionsView() {
       setLoading(true);
       setError(null);
 
-      const data = await authenticatedFetchJson<SubscriptionStats>('/api/admin/subscriptions/analytics');
+      const data = await authenticatedFetchJson<SubscriptionStats>(
+        "/api/admin/subscriptions/analytics"
+      );
       setStats(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load subscription statistics');
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to load subscription statistics"
+      );
     } finally {
       setLoading(false);
     }
@@ -91,10 +108,16 @@ export function SubscriptionsView() {
       {/* Tabs */}
       <Tabs defaultValue="list" className="space-y-6">
         <TabsList className="grid w-full grid-cols-2 h-auto p-1 bg-muted/50">
-          <TabsTrigger value="list" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="list"
+            className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             Subscription List
           </TabsTrigger>
-          <TabsTrigger value="analytics" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="analytics"
+            className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             Analytics
           </TabsTrigger>
         </TabsList>

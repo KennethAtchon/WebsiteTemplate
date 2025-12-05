@@ -1,6 +1,6 @@
 /**
  * Admin Customers Page - Modern SaaS Design
- * 
+ *
  * Customers management page for viewing and managing customer accounts.
  */
 

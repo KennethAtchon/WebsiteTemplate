@@ -11,7 +11,7 @@ interface RecentOrdersListProps {
  * Recent orders list component that displays a limited number of recent orders
  */
 export function RecentOrdersList({
-  limit = DEFAULT_RECENT_ORDERS_LIMIT
+  limit = DEFAULT_RECENT_ORDERS_LIMIT,
 }: RecentOrdersListProps) {
   return <OrdersList limit={limit} />;
 }

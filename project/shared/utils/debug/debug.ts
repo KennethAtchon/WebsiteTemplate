@@ -6,8 +6,8 @@
  * All logging automatically sanitizes PII data for GDPR compliance and security
  */
 
-import { sanitizeObject, sanitizeString } from '../security/pii-sanitization';
-import { DEBUG_ENABLED, LOG_LEVEL } from '../config/envUtil';
+import { sanitizeObject, sanitizeString } from "../security/pii-sanitization";
+import { DEBUG_ENABLED, LOG_LEVEL } from "../config/envUtil";
 
 const getLogLevel = (): LogLevel => {
   return LOG_LEVEL;
@@ -41,47 +41,64 @@ interface DebugContext {
 
 class DebugLogger {
   private enabled: boolean;
-  
+
   constructor(enabled: boolean = DEBUG_ENABLED) {
     this.enabled = enabled;
   }
 
-  private formatMessage(level: LogLevel, message: string, context?: DebugContext, data?: any): void {
+  private formatMessage(
+    level: LogLevel,
+    message: string,
+    context?: DebugContext,
+    data?: any
+  ): void {
     // Always emit errors regardless of debug enabled state
-    if (!this.enabled && level !== 'error') return;
+    if (!this.enabled && level !== "error") return;
 
     // Check if this log level should be printed based on LOG_LEVEL
     const currentLogLevel = getLogLevel();
-    if (LOG_LEVELS[level] < LOG_LEVELS[currentLogLevel] && level !== 'error') return;
+    if (LOG_LEVELS[level] < LOG_LEVELS[currentLogLevel] && level !== "error")
+      return;
 
     const timestamp = new Date().toISOString();
     const prefix = `[${timestamp}] [${level.toUpperCase()}]`;
 
     // Add emoji for timezone logs
-    const finalMessage = level === 'timezone' ? `${LOG_EMOJIS.TIMEZONE} ${message}` : message;
+    const finalMessage =
+      level === "timezone" ? `${LOG_EMOJIS.TIMEZONE} ${message}` : message;
 
     // Skip sanitization for error logs to preserve critical debugging information
-    const shouldSanitize = level !== 'error';
-    const sanitizedMessage = shouldSanitize ? sanitizeString(`${prefix} ${finalMessage}`) : `${prefix} ${finalMessage}`;
-    const sanitizedContext = (shouldSanitize && context) ? sanitizeObject(context) : context;
-    const sanitizedData = (shouldSanitize && data) ? sanitizeObject(data) : data;
+    const shouldSanitize = level !== "error";
+    const sanitizedMessage = shouldSanitize
+      ? sanitizeString(`${prefix} ${finalMessage}`)
+      : `${prefix} ${finalMessage}`;
+    const sanitizedContext =
+      shouldSanitize && context ? sanitizeObject(context) : context;
+    const sanitizedData = shouldSanitize && data ? sanitizeObject(data) : data;
 
     let logMessage = sanitizedMessage;
 
     if (sanitizedContext && Object.keys(sanitizedContext).length > 0) {
       const contextStr = Object.entries(sanitizedContext)
         .map(([key, value]) => `${key}=${value}`)
-        .join(' ');
+        .join(" ");
       logMessage += ` | ${contextStr}`;
     }
 
-    const logMethod = level === "error" ? console.error :
-                     level === "warn" ? console.warn :
-                     console.log;
+    const logMethod =
+      level === "error"
+        ? console.error
+        : level === "warn"
+          ? console.warn
+          : console.log;
 
     // Force console output for timezone debugging in browser (with sanitization)
     if (level === "timezone" && typeof window !== "undefined") {
-      console.log(`${LOG_EMOJIS.TIMEZONE} TIMEZONE DEBUG: ${LOG_EMOJIS.TIMEZONE} ${sanitizeString(message)}`, sanitizedContext, sanitizedData);
+      console.log(
+        `${LOG_EMOJIS.TIMEZONE} TIMEZONE DEBUG: ${LOG_EMOJIS.TIMEZONE} ${sanitizeString(message)}`,
+        sanitizedContext,
+        sanitizedData
+      );
       return;
     }
 
@@ -93,19 +110,19 @@ class DebugLogger {
   }
 
   info(message: string, context?: DebugContext, data?: any) {
-    this.formatMessage('info', message, context, data);
+    this.formatMessage("info", message, context, data);
   }
 
   warn(message: string, context?: DebugContext, data?: any) {
-    this.formatMessage('warn', message, context, data);
+    this.formatMessage("warn", message, context, data);
   }
 
   error(message: string, context?: DebugContext, data?: any) {
-    this.formatMessage('error', message, context, data);
+    this.formatMessage("error", message, context, data);
   }
 
   debug(message: string, context?: DebugContext, data?: any) {
-    this.formatMessage('debug', message, context, data);
+    this.formatMessage("debug", message, context, data);
   }
 
   // Special timezone debugging
@@ -124,7 +141,7 @@ class DebugLogger {
     if (!this.enabled) return;
 
     try {
-      const timezoneInfo = timezone ? ` (${timezone})` : '';
+      const timezoneInfo = timezone ? ` (${timezone})` : "";
       this.timezone(
         `${operation}: ${originalTime} -> ${convertedTime}${timezoneInfo}`,
         context,
@@ -133,20 +150,25 @@ class DebugLogger {
           converted: convertedTime,
           timezone,
           userTimezone: this.getUserTimezone(),
-          timezoneOffset: this.getTimezoneOffset()
+          timezoneOffset: this.getTimezoneOffset(),
         }
       );
     } catch (error) {
       // Fallback logging without timezone info if there's an error
-      this.debug(`${operation}: ${originalTime} -> ${convertedTime} (timezone error)`, context);
+      this.debug(
+        `${operation}: ${originalTime} -> ${convertedTime} (timezone error)`,
+        context
+      );
     }
   }
 
   private getUserTimezone(): string {
     try {
-      return typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Unknown';
+      return typeof Intl !== "undefined"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone
+        : "Unknown";
     } catch (error) {
-      return 'Unknown';
+      return "Unknown";
     }
   }
 
@@ -176,11 +198,12 @@ class DebugLogger {
   apiCall(
     method: string,
     url: string,
-    status: 'start' | 'success' | 'error',
+    status: "start" | "success" | "error",
     context?: DebugContext,
     data?: any
   ) {
-    const level = status === 'error' ? 'error' : status === 'success' ? 'info' : 'debug';
+    const level =
+      status === "error" ? "error" : status === "success" ? "info" : "debug";
     this.formatMessage(
       level as LogLevel,
       `API ${method} ${url} - ${status}`,
@@ -195,7 +218,7 @@ class DebugLogger {
       callback();
       return;
     }
-    
+
     console.group(`${LOG_EMOJIS.GROUP} ${label}`);
     try {
       callback();
@@ -224,7 +247,14 @@ export const logTimeConversion = (
   convertedTime: string | Date,
   timezone?: string,
   context?: DebugContext
-) => debugLog.logTimeConversion(operation, originalTime, convertedTime, timezone, context);
+) =>
+  debugLog.logTimeConversion(
+    operation,
+    originalTime,
+    convertedTime,
+    timezone,
+    context
+  );
 
 export const logComponentLifecycle = (
   component: string,
@@ -236,23 +266,27 @@ export const logComponentLifecycle = (
 export const logApiCall = (
   method: string,
   url: string,
-  status: 'start' | 'success' | 'error',
+  status: "start" | "success" | "error",
   context?: DebugContext,
   data?: any
 ) => debugLog.apiCall(method, url, status, context, data);
 
-export const debugGroup = (label: string, callback: () => void) => debugLog.group(label, callback);
+export const debugGroup = (label: string, callback: () => void) =>
+  debugLog.group(label, callback);
 
 // Environment variable helpers
 export const isDebugEnabled = () => DEBUG_ENABLED;
-export const setDebugEnabled = (enabled: boolean) => debugLog.setEnabled(enabled);
+export const setDebugEnabled = (enabled: boolean) =>
+  debugLog.setEnabled(enabled);
 
 // Log level helpers
 export { getLogLevel };
 export const setLogLevel = (level: LogLevel) => {
   // This would need to be implemented if you want runtime log level changes
   // For now, log level is controlled by environment variable
-  console.warn('Log level is controlled by NEXT_PUBLIC_LOG_LEVEL environment variable. Restart required for changes.');
+  console.warn(
+    "Log level is controlled by NEXT_PUBLIC_LOG_LEVEL environment variable. Restart required for changes."
+  );
 };
 
 export default debugLog;

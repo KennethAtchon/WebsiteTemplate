@@ -12,7 +12,7 @@ import {
   R2_BUCKET_NAME,
   R2_PUBLIC_URL,
   APP_ENV,
-} from '@/shared/utils/config/envUtil';
+} from "@/shared/utils/config/envUtil";
 import { debugLog } from "@/shared/utils/debug/debug";
 
 if (
@@ -21,7 +21,10 @@ if (
   !R2_SECRET_ACCESS_KEY ||
   !R2_BUCKET_NAME
 ) {
-  debugLog.warn("R2 configuration is incomplete. R2 functionality will be disabled", { service: "r2-storage" });
+  debugLog.warn(
+    "R2 configuration is incomplete. R2 functionality will be disabled",
+    { service: "r2-storage" }
+  );
 }
 
 const s3Client = new S3Client({
@@ -43,7 +46,7 @@ export async function uploadFile(
   }
 
   // Add /testing prefix in development mode
-  const finalKey = APP_ENV === 'development' ? `testing/${key}` : key;
+  const finalKey = APP_ENV === "development" ? `testing/${key}` : key;
 
   const params = {
     Bucket: R2_BUCKET_NAME,
@@ -61,14 +64,18 @@ export async function uploadFile(
     await upload.done();
     return `${R2_PUBLIC_URL || ""}/${finalKey}`.replace(/([^:]\/)\/+/g, "$1"); // Remove duplicate slashes
   } catch (error) {
-    debugLog.error("Error uploading to R2", { service: "r2-storage", key: finalKey }, error);
+    debugLog.error(
+      "Error uploading to R2",
+      { service: "r2-storage", key: finalKey },
+      error
+    );
     throw new Error("Failed to upload file to R2 storage");
   }
 }
 
 export async function deleteFile(key: string): Promise<void> {
   // Add /testing prefix in development mode
-  const finalKey = APP_ENV === 'development' ? `testing/${key}` : key;
+  const finalKey = APP_ENV === "development" ? `testing/${key}` : key;
 
   const params = {
     Bucket: R2_BUCKET_NAME,
@@ -78,7 +85,11 @@ export async function deleteFile(key: string): Promise<void> {
   try {
     await s3Client.send(new DeleteObjectCommand(params));
   } catch (error) {
-    debugLog.error("Error deleting from R2", { service: "r2-storage", key: finalKey }, error);
+    debugLog.error(
+      "Error deleting from R2",
+      { service: "r2-storage", key: finalKey },
+      error
+    );
     throw new Error("Failed to delete file from R2 storage");
   }
 }
@@ -88,7 +99,7 @@ export async function getFileUrl(
   expiresIn = 3600
 ): Promise<string> {
   // Add /testing prefix in development mode
-  const finalKey = APP_ENV === 'development' ? `testing/${key}` : key;
+  const finalKey = APP_ENV === "development" ? `testing/${key}` : key;
 
   const params = {
     Bucket: R2_BUCKET_NAME,
@@ -100,7 +111,11 @@ export async function getFileUrl(
       expiresIn,
     });
   } catch (error) {
-    debugLog.error("Error generating signed URL", { service: "r2-storage", key: finalKey }, error);
+    debugLog.error(
+      "Error generating signed URL",
+      { service: "r2-storage", key: finalKey },
+      error
+    );
     throw new Error("Failed to generate signed URL");
   }
 }
@@ -115,7 +130,7 @@ export function extractKeyFromUrl(url: string): string | null {
       : decodeURIComponent(parsedUrl.pathname);
 
     // Remove /testing prefix in development mode to get the original key
-    if (APP_ENV === 'development' && key.startsWith('testing/')) {
+    if (APP_ENV === "development" && key.startsWith("testing/")) {
       key = key.substring(8); // Remove 'testing/' prefix
     }
 

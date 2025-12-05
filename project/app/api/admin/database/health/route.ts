@@ -1,8 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma, getQueryStats } from '@/shared/services/db/prisma';
-import debugLog from '@/shared/utils/debug';
-import { dbHealthSchema, validateSearchInput } from '@/shared/utils/validation/search-validation';
-import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma, getQueryStats } from "@/shared/services/db/prisma";
+import debugLog from "@/shared/utils/debug";
+import {
+  dbHealthSchema,
+  validateSearchInput,
+} from "@/shared/utils/validation/search-validation";
+import { withAdminProtection } from "@/shared/middleware/api-route-protection";
 
 /**
  * GET /api/admin/database/health
@@ -26,16 +29,20 @@ async function getHandler(request: NextRequest) {
     const validationResult = validateSearchInput(
       dbHealthSchema,
       {
-        minutes: searchParams.get('minutes')
+        minutes: searchParams.get("minutes"),
       },
-      'admin-database-health'
+      "admin-database-health"
     );
 
     if (!validationResult.success) {
-      debugLog.warn('Invalid parameters for database health check', {
-        service: 'admin-database-health',
-        operation: 'GET'
-      }, { error: validationResult.error });
+      debugLog.warn(
+        "Invalid parameters for database health check",
+        {
+          service: "admin-database-health",
+          operation: "GET",
+        },
+        { error: validationResult.error }
+      );
 
       return NextResponse.json(
         { error: `Invalid parameters: ${validationResult.error}` },
@@ -45,31 +52,45 @@ async function getHandler(request: NextRequest) {
 
     const { minutes } = validationResult.data;
 
-    debugLog.info('Fetching database health metrics', {
-      service: 'admin-database-health',
-      operation: 'GET'
-    }, { minutes });
+    debugLog.info(
+      "Fetching database health metrics",
+      {
+        service: "admin-database-health",
+        operation: "GET",
+      },
+      { minutes }
+    );
 
     // Get performance metrics
     const queryStats = getQueryStats(minutes);
 
     // Get connection stats from PostgreSQL using safe parameterized queries
-    let connectionStats = { status: 'OK', utilizationPercentage: 0, totalConnections: 0, activeConnections: 0, idleConnections: 0 };
+    let connectionStats = {
+      status: "OK",
+      utilizationPercentage: 0,
+      totalConnections: 0,
+      activeConnections: 0,
+      idleConnections: 0,
+    };
     try {
       // Get current database name safely
-      const currentDbResult = await prisma.$queryRaw<Array<{ dbname: string }>>`SELECT current_database() as dbname`;
+      const currentDbResult = await prisma.$queryRaw<
+        Array<{ dbname: string }>
+      >`SELECT current_database() as dbname`;
       const currentDbName = currentDbResult[0]?.dbname;
 
       if (!currentDbName) {
-        throw new Error('Could not determine current database name');
+        throw new Error("Could not determine current database name");
       }
 
       // Use parameterized query for safety
-      const connResult = await prisma.$queryRaw<Array<{
-        total_connections: bigint;
-        active_connections: bigint;
-        idle_connections: bigint;
-      }>>`
+      const connResult = await prisma.$queryRaw<
+        Array<{
+          total_connections: bigint;
+          active_connections: bigint;
+          idle_connections: bigint;
+        }>
+      >`
         SELECT
           count(*) as total_connections,
           count(*) filter (where state = 'active') as active_connections,
@@ -81,43 +102,60 @@ async function getHandler(request: NextRequest) {
       if (connResult[0]) {
         const stats = connResult[0];
         connectionStats = {
-          status: 'OK',
+          status: "OK",
           totalConnections: Number(stats.total_connections),
           activeConnections: Number(stats.active_connections),
           idleConnections: Number(stats.idle_connections),
-          utilizationPercentage: Math.round((Number(stats.active_connections) / Number(stats.total_connections)) * 100) || 0
+          utilizationPercentage:
+            Math.round(
+              (Number(stats.active_connections) /
+                Number(stats.total_connections)) *
+                100
+            ) || 0,
         };
       }
     } catch (error) {
-      debugLog.warn('Could not fetch connection stats', { service: 'admin-database-health' }, error);
+      debugLog.warn(
+        "Could not fetch connection stats",
+        { service: "admin-database-health" },
+        error
+      );
     }
 
-    const isHealthy = queryStats.slowQueries === 0 && queryStats.errorQueries === 0;
+    const isHealthy =
+      queryStats.slowQueries === 0 && queryStats.errorQueries === 0;
 
     // Determine overall health status
     const overallHealth = {
-      status: isHealthy ? 'HEALTHY' : 'DEGRADED',
+      status: isHealthy ? "HEALTHY" : "DEGRADED",
       timestamp: new Date().toISOString(),
       summary: {
         totalQueries: queryStats.totalQueries,
         averageQueryTime: queryStats.averageTime,
         slowQueries: queryStats.slowQueries,
         errorQueries: queryStats.errorQueries,
-        connectionUtilization: connectionStats.utilizationPercentage || 0
-      }
+        connectionUtilization: connectionStats.utilizationPercentage || 0,
+      },
     };
 
     // Add recommendations based on metrics
-    const recommendations = generateHealthRecommendations(queryStats, connectionStats);
+    const recommendations = generateHealthRecommendations(
+      queryStats,
+      connectionStats
+    );
 
-    debugLog.info('Successfully retrieved database health metrics', {
-      service: 'admin-database-health',
-      operation: 'GET'
-    }, {
-      status: overallHealth.status,
-      totalQueries: queryStats.totalQueries,
-      slowQueries: queryStats.slowQueries
-    });
+    debugLog.info(
+      "Successfully retrieved database health metrics",
+      {
+        service: "admin-database-health",
+        operation: "GET",
+      },
+      {
+        status: overallHealth.status,
+        totalQueries: queryStats.totalQueries,
+        slowQueries: queryStats.slowQueries,
+      }
+    );
 
     return NextResponse.json({
       health: overallHealth,
@@ -127,10 +165,10 @@ async function getHandler(request: NextRequest) {
         averageQueryTime: `${queryStats.averageTime}ms`,
         slowQueries: {
           count: queryStats.slowQueries,
-          threshold: '100ms'
+          threshold: "100ms",
         },
         errorQueries: queryStats.errorQueries,
-        topSlowQueries: queryStats.topSlowQueries
+        topSlowQueries: queryStats.topSlowQueries,
       },
       connectionMetrics: {
         status: connectionStats.status,
@@ -138,19 +176,22 @@ async function getHandler(request: NextRequest) {
         activeConnections: connectionStats.activeConnections,
         idleConnections: connectionStats.idleConnections,
         utilizationPercentage: connectionStats.utilizationPercentage,
-        lastUpdated: new Date().toISOString()
+        lastUpdated: new Date().toISOString(),
       },
-      recommendations
+      recommendations,
     });
-
   } catch (error) {
-    debugLog.error('Failed to fetch database health metrics', {
-      service: 'admin-database-health',
-      operation: 'GET'
-    }, error);
+    debugLog.error(
+      "Failed to fetch database health metrics",
+      {
+        service: "admin-database-health",
+        operation: "GET",
+      },
+      error
+    );
 
     return NextResponse.json(
-      { error: 'Failed to fetch database health metrics' },
+      { error: "Failed to fetch database health metrics" },
       { status: 500 }
     );
   }
@@ -159,11 +200,32 @@ async function getHandler(request: NextRequest) {
 /**
  * Generate health recommendations based on current metrics
  */
+interface QueryStats {
+  slowQueries: number;
+  totalQueries: number;
+  errorQueries: number;
+  averageTime: number;
+  topSlowQueries?: unknown[];
+}
+
+interface ConnectionStats {
+  utilizationPercentage: number;
+  status?: string;
+}
+
 function generateHealthRecommendations(
-  queryStats: Record<string, unknown>,
-  connectionStats: Record<string, unknown>
-): Array<{ type: 'info' | 'warning' | 'critical'; message: string; action?: string }> {
-  const recommendations: Array<{ type: 'info' | 'warning' | 'critical'; message: string; action?: string }> = [];
+  queryStats: QueryStats,
+  connectionStats: ConnectionStats
+): Array<{
+  type: "info" | "warning" | "critical";
+  message: string;
+  action?: string;
+}> {
+  const recommendations: Array<{
+    type: "info" | "warning" | "critical";
+    message: string;
+    action?: string;
+  }> = [];
 
   // Query performance recommendations
   if (queryStats.slowQueries > 0) {
@@ -171,57 +233,58 @@ function generateHealthRecommendations(
 
     if (ratio > 10) {
       recommendations.push({
-        type: 'critical',
+        type: "critical",
         message: `${ratio.toFixed(1)}% of queries are slow (>${100}ms)`,
-        action: 'Review query patterns and consider adding indexes'
+        action: "Review query patterns and consider adding indexes",
       });
     } else if (ratio > 5) {
       recommendations.push({
-        type: 'warning',
+        type: "warning",
         message: `${ratio.toFixed(1)}% of queries are slow (>${100}ms)`,
-        action: 'Monitor query performance and optimize if needed'
+        action: "Monitor query performance and optimize if needed",
       });
     }
   }
 
   if (queryStats.errorQueries > 0) {
     recommendations.push({
-      type: 'critical',
+      type: "critical",
       message: `${queryStats.errorQueries} database errors detected`,
-      action: 'Check application logs for database error details'
+      action: "Check application logs for database error details",
     });
   }
 
   // Connection pool recommendations
   if (connectionStats.utilizationPercentage > 95) {
     recommendations.push({
-      type: 'critical',
+      type: "critical",
       message: `Connection pool utilization is ${connectionStats.utilizationPercentage}%`,
-      action: 'Consider increasing max_connections or optimizing connection usage'
+      action:
+        "Consider increasing max_connections or optimizing connection usage",
     });
   } else if (connectionStats.utilizationPercentage > 80) {
     recommendations.push({
-      type: 'warning',
+      type: "warning",
       message: `Connection pool utilization is ${connectionStats.utilizationPercentage}%`,
-      action: 'Monitor connection usage and prepare for scaling'
+      action: "Monitor connection usage and prepare for scaling",
     });
   }
 
   // Performance recommendations
   if (queryStats.averageTime > 50) {
     recommendations.push({
-      type: 'warning',
+      type: "warning",
       message: `Average query time is ${queryStats.averageTime}ms`,
-      action: 'Consider optimizing frequently used queries'
+      action: "Consider optimizing frequently used queries",
     });
   }
 
   // Success message when everything is healthy
   if (recommendations.length === 0) {
     recommendations.push({
-      type: 'info',
-      message: 'Database performance is healthy',
-      action: 'Continue monitoring for any changes'
+      type: "info",
+      message: "Database performance is healthy",
+      action: "Continue monitoring for any changes",
     });
   }
 
@@ -230,5 +293,5 @@ function generateHealthRecommendations(
 
 // API Route Protection
 export const GET = withAdminProtection(getHandler, {
-  rateLimitType: 'admin'
+  rateLimitType: "admin",
 });

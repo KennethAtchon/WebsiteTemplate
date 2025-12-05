@@ -1,14 +1,14 @@
 /**
  * Calculator History API Route - Modern SaaS Design
- * 
+ *
  * GET: Get calculation history for the authenticated user
  */
 
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/features/auth/services/firebase-middleware';
-import { prisma } from '@/shared/services/db/prisma';
-import { debugLog } from '@/shared/utils/debug';
-import { withGetProtection } from '@/shared/middleware/api-route-protection';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { prisma } from "@/shared/services/db/prisma";
+import { debugLog } from "@/shared/utils/debug";
+import { withGetProtection } from "@/shared/middleware/api-route-protection";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -18,9 +18,9 @@ async function getHandler(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '20');
-    const type = searchParams.get('type'); // Optional filter by calculation type
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const type = searchParams.get("type"); // Optional filter by calculation type
 
     const skip = (page - 1) * limit;
 
@@ -36,7 +36,7 @@ async function getHandler(request: NextRequest) {
       prisma.calculatorUsage.findMany({
         where,
         orderBy: {
-          createdAt: 'desc',
+          createdAt: "desc",
         },
         skip,
         take: limit,
@@ -52,9 +52,9 @@ async function getHandler(request: NextRequest) {
       prisma.calculatorUsage.count({ where }),
     ]);
 
-    debugLog.info('Calculation history fetched', {
-      service: 'calculator-api',
-      operation: 'GET',
+    debugLog.info("Calculation history fetched", {
+      service: "calculator-api",
+      operation: "GET",
       userId: authResult.user.id,
       count: calculations.length,
     });
@@ -70,13 +70,17 @@ async function getHandler(request: NextRequest) {
       },
     });
   } catch (error) {
-    debugLog.error('Error fetching calculation history', {
-      service: 'calculator-api',
-      operation: 'GET',
-    }, error);
+    debugLog.error(
+      "Error fetching calculation history",
+      {
+        service: "calculator-api",
+        operation: "GET",
+      },
+      error
+    );
 
     return NextResponse.json(
-      { error: 'Failed to fetch calculation history' },
+      { error: "Failed to fetch calculation history" },
       { status: 500 }
     );
   }
@@ -84,7 +88,6 @@ async function getHandler(request: NextRequest) {
 
 // API Route Protection
 export const GET = withGetProtection(getHandler, {
-  requireAuth: 'user',
-  rateLimitType: 'customer'
+  requireAuth: "user",
+  rateLimitType: "customer",
 });
-

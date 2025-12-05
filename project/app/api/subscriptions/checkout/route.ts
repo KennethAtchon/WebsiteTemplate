@@ -45,7 +45,7 @@ async function postHandler(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { tier, billingCycle = 'monthly' } = body;
+    const { tier, billingCycle = "monthly" } = body;
 
     // Validate tier
     if (!tier || !Object.values(SUBSCRIPTION_TIERS).includes(tier)) {
@@ -56,7 +56,7 @@ async function postHandler(request: NextRequest) {
     }
 
     // Validate billing cycle
-    if (billingCycle !== 'monthly' && billingCycle !== 'annual') {
+    if (billingCycle !== "monthly" && billingCycle !== "annual") {
       return NextResponse.json(
         { error: "Invalid billing cycle. Must be 'monthly' or 'annual'" },
         { status: 400 }

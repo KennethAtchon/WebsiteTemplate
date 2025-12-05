@@ -1,16 +1,16 @@
 /**
  * Payment Cancel Page - Modern SaaS Design
- * 
+ *
  * Page shown when user cancels the checkout process.
  */
 
 "use client";
 
-import NavBar from '@/shared/components/layout/navbar';
-import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Card, CardContent } from '@/shared/components/ui/card';
-import { Button } from '@/shared/components/ui/button';
-import { XCircle, ArrowLeft, HelpCircle, ArrowRight } from 'lucide-react';
+import NavBar from "@/shared/components/layout/navbar";
+import FooterCustom from "@/shared/components/layout/footer-custom";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
+import { XCircle, ArrowLeft, HelpCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export default function PaymentCancelPage() {
@@ -41,7 +41,12 @@ export default function PaymentCancelPage() {
                       Back to Pricing
                     </Link>
                   </Button>
-                  <Button asChild variant="outline" size="lg" className="h-12 border-2">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="h-12 border-2"
+                  >
                     <Link href="/contact">
                       Need Help?
                       <HelpCircle className="ml-2 h-5 w-5" />
@@ -59,19 +64,22 @@ export default function PaymentCancelPage() {
                   <div className="rounded-lg border bg-muted/30 p-4">
                     <p className="mb-2 font-medium">14-Day Free Trial</p>
                     <p className="text-sm text-muted-foreground">
-                      Try CalcPro risk-free for 14 days. No credit card required to start.
+                      Try CalcPro risk-free for 14 days. No credit card required
+                      to start.
                     </p>
                   </div>
                   <div className="rounded-lg border bg-muted/30 p-4">
                     <p className="mb-2 font-medium">Cancel Anytime</p>
                     <p className="text-sm text-muted-foreground">
-                      You can cancel your subscription at any time with no penalties or fees.
+                      You can cancel your subscription at any time with no
+                      penalties or fees.
                     </p>
                   </div>
                   <div className="rounded-lg border bg-muted/30 p-4">
                     <p className="mb-2 font-medium">Money-Back Guarantee</p>
                     <p className="text-sm text-muted-foreground">
-                      Not satisfied? Get a full refund within 14 days of purchase.
+                      Not satisfied? Get a full refund within 14 days of
+                      purchase.
                     </p>
                   </div>
                 </div>

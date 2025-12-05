@@ -1,12 +1,17 @@
-export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'completed' | 'cancelled';
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "completed"
+  | "cancelled";
 
 /**
  * Order Payment Status
- * 
+ *
  * Simplified payment status for orders (order-level payment tracking).
  * For detailed payment transaction status, see PaymentStatus in payment.types.ts
  */
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface OrderItem {
   id: string;
@@ -35,7 +40,7 @@ export interface Order {
 
 export interface CreateOrderRequest {
   customerId: string;
-  items: Omit<OrderItem, 'id'>[];
+  items: Omit<OrderItem, "id">[];
   appointmentId?: string;
   notes?: string;
 }
