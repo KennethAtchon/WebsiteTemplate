@@ -53,13 +53,11 @@ export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   const [currentTier, setCurrentTier] = useState<string | null>(null);
   const [currentBillingCycle, setCurrentBillingCycle] = useState<'monthly' | 'annual' | null>(null);
-  const [isLoadingSubscription, setIsLoadingSubscription] = useState(true);
 
   // Fetch user's current subscription
   useEffect(() => {
     const fetchSubscription = async () => {
       if (!user) {
-        setIsLoadingSubscription(false);
         return;
       }
 
@@ -81,8 +79,6 @@ export default function PricingPage() {
         console.debug('No subscription found or error fetching subscription:', error);
         setCurrentTier(null);
         setCurrentBillingCycle(null);
-      } finally {
-        setIsLoadingSubscription(false);
       }
     };
 

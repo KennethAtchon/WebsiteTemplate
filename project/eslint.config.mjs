@@ -13,15 +13,19 @@ const eslintConfig = [
   {
     ignores: ["lib/generated", "node_modules", ".next", "out"],
   },
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...compat.extends("next/core-web-vitals", "next/typescript", "prettier"),
   {
     rules: {
       // React rules
       "react/no-unescaped-entities": "off",
-      
-      // TypeScript rules  
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-unused-vars": "off",
+      // Allow unused variables starting with underscore
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          "argsIgnorePattern": "^_",
+          "varsIgnorePattern": "^_"
+        }
+      ],
     },
   },
 ];

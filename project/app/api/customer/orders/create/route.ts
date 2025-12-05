@@ -74,7 +74,7 @@ async function findExistingOrder(stripeSessionId: string, userId: string) {
 /**
  * Send order confirmation email asynchronously without blocking the response
  */
-async function sendOrderConfirmationEmailAsync(order: any, userId: string) {
+async function sendOrderConfirmationEmailAsync(order: Record<string, unknown>, userId: string) {
   try {
     // Get customer profile information for the email
     const customer = await prisma.user.findUnique({
@@ -244,7 +244,7 @@ async function postHandler(request: NextRequest) {
     }
 
     return NextResponse.json({ order }, { status: 201 })
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Handle specific validation errors
     if (error.message && error.message.includes('Amount')) {
       debugLog.warn('Currency validation failed', {

@@ -21,7 +21,7 @@ interface SyncSummary {
   total: number;
   successful: number;
   failed: number;
-  results: any[];
+  results: unknown[];
 }
 
 interface SyncStatus {
@@ -37,7 +37,7 @@ interface SyncStatus {
  * 
  * @returns {Object} Sync completion summary with success/failure counts
  */
-async function postHandler(request: NextRequest) {
+async function postHandler(_request: NextRequest) {
   try {
     debugLog.info('Starting Firebase user sync', {
       service: 'admin-sync-firebase',
@@ -80,7 +80,7 @@ async function postHandler(request: NextRequest) {
  * 
  * @returns {SyncStatus} Current sync statistics including total users and sync percentage
  */
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   try {
     debugLog.info('Fetching Firebase sync status', {
       service: 'admin-sync-firebase',
@@ -122,20 +122,6 @@ async function getHandler(request: NextRequest) {
       { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
     );
   }
-}
-
-/**
- * Extracts client IP address from request headers.
- * 
- * @param request - Next.js request object
- * @returns Client IP address or 'unknown' if not found
- */
-function getClientIp(request: Request): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0] ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
 }
 
 /**

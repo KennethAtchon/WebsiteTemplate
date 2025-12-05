@@ -11,7 +11,7 @@ import NavBar from '@/shared/components/layout/navbar';
 import FooterCustom from '@/shared/components/layout/footer-custom';
 import { generateBusinessMetadata } from '@/shared/services/seo/metadata';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
-import { Calculator, TrendingUp, Shield, Zap, BarChart3, FileText, Download, Lock, Globe, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { Calculator, TrendingUp, Shield, BarChart3, FileText, Download, Lock, Globe, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/badge';
 
 export const metadata: Metadata = generateBusinessMetadata({

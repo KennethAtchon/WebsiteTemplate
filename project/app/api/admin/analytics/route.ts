@@ -14,7 +14,7 @@ const FULL_IMPROVEMENT_PERCENT = 100;
  * Analytics API route for admin dashboard.
  * Returns conversion rates, appointment completion metrics, and month-over-month comparisons.
  */
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   // Verify admin authentication
   try {
     const now = new Date();

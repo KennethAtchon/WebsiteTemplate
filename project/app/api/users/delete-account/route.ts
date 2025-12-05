@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/shared/services/db/prisma';
 import { adminAuth } from "@/shared/services/firebase/admin";
-import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 

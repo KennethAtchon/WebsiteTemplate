@@ -3,7 +3,6 @@ import prisma from '@/shared/services/db/prisma';
 import { FirebaseUserSync } from "@/shared/services/firebase/sync";
 import { debugLog } from '@/shared/utils/debug';
 import {
-  parsePaginationParams,
   createPaginatedResponse,
   createSearchConditions
 } from '@/shared/utils/helpers/pagination';
@@ -194,7 +193,7 @@ async function patchHandler(request: NextRequest) {
 
     // Sync changes to Firebase if user has Firebase UID
     if (existingUser.firebaseUid) {
-      const syncData: any = {};
+      const syncData: Record<string, unknown> = {};
       if (email !== undefined) syncData.email = email;
       if (name !== undefined) syncData.name = name;
       if (role !== undefined) syncData.role = role;

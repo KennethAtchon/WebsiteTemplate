@@ -155,9 +155,9 @@ async function putHandler(request: NextRequest) {
             },
             { status: 400 }
           );
-        } catch (error: any) {
+        } catch (error: unknown) {
           // If getUserByEmail throws, email is not in use (which is what we want)
-          if (error.code !== 'auth/user-not-found') {
+          if (error && typeof error === 'object' && 'code' in error && error.code !== 'auth/user-not-found') {
             throw error; // Re-throw unexpected errors
           }
         }
@@ -172,7 +172,7 @@ async function putHandler(request: NextRequest) {
           operation: 'PUT'
         }, { customerId: authResult.user.id });
 
-      } catch (firebaseError: any) {
+      } catch (firebaseError: unknown) {
         debugLog.error('Failed to update Firebase email', {
           service: 'customer-profile',
           operation: 'PUT'
@@ -213,7 +213,7 @@ async function putHandler(request: NextRequest) {
     }
 
     // Build update data object with only defined fields
-    const updateData: any = {}
+    const updateData: Record<string, unknown> = {}
     if (name !== undefined) updateData.name = name
     if (email !== undefined) updateData.email = email
     if (phone !== undefined) updateData.phone = phone || null
@@ -259,7 +259,7 @@ async function putHandler(request: NextRequest) {
       message: 'Profile updated successfully',
       profile: updatedUser
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     debugLog.error('Failed to update user profile', {
       service: 'customer-profile',
       operation: 'PUT'

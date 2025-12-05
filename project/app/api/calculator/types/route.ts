@@ -13,7 +13,7 @@ import { requireAuth } from '@/features/auth/services/firebase-middleware';
 
 // Shared (reusable code)
 import { toSubscriptionTier } from '@/shared/constants/subscription.constants';
-import { CALCULATOR_TIER_REQUIREMENTS, hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
+import { hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
 import { getAllCalculatorConfigs } from '@/features/calculator/constants/calculator.constants';
 import { debugLog } from '@/shared/utils/debug';
 import { withGetProtection } from '@/shared/middleware/api-route-protection';

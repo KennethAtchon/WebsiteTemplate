@@ -5,7 +5,7 @@ import { debugLog } from '@/shared/utils/debug';
 import { withPublicProtection } from '@/shared/middleware/api-route-protection';
 
 // Readiness check timeout - faster than health check for load balancer efficiency
-const READINESS_TIMEOUT = 1000; // 1 second
+// Readiness check timeout (READINESS_TIMEOUT removed as unused)
 const CRITICAL_SERVICES_TIMEOUT = 800; // 800ms for critical services
 
 /**
@@ -19,7 +19,7 @@ const CRITICAL_SERVICES_TIMEOUT = 800; // 800ms for critical services
  * - 200 OK: Service is ready to accept traffic
  * - 503 Service Unavailable: Service is not ready (load balancer should not route traffic)
  */
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   const startTime = Date.now();
 
   try {
@@ -57,8 +57,8 @@ async function getHandler(request: NextRequest) {
         ready: readiness.ready,
         responseTimeMs: readiness.response_time_ms,
         failedChecks: Object.entries(readiness.checks)
-          .filter(([_, check]) => !check.ready)
-          .map(([name, _]) => name)
+          .filter(([, check]) => !check.ready)
+          .map(([name]) => name)
       });
     }
 
@@ -99,11 +99,12 @@ async function checkDatabaseReadiness(): Promise<ReadinessCheckResult> {
       ready: true,
       response_time_ms: Date.now() - startTime
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       ready: false,
       response_time_ms: Date.now() - startTime,
-      error: error.message
+      error: errorMessage
     };
   }
 }
@@ -152,11 +153,12 @@ async function checkCriticalServicesReadiness(): Promise<ReadinessCheckResult> {
         redis: 'connected'
       }
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       ready: false,
       response_time_ms: Date.now() - startTime,
-      error: error.message
+      error: errorMessage
     };
   }
 }
@@ -180,7 +182,7 @@ function extractReadinessResult(result: PromiseSettledResult<ReadinessCheckResul
 interface ReadinessCheckResult {
   ready: boolean;
   response_time_ms: number;
-  details?: any;
+  details?: Record<string, unknown>;
   error?: string;
 }
 

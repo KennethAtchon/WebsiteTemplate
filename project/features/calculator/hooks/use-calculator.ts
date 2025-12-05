@@ -6,7 +6,7 @@
  */
 
 // External packages
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 
 // Features (domain logic)
 import { useAuth } from '@/features/auth/components/firebase-provider';
@@ -52,6 +52,8 @@ export function useCalculator(): UseCalculatorResult {
   } | null>(null);
 
   const { role, isLoading: subscriptionLoading } = useSubscription();
+  const [canUseCalculator, setCanUseCalculator] = useState(false);
+  const [usageLimitReached, setUsageLimitReached] = useState(false);
 
   // Check subscription and usage limits
   const checkAccess = useCallback(async (): Promise<{
@@ -59,10 +61,14 @@ export function useCalculator(): UseCalculatorResult {
     limitReached: boolean;
   }> => {
     if (!user || subscriptionLoading) {
+      setCanUseCalculator(false);
+      setUsageLimitReached(true);
       return { canUse: false, limitReached: true };
     }
 
     if (!role) {
+      setCanUseCalculator(false);
+      setUsageLimitReached(true);
       return { canUse: false, limitReached: true };
     }
 
@@ -82,18 +88,35 @@ export function useCalculator(): UseCalculatorResult {
         });
 
         const limitReached = statsResponse.percentageUsed >= 100;
+        setCanUseCalculator(true);
+        setUsageLimitReached(limitReached);
         return { canUse: true, limitReached };
       }
 
+      setCanUseCalculator(true);
+      setUsageLimitReached(false);
       return { canUse: true, limitReached: false };
     } catch (err) {
       debugLog.error('Error checking calculator access', {
         service: 'use-calculator',
         operation: 'checkAccess',
       }, err);
-      return { canUse: true, limitReached: false }; // Allow usage if stats check fails
+      // Allow usage if stats check fails
+      setCanUseCalculator(true);
+      setUsageLimitReached(false);
+      return { canUse: true, limitReached: false };
     }
   }, [user, role, subscriptionLoading]);
+
+  // Check access on mount and when user/role changes
+  useEffect(() => {
+    if (user && !subscriptionLoading) {
+      checkAccess();
+    } else {
+      setCanUseCalculator(false);
+      setUsageLimitReached(false);
+    }
+  }, [user, role, subscriptionLoading, checkAccess]);
 
   // Perform calculation
   const calculate = useCallback(
@@ -123,20 +146,18 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        // Check usage limit via API
-        try {
-          const limitCheck = await authenticatedFetchJson<{ limitReached: boolean }>('/api/calculator/usage');
-          if (limitCheck?.limitReached) {
-            setError('You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle.');
-            setIsLoading(false);
-            return null;
-          }
-        } catch (limitError) {
-          // If limit check fails, allow calculation to proceed
-          debugLog.warn('Could not check usage limit', {
-            service: 'use-calculator',
-            operation: 'calculate',
-          }, limitError);
+        // Check access and usage limits using checkAccess function
+        const accessCheck = await checkAccess();
+        if (!accessCheck.canUse) {
+          setError('You do not have access to use the calculator');
+          setIsLoading(false);
+          return null;
+        }
+
+        if (accessCheck.limitReached) {
+          setError('You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle.');
+          setIsLoading(false);
+          return null;
         }
 
         // Perform calculation via API (single source of truth)
@@ -154,27 +175,8 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        // Update local usage stats
-        try {
-          const stats = await authenticatedFetchJson<{
-            currentUsage: number;
-            usageLimit: number | null;
-            percentageUsed: number;
-          }>('/api/calculator/usage');
-          if (stats) {
-            setUsageStats({
-              currentUsage: stats.currentUsage,
-              usageLimit: stats.usageLimit,
-              percentageUsed: stats.percentageUsed,
-            });
-          }
-        } catch (statsError) {
-          // Don't fail if stats update fails
-          debugLog.warn('Could not update usage stats', {
-            service: 'use-calculator',
-            operation: 'calculate',
-          }, statsError);
-        }
+        // Update local usage stats after calculation
+        await checkAccess();
 
         setIsLoading(false);
         return result;
@@ -189,12 +191,8 @@ export function useCalculator(): UseCalculatorResult {
         return null;
       }
     },
-    [user, role]
+    [user, role, checkAccess]
   );
-
-  // Check access on mount and when user changes
-  const canUseCalculator = user !== null;
-  const usageLimitReached = usageStats?.percentageUsed === 100 || false;
 
   return {
     calculate,

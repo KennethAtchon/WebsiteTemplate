@@ -222,7 +222,7 @@ async function postHandler(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     debugLog.error('Failed to create contact message', {
       service: 'contact-messages',
       operation: 'POST'

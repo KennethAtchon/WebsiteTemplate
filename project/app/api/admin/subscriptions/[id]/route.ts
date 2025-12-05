@@ -124,6 +124,8 @@ async function patchHandler(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  // params.id is available but not used in this handler
+  void params.id;
   const adminResult = await requireAdmin(request);
   if (adminResult instanceof NextResponse) {
     return adminResult;

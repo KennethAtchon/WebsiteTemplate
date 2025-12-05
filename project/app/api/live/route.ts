@@ -18,7 +18,7 @@ import { withPublicProtection } from '@/shared/middleware/api-route-protection';
  * - 200 OK: Service process is alive and should continue running
  * - 500/503: Service process is dead/hung and should be restarted
  */
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   const startTime = Date.now();
 
   try {
@@ -80,7 +80,7 @@ async function checkProcessLiveness(): Promise<LivenessCheckResult> {
     }
 
     // Check 2: CPU usage - basic check
-    const cpuUsage = process.cpuUsage();
+    process.cpuUsage();
     const uptimeSeconds = process.uptime();
 
     // Check 3: Event loop responsiveness
@@ -109,10 +109,11 @@ async function checkProcessLiveness(): Promise<LivenessCheckResult> {
       }
     };
 
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       alive: false,
-      error: `Liveness check failed: ${error.message}`
+      error: `Liveness check failed: ${errorMessage}`
     };
   }
 }

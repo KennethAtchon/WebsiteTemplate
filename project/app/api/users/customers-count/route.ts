@@ -3,7 +3,7 @@ import { prisma } from '@/shared/services/db/prisma';
 import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   try {
     const now = new Date();
     const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);

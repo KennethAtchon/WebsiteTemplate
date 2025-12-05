@@ -3,7 +3,7 @@ import { Prisma } from '@/infrastructure/database/lib/generated/prisma';
 import debugLog from '@/shared/utils/debug';
 import { withAdminProtection } from '@/shared/middleware/api-route-protection';
 
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   try {
     // Access DMMF from server-side Prisma instance
     const dmmf = Prisma.dmmf;

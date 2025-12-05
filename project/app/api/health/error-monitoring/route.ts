@@ -9,7 +9,7 @@ import { getApplicationHealthDetailed } from '@/shared/utils/system/app-initiali
 import { withStandardErrorHandling } from '@/shared/utils/error-handling/api-error-wrapper';
 import { withPublicProtection } from '@/shared/middleware/api-route-protection';
 
-async function handler(request: NextRequest): Promise<NextResponse> {
+async function handler(_request: NextRequest): Promise<NextResponse> {
   const errorMetrics = getErrorMetrics();
   const appHealth = await getApplicationHealthDetailed();
 
@@ -43,7 +43,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
 /**
  * Calculates error rate over the last hour
  */
-function calculateErrorRate(metrics: any): number {
+function calculateErrorRate(metrics: Record<string, unknown>): number {
   const totalErrors = metrics.unhandledRejections + metrics.uncaughtExceptions;
   const uptimeHours = process.uptime() / 3600;
 
@@ -55,7 +55,7 @@ function calculateErrorRate(metrics: any): number {
 /**
  * Calculates overall health score (0-100)
  */
-function calculateHealthScore(metrics: any, appHealth: any): number {
+function calculateHealthScore(metrics: Record<string, unknown>, appHealth: Record<string, unknown>): number {
   let score = 100;
 
   // Deduct points for errors
@@ -69,7 +69,7 @@ function calculateHealthScore(metrics: any, appHealth: any): number {
   }
 
   // Deduct points for high error rates
-  const totalErrors = Object.values(metrics.errorsByCategory).reduce((sum: number, count: any) => sum + count, 0);
+  const totalErrors = Object.values(metrics.errorsByCategory as Record<string, number>).reduce((sum: number, count: number) => sum + count, 0);
   if (totalErrors > 10) {
     score -= (totalErrors - 10) * 2;
   }
@@ -80,7 +80,7 @@ function calculateHealthScore(metrics: any, appHealth: any): number {
 /**
  * Generates recommendations based on current metrics
  */
-function generateRecommendations(metrics: any, appHealth: any): string[] {
+function generateRecommendations(metrics: Record<string, unknown>, appHealth: Record<string, unknown>): string[] {
   const recommendations: string[] = [];
 
   if (metrics.unhandledRejections > 0) {
@@ -100,7 +100,7 @@ function generateRecommendations(metrics: any, appHealth: any): string[] {
     recommendations.push('Application has been restarted recently - monitor for stability issues');
   }
 
-  const totalErrors = Object.values(metrics.errorsByCategory).reduce((sum: number, count: any) => sum + count, 0);
+  const totalErrors = Object.values(metrics.errorsByCategory as Record<string, number>).reduce((sum: number, count: number) => sum + count, 0);
   if (totalErrors > 20) {
     recommendations.push('High error count detected - review error logs and fix recurring issues');
   }

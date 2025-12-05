@@ -8,7 +8,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 import { debugLog } from '@/shared/utils/debug';
-import { adminAuth } from '@/shared/services/firebase/admin';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 
 async function postHandler(request: NextRequest) {

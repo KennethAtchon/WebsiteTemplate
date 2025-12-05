@@ -18,7 +18,6 @@ import type { CalculationType } from '@/features/calculator/types/calculator.typ
 import {
   getAllCalculatorConfigs,
   getCalculatorIcon,
-  getCalculatorShortName,
 } from '@/features/calculator/constants/calculator.constants';
 
 // Shared (reusable code)
@@ -31,7 +30,6 @@ import { Button } from '@/shared/components/ui/button';
 import { getCalculatorComponent } from '@/shared/components/calculator/calculator-component-map';
 import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
 import { UsageMeter } from '@/shared/components/saas/UsageMeter';
-import { CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
 
 export default function CalculatorPage() {
   const { user } = useAuth();

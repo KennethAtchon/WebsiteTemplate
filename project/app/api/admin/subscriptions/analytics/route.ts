@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/features/auth/services/firebase-middleware';
 import { getFirestore } from 'firebase-admin/firestore';
-import { getTierConfig } from '@/shared/constants/subscription.constants';
+import { getTierConfig, SubscriptionTier } from '@/shared/constants/subscription.constants';
 import { debugLog } from '@/shared/utils/debug';
 import { withAdminProtection } from '@/shared/middleware/api-route-protection';
 
@@ -23,7 +23,7 @@ async function getHandler(request: NextRequest) {
     const customersRef = db.collection('customers');
     const customersSnapshot = await customersRef.get();
     
-    const allSubscriptions: any[] = [];
+    const allSubscriptions: Array<{ tier: string; status: string; canceledAt: Date | null }> = [];
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     
@@ -61,7 +61,7 @@ async function getHandler(request: NextRequest) {
     // Calculate MRR (Monthly Recurring Revenue)
     let mrr = 0;
     activeSubscriptions.forEach(sub => {
-      const tierConfig = getTierConfig(sub.tier as any);
+      const tierConfig = getTierConfig(sub.tier as SubscriptionTier);
       if (tierConfig) {
         mrr += tierConfig.price;
       }

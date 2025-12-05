@@ -48,7 +48,7 @@ async function getHandler(request: NextRequest) {
     const customersRef = db.collection('customers');
     const customersSnapshot = await customersRef.get();
 
-    const allSubscriptions: any[] = [];
+    const allSubscriptions: Array<Record<string, unknown>> = [];
 
     // Collect all subscriptions from all customers
     for (const customerDoc of customersSnapshot.docs) {

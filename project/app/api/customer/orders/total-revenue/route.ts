@@ -4,7 +4,7 @@ import debugLog from '@/shared/utils/debug';
 import { withUserProtection } from '@/shared/middleware/api-route-protection';
 
 // Returns total revenue and last month's revenue for dashboard analytics
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   // Require admin access
   try {
     // Get total revenue (all time)

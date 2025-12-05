@@ -57,7 +57,7 @@ async function getHandler(request: NextRequest) {
     let connectionStats = { status: 'OK', utilizationPercentage: 0, totalConnections: 0, activeConnections: 0, idleConnections: 0 };
     try {
       // Get current database name safely
-      const currentDbResult = await prisma.$queryRaw`SELECT current_database() as dbname` as any[];
+      const currentDbResult = await prisma.$queryRaw<Array<{ dbname: string }>>`SELECT current_database() as dbname`;
       const currentDbName = currentDbResult[0]?.dbname;
 
       if (!currentDbName) {
@@ -65,14 +65,18 @@ async function getHandler(request: NextRequest) {
       }
 
       // Use parameterized query for safety
-      const connResult = await prisma.$queryRaw`
+      const connResult = await prisma.$queryRaw<Array<{
+        total_connections: bigint;
+        active_connections: bigint;
+        idle_connections: bigint;
+      }>>`
         SELECT
           count(*) as total_connections,
           count(*) filter (where state = 'active') as active_connections,
           count(*) filter (where state = 'idle') as idle_connections
         FROM pg_stat_activity
         WHERE datname = ${currentDbName}
-      ` as any[];
+      `;
 
       if (connResult[0]) {
         const stats = connResult[0];
@@ -156,8 +160,8 @@ async function getHandler(request: NextRequest) {
  * Generate health recommendations based on current metrics
  */
 function generateHealthRecommendations(
-  queryStats: any,
-  connectionStats: any
+  queryStats: Record<string, unknown>,
+  connectionStats: Record<string, unknown>
 ): Array<{ type: 'info' | 'warning' | 'critical'; message: string; action?: string }> {
   const recommendations: Array<{ type: 'info' | 'warning' | 'critical'; message: string; action?: string }> = [];
 

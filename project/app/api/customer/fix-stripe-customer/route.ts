@@ -74,7 +74,7 @@ async function postHandler(request: NextRequest) {
       message: "Invalid Stripe customer ID cleared. A new one will be created on next checkout.",
       clearedStripeId: currentStripeId,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     debugLog.error(
       "Failed to fix Stripe customer ID",
       {

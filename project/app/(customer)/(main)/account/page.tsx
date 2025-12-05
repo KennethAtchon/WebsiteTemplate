@@ -5,21 +5,17 @@
  */
 
 'use client'
-
-import { useAuth } from '@/features/auth/components/firebase-provider'
 import NavBar from '@/shared/components/layout/navbar'
 import FooterCustom from '@/shared/components/layout/footer-custom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
-import { Calculator, CreditCard, TrendingUp, User, Package, Settings } from 'lucide-react'
+import { Calculator, CreditCard, TrendingUp, User, Package } from 'lucide-react'
 import { SubscriptionManagement } from '@/features/account/components/subscription-management'
 import { UsageDashboard } from '@/features/account/components/usage-dashboard'
 import { CalculatorInterface } from '@/features/account/components/calculator-interface'
 import { ProfileEditor } from '@/features/account/components/profile-editor'
 
 export default function AccountPage() {
-  const { user } = useAuth()
-
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
       <NavBar />

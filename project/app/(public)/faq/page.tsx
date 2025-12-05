@@ -6,9 +6,9 @@
 
 import NavBar from '@/shared/components/layout/navbar';
 import FooterCustom from '@/shared/components/layout/footer-custom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion';
-import { HelpCircle, Search, Sparkles, ArrowRight } from 'lucide-react';
+import { HelpCircle, Sparkles, ArrowRight } from 'lucide-react';
 import { faqCategories } from '@/features/faq/data/faq-data';
 
 export default function FAQPage() {

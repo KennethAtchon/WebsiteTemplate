@@ -35,7 +35,6 @@ import {
 } from "@/shared/constants/subscription.constants";
 import { debugLog } from "@/shared/utils/debug";
 import { getFirestore } from "firebase-admin/firestore";
-import { adminAuth } from "@/shared/services/firebase/admin";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 
 async function postHandler(request: NextRequest) {
@@ -101,7 +100,7 @@ async function postHandler(request: NextRequest) {
       .collection("checkout_sessions")
       .doc();
 
-    const checkoutSessionData: any = {
+    const checkoutSessionData: Record<string, unknown> = {
       price: tierConfig.stripePriceId,
       mode: "subscription",
       success_url: successUrl,

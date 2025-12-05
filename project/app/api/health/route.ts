@@ -5,7 +5,7 @@ import { debugLog } from '@/shared/utils/debug';
 import { withPublicProtection } from '@/shared/middleware/api-route-protection';
 
 // Health check timeout constants
-const HEALTH_CHECK_TIMEOUT = 2000; // 2 seconds as per requirements
+// Health check timeout constants (HEALTH_CHECK_TIMEOUT removed as unused)
 const DB_TIMEOUT = 1000; // 1 second for database check
 const REDIS_TIMEOUT = 500; // 500ms for Redis check
 
@@ -19,7 +19,7 @@ const REDIS_TIMEOUT = 500; // 500ms for Redis check
  * - Service uptime
  * - Memory usage
  */
-async function getHandler(request: NextRequest) {
+async function getHandler(_request: NextRequest) {
   const startTime = Date.now();
 
   try {
@@ -104,12 +104,13 @@ async function checkDatabaseHealth(): Promise<HealthCheckResult> {
       response_time_ms: Date.now() - startTime,
       details: dbCheck
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       status: 'unhealthy',
-      message: `Database check failed: ${error.message}`,
+      message: `Database check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: error.message
+      error: errorMessage
     };
   }
 }
@@ -119,7 +120,7 @@ async function checkDatabaseHealth(): Promise<HealthCheckResult> {
  */
 async function performDatabaseCheck() {
   // Test basic database connectivity with a simple query
-  const result = await prisma.$queryRaw`SELECT 1 as health_check`;
+  await prisma.$queryRaw`SELECT 1 as health_check`;
 
   // Test database write capability (without side effects)
   await prisma.$queryRaw`SELECT COUNT(*) as user_count FROM "User" LIMIT 1`;
@@ -163,12 +164,13 @@ async function checkRedisHealth(): Promise<HealthCheckResult> {
       response_time_ms: Date.now() - startTime,
       details: redisCheck
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       status: 'unhealthy',
-      message: `Redis check failed: ${error.message}`,
+      message: `Redis check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: error.message
+      error: errorMessage
     };
   }
 }
@@ -211,11 +213,11 @@ async function checkDatabasePerformance(): Promise<HealthCheckResult> {
     // Get basic connection info from PostgreSQL
     let connectionInfo = {};
     try {
-      const connResult = await prisma.$queryRaw`
+      const connResult = await prisma.$queryRaw<Array<{ active_connections: bigint }>>`
         SELECT count(*) as active_connections
         FROM pg_stat_activity
         WHERE datname = current_database() AND state = 'active'
-      ` as any[];
+      `;
 
       connectionInfo = {
         active_connections: Number(connResult[0]?.active_connections || 0)
@@ -243,12 +245,13 @@ async function checkDatabasePerformance(): Promise<HealthCheckResult> {
         ...connectionInfo
       }
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       status: 'unhealthy',
-      message: `Database performance check failed: ${error.message}`,
+      message: `Database performance check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: error.message
+      error: errorMessage
     };
   }
 }
@@ -280,12 +283,13 @@ async function checkServiceHealth(): Promise<HealthCheckResult> {
         cpu_usage: process.cpuUsage()
       }
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return {
       status: 'unhealthy',
-      message: `Service check failed: ${error.message}`,
+      message: `Service check failed: ${errorMessage}`,
       response_time_ms: Date.now() - startTime,
-      error: error.message
+      error: errorMessage
     };
   }
 }
@@ -311,7 +315,7 @@ interface HealthCheckResult {
   status: 'healthy' | 'unhealthy';
   message: string;
   response_time_ms: number;
-  details?: any;
+  details?: Record<string, unknown>;
   error?: string;
 }
 

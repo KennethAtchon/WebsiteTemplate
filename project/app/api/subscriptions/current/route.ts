@@ -64,7 +64,7 @@ async function getHandler(request: NextRequest) {
     } else if (subData.items?.data?.[0]?.price?.id) {
       // Determine from price ID by checking against STRIPE_MAP
       const priceId = subData.items.data[0].price.id;
-      for (const [tierKey, tierConfig] of Object.entries(STRIPE_MAP.tiers)) {
+      for (const [, tierConfig] of Object.entries(STRIPE_MAP.tiers)) {
         if (tierConfig.prices.monthly.priceId === priceId) {
           billingCycle = 'monthly';
           break;
