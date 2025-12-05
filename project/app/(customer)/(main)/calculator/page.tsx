@@ -25,6 +25,7 @@ import Link from 'next/link';
 import { Calculator, Home, TrendingUp, Target, CreditCard, AlertCircle, ArrowRight, Zap } from 'lucide-react';
 import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
 import { SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+import { CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
 import { UsageMeter } from '@/shared/components/saas/UsageMeter';
 
 export default function CalculatorPage() {
@@ -182,7 +183,7 @@ export default function CalculatorPage() {
 
                 <TabsContent value="investment" className="mt-6">
                   <FeatureGate
-                    requiredTier={SUBSCRIPTION_TIERS.PRO}
+                    requiredTier={CALCULATOR_TIER_REQUIREMENTS.investment!}
                     fallback={
                       <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
                         <CardHeader>
@@ -214,25 +215,25 @@ export default function CalculatorPage() {
 
                 <TabsContent value="retirement" className="mt-6">
                   <FeatureGate
-                    requiredTier={SUBSCRIPTION_TIERS.PRO}
+                    requiredTier={CALCULATOR_TIER_REQUIREMENTS.retirement!}
                     fallback={
                       <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2">
                             <Target className="h-5 w-5 text-primary" />
-                            Pro Feature
+                            Enterprise Feature
                           </CardTitle>
                           <CardDescription>
-                            Retirement calculator is available in Pro and Enterprise plans
+                            Retirement calculator is available in Enterprise plans only
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <p className="text-sm text-muted-foreground">
-                            Upgrade to unlock comprehensive retirement planning tools with detailed savings analysis.
+                            Upgrade to Enterprise to unlock comprehensive retirement planning tools with detailed savings analysis.
                           </p>
                           <Button asChild className="w-full sm:w-auto">
                             <Link href="/pricing">
-                              Upgrade to Pro
+                              Upgrade to Enterprise
                               <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                           </Button>

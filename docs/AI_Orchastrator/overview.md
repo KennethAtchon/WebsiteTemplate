@@ -50,10 +50,12 @@ For detailed architecture documentation, see:
 ## Core Features
 
 ### 1. Financial Calculators
-- **Mortgage Calculator**: Monthly payments, amortization schedules, PMI calculations *(FREE - no subscription required)*
-- **Loan Calculator**: Fixed/variable rates, payment optimization, early payoff *(Basic tier)*
-- **Investment Calculator**: Compound interest, growth projections, ROI analysis *(Pro tier)*
-- **Retirement Planner**: Savings goals, income projections, withdrawal strategies *(Enterprise tier)*
+- **Mortgage Calculator**: Monthly payments, amortization schedules, PMI calculations *(Free - no subscription required)*
+- **Loan Calculator**: Fixed/variable rates, payment optimization, early payoff *(Basic tier and above)*
+- **Investment Calculator**: Compound interest, growth projections, ROI analysis *(Pro tier and above)*
+- **Retirement Planner**: Savings goals, income projections, withdrawal strategies *(Enterprise tier only)*
+
+**Permission System:** Centralized permission checking via `calculator-permissions.ts` - single source of truth for calculator access rules.
 
 **Documentation:**
 - [Calculator System](./architecture/domain/calculator-system.md)

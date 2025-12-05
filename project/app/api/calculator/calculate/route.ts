@@ -7,7 +7,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/features/auth/services/firebase-middleware';
 import { CalculatorService } from '@/features/calculator/services/calculator-service';
-import { tierHasCalculationType, SUBSCRIPTION_TIERS, getTierConfig } from '@/shared/constants/subscription.constants';
+import { SUBSCRIPTION_TIERS, getTierConfig, SubscriptionTier } from '@/shared/constants/subscription.constants';
+import { hasCalculatorAccess, CALCULATOR_TIER_REQUIREMENTS, isCalculatorFree } from '@/shared/utils/permissions/calculator-permissions';
 import { prisma } from '@/shared/services/db/prisma';
 import {
   CalculationType,
@@ -38,34 +39,38 @@ async function postHandler(request: NextRequest) {
       );
     }
 
-    // Mortgage calculator is FREE (no subscription required)
-    if (type === 'mortgage') {
-      // Allow mortgage calculations for all authenticated users
-      // Skip subscription check for mortgage
-    } else {
-      // Other calculators require subscription
-      const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+    // Centralized permission check using single source of truth
+    const stripeRole = authResult.firebaseUser.stripeRole as SubscriptionTier | null | undefined;
+    
+    // Check calculator access using centralized permission system
+    if (!hasCalculatorAccess(stripeRole, type as any)) {
+      const requiredTier = CALCULATOR_TIER_REQUIREMENTS[type as keyof typeof CALCULATOR_TIER_REQUIREMENTS];
       
-      if (!stripeRole || !Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
+      if (requiredTier === null) {
+        // Mortgage - should never reach here, but handle gracefully
+        return NextResponse.json(
+          { error: 'Unexpected error checking calculator access' },
+          { status: 500 }
+        );
+      }
+      
+      if (!stripeRole) {
         return NextResponse.json(
           { error: 'Active subscription required to use this calculator' },
           { status: 403 }
         );
       }
-
-      // Check if tier has access to this calculation type
-      if (!tierHasCalculationType(stripeRole as any, type)) {
-        return NextResponse.json(
-          { error: `This calculation type is not available in your ${stripeRole} plan. Please upgrade to access this feature.` },
-          { status: 403 }
-        );
-      }
+      
+      return NextResponse.json(
+        { 
+          error: `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}. Please upgrade to access this feature.` 
+        },
+        { status: 403 }
+      );
     }
 
-    // Check usage limit - count calculations for current month
-    // Mortgage is free and unlimited, other calculators have tier-based limits
-    if (type !== 'mortgage') {
-      const stripeRole = authResult.firebaseUser.stripeRole as string | undefined;
+    // Check usage limit - only count gated calculators (free calculators don't count)
+    if (!isCalculatorFree(type as any)) {
       if (stripeRole && Object.values(SUBSCRIPTION_TIERS).includes(stripeRole as any)) {
         const now = new Date();
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -73,10 +78,14 @@ async function postHandler(request: NextRequest) {
         const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 ? null : tierConfig.features.maxCalculationsPerMonth;
         
         if (usageLimit !== null) {
+          // Count only gated calculators (exclude free ones)
+          const freeCalculators = (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<keyof typeof CALCULATOR_TIER_REQUIREMENTS>)
+            .filter(calc => isCalculatorFree(calc));
+          
           const usageCount = await prisma.calculatorUsage.count({
             where: {
               userId: authResult.user.id,
-              calculationType: { not: 'mortgage' }, // Don't count free mortgage calculations
+              calculationType: { notIn: freeCalculators },
               createdAt: {
                 gte: startOfMonth,
               },

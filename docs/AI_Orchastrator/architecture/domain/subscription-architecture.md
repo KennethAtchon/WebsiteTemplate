@@ -88,17 +88,12 @@ interface SubscriptionTierFeatures {
 ### Configuration Implementation
 
 ```typescript
-// Note: Mortgage calculator is FREE (no subscription required)
-// Calculator access by tier:
-// - Mortgage: Free (all users)
-// - Loan: Basic+
-// - Investment: Pro+
-// - Retirement: Enterprise+
-
+// Only includes gated calculators (free calculators are not listed here)
+// See CALCULATOR_TIER_REQUIREMENTS in calculator-permissions.ts for complete mapping
 const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   [SUBSCRIPTION_TIERS.BASIC]: {
     maxCalculationsPerMonth: 50,
-    calculationTypes: ['loan'], // Mortgage is free, not included here
+    calculationTypes: ['loan'],
     exportFormats: ['pdf'],
     supportLevel: 'email',
     apiAccess: false,
@@ -106,7 +101,7 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   },
   [SUBSCRIPTION_TIERS.PRO]: {
     maxCalculationsPerMonth: 500,
-    calculationTypes: ['loan', 'investment'], // Mortgage is free, Retirement requires Enterprise
+    calculationTypes: ['loan', 'investment'],
     exportFormats: ['pdf', 'excel', 'csv'],
     supportLevel: 'priority',
     apiAccess: true,
@@ -114,13 +109,63 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   },
   [SUBSCRIPTION_TIERS.ENTERPRISE]: {
     maxCalculationsPerMonth: -1, // Unlimited
-    calculationTypes: ['loan', 'investment', 'retirement', 'custom'], // Mortgage is free, not included here
+    calculationTypes: ['loan', 'investment', 'retirement', 'custom'],
     exportFormats: ['pdf', 'excel', 'csv', 'api'],
     supportLevel: 'dedicated',
     apiAccess: true,
     customBranding: true,
   },
 };
+```
+
+### Centralized Permission System
+
+**Location:** `project/shared/utils/permissions/calculator-permissions.ts`
+
+All calculator access rules are defined in a single source of truth:
+
+```typescript
+/**
+ * Calculator tier requirements
+ * null = free (not gated), otherwise requires that tier or higher
+ */
+export const CALCULATOR_TIER_REQUIREMENTS = {
+  mortgage: null,        // FREE - no subscription required
+  loan: 'basic',         // Basic tier and above
+  investment: 'pro',     // Pro tier and above
+  retirement: 'enterprise', // Enterprise tier only
+} as const;
+
+/**
+ * Check if a calculator is free (not gated)
+ */
+export function isCalculatorFree(calculatorType: CalculatorType): boolean {
+  return CALCULATOR_TIER_REQUIREMENTS[calculatorType] === null;
+}
+
+/**
+ * Check if a user tier has access to a calculator type
+ * This is the authoritative permission check function
+ */
+export function hasCalculatorAccess(
+  userTier: SubscriptionTier | null | undefined,
+  calculatorType: CalculatorType
+): boolean {
+  const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculatorType];
+  
+  // If no tier requirement (null), calculator is free
+  if (requiredTier === null) {
+    return true;
+  }
+
+  // If calculator is gated but user has no tier, no access
+  if (!userTier) {
+    return false;
+  }
+
+  // Check if user's tier meets the requirement using tier hierarchy
+  return hasTierAccess(userTier, requiredTier);
+}
 ```
 
 ### Helper Functions
@@ -140,14 +185,6 @@ export function getTierConfig(
     features: BASE_TIER_FEATURES[tier],
     stripePriceId: getStripePriceId(tier, billingCycle),
   };
-}
-
-/**
- * Check if a tier has access to a specific calculation type
- */
-export function tierHasCalculationType(tier: SubscriptionTier, calculationType: string): boolean {
-  const config = getTierConfig(tier);
-  return config.features.calculationTypes.includes(calculationType);
 }
 
 /**
@@ -323,12 +360,13 @@ async function postHandler(request: NextRequest) {
     );
   }
 
-  // Check if tier has access to requested feature
-  if (!tierHasCalculationType(stripeRole as SubscriptionTier, calculationType)) {
-    return NextResponse.json({
-      error: `This feature is not available in your ${stripeRole} plan. Please upgrade.`
-    }, { status: 403 });
-  }
+    // Check calculator access using centralized permission system
+    if (!hasCalculatorAccess(stripeRole as SubscriptionTier, calculationType)) {
+      const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculationType];
+      return NextResponse.json({
+        error: `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}. Please upgrade.`
+      }, { status: 403 });
+    }
 
   // Check usage limits
   const tierConfig = getTierConfig(stripeRole as SubscriptionTier);
@@ -557,6 +595,7 @@ const { role } = useSubscription();
 - [Firebase Integration](./firebase-integration.md)
 - [Stripe Integration](./stripe-integration.md)
 - [Calculator System](./calculator-system.md)
+- [Calculator Permissions](../../../project/shared/utils/permissions/calculator-permissions.ts) - Centralized permission system
 
 ---
 

@@ -337,8 +337,8 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        // Check if tier has access to this calculation type
-        if (!tierHasCalculationType(role, type)) {
+        // Check calculator access using centralized permission system
+        if (!hasCalculatorAccess(role, type)) {
           setError(`This calculation type is not available in your ${role} plan. Please upgrade.`);
           setIsLoading(false);
           return null;
@@ -416,31 +416,39 @@ async function postHandler(request: NextRequest) {
       return NextResponse.json({ error: 'Active subscription required' }, { status: 403 });
     }
 
-    // 3. Check if tier has access to this calculation type
-    if (!tierHasCalculationType(stripeRole as any, type)) {
+    // 3. Check calculator access using centralized permission system
+    if (!hasCalculatorAccess(stripeRole as SubscriptionTier, type)) {
+      const requiredTier = CALCULATOR_TIER_REQUIREMENTS[type];
       return NextResponse.json({
-        error: `This calculation type is not available in your ${stripeRole} plan.`
+        error: `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}.`
       }, { status: 403 });
     }
 
-    // 4. Check usage limit
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const tierConfig = SUBSCRIPTION_TIER_CONFIG[stripeRole];
-    const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 ? null : tierConfig.features.maxCalculationsPerMonth;
-    
-    if (usageLimit !== null) {
-      const usageCount = await prisma.calculatorUsage.count({
-        where: {
-          userId: authResult.user.id,
-          createdAt: { gte: startOfMonth },
-        },
-      });
+    // 4. Check usage limit - only count gated calculators (free calculators don't count)
+    if (!isCalculatorFree(type)) {
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const tierConfig = getTierConfig(stripeRole as SubscriptionTier);
+      const usageLimit = tierConfig.features.maxCalculationsPerMonth === -1 ? null : tierConfig.features.maxCalculationsPerMonth;
+      
+      if (usageLimit !== null) {
+        // Count only gated calculators (exclude free ones)
+        const freeCalculators = (Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<keyof typeof CALCULATOR_TIER_REQUIREMENTS>)
+          .filter(calc => isCalculatorFree(calc));
+        
+        const usageCount = await prisma.calculatorUsage.count({
+          where: {
+            userId: authResult.user.id,
+            calculationType: { notIn: freeCalculators },
+            createdAt: { gte: startOfMonth },
+          },
+        });
 
-      if (usageCount >= usageLimit) {
-        return NextResponse.json({
-          error: 'Monthly calculation limit reached. Please upgrade or wait for next billing cycle.'
-        }, { status: 403 });
+        if (usageCount >= usageLimit) {
+          return NextResponse.json({
+            error: 'Monthly calculation limit reached. Please upgrade or wait for next billing cycle.'
+          }, { status: 403 });
+        }
       }
     }
 
@@ -472,37 +480,61 @@ export const POST = withUserProtection(postHandler, { rateLimitType: 'customer' 
 
 ## Access Control & Usage Limits
 
-### Subscription Tier Access
+### Centralized Permission System
+
+**Location:** `project/shared/utils/permissions/calculator-permissions.ts`
+
+All calculator access rules are defined in a single source of truth to prevent inconsistencies:
 
 ```typescript
-// shared/constants/subscription.constants.ts
+/**
+ * Calculator tier requirements
+ * null = free (not gated), otherwise requires that tier or higher
+ */
+export const CALCULATOR_TIER_REQUIREMENTS = {
+  mortgage: null,        // FREE - no subscription required
+  loan: 'basic',         // Basic tier and above
+  investment: 'pro',     // Pro tier and above
+  retirement: 'enterprise', // Enterprise tier only
+} as const;
 
-export const SUBSCRIPTION_TIER_CONFIG = {
-  basic: {
-    features: {
-      maxCalculationsPerMonth: 100,
-      calculationTypes: ['loan'],  // Mortgage is free, Loan requires Basic+
-    },
-  },
-  pro: {
-    features: {
-      maxCalculationsPerMonth: 1000,
-      calculationTypes: ['loan', 'investment'], // Mortgage is free, Investment requires Pro+
-    },
-  },
-  enterprise: {
-    features: {
-      maxCalculationsPerMonth: -1, // Unlimited
-      calculationTypes: ['loan', 'investment', 'retirement', 'custom'], // Mortgage is free, Retirement requires Enterprise+
-    },
-  },
-};
+/**
+ * Check if a calculator is free (not gated)
+ */
+export function isCalculatorFree(calculatorType: CalculatorType): boolean {
+  return CALCULATOR_TIER_REQUIREMENTS[calculatorType] === null;
+}
 
-export function tierHasCalculationType(tier: SubscriptionTier, type: CalculationType): boolean {
-  const config = SUBSCRIPTION_TIER_CONFIG[tier];
-  return config.features.calculationTypes.includes(type);
+/**
+ * Check if a user tier has access to a calculator type
+ * This is the authoritative permission check function
+ */
+export function hasCalculatorAccess(
+  userTier: SubscriptionTier | null | undefined,
+  calculatorType: CalculatorType
+): boolean {
+  const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculatorType];
+  
+  // If no tier requirement (null), calculator is free
+  if (requiredTier === null) {
+    return true;
+  }
+
+  // If calculator is gated but user has no tier, no access
+  if (!userTier) {
+    return false;
+  }
+
+  // Check if user's tier meets the requirement using tier hierarchy
+  return hasTierAccess(userTier, requiredTier);
 }
 ```
+
+**Design Pattern:** Single Source of Truth
+- All calculator permissions defined in one place
+- Used by both frontend and backend
+- No hardcoded calculator names in logic
+- If `requiredTier === null`, calculator is free (not gated)
 
 ### Usage Tracking
 
@@ -570,6 +602,7 @@ sequenceDiagram
 - [Feature Gating](./feature-gating.md)
 - [Usage Tracking](./usage-tracking.md)
 - [Firebase Integration](./firebase-integration.md)
+- [Calculator Permissions](../shared/utils/permissions/calculator-permissions.ts) - Centralized permission system
 
 ---
 

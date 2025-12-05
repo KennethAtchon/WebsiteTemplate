@@ -14,7 +14,7 @@ import {
   RetirementCalculator,
 } from '@/shared/components/calculator';
 import { FeatureGate } from '@/shared/components/subscriptions/FeatureGate';
-import { SUBSCRIPTION_TIERS } from '@/shared/constants/subscription.constants';
+import { CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Button } from '@/shared/components/ui/button';
 import Link from 'next/link';
@@ -53,7 +53,7 @@ export function CalculatorInterface() {
 
         <TabsContent value="investment">
           <FeatureGate
-            requiredTier={SUBSCRIPTION_TIERS.PRO}
+            requiredTier={CALCULATOR_TIER_REQUIREMENTS.investment!}
             fallback={
               <Card>
                 <CardHeader>
@@ -76,18 +76,18 @@ export function CalculatorInterface() {
 
         <TabsContent value="retirement">
           <FeatureGate
-            requiredTier={SUBSCRIPTION_TIERS.PRO}
+            requiredTier={CALCULATOR_TIER_REQUIREMENTS.retirement!}
             fallback={
               <Card>
                 <CardHeader>
-                  <CardTitle>Pro Feature</CardTitle>
+                  <CardTitle>Enterprise Feature</CardTitle>
                   <CardDescription>
-                    Retirement calculator is available in Pro and Enterprise plans
+                    Retirement calculator is available in Enterprise plans only
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Button asChild>
-                    <Link href="/pricing">Upgrade to Pro</Link>
+                    <Link href="/pricing">Upgrade to Enterprise</Link>
                   </Button>
                 </CardContent>
               </Card>

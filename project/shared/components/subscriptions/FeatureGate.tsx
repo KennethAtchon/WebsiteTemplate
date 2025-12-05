@@ -3,6 +3,11 @@
  * 
  * Wrapper component that conditionally renders content based on subscription tier.
  * Shows fallback content if user doesn't have required access.
+ * 
+ * DESIGN PATTERN: Defensive Programming
+ * - Always checks tier hierarchy correctly
+ * - Handles loading states gracefully
+ * - Provides clear fallback UI
  */
 
 'use client';
@@ -10,6 +15,7 @@
 import { ReactNode } from 'react';
 import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
 import { SubscriptionTier } from '@/shared/constants/subscription.constants';
+import { hasTierAccess } from '@/shared/utils/permissions/calculator-permissions';
 
 interface FeatureGateProps {
   requiredTier: SubscriptionTier;
@@ -30,15 +36,9 @@ export function FeatureGate({
     return <>{fallback}</>;
   }
 
-  // Check access based on tier hierarchy
-  let hasAccess = false;
-  if (requiredTier === 'basic') {
-    hasAccess = hasBasicAccess;
-  } else if (requiredTier === 'pro') {
-    hasAccess = hasProAccess;
-  } else if (requiredTier === 'enterprise') {
-    hasAccess = hasEnterpriseAccess;
-  }
+  // Use centralized permission check for consistency
+  // This ensures the same logic is used everywhere
+  const hasAccess = hasTierAccess(role, requiredTier);
 
   if (!hasAccess) {
     return <>{fallback}</>;

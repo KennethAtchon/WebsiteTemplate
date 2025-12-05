@@ -81,7 +81,7 @@ export const faqCategories: FAQCategory[] = [
       {
         question: "What calculator types are available?",
         answer:
-          "CalcPro offers four main calculator types: Mortgage Calculator (all plans), Loan Calculator (all plans), Investment Calculator (Pro and Enterprise), and Retirement Calculator (Pro and Enterprise). Enterprise plans also include custom calculator capabilities.",
+          "CalcPro offers four main calculator types: Mortgage Calculator (free for all users), Loan Calculator (Basic tier and above), Investment Calculator (Pro tier and above), and Retirement Calculator (Enterprise tier only). Enterprise plans also include custom calculator capabilities.",
       },
       {
         question: "Can I export my calculations?",

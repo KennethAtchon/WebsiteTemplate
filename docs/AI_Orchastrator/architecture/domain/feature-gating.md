@@ -35,6 +35,7 @@ Feature Gating in CalcPro controls access to features based on subscription tier
 import { ReactNode } from 'react';
 import { useSubscription } from '@/features/subscriptions/hooks/use-subscription';
 import { SubscriptionTier } from '@/shared/constants/subscription.constants';
+import { hasTierAccess } from '@/shared/utils/permissions/calculator-permissions';
 
 interface FeatureGateProps {
   requiredTier: SubscriptionTier;        // Minimum tier required
@@ -49,22 +50,16 @@ export function FeatureGate({
   children,
   showFallbackWhenLoading = true,
 }: FeatureGateProps) {
-  const { role, isLoading, hasBasicAccess, hasProAccess, hasEnterpriseAccess } = useSubscription();
+  const { role, isLoading } = useSubscription();
 
   // Show fallback during loading (optional)
   if (isLoading && showFallbackWhenLoading) {
     return <>{fallback}</>;
   }
 
-  // Check access based on tier hierarchy
-  let hasAccess = false;
-  if (requiredTier === 'basic') {
-    hasAccess = hasBasicAccess;      // basic, pro, or enterprise
-  } else if (requiredTier === 'pro') {
-    hasAccess = hasProAccess;        // pro or enterprise
-  } else if (requiredTier === 'enterprise') {
-    hasAccess = hasEnterpriseAccess; // enterprise only
-  }
+  // Use centralized permission check for consistency
+  // This ensures the same logic is used everywhere
+  const hasAccess = hasTierAccess(role, requiredTier);
 
   if (!hasAccess) {
     return <>{fallback}</>;
@@ -362,30 +357,22 @@ async function postHandler(request: NextRequest) {
 
   const { type } = await request.json();
 
-  // Server-side feature gating
+  // Server-side feature gating using centralized permission system
+  import { hasCalculatorAccess, CALCULATOR_TIER_REQUIREMENTS } from '@/shared/utils/permissions/calculator-permissions';
+  
   const stripeRole = authResult.firebaseUser.stripeRole as SubscriptionTier;
   
-  if (!tierHasCalculationType(stripeRole, type)) {
+  if (!hasCalculatorAccess(stripeRole, type)) {
+    const requiredTier = CALCULATOR_TIER_REQUIREMENTS[type];
     return NextResponse.json({
-      error: `${type} calculator requires ${getRequiredTier(type)} subscription`,
-      requiredTier: getRequiredTier(type),
+      error: `${type} calculator requires ${requiredTier} tier or higher`,
+      requiredTier,
       currentTier: stripeRole,
       upgradeUrl: '/pricing'
     }, { status: 403 });
   }
 
   // Process request...
-}
-```
-
-### Helper Function
-
-```typescript
-function getRequiredTier(calculationType: string): SubscriptionTier {
-  if (['mortgage', 'loan'].includes(calculationType)) return 'basic';
-  if (['investment', 'retirement'].includes(calculationType)) return 'pro';
-  if (calculationType === 'custom') return 'enterprise';
-  return 'basic';
 }
 ```
 
@@ -404,8 +391,10 @@ function getRequiredTier(calculationType: string): SubscriptionTier {
 </FeatureGate>
 
 // Server (security enforcement)
-if (!tierHasAccess(stripeRole, 'pro')) {
-  return NextResponse.json({ error: 'Pro required' }, { status: 403 });
+import { hasCalculatorAccess } from '@/shared/utils/permissions/calculator-permissions';
+
+if (!hasCalculatorAccess(stripeRole, 'investment')) {
+  return NextResponse.json({ error: 'Pro tier required for investment calculator' }, { status: 403 });
 }
 
 // ❌ WRONG: Client-side only (can be bypassed)

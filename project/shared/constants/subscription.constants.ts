@@ -41,12 +41,12 @@ export interface SubscriptionTierConfig {
 }
 
 // Base tier configurations with features (pricing comes from stripe.constants.ts)
-// Note: Mortgage calculator is FREE (no subscription required)
-// Loan: Basic, Investment: Pro, Retirement: Enterprise
+// Only includes gated calculators (free calculators are not listed here)
+// See CALCULATOR_TIER_REQUIREMENTS in calculator-permissions.ts for complete mapping
 const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   [SUBSCRIPTION_TIERS.BASIC]: {
     maxCalculationsPerMonth: 50,
-    calculationTypes: ['loan'], // Mortgage is free, not included here
+    calculationTypes: ['loan'],
     exportFormats: ['pdf'],
     supportLevel: 'email',
     apiAccess: false,
@@ -54,7 +54,7 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   },
   [SUBSCRIPTION_TIERS.PRO]: {
     maxCalculationsPerMonth: 500,
-    calculationTypes: ['loan', 'investment'], // Mortgage is free, Retirement requires Enterprise
+    calculationTypes: ['loan', 'investment'],
     exportFormats: ['pdf', 'excel', 'csv'],
     supportLevel: 'priority',
     apiAccess: true,
@@ -62,7 +62,7 @@ const BASE_TIER_FEATURES: Record<SubscriptionTier, SubscriptionTierFeatures> = {
   },
   [SUBSCRIPTION_TIERS.ENTERPRISE]: {
     maxCalculationsPerMonth: -1, // unlimited
-    calculationTypes: ['loan', 'investment', 'retirement', 'custom'], // Mortgage is free, not included here
+    calculationTypes: ['loan', 'investment', 'retirement', 'custom'],
     exportFormats: ['pdf', 'excel', 'csv', 'api'],
     supportLevel: 'dedicated',
     apiAccess: true,
@@ -94,19 +94,6 @@ export function getTierConfig(
 }
 
 
-/**
- * Check if a tier has access to a specific calculation type
- * Note: Mortgage calculator is FREE (no subscription required)
- */
-export function tierHasCalculationType(tier: SubscriptionTier, calculationType: string): boolean {
-  // Mortgage calculator is free for all users
-  if (calculationType === 'mortgage') {
-    return true;
-  }
-  
-  const config = getTierConfig(tier);
-  return config.features.calculationTypes.includes(calculationType);
-}
 
 /**
  * Check if a tier has access to a specific export format
