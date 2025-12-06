@@ -36,6 +36,7 @@ import { debugLog } from "@/shared/utils/debug";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import { ApiResponse } from "@/shared/types/api.types";
 
 const COMPONENT_NAME = "ProfileEditor";
 const API_ENDPOINT = "/api/customer/profile";
@@ -67,6 +68,11 @@ interface ProfileResponse {
   isOAuthUser: boolean;
 }
 
+interface ProfileUpdateResponse {
+  profile: Profile;
+  message?: string;
+}
+
 export function ProfileEditor() {
   const { user } = useApp();
   const { authenticatedFetchJson } = useAuthenticatedFetch();
@@ -88,7 +94,12 @@ export function ProfileEditor() {
     if (!user) return;
 
     try {
-      const data: ProfileResponse = await authenticatedFetchJson(API_ENDPOINT);
+      const response =
+        await authenticatedFetchJson<ApiResponse<ProfileResponse>>(
+          API_ENDPOINT
+        );
+      // Unwrap the data property from the standardized API response
+      const data = response.data;
       setProfile(data.profile);
       setIsOAuthUser(data.isOAuthUser);
       setFormData({
@@ -143,11 +154,15 @@ export function ProfileEditor() {
         requestData.email = formData.email;
       }
 
-      const data = await authenticatedFetchJson<ProfileResponse>(API_ENDPOINT, {
+      const response = await authenticatedFetchJson<
+        ApiResponse<ProfileUpdateResponse>
+      >(API_ENDPOINT, {
         method: "PUT",
         body: JSON.stringify(requestData),
       });
 
+      // Unwrap the data property from the standardized API response
+      const data = response.data;
       setProfile(data.profile);
       setSuccess(true);
       toast.success(MESSAGES.success);

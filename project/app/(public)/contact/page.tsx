@@ -26,14 +26,15 @@ import {
 } from "lucide-react";
 import ContactPageClient from "@/features/contact/components/ContactPageClient";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Contact Us - CalcPro Calculator Suite",
   description:
     "Get in touch with CalcPro. Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.",
   path: "/contact",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function ContactPage() {
   return (

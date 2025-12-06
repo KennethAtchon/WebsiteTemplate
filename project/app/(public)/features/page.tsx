@@ -33,14 +33,15 @@ import {
 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Features - Professional Calculator Suite",
   description:
     "Discover powerful calculator features including mortgage, loan, investment, and retirement planning tools. Export to multiple formats and access via API.",
   path: "/features",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 const CALCULATOR_FEATURES = [
   {

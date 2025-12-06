@@ -93,7 +93,7 @@ export const checkoutValidationSchema = z.object({
     ),
 
   contactMethod: z.enum(["email", "phone", "text"], {
-    errorMap: () => ({ message: "Please select a contact method" }),
+    message: "Please select a contact method",
   }),
 
   // Address Information
@@ -156,7 +156,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid name" };
     }
@@ -168,7 +168,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid email" };
     }
@@ -180,7 +180,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid phone number" };
     }
@@ -192,7 +192,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid address" };
     }
@@ -204,7 +204,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid city" };
     }
@@ -216,7 +216,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid state" };
     }
@@ -228,7 +228,7 @@ export const validateField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid ZIP code" };
     }

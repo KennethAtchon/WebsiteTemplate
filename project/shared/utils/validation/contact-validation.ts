@@ -70,7 +70,7 @@ export const validateContactField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid name" };
     }
@@ -82,7 +82,7 @@ export const validateContactField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid email" };
     }
@@ -99,7 +99,7 @@ export const validateContactField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid phone number" };
     }
@@ -111,7 +111,7 @@ export const validateContactField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid subject" };
     }
@@ -123,7 +123,7 @@ export const validateContactField = {
       return { isValid: true, error: null };
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return { isValid: false, error: error.errors[0].message };
+        return { isValid: false, error: error.issues[0].message };
       }
       return { isValid: false, error: "Invalid message" };
     }
@@ -153,7 +153,7 @@ export const validateContactForm = (
   }
 
   const errors: Record<string, string> = {};
-  result.error.errors.forEach((error) => {
+  result.error.issues.forEach((error) => {
     if (error.path.length > 0) {
       errors[error.path[0] as string] = error.message;
     }

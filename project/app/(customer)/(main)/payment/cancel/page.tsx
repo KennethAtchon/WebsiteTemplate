@@ -12,14 +12,15 @@ import Link from "next/link";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Checkout Cancelled - CalcPro Calculator Suite",
   description:
     "Your checkout was cancelled. No charges were made. Return to pricing or contact us for assistance.",
   path: "/payment/cancel",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function PaymentCancelPage() {
   return (

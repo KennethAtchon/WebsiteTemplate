@@ -77,14 +77,14 @@ const nameSchema = z
 const orderStatusSchema = z.enum(
   ["pending", "confirmed", "processing", "completed", "cancelled", "refunded"],
   {
-    errorMap: () => ({ message: "Invalid order status" }),
+    message: "Invalid order status",
   }
 );
 
 const appointmentStatusSchema = z.enum(
   ["PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW"],
   {
-    errorMap: () => ({ message: "Invalid appointment status" }),
+    message: "Invalid appointment status",
   }
 );
 
@@ -273,7 +273,7 @@ export const fileUploadSchema = z.object({
   }),
   category: z
     .enum(["therapy_image", "profile_avatar", "document"], {
-      errorMap: () => ({ message: "Invalid file category" }),
+      message: "Invalid file category",
     })
     .optional()
     .default("document"),
@@ -296,7 +296,7 @@ export const contactMessageSchema = z.object({
     .trim(),
   category: z
     .enum(["general", "support", "booking", "billing"], {
-      errorMap: () => ({ message: "Invalid message category" }),
+      message: "Invalid message category",
     })
     .optional()
     .default("general"),
@@ -309,7 +309,7 @@ export const createTimeSlotSchema = z
     startTime: futureDateTimeSchema,
     endTime: futureDateTimeSchema,
     type: z.enum(["AVAILABLE", "BLOCKED", "BOOKED"], {
-      errorMap: () => ({ message: "Invalid time slot type" }),
+      message: "Invalid time slot type",
     }),
     reason: z
       .string()
@@ -385,7 +385,7 @@ export function validateInput<T>(
     return { success: true, data };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const formattedErrors = error.errors.map((e) => ({
+      const formattedErrors = error.issues.map((e) => ({
         field: e.path.join("."),
         message: e.message,
         code: e.code,
@@ -399,7 +399,7 @@ export function validateInput<T>(
         timestamp: new Date().toISOString(),
       });
 
-      const errorMessage = error.errors
+      const errorMessage = error.issues
         .map((e) =>
           e.path.length > 0 ? `${e.path.join(".")}: ${e.message}` : e.message
         )

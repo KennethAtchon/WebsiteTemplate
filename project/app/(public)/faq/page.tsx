@@ -24,14 +24,15 @@ import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
 import { faqCategories } from "@/features/faq/data/faq-data";
 import Link from "next/link";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "FAQ - Professional Calculator Suite",
   description:
     "Find answers to common questions about CalcPro, subscriptions, and features.",
   path: "/faq",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function FAQPage() {
   return (

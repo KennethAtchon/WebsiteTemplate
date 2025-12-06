@@ -67,7 +67,7 @@ const CONTENT_SELECT_WIDTH = "w-[300px] max-w-full";
 type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
 const orderFormSchema = z.object({
-  userId: z.string({ required_error: ERROR_MESSAGES.CUSTOMER_REQUIRED }),
+  userId: z.string().min(1, { message: ERROR_MESSAGES.CUSTOMER_REQUIRED }),
   status: z.string(),
 });
 

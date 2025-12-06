@@ -12,16 +12,14 @@ import { z } from "zod";
  */
 const positiveNumberSchema = z
   .number({
-    required_error: "This field is required",
-    invalid_type_error: "Must be a number",
+    message: "Must be a number",
   })
   .finite("Must be a finite number")
   .nonnegative("Must be a positive number or zero");
 
 const percentageSchema = z
   .number({
-    required_error: "Interest rate is required",
-    invalid_type_error: "Interest rate must be a number",
+    message: "Interest rate must be a number",
   })
   .min(0, "Interest rate cannot be negative")
   .max(100, "Interest rate cannot exceed 100%")
@@ -29,8 +27,7 @@ const percentageSchema = z
 
 const positiveIntegerSchema = z
   .number({
-    required_error: "This field is required",
-    invalid_type_error: "Must be a number",
+    message: "Must be a number",
   })
   .int("Must be a whole number")
   .positive("Must be greater than zero")
@@ -134,8 +131,7 @@ export const retirementInputSchema = z
  */
 export const calculationRequestSchema = z.object({
   type: z.enum(["mortgage", "loan", "investment", "retirement"], {
-    required_error: "Calculation type is required",
-    invalid_type_error: "Invalid calculation type",
+    message: "Calculation type is required",
   }),
   inputs: z.union([
     mortgageInputSchema,
@@ -153,7 +149,7 @@ export function validateCalculatorInput<T extends z.ZodTypeAny>(
   input: unknown
 ):
   | { success: true; data: z.infer<T> }
-  | { success: false; error: string; details: z.ZodError["errors"] } {
+  | { success: false; error: string; details: z.ZodIssue[] } {
   const result = schema.safeParse(input);
 
   if (result.success) {
@@ -162,9 +158,9 @@ export function validateCalculatorInput<T extends z.ZodTypeAny>(
 
   return {
     success: false,
-    error: result.error.errors
+    error: result.error.issues
       .map((e) => `${e.path.join(".")}: ${e.message}`)
       .join(", "),
-    details: result.error.errors,
+    details: result.error.issues,
   };
 }

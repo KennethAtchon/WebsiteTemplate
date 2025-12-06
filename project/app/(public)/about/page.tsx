@@ -23,14 +23,15 @@ import {
   Shield,
 } from "lucide-react";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "About Us - CalcPro Calculator Suite",
   description:
     "Learn about CalcPro, our mission to provide professional financial calculation tools, and our commitment to accuracy and reliability.",
   path: "/about",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 const VALUES = [
   {

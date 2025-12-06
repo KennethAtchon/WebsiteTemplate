@@ -22,14 +22,15 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Pricing - Professional Calculator Suite",
   description:
     "Choose the plan that's right for you. All plans include a 14-day free trial with full access. Simple, transparent pricing.",
   path: "/pricing",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 const pricingFAQs = [
   {

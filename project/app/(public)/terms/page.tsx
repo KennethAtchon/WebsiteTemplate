@@ -11,14 +11,15 @@ import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Terms of Service - CalcPro Calculator Suite",
   description:
     "Read our terms of service to understand the legal agreement for using CalcPro's professional financial calculation tools.",
   path: "/terms",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function TermsPage() {
   return (

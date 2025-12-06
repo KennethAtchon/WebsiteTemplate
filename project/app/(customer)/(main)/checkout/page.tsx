@@ -9,14 +9,15 @@ import { CheckoutInteractive } from "./checkout-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Checkout - CalcPro Calculator Suite",
   description:
     "Complete your subscription or one-time purchase. Secure checkout powered by Stripe.",
   path: "/checkout",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function CheckoutPage() {
   return (

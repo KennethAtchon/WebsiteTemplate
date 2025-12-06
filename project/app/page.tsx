@@ -20,7 +20,7 @@ import {
   BarChart3,
 } from "lucide-react";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title:
     "Professional Calculator Suite - Financial Calculators for Your Business",
   description:
@@ -28,7 +28,8 @@ const { metadata, revalidate } = createPageMetadata({
   path: "/",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 const REDIRECT_PATH = "/pricing";
 

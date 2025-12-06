@@ -11,14 +11,15 @@ import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Privacy Policy - CalcPro Calculator Suite",
   description:
     "Learn how CalcPro protects your privacy and handles your personal information. Your data security is our priority.",
   path: "/privacy",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function PrivacyPage() {
   return (

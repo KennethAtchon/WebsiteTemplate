@@ -230,7 +230,7 @@ export function validateSearchInput(
     return { success: true, data };
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const errorMessage = error.errors.map((e) => e.message).join(", ");
+      const errorMessage = error.issues.map((e) => e.message).join(", ");
 
       // Log potential security issue
       console.warn(`[SECURITY] Input validation failed in ${context}:`, {
@@ -243,7 +243,7 @@ export function validateSearchInput(
                 typeof (input as any).search === "string"
               ? (input as any).search.substring(0, 100)
               : input,
-        errors: error.errors,
+        errors: error.issues,
         timestamp: new Date().toISOString(),
       });
 

@@ -26,13 +26,14 @@ import { PaymentSuccessInteractive } from "./payment-success-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Payment Success - CalcPro Calculator Suite",
   description: "Your payment was successful. Thank you for your purchase!",
   path: "/payment/success",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function PaymentSuccessPage() {
   return (

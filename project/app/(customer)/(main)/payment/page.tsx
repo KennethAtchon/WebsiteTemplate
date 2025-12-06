@@ -26,14 +26,15 @@ import {
 } from "@/shared/components/ui/card";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-const { metadata, revalidate } = createPageMetadata({
+const { metadata } = createPageMetadata({
   title: "Payment - CalcPro Calculator Suite",
   description:
     "Complete your payment securely. SSL encrypted, PCI compliant payment processing powered by Stripe.",
   path: "/payment",
 });
 
-export { metadata, revalidate };
+export const revalidate = 3600;
+export { metadata };
 
 export default function PaymentPage() {
   return (
