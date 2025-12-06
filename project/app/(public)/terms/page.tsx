@@ -4,12 +4,25 @@
  * Terms of service page with modern SaaS styling.
  */
 
-import React from "react";
+import { Metadata } from "next";
 import NavBar from "@/shared/components/layout/navbar";
 import FooterCustom from "@/shared/components/layout/footer-custom";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { FileText, Scale, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+
+export const metadata: Metadata = generateBusinessMetadata({
+  title: "Terms of Service - CalcPro Calculator Suite",
+  description:
+    "Read our terms of service to understand the legal agreement for using CalcPro's professional financial calculation tools.",
+  canonical: process.env.NEXT_PUBLIC_BASE_URL
+    ? `${process.env.NEXT_PUBLIC_BASE_URL}/terms`
+    : "/terms",
+});
+
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
 
 export default function TermsPage() {
   return (

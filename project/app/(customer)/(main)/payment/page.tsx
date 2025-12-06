@@ -2,10 +2,10 @@
  * Payment Page - Modern SaaS Design
  *
  * Main payment processing page with modern SaaS styling.
+ * Optimized: Server component (static content only).
  */
 
-"use client";
-
+import { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -26,6 +26,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+
+export const metadata: Metadata = generateBusinessMetadata({
+  title: "Payment - CalcPro Calculator Suite",
+  description:
+    "Complete your payment securely. SSL encrypted, PCI compliant payment processing powered by Stripe.",
+});
 
 export default function PaymentPage() {
   return (

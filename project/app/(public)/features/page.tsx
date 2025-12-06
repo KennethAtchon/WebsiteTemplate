@@ -41,6 +41,9 @@ export const metadata: Metadata = generateBusinessMetadata({
     : "/features",
 });
 
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
+
 const CALCULATOR_FEATURES = [
   {
     icon: Calculator,

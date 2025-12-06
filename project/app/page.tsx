@@ -30,6 +30,9 @@ export const metadata: Metadata = generateBusinessMetadata({
   canonical: process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
 });
 
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
+
 const REDIRECT_PATH = "/pricing";
 
 export default async function Home() {

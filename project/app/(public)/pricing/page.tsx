@@ -2,15 +2,13 @@
  * Pricing Page - Modern SaaS Design
  *
  * Display all subscription tiers with features and pricing in a modern SaaS layout.
+ * Optimized: Server component with client components for interactivity.
  */
 
-"use client";
-
-import { useState, useEffect } from "react";
+import { Metadata } from "next";
 import NavBar from "@/shared/components/layout/navbar";
 import FooterCustom from "@/shared/components/layout/footer-custom";
-import { PricingCard } from "@/shared/components/saas/PricingCard";
-import { FeatureComparison } from "@/shared/components/saas/FeatureComparison";
+import { PricingInteractive } from "./pricing-interactive";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
   Accordion,
@@ -19,15 +17,22 @@ import {
   AccordionTrigger,
 } from "@/shared/components/ui/accordion";
 import { Button } from "@/shared/components/ui/button";
-import { Badge } from "@/shared/components/ui/badge";
-import {
-  getTierConfig,
-  SUBSCRIPTION_TIERS,
-} from "@/shared/constants/subscription.constants";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useAuth } from "@/features/auth/components/firebase-provider";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
+
+export const metadata: Metadata = generateBusinessMetadata({
+  title: "Pricing - Professional Calculator Suite",
+  description:
+    "Choose the plan that's right for you. All plans include a 14-day free trial with full access. Simple, transparent pricing.",
+  canonical: process.env.NEXT_PUBLIC_BASE_URL
+    ? `${process.env.NEXT_PUBLIC_BASE_URL}/pricing`
+    : "/pricing",
+});
+
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
 
 const pricingFAQs = [
   {
@@ -63,64 +68,6 @@ const pricingFAQs = [
 ];
 
 export default function PricingPage() {
-  const { user } = useAuth();
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
-    "monthly"
-  );
-  const [currentTier, setCurrentTier] = useState<string | null>(null);
-  const [currentBillingCycle, setCurrentBillingCycle] = useState<
-    "monthly" | "annual" | null
-  >(null);
-
-  // Fetch user's current subscription
-  useEffect(() => {
-    const fetchSubscription = async () => {
-      if (!user) {
-        return;
-      }
-
-      try {
-        const subscriptionData = await authenticatedFetchJson<{
-          tier: string | null;
-          billingCycle: "monthly" | "annual" | null;
-        }>("/api/subscriptions/current");
-
-        setCurrentTier(subscriptionData.tier);
-        setCurrentBillingCycle(subscriptionData.billingCycle);
-
-        // Set billing cycle toggle to match current subscription if available
-        if (subscriptionData.billingCycle) {
-          setBillingCycle(subscriptionData.billingCycle);
-        }
-      } catch (error) {
-        // User might not have a subscription, which is fine
-        console.debug(
-          "No subscription found or error fetching subscription:",
-          error
-        );
-        setCurrentTier(null);
-        setCurrentBillingCycle(null);
-      }
-    };
-
-    fetchSubscription();
-  }, [user]);
-
-  // Calculate savings for annual billing
-  const getAnnualSavings = (
-    tier: (typeof SUBSCRIPTION_TIERS)[keyof typeof SUBSCRIPTION_TIERS]
-  ) => {
-    const monthlyConfig = getTierConfig(tier, "monthly");
-    const annualConfig = getTierConfig(tier, "annual");
-    const monthlyTotal = monthlyConfig.price * 12;
-    const savings = monthlyTotal - annualConfig.price;
-    const percentage = Math.round((savings / monthlyTotal) * 100);
-    return { savings, percentage };
-  };
-
-  const basicSavings = getAnnualSavings(SUBSCRIPTION_TIERS.BASIC);
-  const proSavings = getAnnualSavings(SUBSCRIPTION_TIERS.PRO);
-  const enterpriseSavings = getAnnualSavings(SUBSCRIPTION_TIERS.ENTERPRISE);
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
@@ -148,101 +95,8 @@ export default function PricingPage() {
                 free trial with full access.
               </p>
 
-              {/* Billing Cycle Toggle */}
-              <div className="flex items-center justify-center gap-4 mt-8">
-                <span
-                  className={`text-sm font-medium ${billingCycle === "monthly" ? "text-foreground" : "text-muted-foreground"}`}
-                >
-                  Monthly
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setBillingCycle(
-                      billingCycle === "monthly" ? "annual" : "monthly"
-                    )
-                  }
-                  className="relative w-14 h-7 rounded-full"
-                >
-                  <span
-                    className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-primary transition-transform ${
-                      billingCycle === "annual"
-                        ? "translate-x-7"
-                        : "translate-x-0"
-                    }`}
-                  />
-                </Button>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-sm font-medium ${billingCycle === "annual" ? "text-foreground" : "text-muted-foreground"}`}
-                  >
-                    Annual
-                  </span>
-                  {(basicSavings.percentage > 0 ||
-                    proSavings.percentage > 0 ||
-                    enterpriseSavings.percentage > 0) && (
-                    <Badge
-                      variant="secondary"
-                      className="bg-green-500/10 text-green-700"
-                    >
-                      Save up to{" "}
-                      {Math.max(
-                        basicSavings.percentage,
-                        proSavings.percentage,
-                        enterpriseSavings.percentage
-                      )}
-                      %
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Pricing Cards */}
-        <section className="container py-16 md:py-24">
-          <div className="grid gap-8 md:grid-cols-3 lg:gap-10">
-            <PricingCard
-              tier={getTierConfig(SUBSCRIPTION_TIERS.BASIC, billingCycle)}
-              tierKey={SUBSCRIPTION_TIERS.BASIC}
-              currentTier={currentTier}
-              currentBillingCycle={currentBillingCycle}
-            />
-            <PricingCard
-              tier={getTierConfig(SUBSCRIPTION_TIERS.PRO, billingCycle)}
-              tierKey={SUBSCRIPTION_TIERS.PRO}
-              isPopular
-              currentTier={currentTier}
-              currentBillingCycle={currentBillingCycle}
-            />
-            <PricingCard
-              tier={getTierConfig(SUBSCRIPTION_TIERS.ENTERPRISE, billingCycle)}
-              tierKey={SUBSCRIPTION_TIERS.ENTERPRISE}
-              currentTier={currentTier}
-              currentBillingCycle={currentBillingCycle}
-            />
-          </div>
-        </section>
-
-        {/* Feature Comparison */}
-        <section className="border-y bg-gradient-to-b from-muted/50 to-background py-16 md:py-24">
-          <div className="container">
-            <div className="mx-auto max-w-5xl">
-              <div className="mb-12 text-center">
-                <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                  Compare Plans
-                </h2>
-                <p className="text-lg text-muted-foreground">
-                  See what's included in each plan
-                </p>
-              </div>
-              <Card className="border-2 shadow-lg">
-                <CardContent className="p-6 md:p-8">
-                  <FeatureComparison />
-                </CardContent>
-              </Card>
+              {/* Interactive Pricing Section (Client Component) */}
+              <PricingInteractive />
             </div>
           </div>
         </section>
@@ -299,7 +153,7 @@ export default function PricingPage() {
                     className="text-lg px-8 h-12 shadow-lg"
                   >
                     <Link
-                      href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=${billingCycle}`}
+                      href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=monthly`}
                     >
                       Start Free Trial
                       <ArrowRight className="ml-2 h-5 w-5" />

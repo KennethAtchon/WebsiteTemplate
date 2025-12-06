@@ -2,6 +2,7 @@
  * Contact Messages Page - Modern SaaS Design
  *
  * Admin page for viewing and managing customer contact messages.
+ * Note: Must remain client component due to data fetching and state management.
  */
 
 "use client";

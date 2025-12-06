@@ -2,8 +2,10 @@
  * Contact Page - Modern SaaS Design
  *
  * Contact page with modern SaaS styling and contact form.
+ * Optimized: Server component with client form component.
  */
 
+import { Metadata } from "next";
 import NavBar from "@/shared/components/layout/navbar";
 import FooterCustom from "@/shared/components/layout/footer-custom";
 import {
@@ -21,6 +23,19 @@ import {
   ArrowRight,
 } from "lucide-react";
 import ContactPageClient from "@/features/contact/components/ContactPageClient";
+import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+
+export const metadata: Metadata = generateBusinessMetadata({
+  title: "Contact Us - CalcPro Calculator Suite",
+  description:
+    "Get in touch with CalcPro. Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.",
+  canonical: process.env.NEXT_PUBLIC_BASE_URL
+    ? `${process.env.NEXT_PUBLIC_BASE_URL}/contact`
+    : "/contact",
+});
+
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
 
 export default function ContactPage() {
   return (

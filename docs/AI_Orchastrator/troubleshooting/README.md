@@ -4,7 +4,19 @@ This directory contains troubleshooting guides for common issues in the CalcPro 
 
 ## Available Guides
 
+### Performance Issues
+
+- **[Lighthouse Performance Issues](./lighthouse-performance-issues.md)**
+  - Problem: Performance scores below 0.8, high FCP/LCP times
+  - Solution: Comprehensive guide on Next.js/React optimization and specific fixes for identified issues
+  - Common causes: Large bundles, unoptimized images, missing code splitting, unnecessary client components
+
 ### Subscription Issues
+
+- **[Subscription Cancellation During Trial](./subscription-cancellation-during-trial.md)**
+  - Problem: Understanding if canceled subscriptions during trial are reflected in admin dashboard
+  - Solution: Detailed explanation of cancellation flow, status tracking, and verification steps
+  - Common causes: Webhook sync delays, Firebase Extension configuration issues
 
 - **[Missing stripeRole Custom Claim](./stripe-role-missing.md)**
   - Problem: Subscription is active in Stripe and Firestore, but `stripeRole` claim is missing from Firebase ID token

@@ -21,6 +21,9 @@ import {
 import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
 import { faqCategories } from "@/features/faq/data/faq-data";
 
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
+
 export default function FAQPage() {
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">

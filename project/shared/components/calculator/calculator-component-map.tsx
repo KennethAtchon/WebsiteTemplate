@@ -3,14 +3,77 @@
  *
  * Maps calculator types to their React components.
  * This allows dynamic rendering based on calculator configuration.
+ * Uses dynamic imports for code splitting and performance optimization.
  */
 
-import { MortgageCalculator } from "./mortgage-calculator";
-import { LoanCalculator } from "./loan-calculator";
-import { InvestmentCalculator } from "./investment-calculator";
-import { RetirementCalculator } from "./retirement-calculator";
+import dynamic from "next/dynamic";
 import type { CalculationType } from "@/features/calculator/types/calculator.types";
 import type { ComponentType } from "react";
+
+// Dynamic imports with loading states for better performance
+const MortgageCalculator = dynamic(
+  () => import("./mortgage-calculator").then((mod) => ({
+    default: mod.MortgageCalculator,
+  })),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-pulse text-muted-foreground">
+          Loading calculator...
+        </div>
+      </div>
+    ),
+    ssr: false,
+  }
+);
+
+const LoanCalculator = dynamic(
+  () => import("./loan-calculator").then((mod) => ({
+    default: mod.LoanCalculator,
+  })),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-pulse text-muted-foreground">
+          Loading calculator...
+        </div>
+      </div>
+    ),
+    ssr: false,
+  }
+);
+
+const InvestmentCalculator = dynamic(
+  () => import("./investment-calculator").then((mod) => ({
+    default: mod.InvestmentCalculator,
+  })),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-pulse text-muted-foreground">
+          Loading calculator...
+        </div>
+      </div>
+    ),
+    ssr: false,
+  }
+);
+
+const RetirementCalculator = dynamic(
+  () => import("./retirement-calculator").then((mod) => ({
+    default: mod.RetirementCalculator,
+  })),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-pulse text-muted-foreground">
+          Loading calculator...
+        </div>
+      </div>
+    ),
+    ssr: false,
+  }
+);
 
 /**
  * Map of calculator types to their components

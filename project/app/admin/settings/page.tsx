@@ -2,6 +2,7 @@
  * Admin Settings Page - Modern SaaS Design
  *
  * Admin settings page for updating user profile and password.
+ * Note: Must remain client component due to form state and API calls.
  */
 
 "use client";

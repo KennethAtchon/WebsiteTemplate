@@ -31,6 +31,9 @@ export const metadata: Metadata = generateBusinessMetadata({
     : "/about",
 });
 
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
+
 const VALUES = [
   {
     icon: Target,

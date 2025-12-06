@@ -2,16 +2,26 @@
  * Payment Cancel Page - Modern SaaS Design
  *
  * Page shown when user cancels the checkout process.
+ * Optimized: Server component (static content only).
  */
 
-"use client";
-
+import { Metadata } from "next";
 import NavBar from "@/shared/components/layout/navbar";
 import FooterCustom from "@/shared/components/layout/footer-custom";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import { XCircle, ArrowLeft, HelpCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+
+export const metadata: Metadata = generateBusinessMetadata({
+  title: "Checkout Cancelled - CalcPro Calculator Suite",
+  description:
+    "Your checkout was cancelled. No charges were made. Return to pricing or contact us for assistance.",
+});
+
+// Enable static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
 
 export default function PaymentCancelPage() {
   return (

@@ -2,6 +2,7 @@
  * Developer Page - Modern SaaS Design
  *
  * Developer tools for database table visualization and manipulation.
+ * Note: Must remain client component due to interactive database tools.
  */
 
 "use client";

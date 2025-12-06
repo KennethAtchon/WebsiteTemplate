@@ -12,12 +12,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
-import {
-  MortgageCalculator,
-  LoanCalculator,
-  InvestmentCalculator,
-  RetirementCalculator,
-} from "@/shared/components/calculator";
 import { FeatureGate } from "@/shared/components/subscriptions/FeatureGate";
 import { CALCULATOR_TIER_REQUIREMENTS } from "@/shared/utils/permissions/calculator-permissions";
 import {
@@ -30,6 +24,13 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import Link from "next/link";
 import { Home, CreditCard, TrendingUp, Target } from "lucide-react";
+import { getCalculatorComponent } from "@/shared/components/calculator/calculator-component-map";
+
+// Use the centralized calculator component map for consistency
+const MortgageCalculator = getCalculatorComponent("mortgage");
+const LoanCalculator = getCalculatorComponent("loan");
+const InvestmentCalculator = getCalculatorComponent("investment");
+const RetirementCalculator = getCalculatorComponent("retirement");
 
 export function CalculatorInterface() {
   return (
