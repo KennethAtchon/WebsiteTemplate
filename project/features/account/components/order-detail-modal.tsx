@@ -1,7 +1,4 @@
 "use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +11,6 @@ import { Separator } from "@/shared/components/ui/separator";
 import { Package, Phone, Mail, Download } from "lucide-react";
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
-import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
 
 // Constants
@@ -88,7 +84,6 @@ export function OrderDetailModal({
   open,
   onOpenChange,
 }: OrderDetailModalProps) {
-  const router = useRouter();
 
   if (!order) return null;
 

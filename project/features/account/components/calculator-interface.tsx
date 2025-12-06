@@ -8,8 +8,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import {
   Tabs,
   TabsContent,
@@ -17,14 +15,6 @@ import {
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
 import { FeatureGate } from "@/features/subscriptions/components/feature-gate";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { Button } from "@/shared/components/ui/button";
 import {
   getAllCalculatorConfigs,
   getCalculatorIcon,

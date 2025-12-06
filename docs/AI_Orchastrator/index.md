@@ -10,6 +10,7 @@ Welcome to the comprehensive documentation for the CalcPro financial calculator 
 AI_Orchastrator/
 ├── overview.md                  # 📖 Complete project overview
 ├── architecture-guide.md        # 🗺️ Documentation navigation guide
+├── translation-workflow.md      # 🌐 Translation workflow guide
 │
 ├── roles/                      # 🤖 AI Role Definitions
 │   ├── code-organization-expert.md
@@ -85,6 +86,13 @@ AI_Orchastrator/
 - [API Data Caching (SWR & React Query)](./consider/api-data-caching-swr-react-query.md) - Caching strategies for API data
 - [GraphQL Architecture](./consider/graphql-architecture.md) - GraphQL integration options
 - [Automatic Translation System](./consider/automatic-translation-system.md) - i18n and multi-language support
+
+### [Translation Workflow](./translation-workflow.md)
+**Manual translation workflow for adding i18n to source files:**
+- Step-by-step process for translating `.ts` and `.tsx` files
+- Using the `inject-translations` script
+- Handling failed translations and manual fixes
+- Best practices and common issues
 
 ---
 

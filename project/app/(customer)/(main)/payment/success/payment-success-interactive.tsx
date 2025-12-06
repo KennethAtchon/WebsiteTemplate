@@ -6,7 +6,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { OrderCreator } from "@/features/payments/components/success/order-creator";
 import { SubscriptionSuccess } from "@/features/payments/components/success/subscription-success";
@@ -14,24 +13,16 @@ import { OrderSuccess } from "@/features/payments/components/success/order-succe
 
 export function PaymentSuccessInteractive() {
   const searchParams = useSearchParams();
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [paymentType, setPaymentType] = useState<
-    "subscription" | "order" | null
-  >(null);
-  const [orderId, setOrderId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const id = searchParams.get("session_id");
-    const type = searchParams.get("type");
-    const oid = searchParams.get("order_id");
-
-    setSessionId(id);
-    setPaymentType(type === "subscription" ? "subscription" : "order");
-    setOrderId(oid);
-  }, [searchParams]);
+  
+  // Read directly from searchParams instead of storing in state
+  const sessionId = searchParams.get("session_id");
+  const type = searchParams.get("type");
+  const orderId = searchParams.get("order_id");
+  const paymentType = type === "subscription" ? "subscription" : "order";
 
   // Show OrderCreator for one-time orders if we don't have an order_id yet
-  const needsOrderCreation = paymentType === "order" && sessionId && !orderId;
+  const needsOrderCreation =
+    paymentType === "order" && sessionId !== null && orderId === null;
 
   return (
     <div className="mx-auto max-w-2xl">

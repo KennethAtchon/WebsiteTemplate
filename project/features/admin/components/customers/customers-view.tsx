@@ -24,8 +24,6 @@ const SEARCH_PLACEHOLDER = "Search customers...";
 const MAX_SEARCH_WIDTH = "max-w-sm";
 const ENTER_KEY = "Enter";
 
-type CustomerStatus = "all" | "active" | "inactive";
-
 export function CustomersView() {
   const [listKey, setListKey] = useState(0);
   const [search, setSearch] = useState("");

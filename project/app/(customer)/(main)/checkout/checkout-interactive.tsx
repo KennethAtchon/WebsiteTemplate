@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, startTransition } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -83,13 +83,22 @@ export function CheckoutInteractive() {
     const priceParam = searchParams.get("price");
     const quantityParam = searchParams.get("quantity");
 
+    // Compute all values first, then update state in a single batch
     if (
       productIdParam ||
       orderTypeParam === "order" ||
       (itemParam && priceParam)
     ) {
-      // This is an order checkout
-      setCheckoutType("order");
+      // This is an order checkout - compute order items first
+      let computedOrderItems: OrderItem[] = [
+        {
+          name: DEFAULT_PRODUCT.name,
+          description: DEFAULT_PRODUCT.description,
+          price: DEFAULT_PRODUCT.price,
+          quantity: 1,
+          productId: DEFAULT_PRODUCT.id,
+        },
+      ];
 
       if (productIdParam) {
         const product = getProductById(productIdParam);
@@ -99,7 +108,7 @@ export function CheckoutInteractive() {
             : NaN;
           const quantity =
             !isNaN(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1;
-          setOrderItems([
+          computedOrderItems = [
             {
               name: product.name,
               description: product.description,
@@ -107,7 +116,7 @@ export function CheckoutInteractive() {
               quantity: quantity,
               productId: product.id,
             },
-          ]);
+          ];
         }
       } else if (itemParam && priceParam) {
         const price = parseFloat(priceParam);
@@ -117,28 +126,40 @@ export function CheckoutInteractive() {
         const quantity =
           !isNaN(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1;
         if (!isNaN(price) && price > 0) {
-          setOrderItems([
+          computedOrderItems = [
             {
               name: decodeURIComponent(itemParam),
               description: "One-time purchase",
               price: price,
               quantity: quantity,
             },
-          ]);
+          ];
         }
       }
+
+      // Batch state updates using startTransition to avoid synchronous setState warnings
+      startTransition(() => {
+        setCheckoutType("order");
+        setOrderItems(computedOrderItems);
+      });
     } else {
       // This is a subscription checkout
-      setCheckoutType("subscription");
       const tierParam = searchParams.get("tier") as SubscriptionTier;
       const billingParam = searchParams.get("billing") as "monthly" | "annual";
 
       if (tierParam && Object.values(SUBSCRIPTION_TIERS).includes(tierParam)) {
-        setTier(tierParam);
-        if (billingParam === "monthly" || billingParam === "annual") {
-          setBillingCycle(billingParam);
-        }
+        // Batch state updates using startTransition to avoid synchronous setState warnings
+        startTransition(() => {
+          setCheckoutType("subscription");
+          setTier(tierParam);
+          if (billingParam === "monthly" || billingParam === "annual") {
+            setBillingCycle(billingParam);
+          }
+        });
       } else {
+        startTransition(() => {
+          setCheckoutType("subscription");
+        });
         router.push("/pricing");
       }
     }

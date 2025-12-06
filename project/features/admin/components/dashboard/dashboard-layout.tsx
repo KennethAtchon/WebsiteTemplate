@@ -6,13 +6,12 @@
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, startTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import UserButton from "@/features/auth/components/user-button";
 import {
   LayoutDashboard,
-  Package,
   ShoppingCart,
   Users,
   Code,
@@ -271,7 +270,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   };
 
   useEffect(() => {
-    updateLayoutState({ mobileNavOpen: false });
+    startTransition(() => {
+      updateLayoutState({ mobileNavOpen: false });
+    });
   }, [pathname]);
 
   useEffect(() => {

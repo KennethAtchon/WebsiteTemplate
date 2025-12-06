@@ -12,6 +12,7 @@ import { Section } from "@/shared/components/custom-ui/section";
 import { FeatureCard } from "@/shared/components/custom-ui/feature-card";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { useTranslations } from 'next-intl';
 import {
   Target,
   Users,
@@ -33,65 +34,59 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-const VALUES = [
-  {
-    icon: Target,
-    title: "Accuracy First",
-    description:
-      "We use industry-standard formulas and rigorous testing to ensure every calculation is precise and reliable.",
-  },
-  {
-    icon: Shield,
-    title: "Security & Privacy",
-    description:
-      "Your financial data is encrypted and secure. We never share your calculations with third parties.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Continuous Improvement",
-    description:
-      "We regularly update our calculators with new features and improvements based on user feedback.",
-  },
-  {
-    icon: Users,
-    title: "User-Centric",
-    description:
-      "Every feature is designed with our users in mind. We prioritize ease of use and professional results.",
-  },
-];
-
-const TEAM_HIGHLIGHTS = [
-  {
-    title: "Financial Experts",
-    description:
-      "Our team includes certified financial planners and software engineers with decades of combined experience.",
-  },
-  {
-    title: "Technology Leaders",
-    description:
-      "Built with modern technology and best practices to ensure reliability, security, and performance.",
-  },
-  {
-    title: "Customer Focused",
-    description:
-      "We listen to our users and continuously improve based on feedback and real-world usage patterns.",
-  },
-];
-
 export default function AboutPage() {
-  return (
+  const t = useTranslations();
+
+  const VALUES = [
+    {
+      icon: Target,
+      title: t('about.accuracy.first'),
+      description: t('about.accuracy.first.description'),
+    },
+    {
+      icon: Shield,
+      title: t('about.security.privacy'),
+      description: t('about.security.privacy.description'),
+    },
+    {
+      icon: TrendingUp,
+      title: t('about.continuous.improvement'),
+      description: t('about.continuous.improvement.description'),
+    },
+    {
+      icon: Users,
+      title: t('about.user.centric'),
+      description: t('about.user.centric.description'),
+    },
+  ];
+
+  const TEAM_HIGHLIGHTS = [
+    {
+      title: t('about.financial.experts'),
+      description: t('about.financial.experts.description'),
+    },
+    {
+      title: t('about.technology.leaders'),
+      description: t('about.technology.leaders.description'),
+    },
+    {
+      title: t('about.customer.focused'),
+      description: t('about.customer.focused.description'),
+    },
+  ];
+return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Sparkles, text: "Our Story" }}
+        badge={{ icon: Sparkles, text: t('about.our.story') }}
         title={
           <>
-            About{" "}
+            {t('about.about')}{" "}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
               CalcPro
             </span>
           </>
         }
-        description="Professional financial calculation tools built for accuracy, reliability, and ease of use."
+        description={t('common.professional.financial.calculation.tools.built.for.accuracy.')}
       />
 
       {/* Mission Section */}
@@ -101,21 +96,12 @@ export default function AboutPage() {
             <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
               <Target className="h-8 w-8 text-primary" />
             </div>
-            <h2 className="mb-4 text-3xl font-bold tracking-tight">
-              Our Mission
-            </h2>
+            <h2 className="mb-4 text-3xl font-bold tracking-tight">{t('common.our.mission')}</h2>
             <p className="mb-4 text-lg text-muted-foreground leading-relaxed">
-              At CalcPro, we believe that everyone deserves access to
-              professional-grade financial calculation tools. Whether you're
-              planning a mortgage, analyzing an investment, or preparing for
-              retirement, our calculators provide the accuracy and reliability
-              you need to make informed financial decisions.
+              {t('about.mission.paragraph.1')}
             </p>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              We combine industry-standard formulas with modern technology to
-              deliver a seamless experience that professionals trust and
-              individuals can rely on. Our commitment to accuracy, security, and
-              user experience drives everything we do.
+              {t('about.mission.paragraph.2')}
             </p>
           </CardContent>
         </Card>
@@ -124,12 +110,8 @@ export default function AboutPage() {
       {/* Values Section */}
       <Section variant="muted" padding="default">
         <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Our Values
-          </h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            The principles that guide everything we do
-          </p>
+          <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">{t('common.our.values')}</h2>
+          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">{t('common.the.principles.that.guide.everything.we.do')}</p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {VALUES.map((value, index) => {
@@ -151,11 +133,9 @@ export default function AboutPage() {
       <Section>
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Why Choose CalcPro?
+            {t('about.why.choose.calcpro')}
           </h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Built by experts, trusted by professionals
-          </p>
+          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">{t('common.built.by.experts.trusted.by.professionals')}</p>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           {TEAM_HIGHLIGHTS.map((highlight, index) => (
@@ -180,32 +160,20 @@ export default function AboutPage() {
               </div>
               <div>
                 <h2 className="text-3xl font-bold tracking-tight">
-                  Calculator Expertise
+                  {t('about.calculator.expertise')}
                 </h2>
-                <p className="text-muted-foreground">
-                  Industry-standard formulas, rigorously tested
-                </p>
+                <p className="text-muted-foreground">{t('common.industry.standard.formulas.rigorously.tested')}</p>
               </div>
             </div>
             <div className="space-y-4 text-lg text-muted-foreground">
               <p>
-                Our calculators are built using industry-standard formulas and
-                best practices from financial planning, real estate, and
-                investment management. Every calculation is tested for accuracy
-                and validated against known benchmarks.
+                {t('about.calculator.expertise.description.1')}
               </p>
               <p>
-                We understand that financial decisions require precision. That's
-                why we've invested in creating calculators that professionals
-                trust and individuals can rely on. From mortgage amortization to
-                retirement planning, our tools provide the detailed analysis you
-                need.
+                {t('about.calculator.expertise.description.2')}
               </p>
               <p>
-                Whether you're a financial advisor helping clients, a real
-                estate professional analyzing properties, or an individual
-                planning your financial future, CalcPro provides the accuracy
-                and reliability you need to make informed decisions.
+                {t('about.calculator.expertise.description.3')}
               </p>
             </div>
           </CardContent>
@@ -216,21 +184,18 @@ export default function AboutPage() {
       <Section maxWidth="2xl">
         <div className="text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Ready to Experience CalcPro?
+            {t('about.ready.to.experience')}
           </h2>
           <p className="mb-8 text-lg text-muted-foreground">
-            Join thousands of professionals who trust CalcPro for their
-            financial calculations.
+            {t('about.join.thousands')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="saas-button">
-              <Link href="/pricing">
-                View Pricing Plans
-                <ArrowRight className="ml-2 h-5 w-5" />
+              <Link href="/pricing">{t('common.view.pricing.plans')}<ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="saas-button">
-              <Link href="/contact">Contact Us</Link>
+              <Link href="/contact">{t('common.contact.us')}</Link>
             </Button>
           </div>
         </div>

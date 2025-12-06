@@ -15,14 +15,13 @@ import {
   AlertCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, startTransition } from "react";
 
 import { RecentOrdersList } from "@/features/admin/components/orders/recent-orders-list";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
@@ -79,7 +78,6 @@ function formatPercentageChange(percentChange: number | null): string {
   }
 
   const sign = percentChange > 0 ? "+" : "";
-  const color = percentChange > 0 ? "text-green-600" : "text-red-600";
   return `${sign}${percentChange.toFixed(PERCENTAGE_DECIMAL_PLACES)}% from last month`;
 }
 
@@ -95,7 +93,10 @@ function useMetricData<T>(
     if (authLoading || !user) return;
 
     let isMounted = true;
-    setState((prev) => ({ ...prev, loading: true, error: null }));
+    // Use startTransition to avoid synchronous setState in effect warning
+    startTransition(() => {
+      setState((prev) => ({ ...prev, loading: true, error: null }));
+    });
 
     authenticatedFetchJson<T>(endpoint)
       .then((data) => {

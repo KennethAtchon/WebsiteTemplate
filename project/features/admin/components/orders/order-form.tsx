@@ -60,10 +60,7 @@ const PLACEHOLDERS = {
   SELECT_STATUS: "Select status",
 } as const;
 
-const MIN_QUANTITY = 1;
 const FORM_GRID_COLS = "grid-cols-1 gap-6";
-const CUSTOMER_SELECT_WIDTH = "w-[220px] max-w-full truncate";
-const CONTENT_SELECT_WIDTH = "w-[300px] max-w-full";
 
 type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 

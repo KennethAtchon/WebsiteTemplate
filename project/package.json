@@ -10,7 +10,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "rm -rf .next node_modules pnpm-lock.yaml",
@@ -29,8 +29,8 @@
     "lighthouse": "lhci autorun",
     "lighthouse:ci": "lhci autorun --upload.target=temporary-public-storage",
     "playwright:install": "playwright install",
-    "clean:translations": "tsx scripts/clean-translations.ts",
-    "flatten:translations": "tsx scripts/flatten-translations.ts"
+    "inject:translations": "tsx scripts/inject-translations.ts",
+    "inject:translations:dry": "tsx scripts/inject-translations.ts --dry-run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.946.0",
@@ -104,7 +104,6 @@
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.3",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4.1.17",
