@@ -40,6 +40,7 @@ This folder contains **reusable architectural patterns and concepts** that can b
 ### 🚀 Infrastructure & Deployment
 - [Deployment Strategy](./deployment-strategy.md) - Production deployment patterns
 - [Environment Management](./environment-management.md) - Environment variable configuration
+- [Infrastructure Services](./infrastructure-services.md) - Storage, timezone, safe fetch, SEO services
 - [Logging & Monitoring](./logging-monitoring.md) - Application observability
 - [Performance Optimization](./performance-optimization.md) - Performance best practices
 

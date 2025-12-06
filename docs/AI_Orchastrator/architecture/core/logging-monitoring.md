@@ -2,28 +2,80 @@
 
 ## Overview
 
-Comprehensive logging and monitoring system using a custom `DebugLogger` class with structured logging, PII sanitization, environment-based log levels, and automatic performance/health monitoring.
+Comprehensive logging and monitoring system with **two distinct logging systems**:
+1. **DebugLogger** - Development/debugging logs with environment-based filtering
+2. **SystemLogger** - Production monitoring logs that always run regardless of debug settings
+
+Both systems feature structured logging, PII sanitization, and specialized logging helpers.
 
 **Key Features:**
-- Centralized `debugLog` utility with structured context
-- PII sanitization for GDPR compliance
-- Environment-based log level control (`DEBUG_ENABLED`, `LOG_LEVEL`)
+- **DebugLogger**: Centralized `debugLog` utility with structured context for development
+- **SystemLogger**: Always-on production logging for system health, security, and infrastructure monitoring
+- PII sanitization for GDPR compliance (automatic in both loggers)
+- Environment-based log level control (`DEBUG_ENABLED`, `LOG_LEVEL`) for DebugLogger
 - Specialized logging helpers (API calls, time conversions, component lifecycle)
 - Global error handling and application monitoring
 - Memory and Redis health checks
+- Database performance monitoring
 
 ---
 
 ## Table of Contents
 
-1. [DebugLogger Implementation](#debuglogger-implementation)
-2. [Log Levels & Filtering](#log-levels--filtering)
-3. [Structured Logging](#structured-logging)
-4. [PII Sanitization](#pii-sanitization)
-5. [Specialized Logging Helpers](#specialized-logging-helpers)
-6. [Application Monitoring](#application-monitoring)
-7. [Real Project Examples](#real-project-examples)
-8. [Best Practices](#best-practices)
+1. [Dual Logging System](#dual-logging-system)
+2. [DebugLogger Implementation](#debuglogger-implementation)
+3. [SystemLogger Implementation](#systemlogger-implementation)
+4. [Log Levels & Filtering](#log-levels--filtering)
+5. [Structured Logging](#structured-logging)
+6. [PII Sanitization](#pii-sanitization)
+7. [Specialized Logging Helpers](#specialized-logging-helpers)
+8. [Application Monitoring](#application-monitoring)
+9. [Database Performance Monitoring](#database-performance-monitoring)
+10. [Real Project Examples](#real-project-examples)
+11. [Best Practices](#best-practices)
+
+---
+
+## Dual Logging System
+
+### When to Use Each Logger
+
+**DebugLogger (`debugLog`):**
+- Development and debugging
+- Feature-specific logging
+- User action tracking
+- API request/response logging
+- Can be disabled in production via `DEBUG_ENABLED=false`
+
+**SystemLogger (`systemLogger`):**
+- Production system health monitoring
+- Security events (authentication, rate limiting, IP blocking)
+- Infrastructure alerts (memory, Redis, database)
+- Critical system events
+- **Always runs** regardless of debug settings
+
+### Quick Reference
+
+```typescript
+// Development/Debug logging (can be disabled)
+import debugLog from '@/shared/utils/debug';
+
+debugLog.info('User profile updated', {
+  service: 'customer-profile',
+  operation: 'update',
+  userId: user.id
+});
+
+// Production system monitoring (always on)
+import { systemLogger } from '@/shared/utils/system/system-logger';
+
+systemLogger.security('warn', 'Rate limit exceeded', 'rate-limiting', {
+  ip: '192.168.1.1',
+  pathname: '/api/auth/login'
+});
+
+systemLogger.lifecycle('info', 'Application initialized', 'init');
+```
 
 ---
 
@@ -124,6 +176,204 @@ class DebugLogger {
 export const debugLog = new DebugLogger();
 export default debugLog;
 ```
+
+---
+
+## SystemLogger Implementation
+
+### Production-Focused Logging
+
+**Location:** `project/shared/utils/system/system-logger.ts`
+
+The SystemLogger is designed for **always-on production monitoring** and bypasses all debug/development filters. It's used for:
+- System health monitoring
+- Security events (authentication, rate limiting, IP blocking)
+- Infrastructure alerts (memory, Redis, database)
+- Critical system events
+
+### Core SystemLogger Class
+
+```typescript
+import { sanitizeObject, sanitizeString } from '@/shared/utils/security/pii-sanitization';
+
+type SystemLogLevel = "info" | "warn" | "error" | "critical";
+
+interface SystemContext {
+  service: string;
+  operation: string;
+  [key: string]: any;
+}
+
+class SystemLogger {
+  // Security events (authentication, rate limiting, IP blocking)
+  security(
+    level: SystemLogLevel,
+    message: string,
+    operation: string,
+    data?: any
+  ) {
+    this.formatSystemMessage(level, message, {
+      service: 'security',
+      operation,
+      ...data
+    });
+  }
+
+  // System lifecycle events (startup, shutdown, initialization)
+  lifecycle(
+    level: SystemLogLevel,
+    message: string,
+    operation: string,
+    data?: any
+  ) {
+    this.formatSystemMessage(level, message, {
+      service: 'lifecycle',
+      operation,
+      ...data
+    });
+  }
+
+  // Memory monitoring alerts
+  memory(
+    message: string,
+    operation: string,
+    data?: any
+  ) {
+    this.formatSystemMessage('warn', message, {
+      service: 'memory',
+      operation,
+      ...data
+    });
+  }
+
+  // Redis health monitoring
+  redis(
+    level: SystemLogLevel,
+    message: string,
+    operation: string,
+    data?: any
+  ) {
+    this.formatSystemMessage(level, message, {
+      service: 'redis',
+      operation,
+      ...data
+    });
+  }
+
+  // Rate limiting events
+  rateLimit(
+    message: string,
+    operation: string,
+    data?: any
+  ) {
+    this.formatSystemMessage('warn', message, {
+      service: 'rate-limit',
+      operation,
+      ...data
+    });
+  }
+
+  private formatSystemMessage(
+    level: SystemLogLevel,
+    message: string,
+    context: SystemContext,
+    data?: any
+  ): void {
+    const timestamp = new Date().toISOString();
+    const prefix = `[${timestamp}] [${level.toUpperCase()}]`;
+
+    // Add critical emoji for critical logs
+    const finalMessage = level === "critical" ? `🚨 ${message}` : message;
+
+    // Always sanitize for PII
+    const sanitizedMessage = sanitizeString(`${prefix} ${finalMessage}`);
+    const sanitizedContext = sanitizeObject(context);
+    const sanitizedData = data ? sanitizeObject(data) : undefined;
+
+    let logMessage = sanitizedMessage;
+
+    // Format context as key=value pairs
+    if (sanitizedContext && Object.keys(sanitizedContext).length > 0) {
+      const contextStr = Object.entries(sanitizedContext)
+        .map(([key, value]) => `${key}=${value}`)
+        .join(" ");
+      logMessage += ` | ${contextStr}`;
+    }
+
+    const logMethod = level === "error" || level === "critical" ? console.error :
+                     level === "warn" ? console.warn :
+                     console.log;
+
+    if (sanitizedData !== undefined) {
+      logMethod(logMessage, sanitizedData);
+    } else {
+      logMethod(logMessage);
+    }
+  }
+}
+
+// Export singleton instance
+export const systemLogger = new SystemLogger();
+```
+
+### SystemLogger Usage Examples
+
+```typescript
+import { systemLogger } from '@/shared/utils/system/system-logger';
+
+// Security events
+systemLogger.security('warn', 'Rate limit exceeded', 'rate-limiting', {
+  ip: '192.168.1.1',
+  pathname: '/api/auth/login',
+  limitType: 'auth'
+});
+
+systemLogger.security('error', 'Blocked IP attempted access', 'ip-blocking', {
+  blockedIp: '192.168.1.1',
+  source: 'x-forwarded-for',
+  pathway: '/api/admin/customers'
+});
+
+// Lifecycle events
+systemLogger.lifecycle('info', 'Application initialized', 'init');
+systemLogger.lifecycle('critical', 'Failed to initialize application', 'init', error);
+
+// Memory monitoring
+systemLogger.memory('High memory usage detected', 'check', {
+  heapUsedMB: 1200,
+  rssMB: 2500,
+  alertCooldownMinutes: 5
+});
+
+// Redis health
+systemLogger.redis('warn', 'Redis connection issues detected', 'health-check', {
+  status: 'disconnected',
+  error: 'Connection timeout'
+});
+
+systemLogger.redis('warn', 'High Redis latency detected', 'latency-check', {
+  pingTime: 150
+});
+
+// Rate limiting
+systemLogger.rateLimit('Rate limit exceeded', 'applyRateLimit', {
+  rateLimitKey: 'ip:192.168.1.1',
+  ip: '192.168.1.1',
+  pathname: '/api/auth/login',
+  limitType: 'auth'
+});
+```
+
+### Key Differences: DebugLogger vs SystemLogger
+
+| Feature | DebugLogger | SystemLogger |
+|---------|------------|--------------|
+| **Purpose** | Development/debugging | Production monitoring |
+| **Can be disabled** | Yes (via `DEBUG_ENABLED`) | No (always runs) |
+| **Log levels** | debug, info, warn, error, critical | info, warn, error, critical |
+| **Use cases** | Feature logging, API calls, user actions | Security, infrastructure, system health |
+| **PII sanitization** | Yes (except errors) | Always |
+| **Specialized methods** | apiCall, logTimeConversion, componentLifecycle | security, lifecycle, memory, redis, rateLimit |
 
 ---
 
@@ -498,6 +748,183 @@ export async function GET() {
   });
 }
 ```
+
+---
+
+## Database Performance Monitoring
+
+### Query Performance Tracking
+
+**Location:** `project/shared/services/db/performance-monitor.ts`
+
+The Database Performance Monitor tracks query performance and connection pool health to prevent database performance degradation.
+
+### Implementation
+
+```typescript
+import { PrismaClient, Prisma } from '@/infrastructure/database/lib/generated/prisma';
+import debugLog from '@/shared/utils/debug';
+import { sanitizeObject } from '@/shared/utils/security/pii-sanitization';
+
+interface QueryMetrics {
+  model: string;
+  operation: string;
+  duration: number;
+  timestamp: Date;
+  args?: any;
+}
+
+interface ConnectionPoolMetrics {
+  totalConnections: number;
+  activeConnections: number;
+  idleConnections: number;
+  waitingConnections: number;
+  timestamp: Date;
+}
+
+class DatabasePerformanceMonitor {
+  private queryMetrics: QueryMetrics[] = [];
+  private connectionMetrics: ConnectionPoolMetrics[] = [];
+  private readonly maxMetricsHistory = 1000;
+
+  private readonly thresholds: PerformanceThresholds = {
+    slowQueryThreshold: 100, // 100ms
+    connectionPoolWarningThreshold: 80, // 80% of pool
+    connectionPoolCriticalThreshold: 95, // 95% of pool
+  };
+
+  constructor(private prisma: PrismaClient) {
+    this.setupQueryMonitoring();
+    this.startConnectionPoolMonitoring();
+  }
+
+  private setupQueryMonitoring() {
+    // Intercept Prisma queries
+    this.prisma.$use(async (params, next) => {
+      const startTime = Date.now();
+      
+      try {
+        const result = await next(params);
+        const duration = Date.now() - startTime;
+
+        // Track query metrics
+        this.recordQuery({
+          model: params.model || 'unknown',
+          operation: params.action,
+          duration,
+          timestamp: new Date(),
+          args: this.sanitizeArgs(params.args)
+        });
+
+        // Alert on slow queries
+        if (duration > this.thresholds.slowQueryThreshold) {
+          debugLog.warn('Slow database query detected', {
+            service: 'database',
+            operation: 'query',
+            model: params.model,
+            action: params.action,
+            duration: `${duration}ms`
+          }, {
+            threshold: `${this.thresholds.slowQueryThreshold}ms`,
+            args: this.sanitizeArgs(params.args)
+          });
+        }
+
+        return result;
+      } catch (error) {
+        const duration = Date.now() - startTime;
+        
+        debugLog.error('Database query failed', {
+          service: 'database',
+          operation: 'query',
+          model: params.model,
+          action: params.action,
+          duration: `${duration}ms`
+        }, error);
+
+        throw error;
+      }
+    });
+  }
+
+  private startConnectionPoolMonitoring() {
+    setInterval(async () => {
+      try {
+        const poolStatus = await this.getConnectionPoolStatus();
+        this.recordConnectionMetrics(poolStatus);
+
+        // Alert on high connection pool usage
+        const usagePercent = (poolStatus.activeConnections / poolStatus.totalConnections) * 100;
+        
+        if (usagePercent >= this.thresholds.connectionPoolCriticalThreshold) {
+          systemLogger.lifecycle('critical', 'Database connection pool critical', 'pool-monitor', {
+            usagePercent: Math.round(usagePercent),
+            activeConnections: poolStatus.activeConnections,
+            totalConnections: poolStatus.totalConnections
+          });
+        } else if (usagePercent >= this.thresholds.connectionPoolWarningThreshold) {
+          systemLogger.lifecycle('warn', 'Database connection pool warning', 'pool-monitor', {
+            usagePercent: Math.round(usagePercent),
+            activeConnections: poolStatus.activeConnections,
+            totalConnections: poolStatus.totalConnections
+          });
+        }
+      } catch (error) {
+        debugLog.error('Failed to monitor connection pool', {
+          service: 'database',
+          operation: 'pool-monitor'
+        }, error);
+      }
+    }, 60000); // Check every minute
+  }
+
+  getSlowQueries(limit: number = 10): QueryMetrics[] {
+    return this.queryMetrics
+      .filter(q => q.duration > this.thresholds.slowQueryThreshold)
+      .sort((a, b) => b.duration - a.duration)
+      .slice(0, limit);
+  }
+
+  getQueryStats() {
+    const recent = this.queryMetrics.slice(-100);
+    return {
+      total: recent.length,
+      averageDuration: recent.reduce((sum, q) => sum + q.duration, 0) / recent.length,
+      slowQueries: recent.filter(q => q.duration > this.thresholds.slowQueryThreshold).length,
+      byModel: this.groupByModel(recent),
+      byOperation: this.groupByOperation(recent)
+    };
+  }
+
+  private sanitizeArgs(args: any): any {
+    // Remove sensitive data from query args
+    return sanitizeObject(args);
+  }
+}
+
+// Usage
+const monitor = new DatabasePerformanceMonitor(prisma);
+
+// Get slow queries
+const slowQueries = monitor.getSlowQueries(10);
+
+// Get query statistics
+const stats = monitor.getQueryStats();
+```
+
+### Performance Thresholds
+
+- **Slow Query Threshold**: 100ms (queries taking longer trigger warnings)
+- **Connection Pool Warning**: 80% usage
+- **Connection Pool Critical**: 95% usage
+
+### Monitoring Best Practices
+
+1. **Track all queries** - Monitor every database operation
+2. **Alert on slow queries** - Identify performance bottlenecks early
+3. **Monitor connection pool** - Prevent connection exhaustion
+4. **Sanitize query args** - Remove PII from logged query parameters
+5. **Maintain metrics history** - Keep recent metrics for analysis
 
 ---
 

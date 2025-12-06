@@ -198,27 +198,38 @@ All environment variable access goes through `shared/utils/config/envUtil.ts`:
 
 /**
  * Type-safe getter with validation
+ * 
+ * Handles client/server separation automatically:
+ * - On client: Only NEXT_PUBLIC_* variables are accessible
+ * - On server: All variables are accessible
+ * - Validates required variables on server
+ * - Returns empty string or default on client for server-only vars
  */
-function getEnvVar(name: string, required = true, defaultValue?: string): string {
-  const envValue = process.env[name];
-  
-  // Client-side check
-  const isClient = typeof window !== 'undefined';
-  const isPublicVar = name.startsWith('NEXT_PUBLIC_');
-  
-  // Server secrets won't be available on client
+function getEnvVar(
+  name: string,
+  required = true,
+  defaultValue?: string,
+  value?: string
+): string {
+  const envValue = value !== undefined ? value : process.env[name];
+
+  // Check if we are on the client side
+  const isClient = typeof window !== "undefined";
+  const isPublicVar = name.startsWith("NEXT_PUBLIC_");
+
+  // If on client and not a public var, it's a server secret that won't be available.
+  // We shouldn't throw an error in this case.
   if (isClient && !isPublicVar) {
     return envValue || defaultValue || "";
   }
-  
-  // Validation
+
+  // Server-side validation
   if (required && (!envValue || envValue.length === 0)) {
     if (defaultValue !== undefined) {
       return defaultValue;
     }
     throw new Error(`Environment variable ${name} is required but not set.`);
   }
-  
   return envValue || defaultValue || "";
 }
 

@@ -370,6 +370,299 @@ export function useSubscription(): SubscriptionAccess {
 
 ---
 
+## App Context - Unified Application State
+
+### Application-Wide State Management
+
+**Location:** `project/shared/contexts/app-context.tsx`
+
+The App Context provides unified access to authentication and user-related data throughout the application, consolidating Firebase auth with user profile data from the API.
+
+### Key Features
+
+- **Unified Auth State** - Combines Firebase auth with user profile from API
+- **Automatic Profile Sync** - Fetches and syncs user profile on auth state changes
+- **Timezone Support** - Includes timezone handling in API requests
+- **Type-Safe** - Full TypeScript support with proper types
+- **Error Handling** - Built-in error handling and loading states
+
+### Implementation
+
+```typescript
+'use client';
+
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { User, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { auth } from '@/shared/services/firebase/config';
+import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+import { addTimezoneHeader } from '@/shared/utils/api/add-timezone-header';
+
+/**
+ * User profile data from the API
+ */
+export interface UserProfile {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  role: string | null;
+  timezone: string | null;
+}
+
+/**
+ * App context type definition
+ */
+interface AppContextType {
+  // Authentication state (from Firebase)
+  user: User | null;
+  authLoading: boolean;
+  profileLoading: boolean;
+  profile: UserProfile | null;
+  profileError: string | null;
+
+  // Authentication methods
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, name?: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  logout: () => Promise<void>;
+
+  // User profile methods
+  refreshProfile: () => Promise<void>;
+  updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
+  isAuthenticated: boolean;
+  isAdmin: boolean;
+}
+
+const AppContext = createContext<AppContextType | undefined>(undefined);
+
+/**
+ * Hook to access app context
+ */
+export function useApp() {
+  const context = useContext(AppContext);
+  if (!context) {
+    throw new Error('useApp must be used within an AppProvider');
+  }
+  return context;
+}
+
+/**
+ * App Provider component
+ */
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  // Fetch user profile from API
+  const fetchProfile = useCallback(async (firebaseUser: User) => {
+    setProfileLoading(true);
+    setProfileError(null);
+
+    try {
+      const response = await authenticatedFetchJson('/api/customer/profile', {
+        headers: addTimezoneHeader({}),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch profile');
+      }
+
+      const data = await response.json();
+      setProfile(data.data?.user || null);
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : 'Failed to fetch profile');
+      debugLog.error('Failed to fetch user profile', {
+        service: 'app-context',
+        operation: 'fetchProfile',
+        userId: firebaseUser.uid,
+      }, error);
+    } finally {
+      setProfileLoading(false);
+    }
+  }, []);
+
+  // Listen to auth state changes
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setUser(firebaseUser);
+      setAuthLoading(false);
+
+      if (firebaseUser) {
+        await fetchProfile(firebaseUser);
+      } else {
+        setProfile(null);
+        setProfileError(null);
+      }
+    });
+
+    return unsubscribe;
+  }, [fetchProfile]);
+
+  // Authentication methods
+  const signIn = async (email: string, password: string) => {
+    await signInWithEmailAndPassword(auth, email, password);
+  };
+
+  const signUp = async (email: string, password: string, name?: string) => {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    if (name) {
+      await updateProfile(userCredential.user, { displayName: name });
+    }
+  };
+
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  };
+
+  const logout = async () => {
+    await signOut(auth);
+    setProfile(null);
+  };
+
+  // Profile methods
+  const refreshProfile = useCallback(async () => {
+    if (user) {
+      await fetchProfile(user);
+    }
+  }, [user, fetchProfile]);
+
+  const updateProfile = async (updates: Partial<UserProfile>) => {
+    if (!user) throw new Error('Not authenticated');
+
+    try {
+      const response = await authenticatedFetchJson('/api/customer/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...addTimezoneHeader({}),
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update profile');
+      }
+
+      const data = await response.json();
+      setProfile(data.data?.user || null);
+    } catch (error) {
+      debugLog.error('Failed to update profile', {
+        service: 'app-context',
+        operation: 'updateProfile',
+        userId: user.uid,
+      }, error);
+      throw error;
+    }
+  };
+
+  const value: AppContextType = {
+    user,
+    authLoading,
+    profileLoading,
+    profile,
+    profileError,
+    signIn,
+    signUp,
+    signInWithGoogle,
+    logout,
+    refreshProfile,
+    updateProfile,
+    isAuthenticated: !!user,
+    isAdmin: profile?.role === 'admin',
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+```
+
+### Usage
+
+```typescript
+// app/layout.tsx
+import { AppProvider } from '@/shared/contexts/app-context';
+
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        <AppProvider>
+          {children}
+        </AppProvider>
+      </body>
+    </html>
+  );
+}
+
+// components/user-profile.tsx
+'use client';
+
+import { useApp } from '@/shared/contexts/app-context';
+
+export function UserProfile() {
+  const { user, profile, profileLoading, isAuthenticated, isAdmin } = useApp();
+
+  if (profileLoading) {
+    return <div>Loading profile...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <div>Please sign in</div>;
+  }
+
+  return (
+    <div>
+      <h1>Welcome, {profile?.name || user?.email}</h1>
+      {isAdmin && <div>Admin Panel</div>}
+      <p>Email: {profile?.email}</p>
+      <p>Timezone: {profile?.timezone || 'Not set'}</p>
+    </div>
+  );
+}
+
+// components/auth-button.tsx
+'use client';
+
+import { useApp } from '@/shared/contexts/app-context';
+
+export function AuthButton() {
+  const { user, signIn, signInWithGoogle, logout, isAuthenticated } = useApp();
+
+  if (isAuthenticated) {
+    return (
+      <div>
+        <span>Signed in as {user?.email}</span>
+        <button onClick={logout}>Sign Out</button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <button onClick={() => signIn('user@example.com', 'password')}>
+        Sign In
+      </button>
+      <button onClick={signInWithGoogle}>Sign In with Google</button>
+    </div>
+  );
+}
+```
+
+### Benefits
+
+1. **Single Source of Truth** - All auth and profile state in one place
+2. **Automatic Sync** - Profile automatically fetched when auth state changes
+3. **Type Safety** - Full TypeScript support
+4. **Error Handling** - Built-in error states and handling
+5. **Timezone Support** - Automatic timezone header in API requests
+6. **Easy Access** - Simple `useApp()` hook throughout the app
+
+---
+
 ## Server State Management
 
 ### Without React Query (Simple)

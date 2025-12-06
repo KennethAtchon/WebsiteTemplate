@@ -10,6 +10,7 @@ Comprehensive security implementation covering multiple attack vectors and prote
 - CORS Configuration
 - Rate Limiting
 - Security Headers (CSP, HSTS, etc.)
+- **PII Sanitization** - GDPR-compliant data protection
 - Input Validation
 - SQL Injection Prevention
 - XSS Protection
@@ -22,10 +23,11 @@ Comprehensive security implementation covering multiple attack vectors and prote
 2. [CSRF Protection](#csrf-protection)
 3. [CORS Configuration](#cors-configuration)
 4. [Rate Limiting](#rate-limiting)
-5. [Input Validation](#input-validation)
-6. [SQL Injection Prevention](#sql-injection-prevention)
-7. [XSS Protection](#xss-protection)
-8. [Security Checklist](#security-checklist)
+5. [PII Sanitization](#pii-sanitization)
+6. [Input Validation](#input-validation)
+7. [SQL Injection Prevention](#sql-injection-prevention)
+8. [XSS Protection](#xss-protection)
+9. [Security Checklist](#security-checklist)
 
 ---
 
@@ -149,6 +151,211 @@ if (!allowed) {
   );
 }
 ```
+
+---
+
+## PII Sanitization
+
+### GDPR-Compliant Data Protection
+
+**Location:** `project/shared/utils/security/pii-sanitization.ts`
+
+Comprehensive utility for detecting and sanitizing Personally Identifiable Information (PII) in logs, API responses, and error messages to ensure GDPR compliance and data protection.
+
+### Key Features
+
+- **Automatic Detection** - Detects PII patterns (emails, phones, SSNs, credit cards, etc.)
+- **Field-Based Redaction** - Redacts sensitive fields by name
+- **Configurable Sanitization** - Customizable replacement strategies
+- **Object & String Support** - Works with objects, arrays, and strings
+- **GDPR Compliance** - Ensures no PII leaks in logs or responses
+
+### Implementation
+
+```typescript
+import { IS_PRODUCTION } from "@/shared/utils/config/envUtil";
+
+export interface SanitizationConfig {
+  preserveLength?: boolean; // Keep original length with asterisks
+  showFirst?: number; // Show first N characters
+  showLast?: number; // Show last N characters
+  replacement?: string; // Custom replacement text
+}
+
+// Sensitive field patterns that should be redacted
+const SENSITIVE_FIELD_PATTERNS = [
+  "email", "emailAddress", "userEmail", "customerEmail",
+  "phone", "phoneNumber", "telephone", "mobile", "cellPhone",
+  "password", "passwd", "pwd", "secret", "token", "apiKey",
+  "ssn", "socialSecurityNumber", "nin", "nationalId",
+  "creditCard", "cardNumber", "cvv", "cvc", "securityCode",
+  "address", "streetAddress", "homeAddress", "billingAddress",
+  "firstName", "lastName", "fullName", "name",
+  "dateOfBirth", "dob", "birthDate",
+  // ... more patterns
+];
+
+// PII patterns for regex matching
+const PII_PATTERNS = {
+  email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g,
+  phone: /\b(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g,
+  ssn: /\b\d{3}-\d{2}-\d{4}\b/g,
+  creditCard: /\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/g,
+  ipAddress: /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g,
+};
+
+/**
+ * Sanitize an object, redacting sensitive fields and PII
+ */
+export function sanitizeObject(obj: any): any {
+  if (!obj || typeof obj !== "object") return obj;
+
+  const sanitized: any = Array.isArray(obj) ? [] : {};
+
+  for (const [key, value] of Object.entries(obj)) {
+    // Check if field name indicates sensitive data
+    const isSensitiveField = SENSITIVE_FIELD_PATTERNS.some((pattern) =>
+      key.toLowerCase().includes(pattern.toLowerCase())
+    );
+
+    if (isSensitiveField) {
+      sanitized[key] = "[REDACTED]";
+    } else if (typeof value === "string") {
+      sanitized[key] = sanitizeString(value);
+    } else if (typeof value === "object" && value !== null) {
+      sanitized[key] = sanitizeObject(value); // Recursive
+    } else {
+      sanitized[key] = value;
+    }
+  }
+
+  return sanitized;
+}
+
+/**
+ * Sanitize a string, replacing PII patterns
+ */
+export function sanitizeString(str: string): string {
+  if (!str || typeof str !== "string") return str;
+
+  let sanitized = str;
+
+  // Replace PII patterns
+  for (const [name, pattern] of Object.entries(PII_PATTERNS)) {
+    sanitized = sanitized.replace(pattern, `[${name.toUpperCase()}_REDACTED]`);
+  }
+
+  return sanitized;
+}
+
+/**
+ * Sanitize with custom configuration
+ */
+export function sanitizeWithConfig(
+  value: string,
+  config: SanitizationConfig
+): string {
+  if (!value || typeof value !== "string") return value;
+
+  const { preserveLength, showFirst, showLast, replacement = "[REDACTED]" } = config;
+
+  if (preserveLength) {
+    return replacement.repeat(value.length);
+  }
+
+  if (showFirst && showLast) {
+    const first = value.substring(0, showFirst);
+    const last = value.substring(value.length - showLast);
+    const middle = replacement.repeat(Math.max(0, value.length - showFirst - showLast));
+    return `${first}${middle}${last}`;
+  }
+
+  if (showFirst) {
+    return `${value.substring(0, showFirst)}${replacement}`;
+  }
+
+  if (showLast) {
+    return `${replacement}${value.substring(value.length - showLast)}`;
+  }
+
+  return replacement;
+}
+```
+
+### Usage Examples
+
+```typescript
+import { sanitizeObject, sanitizeString, sanitizeWithConfig } from '@/shared/utils/security/pii-sanitization';
+
+// Sanitize object (automatic field detection)
+const userData = {
+  email: "user@example.com",
+  phone: "555-123-4567",
+  name: "John Doe",
+  address: "123 Main St",
+  password: "secret123",
+  creditCard: "4532-1234-5678-9010"
+};
+
+const sanitized = sanitizeObject(userData);
+// Result:
+// {
+//   email: "[REDACTED]",
+//   phone: "[PHONE_REDACTED]",
+//   name: "[REDACTED]",
+//   address: "[REDACTED]",
+//   password: "[REDACTED]",
+//   creditCard: "[CREDITCARD_REDACTED]"
+// }
+
+// Sanitize string (pattern matching)
+const logMessage = "User john@example.com called from 555-123-4567";
+const sanitizedMessage = sanitizeString(logMessage);
+// Result: "User [EMAIL_REDACTED] called from [PHONE_REDACTED]"
+
+// Custom sanitization
+const email = sanitizeWithConfig("user@example.com", {
+  showFirst: 2,
+  showLast: 4,
+  replacement: "*"
+});
+// Result: "us****.com"
+
+// Preserve length
+const phone = sanitizeWithConfig("555-123-4567", {
+  preserveLength: true,
+  replacement: "*"
+});
+// Result: "************"
+```
+
+### Integration with Loggers
+
+Both DebugLogger and SystemLogger automatically sanitize PII:
+
+```typescript
+import debugLog from '@/shared/utils/debug';
+import { systemLogger } from '@/shared/utils/system/system-logger';
+
+// Automatically sanitized
+debugLog.info('User logged in', {
+  email: 'user@example.com', // Will be sanitized
+  phone: '555-123-4567' // Will be sanitized
+});
+
+systemLogger.security('info', 'Authentication attempt', 'login', {
+  email: 'user@example.com', // Will be sanitized
+  ip: '192.168.1.1'
+});
+```
+
+### Best Practices
+
+1. **Always Sanitize Logs** - Never log raw user data
+2. **Sanitize API Responses** - Remove PII from error messages
+3. **Use Field Names** - Name fields descriptively to enable auto-detection
+4. **Test Sanitization** - Verify PII is properly redacted
+5. **Production Enforcement** - Stricter sanitization in production
 
 ---
 

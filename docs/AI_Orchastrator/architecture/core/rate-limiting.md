@@ -2,24 +2,28 @@
 
 ## Overview
 
-Redis-based rate limiting to prevent abuse, brute force attacks, and ensure fair resource usage.
+Comprehensive rate limiting system with Redis-based distributed limiting, IP blocking, and per-endpoint configurations.
 
 **Implementation:**
+- **Comprehensive Rate Limiter** - Advanced rate limiting with IP blocking support
 - Redis for distributed rate limiting
 - Sliding window algorithm
 - Per-endpoint configurations
 - User/Session/IP-based limiting
+- IP blocking for security
 
 ---
 
 ## Table of Contents
 
 1. [Why Rate Limiting](#why-rate-limiting)
-2. [Rate Limit Configurations](#rate-limit-configurations)
-3. [Implementation](#implementation)
-4. [Identifier Strategy](#identifier-strategy)
-5. [Response Headers](#response-headers)
-6. [Best Practices](#best-practices)
+2. [Comprehensive Rate Limiter](#comprehensive-rate-limiter)
+3. [Rate Limit Configurations](#rate-limit-configurations)
+4. [Implementation](#implementation)
+5. [IP Blocking](#ip-blocking)
+6. [Identifier Strategy](#identifier-strategy)
+7. [Response Headers](#response-headers)
+8. [Best Practices](#best-practices)
 
 ---
 
@@ -32,6 +36,352 @@ Redis-based rate limiting to prevent abuse, brute force attacks, and ensure fair
 - **API Abuse**: Enforce fair usage
 - **Scraping**: Limit automated data extraction
 - **Cost Control**: Prevent excessive external API calls
+
+---
+
+## Comprehensive Rate Limiter
+
+### Advanced Rate Limiting with IP Blocking
+
+**Location:** `project/shared/services/rate-limit/comprehensive-rate-limiter.ts`
+
+The Comprehensive Rate Limiter provides advanced rate limiting with IP blocking, security event logging, and automatic endpoint type detection.
+
+### Key Features
+
+- **IP Blocking** - Block specific IP addresses for security
+- **Auto-Detection** - Automatically determines rate limit type from pathname
+- **Security Logging** - Logs all rate limit violations and IP blocks
+- **Multiple Identifier Support** - User ID, Session ID, or IP address
+- **Endpoint-Specific Limits** - Different limits for auth, payment, admin, etc.
+
+### Implementation
+
+```typescript
+import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "./rate-limit-redis";
+import { systemLogger } from "@/shared/utils/system/system-logger";
+import { getSessionId } from "@/shared/services/session/session-manager";
+
+// Rate limit configurations for different endpoint types
+export const RATE_LIMIT_CONFIGS = {
+  // Authentication endpoints - stricter limits
+  auth: {
+    window: 60, // 1 minute
+    maxRequests: 5,
+    keyPrefix: "auth_rate_limit",
+  },
+
+  // Payment/booking endpoints - very strict limits
+  payment: {
+    window: 3600, // 1 hour
+    maxRequests: 30,
+    keyPrefix: "payment_rate_limit",
+  },
+
+  // File upload endpoints - moderate limits
+  upload: {
+    window: 60, // 1 minute
+    maxRequests: 25,
+    keyPrefix: "upload_rate_limit",
+  },
+
+  // Admin endpoints - moderate limits
+  admin: {
+    window: 60, // 1 minute
+    maxRequests: 30,
+    keyPrefix: "admin_rate_limit",
+  },
+
+  // Customer endpoints - standard limits
+  customer: {
+    window: 60, // 1 minute
+    maxRequests: 60,
+    keyPrefix: "customer_rate_limit",
+  },
+
+  // Public endpoints - more generous limits
+  public: {
+    window: 60, // 1 minute
+    maxRequests: 500,
+    keyPrefix: "public_rate_limit",
+  },
+
+  // Health/system endpoints - minimal limits for monitoring
+  health: {
+    window: 60, // 1 minute
+    maxRequests: 200,
+    keyPrefix: "health_rate_limit",
+  },
+
+  // Default fallback for unclassified endpoints
+  default: {
+    window: 60, // 1 minute
+    maxRequests: 30,
+    keyPrefix: "default_rate_limit",
+  },
+} as const;
+
+export type RateLimitType = keyof typeof RATE_LIMIT_CONFIGS;
+
+/**
+ * Check if an IP should be blocked (for security middleware)
+ */
+export function checkIpBlocking(
+  request: NextRequest,
+  blockedIps: string[] = []
+): {
+  shouldBlock: boolean;
+  reason?: string;
+  securityInfo: ReturnType<typeof getSecurityIp>;
+} {
+  const securityInfo = getSecurityIp(request);
+
+  // Check against blocked IP list
+  if (blockedIps.includes(securityInfo.ip)) {
+    systemLogger.security(
+      "warn",
+      "Blocked IP attempted access",
+      "ip-blocking",
+      {
+        blockedIp: securityInfo.ip,
+        source: securityInfo.source,
+        pathway: new URL(request.url).pathname,
+        userAgent: request.headers.get("user-agent")?.substring(0, 100),
+      }
+    );
+
+    return {
+      shouldBlock: true,
+      reason: "IP_BLOCKED",
+      securityInfo,
+    };
+  }
+
+  return {
+    shouldBlock: false,
+    securityInfo,
+  };
+}
+
+/**
+ * Apply comprehensive rate limiting with IP blocking
+ */
+export async function applyComprehensiveRateLimit(
+  request: NextRequest,
+  options?: {
+    rateLimitType?: RateLimitType;
+    blockedIps?: string[];
+  }
+): Promise<NextResponse | null> {
+  // 1. Check IP blocking first
+  const ipCheck = checkIpBlocking(request, options?.blockedIps || []);
+  if (ipCheck.shouldBlock) {
+    return NextResponse.json(
+      {
+        error: "Access denied",
+        message: "Your IP address has been blocked",
+      },
+      { status: 403 }
+    );
+  }
+
+  // 2. Determine rate limit type
+  const limitType = options?.rateLimitType || 
+    determineRateLimitType(new URL(request.url).pathname);
+
+  // 3. Get rate limit identifier
+  const identifier = getRateLimitIdentifier(request);
+
+  // 4. Check rate limit
+  const config = RATE_LIMIT_CONFIGS[limitType];
+  const allowed = await checkRateLimit(identifier, config);
+
+  if (!allowed) {
+    // Log rate limit violation
+    systemLogger.rateLimit("Rate limit exceeded", "applyRateLimit", {
+      rateLimitKey: identifier,
+      ip: ipCheck.securityInfo.ip,
+      pathname: new URL(request.url).pathname,
+      limitType,
+    });
+
+    return NextResponse.json(
+      {
+        error: "Rate limit exceeded",
+        message: "Too many requests. Please wait before trying again.",
+        retryAfter: config.window,
+      },
+      {
+        status: 429,
+        headers: {
+          "X-RateLimit-Limit": config.maxRequests.toString(),
+          "X-RateLimit-Window": config.window.toString(),
+          "Retry-After": config.window.toString(),
+        },
+      }
+    );
+  }
+
+  return null; // Allowed
+}
+
+/**
+ * Determine rate limit type from pathname
+ */
+export function determineRateLimitType(pathname: string): RateLimitType {
+  if (pathname.includes("/auth/") || pathname.includes("/sign-in") || pathname.includes("/sign-up")) {
+    return "auth";
+  }
+  if (pathname.includes("/payment") || pathname.includes("/checkout")) {
+    return "payment";
+  }
+  if (pathname.includes("/upload") || pathname.includes("/api/upload")) {
+    return "upload";
+  }
+  if (pathname.includes("/admin/")) {
+    return "admin";
+  }
+  if (pathname.includes("/customer/") || pathname.includes("/account")) {
+    return "customer";
+  }
+  if (pathname.includes("/health") || pathname.includes("/ready")) {
+    return "health";
+  }
+  if (pathname.startsWith("/api/public/")) {
+    return "public";
+  }
+  return "default";
+}
+
+/**
+ * Get rate limit identifier (user > session > IP)
+ */
+function getRateLimitIdentifier(request: NextRequest): string {
+  // 1. Try authenticated user
+  const authHeader = request.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const token = authHeader.substring(7);
+    if (token.length > 10) {
+      return `user:${token.substring(0, 16)}`;
+    }
+  }
+
+  // 2. Try session ID
+  const sessionId = getSessionId(request);
+  if (sessionId) {
+    return `session:${sessionId}`;
+  }
+
+  // 3. Fall back to IP
+  const securityInfo = getSecurityIp(request);
+  return `ip:${securityInfo.ip}`;
+}
+
+/**
+ * Get security IP with source tracking
+ */
+function getSecurityIp(request: NextRequest): {
+  ip: string;
+  source: string;
+} {
+  // Priority order for finding real IP
+  const sources = [
+    { header: "cf-connecting-ip", value: request.headers.get("cf-connecting-ip"), name: "Cloudflare" },
+    { header: "x-real-ip", value: request.headers.get("x-real-ip"), name: "Nginx" },
+    { header: "x-forwarded-for", value: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(), name: "Proxy" },
+    { header: "ip", value: (request as any).ip, name: "Next.js" },
+  ];
+
+  for (const source of sources) {
+    if (source.value && source.value !== "unknown") {
+      return {
+        ip: source.value,
+        source: source.name,
+      };
+    }
+  }
+
+  // Localhost fallback
+  const host = request.headers.get("host");
+  if (host?.includes("localhost")) {
+    return {
+      ip: "localhost-dev",
+      source: "localhost",
+    };
+  }
+
+  return {
+    ip: "unknown",
+    source: "unknown",
+  };
+}
+```
+
+### Usage in API Routes
+
+```typescript
+// app/api/customer/profile/route.ts
+import { applyComprehensiveRateLimit } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function GET(request: NextRequest) {
+  // Apply rate limiting
+  const rateLimitResponse = await applyComprehensiveRateLimit(request, {
+    rateLimitType: 'customer',
+    blockedIps: process.env.BLOCKED_IPS?.split(',') || []
+  });
+
+  if (rateLimitResponse) {
+    return rateLimitResponse; // Rate limited or blocked
+  }
+
+  // Continue with handler...
+  const profile = await fetchProfile();
+  return NextResponse.json({ data: profile });
+}
+```
+
+---
+
+## IP Blocking
+
+### Security Feature
+
+IP blocking allows you to permanently block specific IP addresses from accessing the application. This is useful for:
+- Blocking known attackers
+- Preventing abuse from specific sources
+- Temporary bans for policy violations
+
+### Implementation
+
+```typescript
+// Block IPs via environment variable or database
+const BLOCKED_IPS = process.env.BLOCKED_IPS?.split(',') || [];
+
+// Or from database
+const blockedIps = await prisma.blockedIp.findMany({
+  where: { isActive: true }
+}).then(ips => ips.map(ip => ip.address));
+
+// Apply in rate limiter
+const rateLimitResponse = await applyComprehensiveRateLimit(request, {
+  blockedIps: blockedIps
+});
+```
+
+### Security Logging
+
+All IP blocking events are logged via SystemLogger:
+
+```typescript
+systemLogger.security("warn", "Blocked IP attempted access", "ip-blocking", {
+  blockedIp: "192.168.1.1",
+  source: "x-forwarded-for",
+  pathway: "/api/admin/customers",
+  userAgent: "Mozilla/5.0..."
+});
+```
 
 ---
 

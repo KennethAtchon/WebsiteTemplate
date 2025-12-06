@@ -230,11 +230,22 @@ Domain-driven feature modules with components, hooks, services, and types:
 Reusable components, utilities, services, and constants:
 - `components` - Shared UI components (calculator, layout, marketing, saas, ui)
 - `constants` - App-wide constants
+- `contexts` - React Context providers (App Context for unified auth/profile state)
 - `hooks` - Shared React hooks
 - `middleware` - API route protection
-- `services` - External service integrations
+- `services` - External service integrations (API, CSRF, DB, Email, Firebase, Rate Limit, SEO, Session, Storage, Timezone)
 - `types` - Shared TypeScript types
-- `utils` - Utility functions (config, debug, error-handling, helpers, security, system, validation)
+- `utils` - Utility functions:
+  - `api` - API response helpers, timezone headers
+  - `config` - Centralized environment variable access
+  - `debug` - DebugLogger for development logging
+  - `error-handling` - API error wrapper, global error handler
+  - `helpers` - Date, pagination, general utilities
+  - `permissions` - Calculator permissions and access control
+  - `security` - PII sanitization, encryption
+  - `system` - System logger, app initialization, web vitals
+  - `type-guards` - TypeScript type guards
+  - `validation` - API, checkout, contact, data, file, search validation
 
 **Documentation:**
 - [Shared Resources](./architecture/shared-resources.md)
@@ -312,16 +323,22 @@ Static files, images, and email templates
 
 ### 6. Security & Infrastructure
 - CSRF protection
-- Rate limiting (Redis-based)
+- **Comprehensive Rate Limiting** - Redis-based with IP blocking support
 - CORS configuration
 - Security headers (CSP, HSTS, etc.)
-- Error monitoring
+- **PII Sanitization** - GDPR-compliant data protection in logs and responses
+- **System Logger** - Always-on production monitoring
+- **Database Performance Monitoring** - Query performance tracking
+- Error monitoring and global error handling
 - Web vitals tracking
+- **App Initialization** - Global error handlers and process monitoring
 
 **Documentation:**
-- [Security Implementation](./architecture/core/security.md) - Security best practices
+- [Security Implementation](./architecture/core/security.md) - Security best practices including PII sanitization
 - [CSRF Protection](./architecture/core/csrf-protection.md)
-- [Rate Limiting](./architecture/core/rate-limiting.md)
+- [Rate Limiting](./architecture/core/rate-limiting.md) - Comprehensive rate limiter with IP blocking
+- [Error Handling](./architecture/core/error-handling.md) - API error wrapper and global error handler
+- [Logging & Monitoring](./architecture/core/logging-monitoring.md) - DebugLogger and SystemLogger
 - [Infrastructure Setup](./architecture/infrastructure.md)
 
 ---
@@ -329,29 +346,63 @@ Static files, images, and email templates
 ## API Routes
 
 ### Customer APIs
-- `/api/customer/orders` - Order management
-- `/api/customer/profile` - Profile management
+- `/api/customer/orders` - Order management (GET, POST)
+- `/api/customer/orders/[orderId]` - Get specific order
+- `/api/customer/orders/by-session` - Get order by Stripe session ID
+- `/api/customer/orders/create` - Create new order
+- `/api/customer/orders/total-revenue` - Get customer's total revenue
+- `/api/customer/profile` - Profile management (GET, PUT)
 - `/api/customer/fix-stripe-customer` - Fix invalid Stripe customer IDs (auto-called on checkout errors)
 
 ### Admin APIs
-- `/api/admin/customers` - Customer management
-- `/api/admin/orders` - Order management
-- `/api/admin/subscriptions` - Subscription management
+- `/api/admin/customers` - Customer management (GET, PUT)
+- `/api/admin/customers/clear-stripe-ids` - Clear Stripe customer IDs
+- `/api/admin/orders` - Order management (GET)
+- `/api/admin/orders/[id]` - Get/update specific order
+- `/api/admin/subscriptions` - Subscription management (GET)
+- `/api/admin/subscriptions/[id]` - Get specific subscription
+- `/api/admin/subscriptions/analytics` - Subscription analytics
 - `/api/admin/analytics` - Business analytics
+- `/api/admin/database/health` - Database health monitoring
+- `/api/admin/schema` - Database schema introspection
+- `/api/admin/sync-firebase` - Sync Firebase data
+- `/api/admin/verify` - Admin verification
 
 ### Calculator APIs
-- `/api/calculator/calculate` - Perform calculations
-- `/api/calculator/history` - Calculation history
-- `/api/calculator/usage` - Usage statistics
-- `/api/calculator/export` - Export calculations
+- `/api/calculator/calculate` - Perform calculations (POST)
+- `/api/calculator/history` - Calculation history (GET)
+- `/api/calculator/usage` - Usage statistics (GET)
+- `/api/calculator/export` - Export calculations (GET)
+- `/api/calculator/types` - Get available calculator types (GET)
 
 ### Subscription APIs
-- `/api/subscriptions/checkout` - Create checkout session
-- `/api/subscriptions/portal-link` - Customer portal access
+- `/api/subscriptions/checkout` - Create checkout session (POST)
+- `/api/subscriptions/portal-link` - Customer portal access (POST)
+- `/api/subscriptions/current` - Get current subscription (GET)
 
 ### Public APIs
-- `/api/shared/contact-messages` - Contact form submission
-- `/api/analytics/*` - Analytics tracking
+- `/api/shared/contact-messages` - Contact form submission (POST)
+- `/api/shared/upload` - File upload (POST, DELETE)
+- `/api/shared/emails` - Email management
+- `/api/public/system` - System status check
+
+### System APIs
+- `/api/health` - Health check endpoint
+- `/api/health/error-monitoring` - Error metrics
+- `/api/live` - Liveness probe
+- `/api/ready` - Readiness probe
+- `/api/csrf` - CSRF token generation
+
+### Analytics APIs
+- `/api/analytics/form-completion` - Form completion tracking
+- `/api/analytics/form-progress` - Form progress tracking
+- `/api/analytics/search-performance` - Search performance metrics
+- `/api/analytics/web-vitals` - Web vitals tracking
+
+### User APIs
+- `/api/users` - User management (GET)
+- `/api/users/customers-count` - Get customer count
+- `/api/users/delete-account` - Delete user account
 
 **Documentation:**
 - [API Routes Reference](./architecture/api-routes-reference.md)
@@ -429,18 +480,28 @@ Static files, images, and email templates
 
 ### Security Features
 - CSRF protection on API routes
-- Rate limiting (Redis-based)
+- **Comprehensive Rate Limiting** - Redis-based with IP blocking and endpoint-specific limits
 - CORS with origin validation
 - Security headers (CSP, HSTS, X-Frame-Options, etc.)
+- **PII Sanitization** - Automatic detection and redaction of sensitive data
 - Input validation (Zod schemas)
 - SQL injection prevention (Prisma)
 - XSS protection (DOMPurify)
+- **API Error Wrapper** - Standardized error handling for all API routes
+- **Global Error Handler** - Process-level error catching and reporting
 
 ### Infrastructure Services
-- **File Storage:** AWS S3 / Cloudflare R2
+- **File Storage:** AWS S3 / Cloudflare R2 (R2Storage service)
 - **Email:** Resend
-- **Caching:** Redis
-- **Monitoring:** Web vitals, error tracking
+- **Caching:** Redis (with health monitoring)
+- **Monitoring:** 
+  - System Logger for production monitoring
+  - Debug Logger for development
+  - Database performance monitoring
+  - Memory and Redis health checks
+  - Web vitals tracking
+- **Timezone Service** - Comprehensive IANA timezone handling
+- **Environment Configuration** - Centralized, type-safe env variable access
 
 **Documentation:**
 - [Security Implementation](./architecture/core/security.md)
