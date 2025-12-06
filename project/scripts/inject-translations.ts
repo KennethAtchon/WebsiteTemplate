@@ -113,7 +113,8 @@ function processFile(
 
   // Find all string literals in the file (both single and double quotes)
   // Handle both single-line and multi-line strings
-  const stringPattern = /(["'])((?:(?=(\\?))\3.)*?)\1/gs;
+  // Use RegExp constructor to avoid ES2018 flag requirement
+  const stringPattern = new RegExp("([\"\\'])((?:(?=(\\\\?))\\3.)*?)\\1", "gs");
   const matches: Array<{
     fullMatch: string;
     quote: string;
@@ -177,7 +178,11 @@ function processFile(
 
   // Also find multi-line text in JSX paragraphs
   // Match: <p>...text across multiple lines...</p>
-  const paragraphPattern = /<p[^>]*>\s*([^<{]+(?:[^<{]*\n[^<{]*)*?)\s*<\/p>/gs;
+  // Use RegExp constructor to avoid ES2018 flag requirement
+  const paragraphPattern = new RegExp(
+    "<p[^>]*>\\s*([^<{]+(?:[^<{]*\\n[^<{]*)*?)\\s*</p>",
+    "gs"
+  );
   while ((match = paragraphPattern.exec(content)) !== null) {
     const text = match[1].trim();
     // Normalize whitespace (collapse multiple spaces/newlines to single space)

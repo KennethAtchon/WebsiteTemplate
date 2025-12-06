@@ -302,7 +302,7 @@ function _buildFirebaseCreateData(
 /**
  * Type guard for Firebase user not found errors
  */
-function _isFirebaseUserNotFoundError(_error: unknown): boolean {
+function _isFirebaseUserNotFoundError(error: unknown): boolean {
   return (
     error !== null &&
     typeof error === "object" &&

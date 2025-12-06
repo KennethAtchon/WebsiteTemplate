@@ -1,4 +1,4 @@
-import { parseISO } from "date-fns";
+import { parseISO, isValid } from "date-fns";
 import { formatInTimeZone } from "date-fns-tz";
 import { debugLog } from "@/shared/utils/debug/debug";
 import { TimeService } from "@/shared/services/timezone/TimeService";

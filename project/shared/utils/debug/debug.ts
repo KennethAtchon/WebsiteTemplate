@@ -50,7 +50,7 @@ class DebugLogger {
   }
 
   private formatMessage(
-    _level: LogLevel,
+    level: LogLevel,
     message: string,
     context?: DebugContext,
     data?: any

@@ -10,6 +10,7 @@ import { PageLayout } from "@/shared/components/layout/page-layout";
 import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { getTranslations } from 'next-intl/server';
 
 const { metadata } = createPageMetadata({
   title: "Privacy Policy - CalcPro Calculator Suite",
@@ -21,11 +22,12 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Shield, text: "Privacy & Security" }}
+        badge={{ icon: Shield, text: t('privacy.badge') }}
         title={
           <>
             Privacy
@@ -34,21 +36,21 @@ export default function PrivacyPage() {
             </span>
           </>
         }
-        description="Your privacy is important to us. Learn how we protect and handle your personal information."
+        description={t('privacy.description')}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Lock className="w-5 h-5 text-primary" />
-            <span>Secure Data</span>
+            <span>{t('privacy.secure.data')}</span>
           </div>
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-primary" />
-            <span>Protected Information</span>
+            <span>{t('privacy.protected.information')}</span>
           </div>
           <div className="flex items-center gap-2">
             <Eye className="w-5 h-5 text-primary" />
-            <span>Transparent Practices</span>
+            <span>{t('privacy.transparent.practices')}</span>
           </div>
         </div>
       </HeroSection>
@@ -57,96 +59,84 @@ export default function PrivacyPage() {
         <Card className="border-2 shadow-lg">
           <CardContent className="p-8 md:p-12 space-y-8">
             <section>
-              <h2 className="text-3xl font-bold mb-4">Introduction</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('privacy.introduction')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                We value your privacy and are committed to protecting your
-                personal information. This Privacy Policy explains how we
-                collect, use, and safeguard your data when you use CalcPro
-                services.
+                {t('privacy.introduction.text')}
               </p>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                Information We Collect
+                {t('privacy.information.collect')}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                We may collect personal information such as your name, email
-                address, and payment details when you use our services. We also
-                collect non-personal information such as browser type and usage
-                data.
+                {t('privacy.information.collect.text')}
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Account information (name, email, password)</span>
+                  <span>{t('privacy.account.info')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Payment and billing information</span>
+                  <span>{t('privacy.payment.info')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Usage data and calculation history</span>
+                  <span>{t('privacy.usage.data')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Device and browser information</span>
+                  <span>{t('privacy.device.info')}</span>
                 </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                How We Use Your Information
+                {t('privacy.how.use')}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                Your information is used to provide and improve our services,
-                process transactions, communicate with you, and comply with
-                legal obligations.
+                {t('common.your.information.is.used.to.provide.and.improve.our.services')}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Data Security</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('privacy.data.security')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                We implement appropriate security measures to protect your data
-                from unauthorized access, alteration, disclosure, or
-                destruction. All data is encrypted in transit and at rest.
+                {t('privacy.data.security.text')}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Your Rights</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('privacy.your.rights')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                You have the right to access, correct, or delete your personal
-                information. You may also opt out of certain communications.
+                {t('common.you.have.the.right.to.access.correct.or.delete.your.personal')}
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Access your personal data</span>
+                  <span>{t('common.access.your.personal.data')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Request data correction or deletion</span>
+                  <span>{t('common.request.data.correction.or.deletion')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Opt out of marketing communications</span>
+                  <span>{t('common.opt.out.of.marketing.communications')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Export your data</span>
+                  <span>{t('common.export.your.data')}</span>
                 </li>
               </ul>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Contact Us</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('privacy.contact.us')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                If you have any questions about this Privacy Policy, please
-                contact us at{" "}
+                {t('privacy.contact.text')}{" "}
                 <a
                   href="mailto:support@calcpro.com"
                   className="text-primary hover:underline"

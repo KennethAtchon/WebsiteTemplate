@@ -10,6 +10,7 @@ import { PageLayout } from "@/shared/components/layout/page-layout";
 import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { getTranslations } from 'next-intl/server';
 
 const { metadata } = createPageMetadata({
   title: "Terms of Service - CalcPro Calculator Suite",
@@ -21,11 +22,12 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Scale, text: "Legal Terms" }}
+        badge={{ icon: Scale, text: t('terms.badge') }}
         title={
           <>
             Terms of
@@ -34,21 +36,21 @@ export default function TermsPage() {
             </span>
           </>
         }
-        description="Please read these terms carefully before using our services."
+        description={t('terms.description')}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
-            <span>Legal Agreement</span>
+            <span>{t('terms.legal.agreement')}</span>
           </div>
           <div className="flex items-center gap-2">
             <Scale className="w-5 h-5 text-primary" />
-            <span>Fair Terms</span>
+            <span>{t('terms.fair.terms')}</span>
           </div>
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-primary" />
-            <span>Important Disclaimers</span>
+            <span>{t('terms.important.disclaimers')}</span>
           </div>
         </div>
       </HeroSection>
@@ -57,88 +59,71 @@ export default function TermsPage() {
         <Card className="border-2 shadow-lg">
           <CardContent className="p-8 md:p-12 space-y-8">
             <section>
-              <h2 className="text-3xl font-bold mb-4">Acceptance of Terms</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('terms.acceptance')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                By using CalcPro services, you agree to comply with and be bound
-                by these Terms of Service. If you do not agree, please do not
-                use our services.
+                {t('terms.acceptance.text')}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Use of Services</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('terms.use.services')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                You agree to use our services only for lawful purposes and in a
-                way that does not infringe the rights of others or restrict
-                their use and enjoyment of the services.
+                {t('common.you.agree.to.use.our.services.only.for.lawful.purposes.and.i')}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">User Accounts</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('terms.user.accounts')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                You are responsible for maintaining the confidentiality of your
-                account information and for all activities that occur under your
-                account.
+                {t('terms.user.accounts.text')}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Subscription Terms</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('terms.subscription')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                Subscriptions are billed monthly or annually based on your
-                selected plan. You can cancel your subscription at any time.
+                {t('terms.subscription.text')}
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>14-day free trial available for all plans</span>
+                  <span>{t('terms.subscription.trial')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Cancel anytime with no penalties</span>
+                  <span>{t('terms.subscription.cancel')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>14-day money-back guarantee</span>
+                  <span>{t('terms.subscription.guarantee')}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>
-                    Access continues until end of billing period after
-                    cancellation
-                  </span>
+                  <span>{t('terms.subscription.access')}</span>
                 </li>
               </ul>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Intellectual Property</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('terms.intellectual.property')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                All content and materials provided through CalcPro services are
-                the property of CalcPro or its licensors and are protected by
-                intellectual property laws.
+                {t('common.all.content.and.materials.provided.through.calcpro.services.')}
               </p>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                Limitation of Liability
+                {t('terms.limitation')}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                CalcPro provides calculation tools for informational purposes.
-                We are not liable for any damages arising from the use or
-                inability to use our services, except as required by law.
-                Calculations should be verified independently for critical
-                decisions.
+                {t('terms.limitation.text')}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">Contact Us</h2>
+              <h2 className="text-3xl font-bold mb-4">{t('terms.contact.us')}</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                If you have any questions about these Terms of Service, please
-                contact us at{" "}
+                {t('terms.contact.text')}{" "}
                 <a
                   href="mailto:support@calcpro.com"
                   className="text-primary hover:underline"

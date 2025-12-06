@@ -23,6 +23,7 @@ import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
 import { faqCategories } from "@/features/faq/data/faq-data";
 import Link from "next/link";
+import { getTranslations } from 'next-intl/server';
 
 const { metadata } = createPageMetadata({
   title: "FAQ - Professional Calculator Suite",
@@ -34,20 +35,21 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: HelpCircle, text: "Common questions answered" }}
+        badge={{ icon: HelpCircle, text: t('faq.badge') }}
         title={
           <>
-            Frequently Asked
+            {t('faq.title').split(' ').slice(0, 2).join(' ')}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              Questions
+              {t('faq.title').split(' ').slice(2).join(' ')}
             </span>
           </>
         }
-        description="Find answers to common questions about CalcPro, subscriptions, and features"
+        description={t('faq.metadata.description')}
       />
 
       {/* FAQ Content */}
@@ -94,17 +96,16 @@ export default function FAQPage() {
               <Sparkles className="h-8 w-8 text-primary" />
             </div>
             <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-              Still have questions?
+              {t('faq.still.have.questions')}
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              Can't find what you're looking for? Our support team is here to
-              help.
+              {t('faq.cant.find')}
             </p>
             <Link
               href="/contact"
               className="inline-flex items-center gap-2 text-primary hover:underline font-semibold"
             >
-              Contact Support
+              {t('faq.contact.support')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </CardContent>

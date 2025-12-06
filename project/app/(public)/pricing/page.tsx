@@ -21,6 +21,7 @@ import { Button } from "@/shared/components/ui/button";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
+import { getTranslations } from 'next-intl/server';
 
 const { metadata } = createPageMetadata({
   title: "Pricing - Professional Calculator Suite",
@@ -32,56 +33,56 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-const pricingFAQs = [
-  {
-    question: "Can I change my plan later?",
-    answer:
-      "Yes! You can upgrade or downgrade your plan at any time. Changes will be reflected in your next billing cycle.",
-  },
-  {
-    question: "What happens if I exceed my calculation limit?",
-    answer:
-      "If you exceed your monthly calculation limit, you'll need to wait until the next billing cycle or upgrade to a higher tier. Enterprise plans have unlimited calculations.",
-  },
-  {
-    question: "Do you offer refunds?",
-    answer:
-      "We offer a 14-day money-back guarantee. If you're not satisfied, contact us within 14 days of your purchase for a full refund.",
-  },
-  {
-    question: "Can I cancel anytime?",
-    answer:
-      "Yes, you can cancel your subscription at any time. Your access will continue until the end of your current billing period.",
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer:
-      "We accept all major credit cards, debit cards, and ACH transfers through our secure payment processor.",
-  },
-  {
-    question: "Is there a free trial?",
-    answer:
-      "Yes! All plans come with a 14-day free trial. No credit card required to start your trial.",
-  },
-];
+export default async function PricingPage() {
+  const t = await getTranslations();
 
-export default function PricingPage() {
+  const pricingFAQs = [
+    {
+      question: t('pricing.faq.change.plan'),
+      answer: t('pricing.faq.change.plan.answer'),
+    },
+    {
+      question: t('pricing.faq.exceed.limit'),
+      answer: t('pricing.faq.exceed.limit.answer'),
+    },
+    {
+      question: t('pricing.faq.refunds'),
+      answer: t('pricing.faq.refunds.answer'),
+    },
+    {
+      question: t('pricing.faq.cancel'),
+      answer: t('pricing.faq.cancel.answer'),
+    },
+    {
+      question: t('pricing.faq.payment.methods'),
+      answer: t('pricing.faq.payment.methods.answer'),
+    },
+    {
+      question: t('pricing.faq.free.trial'),
+      answer: t('pricing.faq.free.trial.answer'),
+    },
+  ];
+
+  const titleParts = t('pricing.title').split(' ');
+  const titleFirst = titleParts.slice(0, 2).join(' ');
+  const titleSecond = titleParts.slice(2).join(' ');
+
   return (
     <PageLayout variant="public">
       <HeroSection
         badge={{
           icon: CheckCircle2,
-          text: "14-day free trial • No credit card required",
+          text: t('pricing.badge'),
         }}
         title={
           <>
-            <span>Simple, Transparent</span>
+            <span>{titleFirst}</span>
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              Pricing
+              {titleSecond}
             </span>
           </>
         }
-        description="Choose the plan that's right for you. All plans include a 14-day free trial with full access."
+        description={t('pricing.description')}
       />
 
       {/* Interactive Pricing Section - Full Width */}
@@ -91,10 +92,10 @@ export default function PricingPage() {
       <Section maxWidth="3xl">
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Frequently Asked Questions
+            {t('pricing.faq.title')}
           </h2>
           <p className="text-lg text-muted-foreground">
-            Everything you need to know about our pricing
+            {t('pricing.faq.description')}
           </p>
         </div>
         <Card className="border-2">
@@ -124,17 +125,17 @@ export default function PricingPage() {
         <Card className="border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
           <CardContent className="p-12 text-center">
             <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-              Ready to get started?
+              {t('pricing.ready.title')}
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              Start your 14-day free trial today. No credit card required.
+              {t('pricing.ready.description')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
                 <Link
                   href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=monthly`}
                 >
-                  Start Free Trial
+                  {t('common.start.free.trial')}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -144,7 +145,7 @@ export default function PricingPage() {
                 size="lg"
                 className="text-lg px-8 h-12 border-2"
               >
-                <Link href="/contact">Contact Sales</Link>
+                <Link href="/contact">{t('common.contact.sales')}</Link>
               </Button>
             </div>
           </CardContent>

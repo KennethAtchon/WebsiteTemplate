@@ -1,5 +1,5 @@
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
-import { parseISO } from "date-fns";
+import { parseISO, format } from "date-fns";
 
 /**
  * Comprehensive timezone service for handling IANA timezone conversions
@@ -196,7 +196,7 @@ export class TimeService {
     try {
       const date = parseISO(time);
       const zonedDate = toZonedTime(date, timezone);
-      return format(zonedDate, formatString, { timeZone: timezone });
+      return format(zonedDate, formatString);
     } catch (error) {
       throw new Error(
         `Failed to format time with label: ${error instanceof Error ? error.message : "Unknown error"}`

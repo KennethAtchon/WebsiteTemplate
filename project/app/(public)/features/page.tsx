@@ -32,6 +32,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
+import { getTranslations } from 'next-intl/server';
 
 const { metadata } = createPageMetadata({
   title: "Features - Professional Calculator Suite",
@@ -43,164 +44,157 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-const CALCULATOR_FEATURES = [
-  {
-    icon: Calculator,
-    title: "Mortgage Calculator",
-    description:
-      "Calculate monthly mortgage payments, total interest, and complete amortization schedules. Perfect for homebuyers and real estate professionals.",
-    features: [
-      "Principal and interest calculations",
-      "Property tax and insurance estimates",
-      "Complete amortization schedules",
-      "PMI calculations",
-      "Refinancing analysis",
-    ],
-    availableIn: ["basic", "pro", "enterprise"],
-  },
-  {
-    icon: TrendingUp,
-    title: "Loan Calculator",
-    description:
-      "Calculate loan payments, interest rates, and repayment schedules for personal loans, auto loans, and more.",
-    features: [
-      "Fixed and variable rate calculations",
-      "Payment amount optimization",
-      "Interest rate analysis",
-      "Loan term comparisons",
-      "Early payoff calculations",
-    ],
-    availableIn: ["basic", "pro", "enterprise"],
-  },
-  {
-    icon: BarChart3,
-    title: "Investment Calculator",
-    description:
-      "Plan your investments with compound interest calculations, growth projections, and portfolio analysis tools.",
-    features: [
-      "Compound interest calculations",
-      "Future value projections",
-      "Contribution planning",
-      "ROI analysis",
-      "Multiple investment scenarios",
-    ],
-    availableIn: ["pro", "enterprise"],
-  },
-  {
-    icon: Shield,
-    title: "Retirement Planner",
-    description:
-      "Comprehensive retirement planning with savings analysis, income projections, and retirement readiness assessments.",
-    features: [
-      "Retirement savings goals",
-      "Income projections",
-      "Social Security estimates",
-      "Withdrawal strategies",
-      "Retirement readiness score",
-    ],
-    availableIn: ["pro", "enterprise"],
-  },
-];
+export default async function FeaturesPage() {
+  const t = await getTranslations();
 
-const PLATFORM_FEATURES = [
-  {
-    icon: Download,
-    title: "Multiple Export Formats",
-    description:
-      "Export your calculations in PDF, Excel, CSV, or via API. Choose the format that works best for your workflow.",
-    tiers: {
-      basic: "PDF",
-      pro: "PDF, Excel, CSV",
-      enterprise: "PDF, Excel, CSV, API",
+  const CALCULATOR_FEATURES = [
+    {
+      icon: Calculator,
+      title: t('features.mortgage.title'),
+      description: t('features.mortgage.description'),
+      features: [
+        t('features.mortgage.feature.1'),
+        t('features.mortgage.feature.2'),
+        t('features.mortgage.feature.3'),
+        t('features.mortgage.feature.4'),
+        t('features.mortgage.feature.5'),
+      ],
+      availableIn: ["basic", "pro", "enterprise"],
     },
-  },
-  {
-    icon: Lock,
-    title: "Secure & Private",
-    description:
-      "Bank-level encryption ensures your financial data remains secure. We never share your calculations with third parties.",
-    tiers: {
-      basic: "Standard security",
-      pro: "Enhanced security",
-      enterprise: "Enterprise-grade security",
+    {
+      icon: TrendingUp,
+      title: t('features.loan.title'),
+      description: t('features.loan.description'),
+      features: [
+        t('features.loan.feature.1'),
+        t('features.loan.feature.2'),
+        t('features.loan.feature.3'),
+        t('features.loan.feature.4'),
+        t('features.loan.feature.5'),
+      ],
+      availableIn: ["basic", "pro", "enterprise"],
     },
-  },
-  {
-    icon: Globe,
-    title: "Access Anywhere",
-    description:
-      "Use CalcPro on any device - desktop, tablet, or mobile. All calculations sync across your devices automatically.",
-    tiers: {
-      basic: "Web access",
-      pro: "Web + mobile optimized",
-      enterprise: "Web + mobile + API access",
+    {
+      icon: BarChart3,
+      title: t('features.investment.title'),
+      description: t('features.investment.description'),
+      features: [
+        t('features.investment.feature.1'),
+        t('features.investment.feature.2'),
+        t('features.investment.feature.3'),
+        t('features.investment.feature.4'),
+        t('features.investment.feature.5'),
+      ],
+      availableIn: ["pro", "enterprise"],
     },
-  },
-  {
-    icon: FileText,
-    title: "Calculation History",
-    description:
-      "Access your complete calculation history. Review past calculations, export reports, and track your financial planning over time.",
-    tiers: {
-      basic: "30 days history",
-      pro: "1 year history",
-      enterprise: "Unlimited history",
+    {
+      icon: Shield,
+      title: t('features.retirement.title'),
+      description: t('features.retirement.description'),
+      features: [
+        t('features.retirement.feature.1'),
+        t('features.retirement.feature.2'),
+        t('features.retirement.feature.3'),
+        t('features.retirement.feature.4'),
+        t('features.retirement.feature.5'),
+      ],
+      availableIn: ["pro", "enterprise"],
     },
-  },
-];
+  ];
 
-const USE_CASES = [
-  {
-    title: "Real Estate Professionals",
-    description:
-      "Help clients understand mortgage options, calculate payments, and analyze refinancing opportunities.",
-    icon: Calculator,
-  },
-  {
-    title: "Financial Advisors",
-    description:
-      "Create detailed investment projections and retirement plans for your clients with professional-grade calculations.",
-    icon: TrendingUp,
-  },
-  {
-    title: "Small Business Owners",
-    description:
-      "Plan business loans, analyze investment opportunities, and make informed financial decisions.",
-    icon: BarChart3,
-  },
-  {
-    title: "Personal Finance",
-    description:
-      "Plan your financial future with accurate calculations for mortgages, loans, investments, and retirement.",
-    icon: Shield,
-  },
-];
+  const PLATFORM_FEATURES = [
+    {
+      icon: Download,
+      title: t('features.export.title'),
+      description: t('features.export.description'),
+      tiers: {
+        basic: "PDF",
+        pro: "PDF, Excel, CSV",
+        enterprise: "PDF, Excel, CSV, API",
+      },
+    },
+    {
+      icon: Lock,
+      title: t('features.secure.title'),
+      description: t('features.secure.description'),
+      tiers: {
+        basic: "Standard security",
+        pro: "Enhanced security",
+        enterprise: "Enterprise-grade security",
+      },
+    },
+    {
+      icon: Globe,
+      title: t('features.access.title'),
+      description: t('features.access.description'),
+      tiers: {
+        basic: "Web access",
+        pro: "Web + mobile optimized",
+        enterprise: "Web + mobile + API access",
+      },
+    },
+    {
+      icon: FileText,
+      title: t('features.history.title'),
+      description: t('features.history.description'),
+      tiers: {
+        basic: "30 days history",
+        pro: "1 year history",
+        enterprise: "Unlimited history",
+      },
+    },
+  ];
 
-export default function FeaturesPage() {
+  const USE_CASES = [
+    {
+      title: t('features.real.estate'),
+      description: t('features.real.estate.description'),
+      icon: Calculator,
+    },
+    {
+      title: t('features.financial.advisors'),
+      description: t('features.financial.advisors.description'),
+      icon: TrendingUp,
+    },
+    {
+      title: t('features.small.business'),
+      description: t('features.small.business.description'),
+      icon: BarChart3,
+    },
+    {
+      title: t('features.personal.finance'),
+      description: t('features.personal.finance.description'),
+      icon: Shield,
+    },
+  ];
+
+  const titleParts = t('features.title').split(' ');
+  const titleFirst = titleParts.slice(0, 3).join(' ');
+  const titleSecond = titleParts.slice(3).join(' ');
+
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Sparkles, text: "Powerful Features" }}
+        badge={{ icon: Sparkles, text: t('features.badge') }}
         title={
           <>
-            Everything You Need to{" "}
+            {titleFirst}{" "}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              Calculate with Confidence
+              {titleSecond}
             </span>
           </>
         }
-        description="Professional-grade calculators with industry-standard formulas, detailed reporting, and flexible export options."
+        description={t('features.description')}
       />
 
       {/* Calculator Features */}
       <Section>
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Calculator Types
+            {t('features.calculator.types')}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Four powerful calculators designed for different financial planning
-            needs
+            {t('features.calculator.types.description')}
           </p>
         </div>
         <div className="grid gap-8 md:grid-cols-2">
@@ -253,11 +247,10 @@ export default function FeaturesPage() {
       <Section variant="muted" padding="default">
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Platform Features
+            {t('features.platform.title')}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Powerful tools and capabilities that make CalcPro the best choice
-            for financial calculations
+            {t('features.platform.description')}
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -280,19 +273,19 @@ export default function FeaturesPage() {
                 <CardContent>
                   <div className="space-y-2 pt-4 border-t">
                     <div className="text-xs font-semibold text-muted-foreground uppercase">
-                      Available In:
+                      {t('features.available.in')}
                     </div>
                     <div className="space-y-1">
                       <div className="text-sm">
-                        <span className="font-medium">Basic:</span>{" "}
+                        <span className="font-medium">{t('subscription.basic')}:</span>{" "}
                         {feature.tiers.basic}
                       </div>
                       <div className="text-sm">
-                        <span className="font-medium">Pro:</span>{" "}
+                        <span className="font-medium">{t('subscription.pro')}:</span>{" "}
                         {feature.tiers.pro}
                       </div>
                       <div className="text-sm">
-                        <span className="font-medium">Enterprise:</span>{" "}
+                        <span className="font-medium">{t('subscription.enterprise')}:</span>{" "}
                         {feature.tiers.enterprise}
                       </div>
                     </div>
@@ -308,11 +301,10 @@ export default function FeaturesPage() {
       <Section>
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Perfect For
+            {t('features.perfect.for')}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Whether you're a professional or planning your personal finances,
-            CalcPro has you covered
+            {t('features.perfect.for.description')}
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -335,21 +327,20 @@ export default function FeaturesPage() {
       <Section variant="gradient" maxWidth="2xl">
         <div className="text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Ready to Get Started?
+            {t('features.ready.to.start')}
           </h2>
           <p className="mb-8 text-lg text-muted-foreground">
-            Start your 14-day free trial and experience all these features
-            today.
+            {t('features.ready.description')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="saas-button">
               <Link href="/pricing">
-                View Pricing Plans
+                {t('features.view.pricing')}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="saas-button">
-              <Link href="/sign-up">Start Free Trial</Link>
+              <Link href="/sign-up">{t('common.start.free.trial')}</Link>
             </Button>
           </div>
         </div>

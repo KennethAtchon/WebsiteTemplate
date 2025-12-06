@@ -1,0 +1,24 @@
+Translation Injection Report
+==================================================
+
+Generated: 2025-12-06T23:06:52.096Z
+Mode: LIVE
+
+Total replacements: 7
+
+
+app\(public)\terms\page.tsx:
+  Line 128: "CalcPro provides calculation tools for informational purpose..."
+    -> {t('terms.limitation.text')}
+  Line 88: "Subscriptions are billed monthly or annually based on your s..."
+    -> {t('terms.subscription.text')}
+  Line 79: "You are responsible for maintaining the confidentiality of y..."
+    -> {t('terms.user.accounts.text')}
+  Line 61: "By using CalcPro services, you agree to comply with and be b..."
+    -> {t('terms.acceptance.text')}
+  Line 37: "Please read these terms carefully before using our services."
+    -> {t('terms.description')}
+  Line 28: "Legal Terms"
+    -> t('terms.badge')
+  Line 17: "Read our terms of service to understand the legal agreement ..."
+    -> t('terms.metadata.description')
