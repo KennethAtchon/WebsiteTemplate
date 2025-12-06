@@ -11,7 +11,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import {
   SUBSCRIPTION_TIERS,
   SubscriptionTier,
@@ -34,7 +34,7 @@ interface OrderItem {
 export function CheckoutInteractive() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user } = useApp();
   const [checkoutType, setCheckoutType] = useState<
     "subscription" | "order" | null
   >(null);

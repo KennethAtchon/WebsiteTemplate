@@ -1,17 +1,18 @@
 import { useCallback } from "react";
-import { useAuth } from "@/features/auth/components/firebase-provider";
-import { TimeService } from "@/shared/services/timezone/TimeService";
+import { useApp } from "@/shared/contexts/app-context";
 import {
   authenticatedFetch as authFetch,
   authenticatedFetchJson as authFetchJson,
 } from "@/shared/services/api/authenticated-fetch";
+import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 
 /**
  * Hook that provides authenticated fetch functions for React components
  * Uses the centralized authenticated-fetch service with built-in retry logic
+ * Gets user from app context (useApp hook)
  */
 export function useAuthenticatedFetch() {
-  const { user } = useAuth();
+  const { user } = useApp();
 
   const authenticatedFetch = useCallback(
     async (url: string, options: RequestInit = {}): Promise<Response> => {
@@ -19,16 +20,7 @@ export function useAuthenticatedFetch() {
         throw new Error("User not authenticated");
       }
 
-      // Add timezone header to options
-      const headers = {
-        ...options.headers,
-        "x-timezone": TimeService.getBrowserTimezone(),
-      } as Record<string, string>;
-
-      return authFetch(url, {
-        ...options,
-        headers,
-      });
+      return authFetch(url, addTimezoneHeader(options));
     },
     [user]
   );
@@ -39,16 +31,7 @@ export function useAuthenticatedFetch() {
         throw new Error("User not authenticated");
       }
 
-      // Add timezone header to options
-      const headers = {
-        ...options.headers,
-        "x-timezone": TimeService.getBrowserTimezone(),
-      } as Record<string, string>;
-
-      return authFetchJson<T>(url, {
-        ...options,
-        headers,
-      });
+      return authFetchJson<T>(url, addTimezoneHeader(options));
     },
     [user]
   );

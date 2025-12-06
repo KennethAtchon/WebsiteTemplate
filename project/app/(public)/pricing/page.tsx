@@ -68,7 +68,6 @@ const pricingFAQs = [
 ];
 
 export default function PricingPage() {
-
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
       <NavBar />

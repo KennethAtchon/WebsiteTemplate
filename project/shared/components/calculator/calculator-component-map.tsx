@@ -12,9 +12,10 @@ import type { ComponentType } from "react";
 
 // Dynamic imports with loading states for better performance
 const MortgageCalculator = dynamic(
-  () => import("./mortgage-calculator").then((mod) => ({
-    default: mod.MortgageCalculator,
-  })),
+  () =>
+    import("./mortgage-calculator").then((mod) => ({
+      default: mod.MortgageCalculator,
+    })),
   {
     loading: () => (
       <div className="flex items-center justify-center p-8">
@@ -28,9 +29,10 @@ const MortgageCalculator = dynamic(
 );
 
 const LoanCalculator = dynamic(
-  () => import("./loan-calculator").then((mod) => ({
-    default: mod.LoanCalculator,
-  })),
+  () =>
+    import("./loan-calculator").then((mod) => ({
+      default: mod.LoanCalculator,
+    })),
   {
     loading: () => (
       <div className="flex items-center justify-center p-8">
@@ -44,9 +46,10 @@ const LoanCalculator = dynamic(
 );
 
 const InvestmentCalculator = dynamic(
-  () => import("./investment-calculator").then((mod) => ({
-    default: mod.InvestmentCalculator,
-  })),
+  () =>
+    import("./investment-calculator").then((mod) => ({
+      default: mod.InvestmentCalculator,
+    })),
   {
     loading: () => (
       <div className="flex items-center justify-center p-8">
@@ -60,9 +63,10 @@ const InvestmentCalculator = dynamic(
 );
 
 const RetirementCalculator = dynamic(
-  () => import("./retirement-calculator").then((mod) => ({
-    default: mod.RetirementCalculator,
-  })),
+  () =>
+    import("./retirement-calculator").then((mod) => ({
+      default: mod.RetirementCalculator,
+    })),
   {
     loading: () => (
       <div className="flex items-center justify-center p-8">

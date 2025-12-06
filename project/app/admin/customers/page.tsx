@@ -10,7 +10,8 @@ import { CustomersView } from "@/features/admin/components/customers/customers-v
 
 export const metadata: Metadata = {
   title: "Customers - Admin Dashboard | CalcPro",
-  description: "Manage and track all customer information, history, and engagement",
+  description:
+    "Manage and track all customer information, history, and engagement",
 };
 
 export default function CustomersPage() {

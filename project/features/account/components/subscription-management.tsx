@@ -19,7 +19,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Progress } from "@/shared/components/ui/progress";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
@@ -35,7 +35,7 @@ import {
 import { Loader2 } from "lucide-react";
 
 export function SubscriptionManagement() {
-  const { user } = useAuth();
+  const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
   const [usageStats, setUsageStats] = useState<{
     currentUsage: number;

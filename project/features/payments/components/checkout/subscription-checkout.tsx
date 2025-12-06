@@ -29,7 +29,7 @@ import {
   Lock,
 } from "lucide-react";
 import Link from "next/link";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import {
   getTierConfig,
   SubscriptionTier,
@@ -47,7 +47,7 @@ export function SubscriptionCheckout({
   billingCycle,
   onBillingCycleChange,
 }: SubscriptionCheckoutProps) {
-  const { user } = useAuth();
+  const { user } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import ThemeProviderWrapper from "@/shared/components/layout/theme-provider-wrapper";
-import { FirebaseProvider } from "@/features/auth/components/firebase-provider";
 import { AppProvider } from "@/shared/contexts/app-context";
 import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
 import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
@@ -73,11 +72,9 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} ${lora.variable} antialiased`}>
         <ErrorBoundary>
-          <FirebaseProvider>
-            <AppProvider>
-              <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
-            </AppProvider>
-          </FirebaseProvider>
+          <AppProvider>
+            <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+          </AppProvider>
           <WebVitalsReporter />
         </ErrorBoundary>
       </body>

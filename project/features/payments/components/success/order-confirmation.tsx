@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -68,7 +68,7 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useApp();
   const router = useRouter();
   const { authenticatedFetch } = useAuthenticatedFetch();
 

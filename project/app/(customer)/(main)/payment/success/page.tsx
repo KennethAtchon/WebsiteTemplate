@@ -30,8 +30,7 @@ import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
 
 export const metadata: Metadata = generateBusinessMetadata({
   title: "Payment Success - CalcPro Calculator Suite",
-  description:
-    "Your payment was successful. Thank you for your purchase!",
+  description: "Your payment was successful. Thank you for your purchase!",
 });
 
 export default function PaymentSuccessPage() {

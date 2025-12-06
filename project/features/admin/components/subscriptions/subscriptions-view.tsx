@@ -21,7 +21,7 @@ import {
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { SubscriptionsList } from "./subscriptions-list";
 import { SubscriptionAnalytics } from "./subscription-analytics";
@@ -41,7 +41,7 @@ interface SubscriptionStats {
 }
 
 export function SubscriptionsView() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useApp();
   const [stats, setStats] = useState<SubscriptionStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

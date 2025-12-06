@@ -10,7 +10,8 @@ import { DashboardView } from "@/features/admin/components/dashboard/dashboard-v
 
 export const metadata: Metadata = {
   title: "Admin Dashboard - CalcPro",
-  description: "Admin dashboard for managing subscriptions, orders, and customers",
+  description:
+    "Admin dashboard for managing subscriptions, orders, and customers",
 };
 
 export default async function DashboardPage() {

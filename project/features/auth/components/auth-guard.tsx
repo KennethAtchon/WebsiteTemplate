@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 import { Loader2 } from "lucide-react";
@@ -60,7 +60,7 @@ export function AuthGuard({
   authType,
   publicRoutes,
 }: AuthGuardProps) {
-  const { user, loading } = useAuth();
+  const { user, authLoading: loading } = useApp();
   const router = useRouter();
   const pathname = usePathname();
   const [verificationState, setVerificationState] = useState<VerificationState>(

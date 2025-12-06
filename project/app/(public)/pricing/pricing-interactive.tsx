@@ -13,7 +13,7 @@ import {
   getTierConfig,
   SUBSCRIPTION_TIERS,
 } from "@/shared/constants/subscription.constants";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
@@ -48,7 +48,7 @@ export function PricingInteractive({
   initialTier = null,
   initialCurrentBillingCycle = null,
 }: PricingInteractiveProps) {
-  const { user } = useAuth();
+  const { user } = useApp();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
     initialBillingCycle
   );
@@ -120,9 +120,7 @@ export function PricingInteractive({
           variant="outline"
           size="sm"
           onClick={() =>
-            setBillingCycle(
-              billingCycle === "monthly" ? "annual" : "monthly"
-            )
+            setBillingCycle(billingCycle === "monthly" ? "annual" : "monthly")
           }
           className="relative w-14 h-7 rounded-full"
           aria-label={`Switch to ${billingCycle === "monthly" ? "annual" : "monthly"} billing`}
@@ -130,9 +128,7 @@ export function PricingInteractive({
         >
           <span
             className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-primary transition-transform ${
-              billingCycle === "annual"
-                ? "translate-x-7"
-                : "translate-x-0"
+              billingCycle === "annual" ? "translate-x-7" : "translate-x-0"
             }`}
             aria-hidden="true"
           />

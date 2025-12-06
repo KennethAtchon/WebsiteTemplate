@@ -27,7 +27,7 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { debugLog } from "@/shared/utils/debug";
 
 interface CustomersCountResponse {
@@ -236,7 +236,7 @@ function TabSection({
 }
 
 export function DashboardView() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useApp();
 
   const customersData = useMetricData<CustomersCountResponse>(
     "/api/users/customers-count",

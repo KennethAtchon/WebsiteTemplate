@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { Button } from "@/shared/components/ui/button";
 import {
   DropdownMenu,
@@ -34,7 +34,7 @@ const ACCOUNT_ROUTE = "/account";
  * Shows sign-in/sign-up buttons for unauthenticated users or user avatar with menu for authenticated users.
  */
 export default function UserButton() {
-  const { user, loading, logout } = useAuth();
+  const { user, authLoading: loading, logout } = useApp();
   const router = useRouter();
 
   /**

@@ -10,7 +10,8 @@ import { OrdersView } from "@/features/admin/components/orders/orders-view";
 
 export const metadata: Metadata = {
   title: "Orders - Admin Dashboard | CalcPro",
-  description: "View and manage customer orders, track payments, and process refunds",
+  description:
+    "View and manage customer orders, track payments, and process refunds",
 };
 
 export default function OrdersPage() {

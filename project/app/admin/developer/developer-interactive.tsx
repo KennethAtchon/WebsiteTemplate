@@ -198,13 +198,16 @@ export function DeveloperInteractive() {
   );
 
   // Memoize table selection handler
-  const handleTableChange = useCallback((value: string) => {
-    const table = tables.find((t) => t.name === value) || null;
-    setSelectedTable(table);
-    setMessage(null);
-    setError(null);
-    setJsonInput("");
-  }, [tables]);
+  const handleTableChange = useCallback(
+    (value: string) => {
+      const table = tables.find((t) => t.name === value) || null;
+      setSelectedTable(table);
+      setMessage(null);
+      setError(null);
+      setJsonInput("");
+    },
+    [tables]
+  );
 
   // Memoize submit handler
   const handleSubmit = useCallback(async () => {
@@ -250,7 +253,13 @@ export function DeveloperInteractive() {
         setError("Network error: Unknown error");
       }
     }
-  }, [selectedTable, jsonInput, authenticatedFetch, fetchTableData, currentPage]);
+  }, [
+    selectedTable,
+    jsonInput,
+    authenticatedFetch,
+    fetchTableData,
+    currentPage,
+  ]);
 
   // Memoize expected params display
   const expectedParams = useMemo(() => {

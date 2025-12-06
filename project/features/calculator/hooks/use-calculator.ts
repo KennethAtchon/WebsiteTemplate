@@ -9,7 +9,7 @@
 import { useState, useCallback, useEffect } from "react";
 
 // Features (domain logic)
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import {
   CalculationType,
@@ -42,7 +42,7 @@ interface UseCalculatorResult {
 }
 
 export function useCalculator(): UseCalculatorResult {
-  const { user } = useAuth();
+  const { user } = useApp();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usageStats, setUsageStats] = useState<{

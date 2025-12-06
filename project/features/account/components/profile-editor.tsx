@@ -7,7 +7,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import {
   Card,
   CardContent,
@@ -67,7 +67,7 @@ interface ProfileResponse {
 }
 
 export function ProfileEditor() {
-  const { user } = useAuth();
+  const { user } = useApp();
   const { authenticatedFetchJson } = useAuthenticatedFetch();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isOAuthUser, setIsOAuthUser] = useState(false);

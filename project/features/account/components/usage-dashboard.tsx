@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { Loader2, TrendingUp, Calendar, Download } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -40,7 +40,7 @@ interface CalculationHistory {
 }
 
 export function UsageDashboard() {
-  const { user } = useAuth();
+  const { user } = useApp();
   const [usageStats, setUsageStats] = useState<{
     currentUsage: number;
     usageLimit: number | null;

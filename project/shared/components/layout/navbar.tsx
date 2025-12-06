@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
 import Image from "next/image";
 import UserButton from "@/features/auth/components/user-button";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/shared/utils/helpers/utils";
 
@@ -42,7 +42,7 @@ type NavigationLink = {
 export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user } = useApp();
 
   // Build navigation links based on authentication state
   const navigationLinks: readonly NavigationLink[] = user

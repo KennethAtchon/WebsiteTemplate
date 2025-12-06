@@ -7,7 +7,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
@@ -36,7 +36,7 @@ export default function SignInPage() {
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get("redirect_url");
 
-  const { signIn, signInWithGoogle, user, loading: authLoading } = useAuth();
+  const { signIn, signInWithGoogle, user, authLoading } = useApp();
   const router = useRouter();
 
   // Redirect authenticated users away from sign-in page

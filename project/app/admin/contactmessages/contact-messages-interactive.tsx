@@ -159,8 +159,8 @@ export function ContactMessagesInteractive() {
           <div>
             <CardTitle className="text-2xl">All Messages</CardTitle>
             <CardDescription className="mt-1">
-              {messages.length}{" "}
-              {messages.length === 1 ? "message" : "messages"} received
+              {messages.length} {messages.length === 1 ? "message" : "messages"}{" "}
+              received
             </CardDescription>
           </div>
           <Badge variant="secondary" className="text-sm">
@@ -226,9 +226,7 @@ const ContactMessageRow = React.memo(function ContactMessageRow({
         </a>
       </TableCell>
       <TableCell>
-        {message.phone || (
-          <span className="text-muted-foreground">-</span>
-        )}
+        {message.phone || <span className="text-muted-foreground">-</span>}
       </TableCell>
       <TableCell>
         <Badge variant="outline" className="capitalize">

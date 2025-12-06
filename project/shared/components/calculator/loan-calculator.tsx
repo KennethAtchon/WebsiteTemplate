@@ -20,6 +20,7 @@ import { useCalculator } from "@/features/calculator/hooks/use-calculator";
 import {
   LoanInputs,
   LoanResult,
+  AmortizationScheduleEntry,
 } from "@/features/calculator/types/calculator.types";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Loader2, Calculator } from "lucide-react";
@@ -95,8 +96,8 @@ export function LoanCalculator() {
 
   // Memoize payment schedule preview
   const paymentSchedulePreview = useMemo(
-    () => result?.paymentSchedule?.slice(0, 12) || [],
-    [result?.paymentSchedule]
+    () => result?.amortizationSchedule?.slice(0, 12) || [],
+    [result?.amortizationSchedule]
   );
 
   return (
@@ -234,7 +235,8 @@ export function LoanCalculator() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {paymentSchedulePreview.map((entry) => (
+                        {paymentSchedulePreview.map(
+                          (entry: AmortizationScheduleEntry) => (
                             <TableRow key={entry.month}>
                               <TableCell>{entry.month}</TableCell>
                               <TableCell>
@@ -259,11 +261,14 @@ export function LoanCalculator() {
                                 $
                                 {entry.remainingBalance.toLocaleString(
                                   "en-US",
-                                  { minimumFractionDigits: 2 }
+                                  {
+                                    minimumFractionDigits: 2,
+                                  }
                                 )}
                               </TableCell>
                             </TableRow>
-                          ))}
+                          )
+                        )}
                       </TableBody>
                     </Table>
                   </div>

@@ -28,6 +28,8 @@ async function getHandler(request: NextRequest) {
         email: true,
         phone: true,
         address: true,
+        role: true,
+        timezone: true,
         createdAt: true,
         updatedAt: true,
       },

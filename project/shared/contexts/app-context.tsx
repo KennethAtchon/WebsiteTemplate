@@ -16,9 +16,19 @@ import {
   ReactNode,
   useMemo,
 } from "react";
-import { User } from "firebase/auth";
-import { useAuth } from "@/features/auth/components/firebase-provider";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import {
+  User,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  updateProfile as updateFirebaseProfile,
+  signInWithPopup,
+  GoogleAuthProvider,
+} from "firebase/auth";
+import { auth } from "@/shared/services/firebase/config";
+import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
 
 /**
@@ -98,25 +108,131 @@ interface AppProviderProps {
 
 /**
  * App provider component.
- * Wraps Firebase auth and provides user profile data from API.
+ * Provides Firebase authentication and user profile data from API.
  */
 export function AppProvider({ children }: AppProviderProps) {
-  // Get Firebase auth state and methods
-  const {
-    user,
-    loading: authLoading,
-    signIn,
-    signUp,
-    signInWithGoogle,
-    logout,
-  } = useAuth();
-
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
+  // Firebase auth state
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
   // User profile state
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+
+  // Initialize Firebase auth state listener
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      debugLog.info(
+        "Authentication state changed",
+        { service: "app-context", operation: "onAuthStateChanged" },
+        { userId: user?.uid || "anonymous", isAuthenticated: !!user }
+      );
+      setUser(user);
+      setAuthLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  // Firebase auth methods
+  const signIn = useCallback(async (email: string, password: string) => {
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      debugLog.info(
+        "User signed in successfully",
+        { service: "app-context", operation: "signIn" },
+        { email }
+      );
+    } catch (error) {
+      debugLog.error(
+        "Sign in failed",
+        { service: "app-context", operation: "signIn" },
+        error
+      );
+      throw error;
+    }
+  }, []);
+
+  const signUp = useCallback(
+    async (email: string, password: string, name?: string) => {
+      try {
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+        if (name && userCredential.user) {
+          await updateFirebaseProfile(userCredential.user, {
+            displayName: name,
+          });
+        }
+        debugLog.info(
+          "User signed up successfully",
+          { service: "app-context", operation: "signUp" },
+          { email, hasDisplayName: !!name }
+        );
+      } catch (error) {
+        debugLog.error(
+          "Sign up failed",
+          { service: "app-context", operation: "signUp" },
+          error
+        );
+        throw error;
+      }
+    },
+    []
+  );
+
+  const signInWithGoogle = useCallback(async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      debugLog.info("Google sign in successful", {
+        service: "app-context",
+        operation: "signInWithGoogle",
+      });
+    } catch (error) {
+      debugLog.error(
+        "Google sign in failed",
+        { service: "app-context", operation: "signInWithGoogle" },
+        error
+      );
+      throw error;
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await signOut(auth);
+      debugLog.info("User logged out successfully", {
+        service: "app-context",
+        operation: "logout",
+      });
+    } catch (error) {
+      debugLog.error(
+        "Logout failed",
+        { service: "app-context", operation: "logout" },
+        error
+      );
+      throw error;
+    }
+  }, []);
+
+  // Helper function to fetch JSON with timezone header
+  // Uses base service directly to avoid circular dependency with useAuthenticatedFetch hook
+  const authenticatedFetchJson = useCallback(
+    async <T = unknown,>(
+      url: string,
+      options: RequestInit = {}
+    ): Promise<T> => {
+      if (!user) {
+        throw new Error("User not authenticated");
+      }
+
+      return baseAuthenticatedFetchJson<T>(url, addTimezoneHeader(options));
+    },
+    [user]
+  );
 
   /**
    * Fetches user profile data from API
@@ -132,13 +248,16 @@ export function AppProvider({ children }: AppProviderProps) {
       setProfileLoading(true);
       setProfileError(null);
 
-      const userData = await authenticatedFetchJson<UserProfile>("/api/users/me");
+      const response = await authenticatedFetchJson<{
+        profile: UserProfile;
+        isOAuthUser: boolean;
+      }>("/api/customer/profile");
 
-      setProfile(userData);
+      setProfile(response.profile);
       debugLog.info("User profile loaded successfully", {
         service: "app-context",
         operation: "fetchProfile",
-        userId: userData.id,
+        userId: response.profile.id,
       });
     } catch (error) {
       const errorMessage =
@@ -180,15 +299,15 @@ export function AppProvider({ children }: AppProviderProps) {
         setProfileLoading(true);
         setProfileError(null);
 
-        const updatedProfile = await authenticatedFetchJson<UserProfile>(
-          "/api/users",
-          {
-            method: "PATCH",
-            body: JSON.stringify({ id: profile.id, ...updates }),
-          }
-        );
+        const response = await authenticatedFetchJson<{
+          message: string;
+          profile: UserProfile;
+        }>("/api/customer/profile", {
+          method: "PUT",
+          body: JSON.stringify(updates),
+        });
 
-        setProfile(updatedProfile);
+        setProfile(response.profile);
         debugLog.info("User profile updated successfully", {
           service: "app-context",
           operation: "updateProfile",

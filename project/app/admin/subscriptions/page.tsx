@@ -11,7 +11,8 @@ import { SubscriptionsView } from "@/features/admin/components/subscriptions/sub
 
 export const metadata: Metadata = {
   title: "Subscriptions - Admin Dashboard | CalcPro",
-  description: "Manage subscriptions, view analytics, and handle subscription-related operations",
+  description:
+    "Manage subscriptions, view analytics, and handle subscription-related operations",
 };
 
 export default function AdminSubscriptionsPage() {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { useState } from "react";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -40,7 +40,7 @@ const SIGN_IN_ROUTE = "/sign-in";
 export default function FooterCustom() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [adminCode, setAdminCode] = useState("");
-  const { user } = useAuth();
+  const { user } = useApp();
   const router = useRouter();
   const { authenticatedFetch, authenticatedFetchJson } =
     useAuthenticatedFetch();

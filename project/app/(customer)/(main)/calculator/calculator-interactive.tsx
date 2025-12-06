@@ -9,7 +9,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Calculator, AlertCircle, ArrowRight, Zap } from "lucide-react";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { useCalculator } from "@/features/calculator/hooks/use-calculator";
 import type { CalculationType } from "@/features/calculator/types/calculator.types";
 import {
@@ -36,7 +36,7 @@ import { FeatureGate } from "@/shared/components/subscriptions/FeatureGate";
 import { UsageMeter } from "@/shared/components/saas/UsageMeter";
 
 export function CalculatorInteractive() {
-  const { user } = useAuth();
+  const { user } = useApp();
   const { usageStats, usageLimitReached } = useCalculator();
   const [selectedCalculator, setSelectedCalculator] =
     useState<CalculationType>("mortgage");
@@ -142,9 +142,7 @@ export function CalculatorInteractive() {
                     className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
                   >
                     <Icon className="h-4 w-4" />
-                    <span className="hidden sm:inline">
-                      {config.shortName}
-                    </span>
+                    <span className="hidden sm:inline">{config.shortName}</span>
                     <span className="sm:hidden">{config.mobileLabel}</span>
                   </TabsTrigger>
                 );
@@ -155,8 +153,7 @@ export function CalculatorInteractive() {
               const CalculatorComponent = getCalculatorComponent(config.id);
               const requiredTier = config.tierRequirement;
               const tierName = requiredTier
-                ? requiredTier.charAt(0).toUpperCase() +
-                  requiredTier.slice(1)
+                ? requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1)
                 : null;
               const Icon = getCalculatorIcon(config.id);
               const tierDescription =
@@ -169,11 +166,7 @@ export function CalculatorInteractive() {
                       : "";
 
               return (
-                <TabsContent
-                  key={config.id}
-                  value={config.id}
-                  className="mt-6"
-                >
+                <TabsContent key={config.id} value={config.id} className="mt-6">
                   {requiredTier ? (
                     <FeatureGate
                       requiredTier={requiredTier}
@@ -185,8 +178,8 @@ export function CalculatorInteractive() {
                               {tierName} Feature
                             </CardTitle>
                             <CardDescription>
-                              {config.name} is available in{" "}
-                              {tierDescription} plans
+                              {config.name} is available in {tierDescription}{" "}
+                              plans
                             </CardDescription>
                           </CardHeader>
                           <CardContent className="space-y-4">

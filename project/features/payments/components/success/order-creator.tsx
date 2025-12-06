@@ -25,7 +25,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/features/auth/components/firebase-provider";
+import { useApp } from "@/shared/contexts/app-context";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { debugLog } from "@/shared/utils/debug";
@@ -35,7 +35,7 @@ interface OrderCreatorProps {
 }
 
 export function OrderCreator({ sessionId }: OrderCreatorProps) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, authLoading } = useApp();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(true);
