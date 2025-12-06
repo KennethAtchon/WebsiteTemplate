@@ -23,6 +23,10 @@ import {
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -36,7 +40,7 @@ async function getHandler(request: NextRequest) {
     const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
 
     if (!stripeRole) {
-      return NextResponse.json({
+      return createSuccessResponse({
         currentUsage: 0,
         usageLimit: null,
         percentageUsed: 0,
@@ -80,7 +84,7 @@ async function getHandler(request: NextRequest) {
     // Calculate reset date (end of current month)
     const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
-    return NextResponse.json({
+    return createSuccessResponse({
       currentUsage,
       usageLimit,
       percentageUsed: Math.round(percentageUsed * 100) / 100,
@@ -97,9 +101,9 @@ async function getHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch usage statistics" },
-      { status: 500 }
+    return createInternalErrorResponse(
+      "Failed to fetch usage statistics",
+      error
     );
   }
 }

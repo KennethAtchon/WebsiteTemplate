@@ -5,10 +5,11 @@
  * Optimized: Server component with client components for interactivity.
  */
 
-import { Metadata } from "next";
-import NavBar from "@/shared/components/layout/navbar";
-import FooterCustom from "@/shared/components/layout/footer-custom";
 import { PricingInteractive } from "./pricing-interactive";
+import { PageLayout } from "@/shared/components/layout/page-layout";
+import { HeroSection } from "@/shared/components/layout/hero-section";
+import { Section } from "@/shared/components/custom-ui/section";
+import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
   Accordion,
@@ -19,20 +20,16 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
 import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
 
-export const metadata: Metadata = generateBusinessMetadata({
+const { metadata, revalidate } = createPageMetadata({
   title: "Pricing - Professional Calculator Suite",
   description:
     "Choose the plan that's right for you. All plans include a 14-day free trial with full access. Simple, transparent pricing.",
-  canonical: process.env.NEXT_PUBLIC_BASE_URL
-    ? `${process.env.NEXT_PUBLIC_BASE_URL}/pricing`
-    : "/pricing",
+  path: "/pricing",
 });
 
-// Enable static generation with revalidation
-export const revalidate = 3600; // Revalidate every hour
+export { metadata, revalidate };
 
 const pricingFAQs = [
   {
@@ -69,110 +66,89 @@ const pricingFAQs = [
 
 export default function PricingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
-      <NavBar />
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative overflow-hidden border-b">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-purple-500/5 to-blue-500/5" />
-          <div className="container relative py-20 md:py-28">
-            <div className="mx-auto max-w-4xl text-center">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-background/80 px-4 py-2 text-sm backdrop-blur-sm">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <span className="text-muted-foreground">
-                  14-day free trial • No credit card required
-                </span>
-              </div>
-              <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-                <span>Simple, Transparent</span>
-                <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-                  Pricing
-                </span>
-              </h1>
-              <p className="mb-8 text-xl text-muted-foreground md:text-2xl max-w-2xl mx-auto">
-                Choose the plan that's right for you. All plans include a 14-day
-                free trial with full access.
-              </p>
+    <PageLayout variant="public">
+      <HeroSection
+        badge={{
+          icon: CheckCircle2,
+          text: "14-day free trial • No credit card required",
+        }}
+        title={
+          <>
+            <span>Simple, Transparent</span>
+            <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
+              Pricing
+            </span>
+          </>
+        }
+        description="Choose the plan that's right for you. All plans include a 14-day free trial with full access."
+      />
+
+      {/* Interactive Pricing Section - Full Width */}
+      <PricingInteractive />
+
+      {/* FAQ Section */}
+      <Section maxWidth="3xl">
+        <div className="mb-12 text-center">
+          <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Everything you need to know about our pricing
+          </p>
+        </div>
+        <Card className="border-2">
+          <CardContent className="p-6">
+            <Accordion type="single" collapsible className="w-full">
+              {pricingFAQs.map((faq, index) => (
+                <AccordionItem
+                  key={index}
+                  value={`item-${index}`}
+                  className="border-b"
+                >
+                  <AccordionTrigger className="text-left font-semibold hover:no-underline">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
+      </Section>
+
+      {/* CTA Section */}
+      <Section variant="gradient" maxWidth="3xl">
+        <Card className="border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
+          <CardContent className="p-12 text-center">
+            <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+              Ready to get started?
+            </h2>
+            <p className="mb-8 text-lg text-muted-foreground">
+              Start your 14-day free trial today. No credit card required.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
+                <Link
+                  href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=monthly`}
+                >
+                  Start Free Trial
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="text-lg px-8 h-12 border-2"
+              >
+                <Link href="/contact">Contact Sales</Link>
+              </Button>
             </div>
-          </div>
-        </section>
-
-        {/* Interactive Pricing Section - Full Width */}
-        <PricingInteractive />
-
-        {/* FAQ Section */}
-        <section className="container py-16 md:py-24">
-          <div className="mx-auto max-w-3xl">
-            <div className="mb-12 text-center">
-              <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                Everything you need to know about our pricing
-              </p>
-            </div>
-            <Card className="border-2">
-              <CardContent className="p-6">
-                <Accordion type="single" collapsible className="w-full">
-                  {pricingFAQs.map((faq, index) => (
-                    <AccordionItem
-                      key={index}
-                      value={`item-${index}`}
-                      className="border-b"
-                    >
-                      <AccordionTrigger className="text-left font-semibold hover:no-underline">
-                        {faq.question}
-                      </AccordionTrigger>
-                      <AccordionContent className="text-muted-foreground">
-                        {faq.answer}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="border-t bg-gradient-to-b from-background to-muted/50 py-16 md:py-24">
-          <div className="container">
-            <Card className="mx-auto max-w-3xl border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
-              <CardContent className="p-12 text-center">
-                <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                  Ready to get started?
-                </h2>
-                <p className="mb-8 text-lg text-muted-foreground">
-                  Start your 14-day free trial today. No credit card required.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="text-lg px-8 h-12 shadow-lg"
-                  >
-                    <Link
-                      href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=monthly`}
-                    >
-                      Start Free Trial
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="lg"
-                    className="text-lg px-8 h-12 border-2"
-                  >
-                    <Link href="/contact">Contact Sales</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-      </main>
-      <FooterCustom />
-    </div>
+          </CardContent>
+        </Card>
+      </Section>
+    </PageLayout>
   );
 }

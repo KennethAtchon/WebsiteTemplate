@@ -14,7 +14,10 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
-import { SubscriptionTier, getTierDescription } from "@/shared/constants/subscription.constants";
+import {
+  SubscriptionTier,
+  getTierDescription,
+} from "@/shared/constants/subscription.constants";
 
 export interface UpgradePromptProps {
   /**
@@ -46,8 +49,7 @@ export function UpgradePrompt({
   icon: Icon,
   className,
 }: UpgradePromptProps) {
-  const tierName =
-    requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1);
+  const tierName = requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1);
   const tierDescription = getTierDescription(requiredTier);
 
   return (
@@ -65,9 +67,7 @@ export function UpgradePrompt({
       </CardHeader>
       <CardContent className="space-y-4">
         {featureDescription && (
-          <p className="text-sm text-muted-foreground">
-            {featureDescription}
-          </p>
+          <p className="text-sm text-muted-foreground">{featureDescription}</p>
         )}
         <Button asChild className="w-full sm:w-auto">
           <Link href="/pricing">

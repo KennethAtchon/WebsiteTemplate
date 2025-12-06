@@ -9,6 +9,10 @@ import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createPaginatedResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -59,16 +63,7 @@ async function getHandler(request: NextRequest) {
       count: calculations.length,
     });
 
-    return NextResponse.json({
-      calculations,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-        hasMore: skip + calculations.length < total,
-      },
-    });
+    return createPaginatedResponse(calculations, page, limit, total);
   } catch (error) {
     debugLog.error(
       "Error fetching calculation history",
@@ -79,9 +74,9 @@ async function getHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch calculation history" },
-      { status: 500 }
+    return createInternalErrorResponse(
+      "Failed to fetch calculation history",
+      error
     );
   }
 }

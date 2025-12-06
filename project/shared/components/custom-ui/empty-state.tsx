@@ -91,9 +91,7 @@ export function EmptyState({
           </div>
           <h3 className="mb-2 text-lg font-semibold">{title}</h3>
           {description && (
-            <p className="mb-6 max-w-md text-muted-foreground">
-              {description}
-            </p>
+            <p className="mb-6 max-w-md text-muted-foreground">{description}</p>
           )}
           {action && (
             <>

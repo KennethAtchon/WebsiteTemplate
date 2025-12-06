@@ -49,9 +49,7 @@ export function HeroSection({
   const BadgeIcon = badge?.icon;
 
   return (
-    <section
-      className={`relative overflow-hidden border-b ${className || ""}`}
-    >
+    <section className={`relative overflow-hidden border-b ${className || ""}`}>
       {showGradient && (
         <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-purple-500/5 to-blue-500/5" />
       )}

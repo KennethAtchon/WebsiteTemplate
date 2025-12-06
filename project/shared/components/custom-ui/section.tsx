@@ -16,7 +16,17 @@ export interface SectionProps {
    * Maximum width of content
    * @default "4xl"
    */
-  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "4xl" | "6xl" | "full";
+  maxWidth?:
+    | "sm"
+    | "md"
+    | "lg"
+    | "xl"
+    | "2xl"
+    | "3xl"
+    | "4xl"
+    | "6xl"
+    | "7xl"
+    | "full";
   /**
    * Padding variant
    * @default "default"
@@ -38,8 +48,10 @@ const maxWidthClasses = {
   lg: "max-w-lg",
   xl: "max-w-xl",
   "2xl": "max-w-2xl",
+  "3xl": "max-w-3xl",
   "4xl": "max-w-4xl",
   "6xl": "max-w-6xl",
+  "7xl": "max-w-7xl",
   full: "max-w-full",
 };
 
@@ -72,9 +84,7 @@ export function Section({
         className
       )}
     >
-      <div className={cn("mx-auto", maxWidthClasses[maxWidth])}>
-        {children}
-      </div>
+      <div className={cn("mx-auto", maxWidthClasses[maxWidth])}>{children}</div>
     </section>
   );
 }

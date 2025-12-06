@@ -20,6 +20,12 @@ import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+  createNotFoundResponse,
+  createBadRequestResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // GET customer orders (PROTECTED - only authenticated customers can view their ONE-TIME orders)
 async function getHandler(request: NextRequest) {
@@ -50,7 +56,7 @@ async function getHandler(request: NextRequest) {
       });
 
       if (!order) {
-        return NextResponse.json({ error: "Order not found" }, { status: 404 });
+        return createNotFoundResponse("Order not found");
       }
 
       // Format order for the response
@@ -78,7 +84,7 @@ async function getHandler(request: NextRequest) {
         appointments: [], // Appointments feature removed
       };
 
-      return NextResponse.json({ order: formattedOrder });
+      return createSuccessResponse({ order: formattedOrder });
     } else {
       // Fetch paginated orders for the authenticated user
       const { searchParams } = new URL(request.url);
@@ -172,6 +178,8 @@ async function getHandler(request: NextRequest) {
         limit
       );
 
+      // Return in old format for backward compatibility
+      // TODO: Update components to use new { data, pagination } format
       return NextResponse.json({
         orders: response.data,
         pagination: response.pagination,
@@ -183,10 +191,7 @@ async function getHandler(request: NextRequest) {
       { service: "customer-orders", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch orders" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch orders", error);
   }
 }
 
@@ -204,12 +209,7 @@ async function postHandler(request: Request) {
     const { userId, totalAmount, status = "pending", stripeSessionId } = body;
 
     if (!userId || totalAmount === undefined || totalAmount === null) {
-      return NextResponse.json(
-        {
-          error: "userId and totalAmount are required",
-        },
-        { status: 400 }
-      );
+      return createBadRequestResponse("userId and totalAmount are required");
     }
 
     const order = await prisma.order.create({
@@ -248,17 +248,14 @@ async function postHandler(request: Request) {
       appointments: [], // Appointments feature removed
     };
 
-    return NextResponse.json({ order: formattedOrder });
+    return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
     debugLog.error(
       "Failed to create customer order",
       { service: "customer-orders", operation: "POST" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to create order" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to create order", error);
   }
 }
 

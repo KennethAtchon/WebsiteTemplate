@@ -7,7 +7,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -23,57 +22,44 @@ import { useApp } from "@/shared/contexts/app-context";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useAsyncData } from "@/shared/hooks/use-async-data";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { ManageSubscriptionButton } from "@/shared/components/subscriptions/ManageSubscriptionButton";
 import Link from "next/link";
-import {
-  CreditCard,
-  Calendar,
-  TrendingUp,
-  AlertCircle,
-  CheckCircle2,
-} from "lucide-react";
+import { TrendingUp, CheckCircle2 } from "lucide-react";
 import { Loader2 } from "lucide-react";
+
+interface UsageStats {
+  currentUsage: number;
+  usageLimit: number | null;
+  percentageUsed: number;
+  limitReached?: boolean;
+  resetDate?: string;
+}
 
 export function SubscriptionManagement() {
   const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
-  const [usageStats, setUsageStats] = useState<{
-    currentUsage: number;
-    usageLimit: number | null;
-    percentageUsed: number;
-    limitReached?: boolean;
-    resetDate?: string;
-  } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!user) return;
-
-    const loadUsageData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const usage = await authenticatedFetchJson<{
-          currentUsage: number;
-          usageLimit: number | null;
-          percentageUsed: number;
-          resetDate?: string;
-        }>("/api/calculator/usage");
-
-        setUsageStats(usage);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load usage data"
-        );
-      } finally {
-        setLoading(false);
+  const {
+    data: usageStats,
+    loading,
+    error,
+  } = useAsyncData<UsageStats>(
+    async () => {
+      if (!user) {
+        throw new Error("User not authenticated");
       }
-    };
-
-    loadUsageData();
-  }, [user]);
+      return authenticatedFetchJson<UsageStats>("/api/calculator/usage");
+    },
+    [user],
+    {
+      immediate: !!user,
+      serviceName: "subscription-management",
+      formatError: (err) =>
+        err instanceof Error ? err.message : "Failed to load usage data",
+    }
+  );
 
   if (loading || subscriptionLoading) {
     return (
@@ -105,11 +91,7 @@ export function SubscriptionManagement() {
 
   return (
     <div className="space-y-6">
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      <ErrorAlert error={error} />
 
       {/* Current Subscription */}
       <Card>

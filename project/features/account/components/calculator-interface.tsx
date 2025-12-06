@@ -30,6 +30,7 @@ import {
   getCalculatorIcon,
 } from "@/features/calculator/constants/calculator.constants";
 import { getCalculatorComponent } from "@/shared/components/calculator/calculator-component-map";
+import { UpgradePrompt } from "@/shared/components/subscriptions/upgrade-prompt";
 import type { CalculationType } from "@/features/calculator/types/calculator.types";
 
 export function CalculatorInterface() {
@@ -65,18 +66,7 @@ export function CalculatorInterface() {
         {getAllCalculatorConfigs().map((config) => {
           const CalculatorComponent = getCalculatorComponent(config.id);
           const requiredTier = config.tierRequirement;
-          const tierName = requiredTier
-            ? requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1)
-            : null;
           const Icon = getCalculatorIcon(config.id);
-          const tierDescription =
-            requiredTier === "basic"
-              ? "Basic and higher"
-              : requiredTier === "pro"
-                ? "Pro and Enterprise"
-                : requiredTier === "enterprise"
-                  ? "Enterprise"
-                  : "";
 
           return (
             <TabsContent key={config.id} value={config.id} className="mt-6">
@@ -84,28 +74,12 @@ export function CalculatorInterface() {
                 <FeatureGate
                   requiredTier={requiredTier}
                   fallback={
-                    <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Icon className="h-5 w-5 text-primary" />
-                          {tierName} Feature
-                        </CardTitle>
-                        <CardDescription>
-                          {config.name} is available in {tierDescription} plans
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <p className="text-sm text-muted-foreground">
-                          {config.longDescription}
-                        </p>
-                        <Button asChild className="w-full sm:w-auto">
-                          <Link href="/pricing">
-                            Upgrade to {tierName}
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                          </Link>
-                        </Button>
-                      </CardContent>
-                    </Card>
+                    <UpgradePrompt
+                      requiredTier={requiredTier}
+                      featureName={config.name}
+                      featureDescription={config.longDescription}
+                      icon={Icon}
+                    />
                   }
                 >
                   <CalculatorComponent />

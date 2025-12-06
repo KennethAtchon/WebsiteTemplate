@@ -5,39 +5,37 @@
  * Optimized: Server component with client components for interactivity.
  */
 
-import { Metadata } from "next";
-import NavBar from "@/shared/components/layout/navbar";
-import FooterCustom from "@/shared/components/layout/footer-custom";
+import { PageLayout } from "@/shared/components/layout/page-layout";
+import { Section } from "@/shared/components/custom-ui/section";
+import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { AccountInteractive } from "./account-interactive";
-import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
 
-export const metadata: Metadata = generateBusinessMetadata({
+const { metadata } = createPageMetadata({
   title: "Account Dashboard - Professional Calculator Suite",
   description:
     "Manage your subscription, view usage statistics, and access professional financial calculators.",
+  path: "/account",
 });
+
+export { metadata };
 
 export default function AccountPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
-      <NavBar />
-      <main className="flex-1">
-        <div className="container mx-auto px-4 py-8 md:py-12 max-w-7xl">
-          {/* Header Section - Server Component */}
-          <div className="mb-8 space-y-2">
-            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-              Account Dashboard
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Manage your subscription, view usage, and access calculators
-            </p>
-          </div>
-
-          {/* Interactive Tabs - Client Component */}
-          <AccountInteractive />
+    <PageLayout variant="customer">
+      <Section maxWidth="7xl" padding="sm">
+        {/* Header Section - Server Component */}
+        <div className="mb-8 space-y-2">
+          <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
+            Account Dashboard
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Manage your subscription, view usage, and access calculators
+          </p>
         </div>
-      </main>
-      <FooterCustom />
-    </div>
+
+        {/* Interactive Tabs - Client Component */}
+        <AccountInteractive />
+      </Section>
+    </PageLayout>
   );
 }

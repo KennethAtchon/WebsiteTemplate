@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -32,52 +32,87 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
+import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 import { Subscription } from "@/features/subscriptions/types/subscription.types";
-import { Loader2, Search, AlertCircle } from "lucide-react";
+import { Search, Package, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 export function SubscriptionsList() {
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [tierFilter, setTierFilter] = useState<string>("all");
 
-  useEffect(() => {
-    loadSubscriptions();
-  }, [statusFilter, tierFilter]);
-
-  const loadSubscriptions = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const params = new URLSearchParams();
+  // Memoize the fetcher function so it updates when filters change
+  const fetcher = useCallback(
+    async (page: number, limit: number) => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+      });
       if (statusFilter !== "all") params.append("status", statusFilter);
       if (tierFilter !== "all") params.append("tier", tierFilter);
 
-      const data = await authenticatedFetchJson<{
-        subscriptions: Subscription[];
+      const result = await authenticatedFetchJson<{
+        data?: Subscription[];
+        subscriptions?: Subscription[];
+        pagination?: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+          hasMore: boolean;
+        };
       }>(`/api/admin/subscriptions?${params.toString()}`);
-      setSubscriptions(data.subscriptions || []);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load subscriptions"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const filteredSubscriptions = subscriptions.filter((sub) => {
-    const matchesSearch =
-      sub.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sub.tier.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
-  });
+      // Handle both new format { data, pagination } and old format { subscriptions }
+      const subscriptions = result.data || result.subscriptions || [];
+      const paginationData = result.pagination || {
+        total: subscriptions.length,
+        page,
+        limit,
+        totalPages: Math.ceil(subscriptions.length / limit),
+        hasMore: false,
+      };
+
+      return {
+        data: subscriptions,
+        pagination: {
+          page: paginationData.page,
+          limit: paginationData.limit,
+          total: paginationData.total,
+          totalPages: paginationData.totalPages,
+          hasMore: paginationData.hasMore || false,
+        },
+      };
+    },
+    [statusFilter, tierFilter]
+  );
+
+  // Fetch subscriptions with pagination
+  const { data, loading, error, pagination, fetchPage, refetch } =
+    usePaginatedData<Subscription>(fetcher, {
+      initialLimit: 20,
+      serviceName: "subscriptions-list",
+    });
+
+  // Refetch when filters change
+  useEffect(() => {
+    fetchPage(1);
+  }, [statusFilter, tierFilter, fetchPage]);
+
+  // Client-side search filtering
+  const filteredSubscriptions = useMemo(() => {
+    if (!data) return [];
+    return data.filter((sub) => {
+      const matchesSearch =
+        sub.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        sub.tier.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesSearch;
+    });
+  }, [data, searchTerm]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -94,14 +129,18 @@ export function SubscriptionsList() {
     }
   };
 
-  if (loading) {
+  if (loading && !data.length) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-          <p className="text-muted-foreground">Loading subscriptions...</p>
-        </div>
-      </div>
+      <Card className="border-2">
+        <CardContent className="py-12">
+          <div className="flex items-center justify-center">
+            <div className="text-center space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+              <p className="text-muted-foreground">Loading subscriptions...</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -162,29 +201,31 @@ export function SubscriptionsList() {
           </div>
         </div>
 
-        {error && (
-          <Alert variant="destructive" className="border-2">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="font-medium">{error}</AlertDescription>
-          </Alert>
-        )}
+        <ErrorAlert error={error} />
 
         {/* Table */}
-        <div className="border rounded-lg overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="font-semibold">User ID</TableHead>
-                <TableHead className="font-semibold">Tier</TableHead>
-                <TableHead className="font-semibold">Status</TableHead>
-                <TableHead className="font-semibold">Usage</TableHead>
-                <TableHead className="font-semibold">Period</TableHead>
-                <TableHead className="font-semibold">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredSubscriptions.length > 0 ? (
-                filteredSubscriptions.map((sub) => (
+        {filteredSubscriptions.length === 0 && !loading ? (
+          <EmptyState
+            icon={Package}
+            title="No Subscriptions Found"
+            description="No subscriptions match your current filters"
+            variant="minimal"
+          />
+        ) : (
+          <div className="border rounded-lg overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/50">
+                  <TableHead className="font-semibold">User ID</TableHead>
+                  <TableHead className="font-semibold">Tier</TableHead>
+                  <TableHead className="font-semibold">Status</TableHead>
+                  <TableHead className="font-semibold">Usage</TableHead>
+                  <TableHead className="font-semibold">Period</TableHead>
+                  <TableHead className="font-semibold">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredSubscriptions.map((sub) => (
                   <TableRow
                     key={sub.id}
                     className="hover:bg-muted/50 transition-colors"
@@ -225,22 +266,39 @@ export function SubscriptionsList() {
                       </Button>
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <AlertCircle className="h-8 w-8 text-muted-foreground" />
-                      <p className="text-muted-foreground">
-                        No subscriptions found.
-                      </p>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {pagination && pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between pt-4 border-t">
+            <div className="text-sm text-muted-foreground">
+              Showing page {pagination.page} of {pagination.totalPages} (
+              {pagination.total} total)
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchPage(pagination.page - 1)}
+                disabled={pagination.page <= 1}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchPage(pagination.page + 1)}
+                disabled={!pagination.hasMore}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

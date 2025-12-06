@@ -47,15 +47,17 @@ export function createPageMetadata({
   metadata: Metadata;
   revalidate: number;
 } {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
   const canonical = baseUrl ? `${baseUrl}${path}` : path;
 
+  // Generate base metadata with required fields
+  // Note: additionalMetadata is not spread here as it's Partial<Metadata>
+  // which is incompatible with SEOConfig. If needed, merge manually.
   return {
     metadata: generateBusinessMetadata({
       title,
       description,
       canonical,
-      ...additionalMetadata,
     }),
     revalidate,
   };

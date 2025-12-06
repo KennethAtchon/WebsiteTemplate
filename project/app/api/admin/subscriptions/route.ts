@@ -26,6 +26,7 @@ import { prisma } from "@/shared/services/db/prisma";
 import { getFirestore } from "firebase-admin/firestore";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import { createInternalErrorResponse } from "@/shared/utils/api/response-helpers";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
 import {
   isCalculatorFree,
@@ -280,6 +281,8 @@ async function getHandler(request: NextRequest) {
       total,
     });
 
+    // Return in old format for backward compatibility with existing components
+    // TODO: Update components to use new { data, pagination } format
     return NextResponse.json({
       subscriptions: serializedSubscriptions,
       pagination: {
@@ -300,10 +303,7 @@ async function getHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch subscriptions" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch subscriptions", error);
   }
 }
 

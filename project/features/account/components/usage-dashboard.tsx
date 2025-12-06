@@ -7,7 +7,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -17,10 +17,13 @@ import {
 } from "@/shared/components/ui/card";
 import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { Loader2, TrendingUp, Calendar, Download } from "lucide-react";
+import { useAsyncData } from "@/shared/hooks/use-async-data";
+import { Loader2, Download, Package } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 import {
   Table,
   TableBody,
@@ -32,6 +35,13 @@ import {
 import { CalculationType } from "@/features/calculator/types/calculator.types";
 import { getCalculatorShortName } from "@/features/calculator/constants/calculator.constants";
 
+interface UsageStats {
+  currentUsage: number;
+  usageLimit: number | null;
+  percentageUsed: number;
+  resetDate?: string;
+}
+
 interface CalculationHistory {
   id: string;
   type: CalculationType;
@@ -39,51 +49,57 @@ interface CalculationHistory {
   calculationTime: number;
 }
 
+interface UsageData {
+  stats: UsageStats;
+  history: CalculationHistory[];
+}
+
 export function UsageDashboard() {
   const { user } = useApp();
-  const [usageStats, setUsageStats] = useState<{
-    currentUsage: number;
-    usageLimit: number | null;
-    percentageUsed: number;
-    resetDate?: string;
-  } | null>(null);
-  const [history, setHistory] = useState<CalculationHistory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!user) return;
-
-    const loadUsageData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const [stats, historyData] = await Promise.all([
-          authenticatedFetchJson<{
-            currentUsage: number;
-            usageLimit: number | null;
-            percentageUsed: number;
-            resetDate?: string;
-          }>("/api/calculator/usage"),
-          authenticatedFetchJson<{ calculations: CalculationHistory[] }>(
-            "/api/calculator/history?limit=10"
-          ).catch(() => ({ calculations: [] })),
-        ]);
-
-        setUsageStats(stats);
-        setHistory(historyData.calculations || []);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load usage data"
-        );
-      } finally {
-        setLoading(false);
+  // Fetch usage data (stats + history)
+  const { data, loading, error } = useAsyncData<UsageData>(
+    async () => {
+      if (!user) {
+        throw new Error("User not authenticated");
       }
-    };
 
-    loadUsageData();
-  }, [user]);
+      const [statsResponse, historyResponse] = await Promise.all([
+        authenticatedFetchJson<{ data: UsageStats } | UsageStats>(
+          "/api/calculator/usage"
+        ),
+        authenticatedFetchJson<{
+          data: CalculationHistory[];
+          pagination: unknown;
+        }>("/api/calculator/history?limit=10").catch(() => ({
+          data: [],
+          pagination: null,
+        })),
+      ]);
+
+      // Handle both new format { data: T } and old format T for backward compatibility
+      const stats =
+        "data" in statsResponse && statsResponse.data
+          ? statsResponse.data
+          : (statsResponse as UsageStats);
+
+      return {
+        stats,
+        history: historyResponse.data || [],
+      };
+    },
+    [user],
+    {
+      immediate: !!user,
+      serviceName: "usage-dashboard",
+      formatError: (err) =>
+        err instanceof Error ? err.message : "Failed to load usage data",
+    }
+  );
+
+  const usageStats = data?.stats ?? null;
+  const history = data?.history ?? [];
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const handleExportUsage = async () => {
     if (!user) return;
@@ -101,16 +117,48 @@ export function UsageDashboard() {
         window.open(response.url, "_blank");
       }
     } catch (err) {
-      setError(
+      setExportError(
         err instanceof Error ? err.message : "Failed to export usage data"
       );
     }
+  };
+
+  // Get calculator labels from centralized config
+  const getCalculationTypeLabel = (type: CalculationType): string => {
+    return getCalculatorShortName(type);
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
         <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <EmptyState
+        icon={Package}
+        title="Authentication Required"
+        description="Please sign in to view your usage statistics"
+      />
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <ErrorAlert error={error} />
+        <EmptyState
+          icon={Package}
+          title="Unable to Load Usage Data"
+          description={error}
+          action={{
+            label: "Try Again",
+            onClick: () => window.location.reload(),
+          }}
+        />
       </div>
     );
   }
@@ -126,19 +174,9 @@ export function UsageDashboard() {
     );
   }
 
-  // Get calculator labels from centralized config
-  const getCalculationTypeLabel = (type: CalculationType): string => {
-    // getCalculatorShortName now handles invalid types gracefully
-    return getCalculatorShortName(type);
-  };
-
   return (
     <div className="space-y-6">
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      <ErrorAlert error={error} />
 
       {/* Usage Overview */}
       <div className="grid gap-4 md:grid-cols-3">
@@ -219,18 +257,26 @@ export function UsageDashboard() {
               <CardTitle>Recent Calculations</CardTitle>
               <CardDescription>Your last 10 calculations</CardDescription>
             </div>
-            <Button variant="outline" size="sm" onClick={handleExportUsage}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportUsage}
+              disabled={!!exportError}
+            >
               <Download className="mr-2 h-4 w-4" />
               Export
             </Button>
           </div>
         </CardHeader>
         <CardContent>
+          <ErrorAlert error={exportError} />
           {history.length === 0 ? (
-            <p className="py-8 text-center text-muted-foreground">
-              No calculations yet. Start using the calculators to see your
-              history here.
-            </p>
+            <EmptyState
+              icon={Package}
+              title="No Calculations Yet"
+              description="Start using the calculators to see your history here"
+              variant="minimal"
+            />
           ) : (
             <Table>
               <TableHeader>

@@ -115,14 +115,19 @@ export function createErrorResponse(
   code?: string,
   details?: unknown
 ): NextResponse<ApiError> {
-  return NextResponse.json(
-    {
-      error: message,
-      ...(code && { code }),
-      ...(details && { details }),
-    },
-    { status }
-  );
+  const response: ApiError = {
+    error: message,
+  };
+
+  if (code) {
+    response.code = code;
+  }
+
+  if (details && typeof details === "object" && details !== null) {
+    response.details = details;
+  }
+
+  return NextResponse.json(response, { status });
 }
 
 /**
