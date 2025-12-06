@@ -43,6 +43,149 @@ interface PricingInteractiveProps {
   initialCurrentBillingCycle?: "monthly" | "annual" | null;
 }
 
+// Calculate savings for annual billing
+function getAnnualSavings(
+  tier: (typeof SUBSCRIPTION_TIERS)[keyof typeof SUBSCRIPTION_TIERS]
+) {
+  const monthlyConfig = getTierConfig(tier, "monthly");
+  const annualConfig = getTierConfig(tier, "annual");
+  const monthlyTotal = monthlyConfig.price * 12;
+  const savings = monthlyTotal - annualConfig.price;
+  const percentage = Math.round((savings / monthlyTotal) * 100);
+  return { savings, percentage };
+}
+
+// Billing Cycle Toggle Component
+export function PricingToggle({
+  billingCycle,
+  onBillingCycleChange,
+}: {
+  billingCycle: "monthly" | "annual";
+  onBillingCycleChange: (cycle: "monthly" | "annual") => void;
+}) {
+  const basicSavings = getAnnualSavings(SUBSCRIPTION_TIERS.BASIC);
+  const proSavings = getAnnualSavings(SUBSCRIPTION_TIERS.PRO);
+  const enterpriseSavings = getAnnualSavings(SUBSCRIPTION_TIERS.ENTERPRISE);
+
+  return (
+    <div className="flex items-center justify-center gap-4 mt-8">
+      <span
+        className={`text-sm font-medium ${billingCycle === "monthly" ? "text-foreground" : "text-muted-foreground"}`}
+      >
+        Monthly
+      </span>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() =>
+          onBillingCycleChange(
+            billingCycle === "monthly" ? "annual" : "monthly"
+          )
+        }
+        className="relative w-14 h-7 rounded-full"
+        aria-label={`Switch to ${billingCycle === "monthly" ? "annual" : "monthly"} billing`}
+        aria-pressed={billingCycle === "annual"}
+      >
+        <span
+          className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-primary transition-transform ${
+            billingCycle === "annual" ? "translate-x-7" : "translate-x-0"
+          }`}
+          aria-hidden="true"
+        />
+      </Button>
+      <div className="flex items-center gap-2">
+        <span
+          className={`text-sm font-medium ${billingCycle === "annual" ? "text-foreground" : "text-muted-foreground"}`}
+        >
+          Annual
+        </span>
+        {(basicSavings.percentage > 0 ||
+          proSavings.percentage > 0 ||
+          enterpriseSavings.percentage > 0) && (
+          <Badge
+            variant="secondary"
+            className="bg-green-500/10 text-green-700"
+            aria-label={`Save up to ${Math.max(
+              basicSavings.percentage,
+              proSavings.percentage,
+              enterpriseSavings.percentage
+            )}% with annual billing`}
+          >
+            Save up to{" "}
+            {Math.max(
+              basicSavings.percentage,
+              proSavings.percentage,
+              enterpriseSavings.percentage
+            )}
+            %
+          </Badge>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Pricing Cards Component
+export function PricingCards({
+  billingCycle,
+  currentTier,
+  currentBillingCycle,
+}: {
+  billingCycle: "monthly" | "annual";
+  currentTier: string | null;
+  currentBillingCycle: "monthly" | "annual" | null;
+}) {
+  return (
+    <div className="grid gap-8 md:grid-cols-3 lg:gap-10">
+      <PricingCard
+        tier={getTierConfig(SUBSCRIPTION_TIERS.BASIC, billingCycle)}
+        tierKey={SUBSCRIPTION_TIERS.BASIC}
+        currentTier={currentTier}
+        currentBillingCycle={currentBillingCycle}
+      />
+      <PricingCard
+        tier={getTierConfig(SUBSCRIPTION_TIERS.PRO, billingCycle)}
+        tierKey={SUBSCRIPTION_TIERS.PRO}
+        isPopular
+        currentTier={currentTier}
+        currentBillingCycle={currentBillingCycle}
+      />
+      <PricingCard
+        tier={getTierConfig(SUBSCRIPTION_TIERS.ENTERPRISE, billingCycle)}
+        tierKey={SUBSCRIPTION_TIERS.ENTERPRISE}
+        currentTier={currentTier}
+        currentBillingCycle={currentBillingCycle}
+      />
+    </div>
+  );
+}
+
+// Feature Comparison Component
+export function PricingFeatureComparison() {
+  return (
+    <section className="border-y py-16 md:py-24">
+      <div className="container">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-12 text-center">
+            <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
+              Compare Plans
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              See what's included in each plan
+            </p>
+          </div>
+          <Card className="border-2 shadow-lg">
+            <CardContent className="p-6 md:p-8">
+              <FeatureComparison />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Main component that manages state and renders everything
 export function PricingInteractive({
   initialBillingCycle = "monthly",
   initialTier = null,
@@ -91,123 +234,29 @@ export function PricingInteractive({
     fetchSubscription();
   }, [user, initialTier]);
 
-  // Calculate savings for annual billing
-  const getAnnualSavings = (
-    tier: (typeof SUBSCRIPTION_TIERS)[keyof typeof SUBSCRIPTION_TIERS]
-  ) => {
-    const monthlyConfig = getTierConfig(tier, "monthly");
-    const annualConfig = getTierConfig(tier, "annual");
-    const monthlyTotal = monthlyConfig.price * 12;
-    const savings = monthlyTotal - annualConfig.price;
-    const percentage = Math.round((savings / monthlyTotal) * 100);
-    return { savings, percentage };
-  };
-
-  const basicSavings = getAnnualSavings(SUBSCRIPTION_TIERS.BASIC);
-  const proSavings = getAnnualSavings(SUBSCRIPTION_TIERS.PRO);
-  const enterpriseSavings = getAnnualSavings(SUBSCRIPTION_TIERS.ENTERPRISE);
-
   return (
     <>
       {/* Billing Cycle Toggle */}
-      <div className="flex items-center justify-center gap-4 mt-8">
-        <span
-          className={`text-sm font-medium ${billingCycle === "monthly" ? "text-foreground" : "text-muted-foreground"}`}
-        >
-          Monthly
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            setBillingCycle(billingCycle === "monthly" ? "annual" : "monthly")
-          }
-          className="relative w-14 h-7 rounded-full"
-          aria-label={`Switch to ${billingCycle === "monthly" ? "annual" : "monthly"} billing`}
-          aria-pressed={billingCycle === "annual"}
-        >
-          <span
-            className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-primary transition-transform ${
-              billingCycle === "annual" ? "translate-x-7" : "translate-x-0"
-            }`}
-            aria-hidden="true"
+      <div className="container">
+        <div className="mx-auto max-w-4xl">
+          <PricingToggle
+            billingCycle={billingCycle}
+            onBillingCycleChange={setBillingCycle}
           />
-        </Button>
-        <div className="flex items-center gap-2">
-          <span
-            className={`text-sm font-medium ${billingCycle === "annual" ? "text-foreground" : "text-muted-foreground"}`}
-          >
-            Annual
-          </span>
-          {(basicSavings.percentage > 0 ||
-            proSavings.percentage > 0 ||
-            enterpriseSavings.percentage > 0) && (
-            <Badge
-              variant="secondary"
-              className="bg-green-500/10 text-green-700"
-              aria-label={`Save up to ${Math.max(
-                basicSavings.percentage,
-                proSavings.percentage,
-                enterpriseSavings.percentage
-              )}% with annual billing`}
-            >
-              Save up to{" "}
-              {Math.max(
-                basicSavings.percentage,
-                proSavings.percentage,
-                enterpriseSavings.percentage
-              )}
-              %
-            </Badge>
-          )}
         </div>
       </div>
 
-      {/* Pricing Cards */}
+      {/* Cards Section - Full Width */}
       <section className="container py-16 md:py-24">
-        <div className="grid gap-8 md:grid-cols-3 lg:gap-10">
-          <PricingCard
-            tier={getTierConfig(SUBSCRIPTION_TIERS.BASIC, billingCycle)}
-            tierKey={SUBSCRIPTION_TIERS.BASIC}
-            currentTier={currentTier}
-            currentBillingCycle={currentBillingCycle}
-          />
-          <PricingCard
-            tier={getTierConfig(SUBSCRIPTION_TIERS.PRO, billingCycle)}
-            tierKey={SUBSCRIPTION_TIERS.PRO}
-            isPopular
-            currentTier={currentTier}
-            currentBillingCycle={currentBillingCycle}
-          />
-          <PricingCard
-            tier={getTierConfig(SUBSCRIPTION_TIERS.ENTERPRISE, billingCycle)}
-            tierKey={SUBSCRIPTION_TIERS.ENTERPRISE}
-            currentTier={currentTier}
-            currentBillingCycle={currentBillingCycle}
-          />
-        </div>
+        <PricingCards
+          billingCycle={billingCycle}
+          currentTier={currentTier}
+          currentBillingCycle={currentBillingCycle}
+        />
       </section>
 
       {/* Feature Comparison */}
-      <section className="border-y bg-gradient-to-b from-muted/50 to-background py-16 md:py-24">
-        <div className="container">
-          <div className="mx-auto max-w-5xl">
-            <div className="mb-12 text-center">
-              <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Compare Plans
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                See what's included in each plan
-              </p>
-            </div>
-            <Card className="border-2 shadow-lg">
-              <CardContent className="p-6 md:p-8">
-                <FeatureComparison />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
+      <PricingFeatureComparison />
     </>
   );
 }

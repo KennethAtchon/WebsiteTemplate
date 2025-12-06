@@ -128,6 +128,7 @@ export function UsageDashboard() {
 
   // Get calculator labels from centralized config
   const getCalculationTypeLabel = (type: CalculationType): string => {
+    // getCalculatorShortName now handles invalid types gracefully
     return getCalculatorShortName(type);
   };
 
@@ -198,15 +199,17 @@ export function UsageDashboard() {
         </Card>
       </div>
 
-      {/* Usage Limit Warning */}
-      {usageStats && usageStats.percentageUsed >= 100 && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            You have reached your monthly calculation limit. Upgrade your plan
-            to continue using the calculators.
-          </AlertDescription>
-        </Alert>
-      )}
+      {/* Usage Limit Warning - Only show if user has subscription AND limit reached */}
+      {usageStats &&
+        usageStats.usageLimit !== null &&
+        usageStats.percentageUsed >= 100 && (
+          <Alert variant="destructive">
+            <AlertDescription>
+              You have reached your monthly calculation limit. Upgrade your plan
+              to continue using the calculators.
+            </AlertDescription>
+          </Alert>
+        )}
 
       {/* Recent Calculations */}
       <Card>

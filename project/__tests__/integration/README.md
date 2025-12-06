@@ -76,22 +76,26 @@ pnpm test:coverage
 ## Example: Testing API Route
 
 ```typescript
-import { GET } from "@/app/api/users/me/route";
+import { GET } from "@/app/api/customer/profile/route";
 import { NextRequest } from "next/server";
 
-describe("GET /api/users/me", () => {
-  it("should return user data when authenticated", async () => {
-    const request = new NextRequest("http://localhost:3000/api/users/me", {
-      headers: {
-        Authorization: "Bearer valid-token",
-      },
-    });
+describe("GET /api/customer/profile", () => {
+  it("should return user profile data when authenticated", async () => {
+    const request = new NextRequest(
+      "http://localhost:3000/api/customer/profile",
+      {
+        headers: {
+          Authorization: "Bearer valid-token",
+        },
+      }
+    );
 
     const response = await GET(request);
     const data = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data).toHaveProperty("user");
+    expect(data).toHaveProperty("profile");
+    expect(data).toHaveProperty("isOAuthUser");
   });
 });
 ```

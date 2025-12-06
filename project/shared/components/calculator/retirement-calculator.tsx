@@ -17,6 +17,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { CalculatorInput } from "./calculator-input";
 import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import {
   RetirementInputs,
   RetirementResult,
@@ -26,6 +27,7 @@ import { Loader2, Target } from "lucide-react";
 import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 
 export function RetirementCalculator() {
+  const { role } = useSubscription();
   const {
     calculate,
     isLoading,
@@ -199,7 +201,7 @@ export function RetirementCalculator() {
             </Alert>
           )}
 
-          {usageLimitReached && (
+          {usageLimitReached && role && (
             <Alert>
               <AlertDescription>
                 You have reached your monthly calculation limit. Please upgrade

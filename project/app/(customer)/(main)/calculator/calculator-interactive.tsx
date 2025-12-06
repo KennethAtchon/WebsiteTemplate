@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Calculator, AlertCircle, ArrowRight, Zap } from "lucide-react";
 import { useApp } from "@/shared/contexts/app-context";
 import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import type { CalculationType } from "@/features/calculator/types/calculator.types";
 import {
   getAllCalculatorConfigs,
@@ -37,6 +38,7 @@ import { UsageMeter } from "@/shared/components/saas/UsageMeter";
 
 export function CalculatorInteractive() {
   const { user } = useApp();
+  const { role } = useSubscription();
   const { usageStats, usageLimitReached } = useCalculator();
   const [selectedCalculator, setSelectedCalculator] =
     useState<CalculationType>("mortgage");
@@ -104,8 +106,8 @@ export function CalculatorInteractive() {
         </Card>
       )}
 
-      {/* Usage Limit Alert */}
-      {usageLimitReached && (
+      {/* Usage Limit Alert - Only show if user has subscription AND limit reached */}
+      {usageLimitReached && role && (
         <Alert variant="destructive" className="mb-6 border-2">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription className="flex items-center justify-between">

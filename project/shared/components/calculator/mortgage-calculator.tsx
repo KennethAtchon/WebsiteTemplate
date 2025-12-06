@@ -17,6 +17,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { CalculatorInput } from "./calculator-input";
 import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import {
   MortgageInputs,
   MortgageResult,
@@ -33,6 +34,7 @@ import {
 } from "@/shared/components/ui/table";
 
 export function MortgageCalculator() {
+  const { role } = useSubscription();
   const {
     calculate,
     isLoading,
@@ -227,7 +229,7 @@ export function MortgageCalculator() {
             </Alert>
           )}
 
-          {usageLimitReached && (
+          {usageLimitReached && role && (
             <Alert>
               <AlertDescription>
                 You have reached your monthly calculation limit. Please upgrade

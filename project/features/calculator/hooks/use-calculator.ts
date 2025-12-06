@@ -62,14 +62,14 @@ export function useCalculator(): UseCalculatorResult {
   }> => {
     if (!user || subscriptionLoading) {
       setCanUseCalculator(false);
-      setUsageLimitReached(true);
-      return { canUse: false, limitReached: true };
+      setUsageLimitReached(false);
+      return { canUse: false, limitReached: false };
     }
 
     if (!role) {
       setCanUseCalculator(false);
-      setUsageLimitReached(true);
-      return { canUse: false, limitReached: true };
+      setUsageLimitReached(false);
+      return { canUse: false, limitReached: false };
     }
 
     try {
@@ -160,7 +160,7 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        if (accessCheck.limitReached) {
+        if (accessCheck.limitReached && role) {
           setError(
             "You have reached your monthly calculation limit. Please upgrade your plan or wait for the next billing cycle."
           );

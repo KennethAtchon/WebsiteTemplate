@@ -93,12 +93,12 @@ export default function PricingPage() {
                 Choose the plan that's right for you. All plans include a 14-day
                 free trial with full access.
               </p>
-
-              {/* Interactive Pricing Section (Client Component) */}
-              <PricingInteractive />
             </div>
           </div>
         </section>
+
+        {/* Interactive Pricing Section - Full Width */}
+        <PricingInteractive />
 
         {/* FAQ Section */}
         <section className="container py-16 md:py-24">

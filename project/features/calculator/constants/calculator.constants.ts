@@ -169,7 +169,14 @@ export function getCalculatorName(type: CalculationType): string {
  * Get calculator short name by type
  */
 export function getCalculatorShortName(type: CalculationType): string {
-  return CALCULATOR_CONFIG[type].shortName;
+  const config = CALCULATOR_CONFIG[type];
+  if (!config) {
+    // Handle invalid calculation types gracefully
+    // This can happen if the database has old calculation types
+    // that no longer exist in the config
+    return type || "Unknown";
+  }
+  return config.shortName;
 }
 
 /**
