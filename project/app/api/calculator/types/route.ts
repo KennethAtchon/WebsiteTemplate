@@ -17,6 +17,10 @@ import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permi
 import { getAllCalculatorConfigs } from "@/features/calculator/constants/calculator.constants";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -40,13 +44,13 @@ async function getHandler(request: NextRequest) {
     }));
 
     if (!stripeRole) {
-      return NextResponse.json({
+      return createSuccessResponse({
         types: allTypes,
         currentTier: null,
       });
     }
 
-    return NextResponse.json({
+    return createSuccessResponse({
       types: allTypes,
       currentTier: stripeRole,
     });
@@ -60,9 +64,9 @@ async function getHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch calculator types" },
-      { status: 500 }
+    return createInternalErrorResponse(
+      "Failed to fetch calculator types",
+      error
     );
   }
 }

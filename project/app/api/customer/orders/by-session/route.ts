@@ -3,6 +3,12 @@ import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // GET order by Stripe session ID to prevent replay attacks
 async function getHandler(request: NextRequest) {
@@ -18,10 +24,7 @@ async function getHandler(request: NextRequest) {
     const sessionId = url.searchParams.get("session_id");
 
     if (!sessionId) {
-      return NextResponse.json(
-        { error: "Session ID is required" },
-        { status: 400 }
-      );
+      return createBadRequestResponse("Session ID is required");
     }
 
     // Find order by Stripe session ID and user ID
@@ -37,7 +40,7 @@ async function getHandler(request: NextRequest) {
     });
 
     if (!order) {
-      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+      return createNotFoundResponse("Order not found");
     }
 
     // Format order for the response
@@ -65,17 +68,14 @@ async function getHandler(request: NextRequest) {
       stripeSessionId: order.stripeSessionId,
     };
 
-    return NextResponse.json({ order: formattedOrder });
+    return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
     debugLog.error(
       "Failed to fetch order by session",
       { service: "customer-orders-by-session", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch order" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch order", error);
   }
 }
 

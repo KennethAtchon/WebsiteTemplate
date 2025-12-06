@@ -3,8 +3,11 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
+import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 
 import {
   Avatar,
@@ -132,13 +135,6 @@ function StatusBadge({ status }: { status: CustomerStatus }) {
  * with search and filtering capabilities
  */
 export function CustomersList({ limit, search }: CustomersListProps) {
-  // Customer data state
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [pagination, setPagination] = useState<PaginationMetadata | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false);
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null);
@@ -150,91 +146,82 @@ export function CustomersList({ limit, search }: CustomersListProps) {
     status: "",
   });
 
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
+  // Memoize the fetcher function so it updates when search changes
+  const fetcher = useCallback(
+    async (page: number, pageLimit: number) => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: pageLimit.toString(),
+      });
 
-  /**
-   * Fetch customers from API with pagination
-   */
-  const fetchCustomers = useCallback(
-    async (page: number = currentPage): Promise<void> => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        debugLog.info(
-          "Fetching customers",
-          { component: COMPONENT_NAME },
-          { page }
-        );
-
-        const pageSize = limit || 20;
-        const params = new URLSearchParams({
-          page: page.toString(),
-          limit: pageSize.toString(),
-        });
-
-        // Add search filter if provided
-        if (search && search.trim()) {
-          params.append("search", search.trim());
-        }
-
-        const url = `/api/users?${params.toString()}`;
-        const data = await authenticatedFetchJson<ApiResponse>(url);
-
-        debugLog.info(
-          "Customers fetched successfully",
-          { component: COMPONENT_NAME },
-          { count: data.users?.length || 0, pagination: data.pagination }
-        );
-
-        setCustomers(data.users || []);
-        setPagination(data.pagination);
-        setCurrentPage(page);
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error
-            ? err.message
-            : "Unknown error occurred while fetching customers";
-
-        debugLog.error(
-          "Failed to fetch customers",
-          { component: COMPONENT_NAME },
-          err
-        );
-
-        setError(errorMessage);
-        setCustomers([]);
-        setPagination(null);
-      } finally {
-        setLoading(false);
+      // Add search filter if provided
+      if (search && search.trim()) {
+        params.append("search", search.trim());
       }
+
+      const url = `/api/users?${params.toString()}`;
+      const data = await authenticatedFetchJson<ApiResponse>(url);
+
+      // Handle both new format { data, pagination } and old format { users }
+      const customers = data.users || [];
+      const paginationData = data.pagination || {
+        total: customers.length,
+        page,
+        limit: pageLimit,
+        totalPages: Math.ceil(customers.length / pageLimit),
+        hasMore: false,
+        hasPrevious: page > 1,
+        showing: customers.length,
+        from: (page - 1) * pageLimit + 1,
+        to: (page - 1) * pageLimit + customers.length,
+      };
+
+      return {
+        data: customers,
+        pagination: {
+          page: paginationData.page,
+          limit: paginationData.limit,
+          total: paginationData.total,
+          totalPages: paginationData.totalPages,
+          hasMore: paginationData.hasMore || false,
+        },
+      };
     },
-    [authenticatedFetchJson, currentPage, limit, search]
+    [search]
   );
 
+  // Fetch customers with pagination
+  const {
+    data: customers,
+    loading,
+    error,
+    pagination,
+    fetchPage,
+    refetch,
+  } = usePaginatedData<Customer>(fetcher, {
+    initialLimit: limit || 20,
+    serviceName: "customers-list",
+  });
+
+  // Refetch when search changes (with debounce)
   useEffect(() => {
     const DEBOUNCE_DELAY = 1000; // 1 second debounce
     const handler = setTimeout(() => {
-      fetchCustomers(1); // Reset to first page when search changes
+      fetchPage(1); // Reset to first page when search changes
     }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(handler);
-  }, [search, limit]);
-
-  // Separate effect for initial load
-  useEffect(() => {
-    fetchCustomers(1);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [search, limit, fetchPage]);
 
   // Since we now handle filtering and pagination server-side,
   // we display customers as-is from the API response
-  const displayCustomers = customers;
+  const displayCustomers = customers || [];
 
   /**
    * Handle page navigation
    */
   const handlePageChange = (page: number): void => {
-    fetchCustomers(page);
+    fetchPage(page);
   };
 
   /**
@@ -291,6 +278,9 @@ export function CustomersList({ limit, search }: CustomersListProps) {
 
       await authenticatedFetchJson("/api/users", {
         method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           id: editCustomer.id,
           phone: editForm.phone,
@@ -298,14 +288,8 @@ export function CustomersList({ limit, search }: CustomersListProps) {
         }),
       });
 
-      // Update local state with new data
-      setCustomers((previousCustomers) =>
-        previousCustomers.map((customer) =>
-          customer.id === editCustomer.id
-            ? { ...customer, ...editForm }
-            : customer
-        )
-      );
+      // Refetch to get updated data
+      await refetch();
 
       setEditOpen(false);
 
@@ -350,7 +334,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading ? (
+              {loading && displayCustomers.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={LOADING_COLUMN_COUNT}
@@ -368,10 +352,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                     colSpan={ERROR_COLUMN_COUNT}
                     className="h-24 text-center"
                   >
-                    <div className="flex flex-col items-center justify-center gap-1 text-destructive">
-                      <Users className="h-6 w-6" />
-                      <span>{error}</span>
-                    </div>
+                    <ErrorAlert error={error} />
                   </TableCell>
                 </TableRow>
               ) : displayCustomers.length > 0 ? (
@@ -453,10 +434,16 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                     colSpan={TABLE_COLUMN_COUNT}
                     className="h-24 text-center"
                   >
-                    <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
-                      <Users className="h-6 w-6" />
-                      <span>No customers found</span>
-                    </div>
+                    <EmptyState
+                      icon={Users}
+                      title="No customers found"
+                      description={
+                        search
+                          ? "No customers match your search criteria"
+                          : "No customers available"
+                      }
+                      variant="minimal"
+                    />
                   </TableCell>
                 </TableRow>
               )}
@@ -466,15 +453,15 @@ export function CustomersList({ limit, search }: CustomersListProps) {
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-6 py-4 border-t">
             <div className="text-sm text-muted-foreground">
-              Showing {pagination.from} to {pagination.to} of {pagination.total}{" "}
-              customers
+              Showing page {pagination.page} of {pagination.totalPages} (
+              {pagination.total} total customers)
             </div>
             <div className="flex items-center space-x-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={!pagination.hasPrevious}
+                onClick={() => handlePageChange(pagination.page - 1)}
+                disabled={pagination.page <= 1}
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
@@ -483,13 +470,15 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 {Array.from(
                   { length: Math.min(5, pagination.totalPages) },
                   (_, i) => {
-                    const startPage = Math.max(1, currentPage - 2);
+                    const startPage = Math.max(1, pagination.page - 2);
                     const page = startPage + i;
                     if (page <= pagination.totalPages) {
                       return (
                         <Button
                           key={page}
-                          variant={currentPage === page ? "default" : "outline"}
+                          variant={
+                            pagination.page === page ? "default" : "outline"
+                          }
                           size="sm"
                           onClick={() => handlePageChange(page)}
                           className="w-8 h-8 p-0"
@@ -505,7 +494,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handlePageChange(currentPage + 1)}
+                onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={!pagination.hasMore}
               >
                 Next

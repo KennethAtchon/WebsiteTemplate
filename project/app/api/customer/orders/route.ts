@@ -90,11 +90,8 @@ async function getHandler(request: NextRequest) {
       const { searchParams } = new URL(request.url);
 
       // Import pagination utilities
-      const {
-        parsePaginationParams,
-        createPaginatedResponse,
-        createDateRangeConditions,
-      } = await import("@/shared/utils/helpers/pagination");
+      const { parsePaginationParams, createDateRangeConditions } =
+        await import("@/shared/utils/helpers/pagination");
 
       const { page, limit, skip } = parsePaginationParams(
         {
@@ -171,18 +168,17 @@ async function getHandler(request: NextRequest) {
         };
       });
 
-      const response = createPaginatedResponse(
-        formattedOrders,
-        totalCount,
-        page,
-        limit
-      );
-
       // Return in old format for backward compatibility
       // TODO: Update components to use new { data, pagination } format
-      return NextResponse.json({
-        orders: response.data,
-        pagination: response.pagination,
+      return createSuccessResponse({
+        orders: formattedOrders,
+        pagination: {
+          page,
+          limit,
+          total: totalCount,
+          totalPages: Math.ceil(totalCount / limit),
+          hasMore: skip + formattedOrders.length < totalCount,
+        },
       });
     }
   } catch (error) {

@@ -16,6 +16,11 @@ import {
   withMutationProtection,
 } from "@/shared/middleware/api-route-protection";
 import { requireAdmin } from "@/features/auth/services/firebase-middleware";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 const prisma = new PrismaClient();
 
@@ -113,7 +118,7 @@ async function getHandler(request: NextRequest) {
       { ...response.pagination }
     );
 
-    return NextResponse.json({
+    return createSuccessResponse({
       messages: response.data,
       pagination: response.pagination,
     });
@@ -123,9 +128,9 @@ async function getHandler(request: NextRequest) {
       { service: "contact-messages", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch contact messages" },
-      { status: 500 }
+    return createInternalErrorResponse(
+      "Failed to fetch contact messages",
+      error
     );
   }
 }
@@ -162,12 +167,9 @@ async function postHandler(request: NextRequest) {
         }
       );
 
-      return NextResponse.json(
-        {
-          error: "Please check your information and try again",
-          details: validationResult.details,
-        },
-        { status: 400 }
+      return createBadRequestResponse(
+        "Please check your information and try again",
+        validationResult.details
       );
     }
 
@@ -214,13 +216,9 @@ async function postHandler(request: NextRequest) {
         }
       );
 
-      return NextResponse.json(
-        {
-          error:
-            "Your message could not be submitted. Please ensure your message contains appropriate content.",
-          code: "CONTENT_VALIDATION_FAILED",
-        },
-        { status: 400 }
+      return createBadRequestResponse(
+        "Your message could not be submitted. Please ensure your message contains appropriate content.",
+        { code: "CONTENT_VALIDATION_FAILED" }
       );
     }
 
@@ -258,14 +256,15 @@ async function postHandler(request: NextRequest) {
     );
 
     // Return success without exposing sensitive data
-    return NextResponse.json(
+    return createSuccessResponse(
       {
         message:
           "Your message has been sent successfully. We will get back to you soon.",
         id: newMessage.id,
         timestamp: newMessage.createdAt,
       },
-      { status: 201 }
+      undefined,
+      201
     );
   } catch (error: unknown) {
     debugLog.error(
@@ -280,13 +279,9 @@ async function postHandler(request: NextRequest) {
     );
 
     // Don't expose internal error details to public users
-    return NextResponse.json(
-      {
-        error:
-          "Unable to send your message at this time. Please try again later or contact us directly.",
-        code: "SUBMISSION_FAILED",
-      },
-      { status: 500 }
+    return createInternalErrorResponse(
+      "Unable to send your message at this time. Please try again later or contact us directly.",
+      { code: "SUBMISSION_FAILED" }
     );
   }
 }

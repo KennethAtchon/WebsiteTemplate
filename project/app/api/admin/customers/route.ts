@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import prisma from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import {
@@ -6,6 +6,11 @@ import {
   validateSearchInput,
 } from "@/shared/utils/validation/search-validation";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 /**
  * GET /api/admin/customers
@@ -40,9 +45,8 @@ async function getHandler(request: NextRequest) {
         { error: validationResult.error }
       );
 
-      return NextResponse.json(
-        { error: `Invalid search parameters: ${validationResult.error}` },
-        { status: 400 }
+      return createBadRequestResponse(
+        `Invalid search parameters: ${validationResult.error}`
       );
     }
 
@@ -132,7 +136,7 @@ async function getHandler(request: NextRequest) {
       { ...paginationMeta }
     );
 
-    return NextResponse.json({
+    return createSuccessResponse({
       customers: customerSelect,
       pagination: paginationMeta,
     });
@@ -142,10 +146,7 @@ async function getHandler(request: NextRequest) {
       { service: "admin-customers", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch customers" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch customers", error);
   }
 }
 

@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 
 const COMPONENT_NAME = "ProfileEditor";
 const API_ENDPOINT = "/api/customer/profile";
@@ -239,12 +240,7 @@ export function ProfileEditor() {
             </Alert>
           )}
 
-          {error && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+          <ErrorAlert error={error} />
 
           {/* Basic Information Section */}
           <div className="space-y-6">

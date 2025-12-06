@@ -14,6 +14,10 @@ import {
 } from "@/shared/constants/subscription.constants";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(request: NextRequest) {
   const adminResult = await requireAdmin(request);
@@ -137,7 +141,7 @@ async function getHandler(request: NextRequest) {
       operation: "GET",
     });
 
-    return NextResponse.json({
+    return createSuccessResponse({
       activeSubscriptions: activeSubscriptions.length,
       mrr: Math.round(mrr * 100) / 100,
       arr: Math.round(arr * 100) / 100,
@@ -162,9 +166,9 @@ async function getHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch subscription analytics" },
-      { status: 500 }
+    return createInternalErrorResponse(
+      "Failed to fetch subscription analytics",
+      error
     );
   }
 }

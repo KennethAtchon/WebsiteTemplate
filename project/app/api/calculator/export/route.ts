@@ -19,6 +19,13 @@ import {
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createForbiddenResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -33,9 +40,8 @@ async function postHandler(request: NextRequest) {
     // Validate format
     const validFormats = ["pdf", "excel", "csv"];
     if (!format || !validFormats.includes(format.toLowerCase())) {
-      return NextResponse.json(
-        { error: "Invalid export format. Supported formats: pdf, excel, csv" },
-        { status: 400 }
+      return createBadRequestResponse(
+        "Invalid export format. Supported formats: pdf, excel, csv"
       );
     }
 
@@ -45,9 +51,8 @@ async function postHandler(request: NextRequest) {
     const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
 
     if (!stripeRole) {
-      return NextResponse.json(
-        { error: "Active subscription required to export calculations" },
-        { status: 403 }
+      return createForbiddenResponse(
+        "Active subscription required to export calculations"
       );
     }
 
@@ -55,11 +60,8 @@ async function postHandler(request: NextRequest) {
     const tierConfig = getTierConfig(stripeRole);
     const formatLower = format.toLowerCase();
     if (!tierConfig.features.exportFormats.includes(formatLower)) {
-      return NextResponse.json(
-        {
-          error: `Export to ${format.toUpperCase()} is not available in your ${stripeRole} plan. Please upgrade to access this feature.`,
-        },
-        { status: 403 }
+      return createForbiddenResponse(
+        `Export to ${format.toUpperCase()} is not available in your ${stripeRole} plan. Please upgrade to access this feature.`
       );
     }
 
@@ -72,10 +74,7 @@ async function postHandler(request: NextRequest) {
     });
 
     if (!calculation) {
-      return NextResponse.json(
-        { error: "Calculation not found" },
-        { status: 404 }
-      );
+      return createNotFoundResponse("Calculation not found");
     }
 
     // TODO: Implement actual export generation
@@ -88,7 +87,7 @@ async function postHandler(request: NextRequest) {
       format,
     });
 
-    return NextResponse.json({
+    return createSuccessResponse({
       message: "Export functionality will be implemented soon",
       calculationId,
       format,
@@ -106,7 +105,7 @@ async function postHandler(request: NextRequest) {
 
     const errorMessage =
       error instanceof Error ? error.message : "Failed to export calculation";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    return createInternalErrorResponse(errorMessage, error);
   }
 }
 

@@ -36,6 +36,11 @@ import {
 import { debugLog } from "@/shared/utils/debug";
 import { getFirestore } from "firebase-admin/firestore";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -49,17 +54,13 @@ async function postHandler(request: NextRequest) {
 
     // Validate tier
     if (!tier || !Object.values(SUBSCRIPTION_TIERS).includes(tier)) {
-      return NextResponse.json(
-        { error: "Invalid subscription tier" },
-        { status: 400 }
-      );
+      return createBadRequestResponse("Invalid subscription tier");
     }
 
     // Validate billing cycle
     if (billingCycle !== "monthly" && billingCycle !== "annual") {
-      return NextResponse.json(
-        { error: "Invalid billing cycle. Must be 'monthly' or 'annual'" },
-        { status: 400 }
+      return createBadRequestResponse(
+        "Invalid billing cycle. Must be 'monthly' or 'annual'"
       );
     }
 
@@ -75,9 +76,8 @@ async function postHandler(request: NextRequest) {
         { tier, billingCycle }
       );
 
-      return NextResponse.json(
-        { error: "Subscription tier not properly configured" },
-        { status: 500 }
+      return createInternalErrorResponse(
+        "Subscription tier not properly configured"
       );
     }
 
@@ -159,7 +159,7 @@ async function postHandler(request: NextRequest) {
           }
         );
 
-        return NextResponse.json({ url: data.url });
+        return createSuccessResponse({ url: data.url });
       }
 
       if (data?.error) {
@@ -172,9 +172,8 @@ async function postHandler(request: NextRequest) {
           data.error
         );
 
-        return NextResponse.json(
-          { error: data.error.message || "Failed to create checkout session" },
-          { status: 500 }
+        return createInternalErrorResponse(
+          data.error.message || "Failed to create checkout session"
         );
       }
 
@@ -192,14 +191,15 @@ async function postHandler(request: NextRequest) {
       }
     );
 
-    return NextResponse.json(
+    return createSuccessResponse(
       {
         sessionId: checkoutSessionRef.id,
         message:
           "Checkout session is being created. Please poll or listen to Firestore for the URL.",
         firestorePath: `customers/${authResult.user.id}/checkout_sessions/${checkoutSessionRef.id}`,
       },
-      { status: 202 }
+      undefined,
+      202
     ); // 202 Accepted - processing
 
     // Note: The Firebase Extension will asynchronously create the Stripe checkout session
@@ -215,10 +215,7 @@ async function postHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Internal server error", error);
   }
 }
 

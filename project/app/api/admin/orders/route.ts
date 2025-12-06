@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import { debugLog } from "@/shared/utils/debug";
@@ -7,14 +7,14 @@ import {
   validateSearchInput,
 } from "@/shared/utils/validation/search-validation";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // Constants
-const HTTP_STATUS = {
-  BAD_REQUEST: 400,
-  NOT_FOUND: 404,
-  INTERNAL_SERVER_ERROR: 500,
-} as const;
-
 const DEFAULT_AVATAR = "/placeholder-user.jpg";
 
 // Error messages
@@ -96,9 +96,8 @@ async function getHandler(request: NextRequest) {
         { error: validationResult.error }
       );
 
-      return NextResponse.json(
-        { error: `Invalid search parameters: ${validationResult.error}` },
-        { status: HTTP_STATUS.BAD_REQUEST }
+      return createBadRequestResponse(
+        `Invalid search parameters: ${validationResult.error}`
       );
     }
 
@@ -149,7 +148,7 @@ async function getHandler(request: NextRequest) {
       to: skip + orders.length,
     };
 
-    return NextResponse.json({
+    return createSuccessResponse({
       orders: formattedOrders,
       pagination: paginationMeta,
     });
@@ -159,10 +158,7 @@ async function getHandler(request: NextRequest) {
       { service: "admin-orders", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: ERROR_MESSAGES.FETCH_FAILED },
-      { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-    );
+    return createInternalErrorResponse(ERROR_MESSAGES.FETCH_FAILED, error);
   }
 }
 
@@ -180,10 +176,7 @@ async function postHandler(request: NextRequest) {
     const { userId, totalAmount, status } = body;
 
     if (!userId || totalAmount === undefined) {
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.INVALID_INPUT },
-        { status: HTTP_STATUS.BAD_REQUEST }
-      );
+      return createBadRequestResponse(ERROR_MESSAGES.INVALID_INPUT);
     }
 
     const order = await prisma.order.create({
@@ -199,17 +192,14 @@ async function postHandler(request: NextRequest) {
 
     const formattedOrder = formatOrderResponse(order);
 
-    return NextResponse.json({ order: formattedOrder });
+    return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
     debugLog.error(
       "Failed to create order",
       { service: "admin-orders", operation: "POST" },
       error
     );
-    return NextResponse.json(
-      { error: ERROR_MESSAGES.CREATE_FAILED },
-      { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-    );
+    return createInternalErrorResponse(ERROR_MESSAGES.CREATE_FAILED, error);
   }
 }
 
@@ -228,10 +218,7 @@ async function putHandler(request: NextRequest) {
     const { id, userId, totalAmount, status } = body;
 
     if (!id) {
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.ORDER_ID_REQUIRED_UPDATE },
-        { status: HTTP_STATUS.BAD_REQUEST }
-      );
+      return createBadRequestResponse(ERROR_MESSAGES.ORDER_ID_REQUIRED_UPDATE);
     }
 
     const updateData: Prisma.OrderUpdateInput = {};
@@ -251,17 +238,14 @@ async function putHandler(request: NextRequest) {
 
     const formattedOrder = formatOrderResponse(order);
 
-    return NextResponse.json({ order: formattedOrder });
+    return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
     debugLog.error(
       "Failed to update order",
       { service: "admin-orders", operation: "PUT" },
       error
     );
-    return NextResponse.json(
-      { error: ERROR_MESSAGES.UPDATE_FAILED },
-      { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-    );
+    return createInternalErrorResponse(ERROR_MESSAGES.UPDATE_FAILED, error);
   }
 }
 
@@ -275,10 +259,7 @@ async function deleteHandler(request: NextRequest) {
     const { id, deletedBy } = body;
 
     if (!id) {
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.ORDER_ID_REQUIRED_DELETE },
-        { status: HTTP_STATUS.BAD_REQUEST }
-      );
+      return createBadRequestResponse(ERROR_MESSAGES.ORDER_ID_REQUIRED_DELETE);
     }
 
     const existingOrder = await prisma.order.findUnique({
@@ -286,10 +267,7 @@ async function deleteHandler(request: NextRequest) {
     });
 
     if (!existingOrder) {
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.ORDER_NOT_FOUND },
-        { status: HTTP_STATUS.NOT_FOUND }
-      );
+      return createNotFoundResponse(ERROR_MESSAGES.ORDER_NOT_FOUND);
     }
 
     const order = await prisma.order.update({
@@ -306,17 +284,14 @@ async function deleteHandler(request: NextRequest) {
 
     const formattedOrder = formatOrderResponse(order);
 
-    return NextResponse.json({ order: formattedOrder, deleted: true });
+    return createSuccessResponse({ order: formattedOrder, deleted: true });
   } catch (error) {
     debugLog.error(
       "Failed to soft delete order",
       { service: "admin-orders", operation: "DELETE" },
       error
     );
-    return NextResponse.json(
-      { error: ERROR_MESSAGES.DELETE_FAILED },
-      { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-    );
+    return createInternalErrorResponse(ERROR_MESSAGES.DELETE_FAILED, error);
   }
 }
 

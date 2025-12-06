@@ -11,6 +11,11 @@ import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { debugLog } from "@/shared/utils/debug";
 import { STRIPE_MAP } from "@/shared/constants/stripe.constants";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -22,7 +27,7 @@ async function getHandler(request: NextRequest) {
 
   try {
     if (!user.firebaseUid) {
-      return NextResponse.json({ error: "Invalid user data" }, { status: 400 });
+      return createBadRequestResponse("Invalid user data");
     }
 
     const db = getFirestore();
@@ -35,7 +40,7 @@ async function getHandler(request: NextRequest) {
       .get();
 
     if (subscriptionsSnapshot.empty) {
-      return NextResponse.json({
+      return createSuccessResponse({
         subscription: null,
         tier: null,
         billingCycle: null,
@@ -72,7 +77,7 @@ async function getHandler(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
+    return createSuccessResponse({
       subscription: {
         id: subscriptionDoc.id,
         tier: tierFromMetadata,
@@ -98,10 +103,7 @@ async function getHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch subscription" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch subscription", error);
   }
 }
 

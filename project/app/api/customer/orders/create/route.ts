@@ -8,6 +8,11 @@ import {
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { sendOrderConfirmationEmail } from "@/shared/services/email/resend";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 /**
  * Creates an order for ONE-TIME PURCHASES only
@@ -209,9 +214,8 @@ async function postHandler(request: NextRequest) {
       totalAmount === null ||
       typeof totalAmount !== "number"
     ) {
-      return NextResponse.json(
-        { error: "totalAmount is required and must be a number" },
-        { status: 400 }
+      return createBadRequestResponse(
+        "totalAmount is required and must be a number"
       );
     }
 
@@ -251,7 +255,7 @@ async function postHandler(request: NextRequest) {
           { orderId: existingOrder.id, stripeSessionId }
         );
 
-        return NextResponse.json({ order: existingOrder });
+        return createSuccessResponse({ order: existingOrder });
       }
     }
 
@@ -292,7 +296,7 @@ async function postHandler(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ order }, { status: 201 });
+    return createSuccessResponse({ order }, undefined, 201);
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
@@ -307,10 +311,9 @@ async function postHandler(request: NextRequest) {
         { customerId: authResult.user.id, error: errorMessage }
       );
 
-      return NextResponse.json(
-        { error: "Invalid financial data", details: errorMessage },
-        { status: 400 }
-      );
+      return createBadRequestResponse("Invalid financial data", {
+        details: errorMessage,
+      });
     }
 
     debugLog.error(
@@ -325,10 +328,7 @@ async function postHandler(request: NextRequest) {
       }
     );
 
-    return NextResponse.json(
-      { error: "Failed to create order" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to create order", error);
   }
 }
 

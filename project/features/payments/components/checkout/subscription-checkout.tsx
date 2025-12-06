@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { Badge } from "@/shared/components/ui/badge";
 import {
   CreditCard,
@@ -160,11 +160,7 @@ export function SubscriptionCheckout({
 
   return (
     <>
-      {error && (
-        <Alert variant="destructive" className="mb-6 border-2">
-          <AlertDescription className="font-medium">{error}</AlertDescription>
-        </Alert>
-      )}
+      <ErrorAlert error={error} className="mb-6" />
 
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Main Checkout Card */}

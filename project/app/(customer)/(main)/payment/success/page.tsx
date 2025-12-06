@@ -22,27 +22,24 @@
  *   - One-time Orders → Prisma (uses OrderCreator component)
  */
 
-import { Metadata } from "next";
-import NavBar from "@/shared/components/layout/navbar";
-import FooterCustom from "@/shared/components/layout/footer-custom";
 import { PaymentSuccessInteractive } from "./payment-success-interactive";
-import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+import { PageLayout } from "@/shared/components/layout/page-layout";
+import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-export const metadata: Metadata = generateBusinessMetadata({
+const { metadata, revalidate } = createPageMetadata({
   title: "Payment Success - CalcPro Calculator Suite",
   description: "Your payment was successful. Thank you for your purchase!",
+  path: "/payment/success",
 });
+
+export { metadata, revalidate };
 
 export default function PaymentSuccessPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
-      <NavBar />
-      <main className="flex-1">
-        <div className="container mx-auto px-4 py-16 md:py-24">
-          <PaymentSuccessInteractive />
-        </div>
-      </main>
-      <FooterCustom />
-    </div>
+    <PageLayout variant="customer">
+      <div className="container mx-auto px-4 py-16 md:py-24">
+        <PaymentSuccessInteractive />
+      </div>
+    </PageLayout>
   );
 }

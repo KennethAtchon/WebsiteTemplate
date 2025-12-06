@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import {
@@ -207,11 +207,7 @@ export function OrderCheckout({
       </Card>
 
       {/* Error Alert */}
-      {error && (
-        <Alert variant="destructive" className="mb-6">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      <ErrorAlert error={error} className="mb-6" />
 
       <div className="grid gap-6 md:grid-cols-3">
         {/* Order Items */}

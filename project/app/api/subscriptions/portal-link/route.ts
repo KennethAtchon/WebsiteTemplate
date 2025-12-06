@@ -9,6 +9,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createUnauthorizedResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -23,10 +28,7 @@ async function postHandler(request: NextRequest) {
       request.cookies.get("__session")?.value;
 
     if (!token) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
-      );
+      return createUnauthorizedResponse("Authentication required");
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || request.nextUrl.origin;
@@ -128,7 +130,7 @@ async function postHandler(request: NextRequest) {
       userId: authResult.user.id,
     });
 
-    return NextResponse.json({
+    return createSuccessResponse({
       url: portalUrl,
     });
   } catch (error) {
@@ -141,10 +143,7 @@ async function postHandler(request: NextRequest) {
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to create portal link" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to create portal link", error);
   }
 }
 

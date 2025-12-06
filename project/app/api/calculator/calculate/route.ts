@@ -40,6 +40,12 @@ import {
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createForbiddenResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -53,10 +59,7 @@ async function postHandler(request: NextRequest) {
 
     // Validate calculation type
     if (!type || !VALID_CALCULATION_TYPES.includes(type as CalculationType)) {
-      return NextResponse.json(
-        { error: "Invalid calculation type" },
-        { status: 400 }
-      );
+      return createBadRequestResponse("Invalid calculation type");
     }
 
     const calculationType = type as CalculationType;
@@ -72,9 +75,9 @@ async function postHandler(request: NextRequest) {
       case "mortgage": {
         const validation = validateCalculatorInput(mortgageInputSchema, inputs);
         if (!validation.success) {
-          return NextResponse.json(
-            { error: "Invalid mortgage inputs", details: validation.details },
-            { status: 422 }
+          return createBadRequestResponse(
+            "Invalid mortgage inputs",
+            validation.details
           );
         }
         validatedInputs = validation.data;
@@ -83,9 +86,9 @@ async function postHandler(request: NextRequest) {
       case "loan": {
         const validation = validateCalculatorInput(loanInputSchema, inputs);
         if (!validation.success) {
-          return NextResponse.json(
-            { error: "Invalid loan inputs", details: validation.details },
-            { status: 422 }
+          return createBadRequestResponse(
+            "Invalid loan inputs",
+            validation.details
           );
         }
         validatedInputs = validation.data;
@@ -97,9 +100,9 @@ async function postHandler(request: NextRequest) {
           inputs
         );
         if (!validation.success) {
-          return NextResponse.json(
-            { error: "Invalid investment inputs", details: validation.details },
-            { status: 422 }
+          return createBadRequestResponse(
+            "Invalid investment inputs",
+            validation.details
           );
         }
         validatedInputs = validation.data;
@@ -111,19 +114,16 @@ async function postHandler(request: NextRequest) {
           inputs
         );
         if (!validation.success) {
-          return NextResponse.json(
-            { error: "Invalid retirement inputs", details: validation.details },
-            { status: 422 }
+          return createBadRequestResponse(
+            "Invalid retirement inputs",
+            validation.details
           );
         }
         validatedInputs = validation.data;
         break;
       }
       default:
-        return NextResponse.json(
-          { error: "Unsupported calculation type" },
-          { status: 400 }
-        );
+        return createBadRequestResponse("Unsupported calculation type");
     }
 
     // Centralized permission check using single source of truth
@@ -136,24 +136,19 @@ async function postHandler(request: NextRequest) {
 
       if (requiredTier === null) {
         // Mortgage - should never reach here, but handle gracefully
-        return NextResponse.json(
-          { error: "Unexpected error checking calculator access" },
-          { status: 500 }
+        return createInternalErrorResponse(
+          "Unexpected error checking calculator access"
         );
       }
 
       if (!stripeRole) {
-        return NextResponse.json(
-          { error: "Active subscription required to use this calculator" },
-          { status: 403 }
+        return createForbiddenResponse(
+          "Active subscription required to use this calculator"
         );
       }
 
-      return NextResponse.json(
-        {
-          error: `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}. Please upgrade to access this feature.`,
-        },
-        { status: 403 }
+      return createForbiddenResponse(
+        `This calculation type requires ${requiredTier} tier or higher. Your current plan: ${stripeRole}. Please upgrade to access this feature.`
       );
     }
 
@@ -187,12 +182,8 @@ async function postHandler(request: NextRequest) {
           });
 
           if (usageCount >= usageLimit) {
-            return NextResponse.json(
-              {
-                error:
-                  "Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle.",
-              },
-              { status: 403 }
+            return createForbiddenResponse(
+              "Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle."
             );
           }
         }
@@ -230,9 +221,8 @@ async function postHandler(request: NextRequest) {
         break;
       default: {
         const _exhaustive: never = calculationType;
-        return NextResponse.json(
-          { error: `Unsupported calculation type: ${_exhaustive}` },
-          { status: 400 }
+        return createBadRequestResponse(
+          `Unsupported calculation type: ${_exhaustive}`
         );
       }
     }
@@ -273,7 +263,7 @@ async function postHandler(request: NextRequest) {
       calculationTime: calculationResponse.calculationTime,
     });
 
-    return NextResponse.json(calculationResponse);
+    return createSuccessResponse(calculationResponse);
   } catch (error) {
     debugLog.error(
       "Error performing calculation",
@@ -286,7 +276,7 @@ async function postHandler(request: NextRequest) {
 
     const errorMessage =
       error instanceof Error ? error.message : "Failed to perform calculation";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    return createInternalErrorResponse(errorMessage, error);
   }
 }
 

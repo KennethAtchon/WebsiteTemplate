@@ -3,6 +3,12 @@ import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // GET specific customer order (PROTECTED - only authenticated customers can view their orders)
 async function getHandler(
@@ -19,10 +25,7 @@ async function getHandler(
     const { orderId } = params;
 
     if (!orderId) {
-      return NextResponse.json(
-        { error: "Order ID is required" },
-        { status: 400 }
-      );
+      return createBadRequestResponse("Order ID is required");
     }
 
     // Fetch the specific order
@@ -38,7 +41,7 @@ async function getHandler(
     });
 
     if (!order) {
-      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+      return createNotFoundResponse("Order not found");
     }
 
     // Format order for the response
@@ -69,17 +72,14 @@ async function getHandler(
       appointments: [], // Appointments feature removed
     };
 
-    return NextResponse.json({ order: formattedOrder });
+    return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
     debugLog.error(
       "Failed to fetch customer order",
       { service: "customer-orders", operation: "GET", orderId: params.orderId },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch order" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch order", error);
   }
 }
 

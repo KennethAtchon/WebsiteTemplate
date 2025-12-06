@@ -1,7 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import prisma from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // Constants
 const USER_ROLE = "user";
@@ -127,7 +131,7 @@ async function getHandler(_request: NextRequest) {
     const totalCompletedAppointments = 0;
     const appointmentPercentChange = null;
 
-    return NextResponse.json({
+    return createSuccessResponse({
       conversionRate,
       lastMonthConversionRate,
       thisMonthConversionRate,
@@ -141,10 +145,7 @@ async function getHandler(_request: NextRequest) {
       { service: "admin-analytics", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch analytics data" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch analytics data", error);
   }
 }
 

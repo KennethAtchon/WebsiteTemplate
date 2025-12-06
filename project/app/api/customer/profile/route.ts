@@ -9,6 +9,12 @@ import {
 import { debugLog } from "@/shared/utils/debug";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createNotFoundResponse,
+  createBadRequestResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -36,7 +42,7 @@ async function getHandler(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+      return createNotFoundResponse("User not found");
     }
 
     // Get Firebase user to check authentication provider
@@ -58,7 +64,7 @@ async function getHandler(request: NextRequest) {
       // Continue without provider info if Firebase check fails
     }
 
-    return NextResponse.json({
+    return createSuccessResponse({
       profile: user,
       isOAuthUser,
     });
@@ -68,10 +74,7 @@ async function getHandler(request: NextRequest) {
       { service: "profile", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch profile" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch profile", error);
   }
 }
 
@@ -112,12 +115,9 @@ async function putHandler(request: NextRequest) {
         }
       );
 
-      return NextResponse.json(
-        {
-          error: "Invalid profile data",
-          details: validationResult.details,
-        },
-        { status: 400 }
+      return createBadRequestResponse(
+        "Invalid profile data",
+        validationResult.details
       );
     }
 
@@ -162,13 +162,9 @@ async function putHandler(request: NextRequest) {
             { customerId: authResult.user.id, newEmail: email }
           );
 
-          return NextResponse.json(
-            {
-              error:
-                "Cannot change email for OAuth accounts. Please update through your OAuth provider.",
-              code: "OAUTH_EMAIL_CHANGE_NOT_ALLOWED",
-            },
-            { status: 400 }
+          return createBadRequestResponse(
+            "Cannot change email for OAuth accounts. Please update through your OAuth provider.",
+            { code: "OAUTH_EMAIL_CHANGE_NOT_ALLOWED" }
           );
         }
 
@@ -176,12 +172,9 @@ async function putHandler(request: NextRequest) {
         try {
           await adminAuth.getUserByEmail(email);
           // If we get here, email is already in use
-          return NextResponse.json(
-            {
-              error: "This email is already in use by another account",
-              code: "EMAIL_ALREADY_EXISTS",
-            },
-            { status: 400 }
+          return createBadRequestResponse(
+            "This email is already in use by another account",
+            { code: "EMAIL_ALREADY_EXISTS" }
           );
         } catch (error: unknown) {
           // If getUserByEmail throws, email is not in use (which is what we want)
@@ -229,31 +222,21 @@ async function putHandler(request: NextRequest) {
             ? firebaseError.code
             : null;
         if (firebaseErrorCode === "auth/email-already-exists") {
-          return NextResponse.json(
-            {
-              error: "This email is already in use by another account",
-              code: "EMAIL_ALREADY_EXISTS",
-            },
-            { status: 400 }
+          return createBadRequestResponse(
+            "This email is already in use by another account",
+            { code: "EMAIL_ALREADY_EXISTS" }
           );
         }
 
         if (firebaseErrorCode === "auth/invalid-email") {
-          return NextResponse.json(
-            {
-              error: "Invalid email format",
-              code: "INVALID_EMAIL",
-            },
-            { status: 400 }
-          );
+          return createBadRequestResponse("Invalid email format", {
+            code: "INVALID_EMAIL",
+          });
         }
 
-        return NextResponse.json(
-          {
-            error: "Failed to update email in authentication system",
-            code: "AUTH_UPDATE_FAILED",
-          },
-          { status: 500 }
+        return createInternalErrorResponse(
+          "Failed to update email in authentication system",
+          { code: "AUTH_UPDATE_FAILED" }
         );
       }
     }
@@ -268,13 +251,9 @@ async function putHandler(request: NextRequest) {
 
     // Only update if there are fields to update
     if (Object.keys(updateData).length === 0) {
-      return NextResponse.json(
-        {
-          error: "No fields to update",
-          code: "NO_FIELDS_PROVIDED",
-        },
-        { status: 400 }
-      );
+      return createBadRequestResponse("No fields to update", {
+        code: "NO_FIELDS_PROVIDED",
+      });
     }
 
     // Update user profile in database
@@ -305,10 +284,14 @@ async function putHandler(request: NextRequest) {
       }
     );
 
-    return NextResponse.json({
-      message: "Profile updated successfully",
-      profile: updatedUser,
-    });
+    return createSuccessResponse(
+      {
+        message: "Profile updated successfully",
+        profile: updatedUser,
+      },
+      undefined,
+      200
+    );
   } catch (error: unknown) {
     debugLog.error(
       "Failed to update user profile",
@@ -326,22 +309,14 @@ async function putHandler(request: NextRequest) {
     const errorCode =
       error && typeof error === "object" && "code" in error ? error.code : null;
     if (errorCode === "P2002") {
-      return NextResponse.json(
-        {
-          error: "Email already exists",
-          code: "EMAIL_ALREADY_EXISTS",
-        },
-        { status: 400 }
-      );
+      return createBadRequestResponse("Email already exists", {
+        code: "EMAIL_ALREADY_EXISTS",
+      });
     }
 
-    return NextResponse.json(
-      {
-        error: "Failed to update profile",
-        code: "UPDATE_FAILED",
-      },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to update profile", {
+      code: "UPDATE_FAILED",
+    });
   }
 }
 

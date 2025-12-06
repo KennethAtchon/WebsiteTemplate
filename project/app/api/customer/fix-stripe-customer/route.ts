@@ -3,6 +3,10 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { debugLog } from "@/shared/utils/debug";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 /**
  * POST /api/customer/fix-stripe-customer
@@ -34,7 +38,7 @@ async function postHandler(request: NextRequest) {
         { userId: authResult.user.id }
       );
 
-      return NextResponse.json({
+      return createSuccessResponse({
         success: true,
         message:
           "Customer document will be created automatically on next checkout",
@@ -46,7 +50,7 @@ async function postHandler(request: NextRequest) {
 
     if (!currentStripeId) {
       // No stripeId to fix
-      return NextResponse.json({
+      return createSuccessResponse({
         success: true,
         message: "No Stripe customer ID found - will be created automatically",
       });
@@ -70,7 +74,7 @@ async function postHandler(request: NextRequest) {
       }
     );
 
-    return NextResponse.json({
+    return createSuccessResponse({
       success: true,
       message:
         "Invalid Stripe customer ID cleared. A new one will be created on next checkout.",
@@ -91,13 +95,9 @@ async function postHandler(request: NextRequest) {
       }
     );
 
-    return NextResponse.json(
-      {
-        error: "Failed to fix Stripe customer ID",
-        details: errorMessage,
-      },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fix Stripe customer ID", {
+      details: errorMessage,
+    });
   }
 }
 

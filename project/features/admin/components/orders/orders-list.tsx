@@ -9,10 +9,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { OrderWithDetails } from "@/shared/types";
+import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 
 import {
   Avatar,
@@ -162,10 +165,7 @@ export function OrdersList({
   statusFilter,
   refreshKey,
 }: OrdersListProps) {
-  // Order data and edit state
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [pagination, setPagination] = useState<PaginationMetadata | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
+  // Edit state
   const [editOrder, setEditOrder] = useState<Order | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -175,79 +175,79 @@ export function OrdersList({
   );
   const [viewProductsOpen, setViewProductsOpen] = useState(false);
 
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
+  // Memoize the fetcher function so it updates when filters change
+  const fetcher = useCallback(
+    async (page: number, pageLimit: number) => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: pageLimit.toString(),
+      });
 
-  /**
-   * Fetch orders from API with pagination
-   */
-  const fetchOrders = useCallback(
-    async (page: number = currentPage): Promise<void> => {
-      try {
-        debugLog.info(
-          "Fetching orders",
-          { component: COMPONENT_NAME },
-          { page }
-        );
-
-        const pageSize = limit || 20;
-        const params = new URLSearchParams({
-          page: page.toString(),
-          limit: pageSize.toString(),
-        });
-
-        // Add search and status filters if provided
-        if (searchQuery && searchQuery.trim()) {
-          params.append("search", searchQuery.trim());
-        }
-        if (statusFilter && statusFilter.trim()) {
-          params.append("status", statusFilter.trim());
-        }
-
-        const url = `${API_ENDPOINT}?${params.toString()}`;
-        const data = await authenticatedFetchJson<OrdersApiResponse>(url);
-
-        const fetchedOrders: Order[] = data.orders || [];
-        const paginationData = data.pagination;
-
-        debugLog.info(
-          "Orders fetched successfully",
-          { component: COMPONENT_NAME },
-          { count: fetchedOrders.length, pagination: paginationData }
-        );
-
-        setOrders(fetchedOrders);
-        setPagination(paginationData);
-        setCurrentPage(page);
-      } catch (error) {
-        debugLog.error(
-          "Failed to fetch orders",
-          { component: COMPONENT_NAME },
-          error
-        );
-        setOrders([]);
-        setPagination(null);
+      // Add search and status filters if provided
+      if (searchQuery && searchQuery.trim()) {
+        params.append("search", searchQuery.trim());
       }
+      if (statusFilter && statusFilter.trim()) {
+        params.append("status", statusFilter.trim());
+      }
+
+      const url = `${API_ENDPOINT}?${params.toString()}`;
+      const data = await authenticatedFetchJson<OrdersApiResponse>(url);
+
+      // Handle both new format { data, pagination } and old format { orders }
+      const orders = data.orders || [];
+      const paginationData = data.pagination || {
+        total: orders.length,
+        page,
+        limit: pageLimit,
+        totalPages: Math.ceil(orders.length / pageLimit),
+        hasMore: false,
+        hasPrevious: page > 1,
+        showing: orders.length,
+        from: (page - 1) * pageLimit + 1,
+        to: (page - 1) * pageLimit + orders.length,
+      };
+
+      return {
+        data: orders,
+        pagination: {
+          page: paginationData.page,
+          limit: paginationData.limit,
+          total: paginationData.total,
+          totalPages: paginationData.totalPages,
+          hasMore: paginationData.hasMore || false,
+        },
+      };
     },
-    [authenticatedFetchJson, currentPage, limit, searchQuery, statusFilter]
+    [searchQuery, statusFilter]
   );
 
+  // Fetch orders with pagination
+  const {
+    data: orders,
+    loading,
+    error,
+    pagination,
+    fetchPage,
+    refetch,
+  } = usePaginatedData<Order>(fetcher, {
+    initialLimit: limit || 20,
+    serviceName: "orders-list",
+  });
+
+  // Refetch when filters change (with debounce)
   useEffect(() => {
     const DEBOUNCE_DELAY = 1000; // 1 second debounce
     const handler = setTimeout(() => {
-      fetchOrders(1); // Reset to first page when search/filter changes
+      fetchPage(1); // Reset to first page when search/filter changes
     }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(handler);
-  }, [searchQuery, statusFilter, refreshKey, limit]);
-
-  // Separate effect for initial load
-  useEffect(() => {
-    fetchOrders(1);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [searchQuery, statusFilter, refreshKey, limit, fetchPage]);
 
   // Since we now handle filtering and pagination server-side,
   // we display orders as-is from the API response
-  const displayOrders = orders;
+  const displayOrders = orders || [];
 
   /**
    * Handle viewing order products
@@ -302,7 +302,7 @@ export function OrdersList({
    * Handle page navigation
    */
   const handlePageChange = (page: number): void => {
-    fetchOrders(page);
+    fetchPage(page);
   };
 
   return (
@@ -325,7 +325,28 @@ export function OrdersList({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {displayOrders.length > 0 ? (
+              {loading && displayOrders.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={TABLE_COLUMN_COUNT}
+                    className="h-24 text-center"
+                  >
+                    <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
+                      <Package className="h-6 w-6 animate-pulse" />
+                      <span>Loading orders...</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={TABLE_COLUMN_COUNT}
+                    className="h-24 text-center"
+                  >
+                    <ErrorAlert error={error} />
+                  </TableCell>
+                </TableRow>
+              ) : displayOrders.length > 0 ? (
                 displayOrders.map((order) => (
                   <TableRow
                     key={order.id}
@@ -412,10 +433,16 @@ export function OrdersList({
                     colSpan={TABLE_COLUMN_COUNT}
                     className="h-24 text-center"
                   >
-                    <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
-                      <Package className="h-6 w-6" />
-                      <span>No orders found</span>
-                    </div>
+                    <EmptyState
+                      icon={Package}
+                      title="No orders found"
+                      description={
+                        searchQuery || statusFilter
+                          ? "No orders match your current filters"
+                          : "No orders available"
+                      }
+                      variant="minimal"
+                    />
                   </TableCell>
                 </TableRow>
               )}
@@ -425,15 +452,15 @@ export function OrdersList({
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-6 py-4 border-t">
             <div className="text-sm text-muted-foreground">
-              Showing {pagination.from} to {pagination.to} of {pagination.total}{" "}
-              orders
+              Showing page {pagination.page} of {pagination.totalPages} (
+              {pagination.total} total orders)
             </div>
             <div className="flex items-center space-x-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={!pagination.hasPrevious}
+                onClick={() => handlePageChange(pagination.page - 1)}
+                disabled={pagination.page <= 1}
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
@@ -442,13 +469,15 @@ export function OrdersList({
                 {Array.from(
                   { length: Math.min(5, pagination.totalPages) },
                   (_, i) => {
-                    const startPage = Math.max(1, currentPage - 2);
+                    const startPage = Math.max(1, pagination.page - 2);
                     const page = startPage + i;
                     if (page <= pagination.totalPages) {
                       return (
                         <Button
                           key={page}
-                          variant={currentPage === page ? "default" : "outline"}
+                          variant={
+                            pagination.page === page ? "default" : "outline"
+                          }
                           size="sm"
                           onClick={() => handlePageChange(page)}
                           className="w-8 h-8 p-0"
@@ -464,7 +493,7 @@ export function OrdersList({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handlePageChange(currentPage + 1)}
+                onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={!pagination.hasMore}
               >
                 Next
@@ -484,7 +513,7 @@ export function OrdersList({
           {editOrder && (
             <OrderForm
               order={editOrder}
-              onSubmit={fetchOrders}
+              onSubmit={() => refetch()}
               onClose={handleEditModalClose}
             />
           )}

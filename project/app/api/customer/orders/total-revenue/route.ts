@@ -1,7 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // Returns total revenue and last month's revenue for dashboard analytics
 async function getHandler(_request: NextRequest) {
@@ -62,7 +66,7 @@ async function getHandler(_request: NextRequest) {
       percentChange = 0;
     }
 
-    return NextResponse.json({
+    return createSuccessResponse({
       totalRevenue,
       lastMonthRevenue,
       thisMonthRevenue,
@@ -74,10 +78,7 @@ async function getHandler(_request: NextRequest) {
       { service: "customer-orders-revenue", operation: "GET" },
       error
     );
-    return NextResponse.json(
-      { error: "Failed to fetch total revenue" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch total revenue", error);
   }
 }
 

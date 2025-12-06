@@ -5,28 +5,25 @@
  * Optimized: Server component with client component for interactivity.
  */
 
-import { Metadata } from "next";
-import NavBar from "@/shared/components/layout/navbar";
-import FooterCustom from "@/shared/components/layout/footer-custom";
 import { CheckoutInteractive } from "./checkout-interactive";
-import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
+import { PageLayout } from "@/shared/components/layout/page-layout";
+import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 
-export const metadata: Metadata = generateBusinessMetadata({
+const { metadata, revalidate } = createPageMetadata({
   title: "Checkout - CalcPro Calculator Suite",
   description:
     "Complete your subscription or one-time purchase. Secure checkout powered by Stripe.",
+  path: "/checkout",
 });
+
+export { metadata, revalidate };
 
 export default function CheckoutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
-      <NavBar />
-      <main className="flex-1">
-        <div className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
-          <CheckoutInteractive />
-        </div>
-      </main>
-      <FooterCustom />
-    </div>
+    <PageLayout variant="customer">
+      <div className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
+        <CheckoutInteractive />
+      </div>
+    </PageLayout>
   );
 }

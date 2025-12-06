@@ -1,16 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
 // Constants
-const HTTP_STATUS = {
-  BAD_REQUEST: 400,
-  NOT_FOUND: 404,
-  INTERNAL_SERVER_ERROR: 500,
-} as const;
-
 const ERROR_MESSAGES = {
   ORDER_ID_REQUIRED: "Order ID is required",
   ORDER_NOT_FOUND: "Order not found",
@@ -48,10 +48,7 @@ async function getHandler(
 
   try {
     if (!id) {
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.ORDER_ID_REQUIRED },
-        { status: HTTP_STATUS.BAD_REQUEST }
-      );
+      return createBadRequestResponse(ERROR_MESSAGES.ORDER_ID_REQUIRED);
     }
 
     debugLog.info(
@@ -82,10 +79,7 @@ async function getHandler(
         },
         { orderId: id }
       );
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.ORDER_NOT_FOUND },
-        { status: HTTP_STATUS.NOT_FOUND }
-      );
+      return createNotFoundResponse(ERROR_MESSAGES.ORDER_NOT_FOUND);
     }
 
     const formattedOrder = formatDetailedOrder(order);
@@ -99,17 +93,14 @@ async function getHandler(
       { orderId: id }
     );
 
-    return NextResponse.json({ order: formattedOrder });
+    return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
     debugLog.error(
       "Failed to fetch order details",
       { service: "admin-orders", operation: "GET_BY_ID" },
       error
     );
-    return NextResponse.json(
-      { error: ERROR_MESSAGES.FETCH_FAILED },
-      { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
-    );
+    return createInternalErrorResponse(ERROR_MESSAGES.FETCH_FAILED, error);
   }
 }
 

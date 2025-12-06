@@ -14,6 +14,12 @@ import { getFirestore } from "firebase-admin/firestore";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+  createBadRequestResponse,
+} from "@/shared/utils/api/response-helpers";
 
 async function getHandler(
   request: NextRequest,
@@ -45,18 +51,12 @@ async function getHandler(
     }
 
     if (!subscriptionDoc || !subscriptionDoc.exists) {
-      return NextResponse.json(
-        { error: "Subscription not found" },
-        { status: 404 }
-      );
+      return createNotFoundResponse("Subscription not found");
     }
 
     const subData = subscriptionDoc.data();
     if (!subData) {
-      return NextResponse.json(
-        { error: "Subscription data not found" },
-        { status: 404 }
-      );
+      return createNotFoundResponse("Subscription data not found");
     }
 
     // Get user info from Prisma
@@ -107,7 +107,7 @@ async function getHandler(
       firestoreData: subData,
     };
 
-    return NextResponse.json({ subscription });
+    return createSuccessResponse({ subscription });
   } catch (error) {
     debugLog.error(
       "Error fetching subscription",
@@ -118,10 +118,7 @@ async function getHandler(
       error
     );
 
-    return NextResponse.json(
-      { error: "Failed to fetch subscription" },
-      { status: 500 }
-    );
+    return createInternalErrorResponse("Failed to fetch subscription", error);
   }
 }
 
@@ -138,14 +135,12 @@ async function patchHandler(
 
   // Subscriptions are managed by Stripe and synced via Firebase Extension
   // Admin updates should be done through Stripe Dashboard or Stripe API
-  return NextResponse.json(
+  return createBadRequestResponse(
+    "Subscription updates are managed by Stripe. Please use Stripe Dashboard or Stripe API to update subscriptions.",
     {
-      error:
-        "Subscription updates are managed by Stripe. Please use Stripe Dashboard or Stripe API to update subscriptions.",
       message:
         "Subscriptions are automatically synced from Stripe to Firestore via Firebase Extension.",
-    },
-    { status: 405 } // Method Not Allowed
+    }
   );
 }
 
