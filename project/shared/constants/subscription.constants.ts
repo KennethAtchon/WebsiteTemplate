@@ -122,6 +122,23 @@ export function isUsageLimitReached(
 }
 
 /**
+ * Get human-readable tier description for feature gating
+ * Returns description like "Basic and higher", "Pro and Enterprise", etc.
+ */
+export function getTierDescription(tier: SubscriptionTier): string {
+  switch (tier) {
+    case SUBSCRIPTION_TIERS.BASIC:
+      return "Basic and higher";
+    case SUBSCRIPTION_TIERS.PRO:
+      return "Pro and Enterprise";
+    case SUBSCRIPTION_TIERS.ENTERPRISE:
+      return "Enterprise";
+    default:
+      return "";
+  }
+}
+
+/**
  * Type guard to check if a value is a valid SubscriptionTier
  * Re-exported from type-guards for convenience
  */

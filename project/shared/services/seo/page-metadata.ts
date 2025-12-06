@@ -1,0 +1,62 @@
+/**
+ * Page Metadata Helper
+ *
+ * Utility for creating consistent page metadata with automatic canonical URL generation.
+ */
+
+import { Metadata } from "next";
+import { generateBusinessMetadata } from "./metadata";
+
+export interface CreatePageMetadataOptions {
+  /**
+   * Page title
+   */
+  title: string;
+  /**
+   * Page description
+   */
+  description: string;
+  /**
+   * Page path (for canonical URL)
+   */
+  path: string;
+  /**
+   * Revalidation time in seconds
+   * @default 3600
+   */
+  revalidate?: number;
+  /**
+   * Additional metadata options
+   */
+  additionalMetadata?: Partial<Metadata>;
+}
+
+/**
+ * Create standardized page metadata
+ *
+ * @param options - Metadata options
+ * @returns Metadata object and revalidate export
+ */
+export function createPageMetadata({
+  title,
+  description,
+  path,
+  revalidate = 3600,
+  additionalMetadata,
+}: CreatePageMetadataOptions): {
+  metadata: Metadata;
+  revalidate: number;
+} {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+  const canonical = baseUrl ? `${baseUrl}${path}` : path;
+
+  return {
+    metadata: generateBusinessMetadata({
+      title,
+      description,
+      canonical,
+      ...additionalMetadata,
+    }),
+    revalidate,
+  };
+}
