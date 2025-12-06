@@ -7,6 +7,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Label } from "@/shared/components/ui/label";
@@ -23,6 +24,7 @@ import { User, Lock, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 export function SettingsInteractive() {
+  const t = useTranslations();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -393,10 +395,10 @@ export function SettingsInteractive() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {t("common.loading")}
                 </>
               ) : (
-                "Save Changes"
+                t("common.save")
               )}
             </Button>
           </form>

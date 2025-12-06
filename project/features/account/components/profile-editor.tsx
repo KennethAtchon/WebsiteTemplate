@@ -7,6 +7,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useApp } from "@/shared/contexts/app-context";
 import {
   Card,
@@ -74,6 +75,7 @@ interface ProfileUpdateResponse {
 }
 
 export function ProfileEditor() {
+  const t = useTranslations();
   const { user } = useApp();
   const { authenticatedFetchJson } = useAuthenticatedFetch();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -403,12 +405,12 @@ export function ProfileEditor() {
               {saving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {t("common.loading")}
                 </>
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Save Changes
+                  {t("common.save")}
                 </>
               )}
             </Button>

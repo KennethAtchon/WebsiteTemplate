@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/shared/components/ui/button";
 import Image from "next/image";
 import UserButton from "@/features/auth/components/user-button";
@@ -13,19 +14,6 @@ import { cn } from "@/shared/utils/helpers/utils";
 // Constants
 const LOGO_PATH = "/logo.png";
 const LOGO_ALT = "CalcPro Logo";
-
-// Navigation configuration - SaaS Calculator App
-const PUBLIC_NAVIGATION_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
-] as const;
-
-const USER_ONLY_LINKS = [
-  { href: "/calculator", label: "Calculator" },
-  { href: "/account", label: "Account" },
-] as const;
 
 /**
  * Navigation types for better type safety.
@@ -43,6 +31,20 @@ export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useApp();
+  const t = useTranslations("navigation");
+
+  // Navigation configuration - SaaS Calculator App
+  const PUBLIC_NAVIGATION_LINKS: NavigationLink[] = [
+    { href: "/", label: t("home") },
+    { href: "/pricing", label: t("pricing") },
+    { href: "/faq", label: t("faq") },
+    { href: "/contact", label: t("contact") },
+  ];
+
+  const USER_ONLY_LINKS: NavigationLink[] = [
+    { href: "/calculator", label: t("calculator") },
+    { href: "/account", label: t("account") },
+  ];
 
   // Build navigation links based on authentication state
   const navigationLinks: readonly NavigationLink[] = user
@@ -98,10 +100,10 @@ export default function NavBar() {
           {!user && (
             <div className="hidden md:flex items-center gap-2">
               <Button variant="ghost" asChild>
-                <Link href="/sign-in">Sign In</Link>
+                <Link href="/sign-in">{t("signIn")}</Link>
               </Button>
               <Button asChild className="shadow-sm">
-                <Link href="/sign-up">Get Started</Link>
+                <Link href="/sign-up">{t("signUp")}</Link>
               </Button>
             </div>
           )}
@@ -179,20 +181,35 @@ function MobileMenu({
           </Link>
         ))}
         {!isAuthenticated && (
-          <div className="flex flex-col gap-2 pt-4 mt-4 border-t">
-            <Button variant="outline" asChild className="w-full">
-              <Link href="/sign-in" onClick={onLinkClick}>
-                Sign In
-              </Link>
-            </Button>
-            <Button asChild className="w-full shadow-sm">
-              <Link href="/sign-up" onClick={onLinkClick}>
-                Get Started
-              </Link>
-            </Button>
-          </div>
+          <MobileMenuAuthButtons onLinkClick={onLinkClick} />
         )}
       </div>
     </nav>
+  );
+}
+
+/**
+ * Mobile menu authentication buttons with translations
+ */
+function MobileMenuAuthButtons({
+  onLinkClick,
+}: {
+  onLinkClick: () => void;
+}) {
+  const t = useTranslations("navigation");
+
+  return (
+    <div className="flex flex-col gap-2 pt-4 mt-4 border-t">
+      <Button variant="outline" asChild className="w-full">
+        <Link href="/sign-in" onClick={onLinkClick}>
+          {t("signIn")}
+        </Link>
+      </Button>
+      <Button asChild className="w-full shadow-sm">
+        <Link href="/sign-up" onClick={onLinkClick}>
+          {t("signUp")}
+        </Link>
+      </Button>
+    </div>
   );
 }

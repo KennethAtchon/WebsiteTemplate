@@ -1,5 +1,7 @@
-import React from "react";
+"use client";
 
+import React from "react";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -10,9 +12,6 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Label } from "@/shared/components/ui/label";
-
-// Constants
-const MODAL_TITLE = "Edit Customer";
 const FIELD_IDS = {
   NAME: "edit-customer-name",
   EMAIL: "edit-customer-email",
@@ -60,6 +59,8 @@ export function EditCustomerModal({
   onFormChange,
   onSave,
 }: EditCustomerModalProps) {
+  const t = useTranslations();
+  
   /**
    * Handle form submission
    */
@@ -78,7 +79,7 @@ export function EditCustomerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{MODAL_TITLE}</DialogTitle>
+          <DialogTitle>{t("admin.customers")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -126,9 +127,9 @@ export function EditCustomerModal({
             />
           </div>
           <DialogFooter>
-            <Button type="submit">Save</Button>
+            <Button type="submit">{t("common.save")}</Button>
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           </DialogFooter>
         </form>

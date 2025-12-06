@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -96,6 +97,7 @@ interface OrderFormProps {
  * Order form component for creating and editing orders
  */
 export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
+  const t = useTranslations();
   // State for users (customers)
   const [users, setUsers] = useState<User[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
@@ -373,10 +375,10 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
 
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit">
-              {order ? "Update Order" : "Add Order"}
+              {order ? t("common.save") : t("common.submit")}
             </Button>
           </div>
         </form>
