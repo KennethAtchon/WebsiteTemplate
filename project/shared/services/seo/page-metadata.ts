@@ -42,7 +42,7 @@ export function createPageMetadata({
   description,
   path,
   revalidate = 3600,
-  additionalMetadata,
+  additionalMetadata: _additionalMetadata,
 }: CreatePageMetadataOptions): {
   metadata: Metadata;
   revalidate: number;

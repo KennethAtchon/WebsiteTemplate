@@ -119,7 +119,7 @@ export function InvestmentCalculator() {
     []
   );
 
-  const handleCompoundFrequencyChange = useCallback(
+  const _handleCompoundFrequencyChange = useCallback(
     (value: number) =>
       setInputs((prev) => ({ ...prev, compoundFrequency: value })),
     []

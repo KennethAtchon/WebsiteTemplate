@@ -153,7 +153,7 @@ export async function authenticatedFetch(
     timeout: DEFAULT_TIMEOUT,
     retryAttempts: 2,
     retryOn: (error: Error) => shouldRetryAuthenticatedRequest(error),
-    validateResponse: (response: Response) => {
+    validateResponse: (_response: Response) => {
       // Allow all responses through - we'll handle CSRF errors after
       return true;
     },
@@ -171,7 +171,7 @@ export async function authenticatedFetch(
           clearCSRFToken();
           throw new Error("CSRF token invalid. Please retry your request.");
         }
-      } catch (parseError) {
+      } catch {
         // If we can't parse the error, continue with original response
       }
     }

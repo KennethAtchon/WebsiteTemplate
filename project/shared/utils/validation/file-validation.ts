@@ -121,7 +121,7 @@ export async function validateFile(
           "File content does not match declared MIME type (potential file spoofing)"
         );
       }
-    } catch (error) {
+    } catch {
       errors.push("Failed to read file content for signature validation");
     }
   }

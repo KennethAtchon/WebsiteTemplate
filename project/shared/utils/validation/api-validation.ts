@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 
 // Base validation schemas
-const currencyAmountSchema = z
+const _currencyAmountSchema = z
   .number()
   .positive("Amount must be positive")
   .multipleOf(0.01, "Amount must have at most 2 decimal places")

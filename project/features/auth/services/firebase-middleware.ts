@@ -59,7 +59,7 @@ async function getOrCreateDbUser(
     try {
       const firebaseUser = await adminAuth.getUser(firebaseUid);
       userName = firebaseUser.displayName || decodedToken.name || "User";
-    } catch (error) {
+    } catch {
       debugLog.warn("Could not fetch Firebase user for display name", {
         service: "auth-middleware",
         firebaseUid,

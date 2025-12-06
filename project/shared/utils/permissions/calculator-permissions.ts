@@ -12,7 +12,7 @@
  */
 
 import { SubscriptionTier } from "@/shared/constants/subscription.constants";
-import { getTierConfig } from "@/shared/constants/subscription.constants";
+import { getTierConfig as _getTierConfig } from "@/shared/constants/subscription.constants";
 import {
   CALCULATOR_TIER_REQUIREMENTS,
   type CalculationType,

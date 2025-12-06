@@ -36,7 +36,7 @@ export interface PageLayoutProps {
 }
 
 export function PageLayout({
-  variant = "public",
+  variant: _variant = "public",
   children,
   className,
   showFooter = true,

@@ -12,7 +12,7 @@ import { CSRF_SECRET } from "@/shared/utils/config/envUtil";
 const csrfSecret = CSRF_SECRET;
 const TOKEN_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
-interface CSRFTokenData {
+interface _CSRFTokenData {
   token: string;
   timestamp: number;
   sessionId?: string;
@@ -138,7 +138,7 @@ export async function extractCSRFToken(
       const formData = await clonedRequest.formData();
       const token = formData.get("_token");
       return typeof token === "string" ? token : null;
-    } catch (error) {
+    } catch {
       // If we can't parse form data, continue checking other methods
     }
   }
@@ -150,7 +150,7 @@ export async function extractCSRFToken(
       const clonedRequest = request.clone();
       const body = await clonedRequest.json();
       return body._token || body.csrfToken || null;
-    } catch (error) {
+    } catch {
       // If we can't parse JSON, token not found in body
     }
   }

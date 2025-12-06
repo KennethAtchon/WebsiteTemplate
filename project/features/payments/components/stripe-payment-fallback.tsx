@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+  startTransition,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CreditCard, AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -151,9 +158,11 @@ export default function StripePaymentFallback() {
 
   // Cleanup timeouts on unmount
   useEffect(() => {
+    // Copy ref value to variable inside effect for cleanup function
+    const timeoutsRef = timeoutRefs;
     return () => {
       isUnmountedRef.current = true;
-      const timeouts = timeoutRefs.current;
+      const timeouts = timeoutsRef.current;
       timeouts.forEach((timeout) => clearTimeout(timeout));
     };
   }, []);
@@ -524,18 +533,22 @@ export default function StripePaymentFallback() {
         handleInitialPayment(decoded);
       } catch (parseError) {
         const errorState = handleError(parseError, "parsing order data");
-        setError({
-          ...errorState,
-          message: LABELS.messages.invalidOrderFormat,
-          retryable: false,
+        startTransition(() => {
+          setError({
+            ...errorState,
+            message: LABELS.messages.invalidOrderFormat,
+            retryable: false,
+          });
         });
       }
     } else {
-      setError({
-        message: LABELS.messages.missingOrderData,
-        type: "validation",
-        retryable: false,
-        details: "orderData parameter missing from URL",
+      startTransition(() => {
+        setError({
+          message: LABELS.messages.missingOrderData,
+          type: "validation",
+          retryable: false,
+          details: "orderData parameter missing from URL",
+        });
       });
 
       safeSetTimeout(() => {

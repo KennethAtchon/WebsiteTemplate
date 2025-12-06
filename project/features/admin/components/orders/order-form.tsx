@@ -97,7 +97,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const t = useTranslations();
   // State for users (customers)
   const [users, setUsers] = useState<User[]>([]);
-  const [usersLoading, setUsersLoading] = useState(true);
+  const [_usersLoading, setUsersLoading] = useState(true);
 
   // Customer search state
   const [customerSearchTerm, setCustomerSearchTerm] = useState("");

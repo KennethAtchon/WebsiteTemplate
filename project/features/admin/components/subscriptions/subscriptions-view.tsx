@@ -8,13 +8,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import {
   Tabs,
   TabsContent,
   TabsList,
@@ -42,7 +35,7 @@ interface SubscriptionStats {
 
 export function SubscriptionsView() {
   const { user, authLoading } = useApp();
-  const [stats, setStats] = useState<SubscriptionStats | null>(null);
+  const [_stats, setStats] = useState<SubscriptionStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

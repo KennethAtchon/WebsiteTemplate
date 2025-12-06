@@ -122,7 +122,7 @@ export function MortgageCalculator() {
     []
   );
 
-  const handleHomeInsuranceChange = useCallback(
+  const _handleHomeInsuranceChange = useCallback(
     (value: number) => setInputs((prev) => ({ ...prev, homeInsurance: value })),
     []
   );

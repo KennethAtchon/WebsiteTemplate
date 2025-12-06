@@ -14,9 +14,9 @@ import { localeMetadata, type Locale } from "@/shared/i18n/config";
 
 export function LanguageSwitcher() {
   const locale = useLocale() as Locale;
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isPending, startTransition] = useTransition();
+  const _router = useRouter();
+  const _pathname = usePathname();
+  const [_isPending] = useTransition();
 
   const handleLocaleChange = (newLocale: string) => {
     // Set cookie with new locale preference

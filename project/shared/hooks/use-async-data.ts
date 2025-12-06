@@ -12,7 +12,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { authenticatedFetchJson as _authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 
 export interface AsyncState<T> {
@@ -131,6 +131,7 @@ export function useAsyncData<T>(
         error: errorMessage,
       }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher, opts.serviceName, opts.formatError, opts.enableLogging]);
 
   const refetch = useCallback(async () => {

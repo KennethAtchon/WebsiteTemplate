@@ -84,7 +84,6 @@ export function OrderDetailModal({
   open,
   onOpenChange,
 }: OrderDetailModalProps) {
-
   if (!order) return null;
 
   const subtotal = extractPrice(order.totalAmount);

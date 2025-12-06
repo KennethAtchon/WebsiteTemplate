@@ -60,7 +60,7 @@ export function EditCustomerModal({
   onSave,
 }: EditCustomerModalProps) {
   const t = useTranslations();
-  
+
   /**
    * Handle form submission
    */

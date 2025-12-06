@@ -30,8 +30,13 @@ export function FeatureGate({
   children,
   showFallbackWhenLoading = true,
 }: FeatureGateProps) {
-  const { role, isLoading, hasBasicAccess, hasProAccess, hasEnterpriseAccess } =
-    useSubscription();
+  const {
+    role,
+    isLoading,
+    hasBasicAccess: _hasBasicAccess,
+    hasProAccess: _hasProAccess,
+    hasEnterpriseAccess: _hasEnterpriseAccess,
+  } = useSubscription();
 
   if (isLoading && showFallbackWhenLoading) {
     return <>{fallback}</>;

@@ -13,7 +13,7 @@ import { OrderSuccess } from "@/features/payments/components/success/order-succe
 
 export function PaymentSuccessInteractive() {
   const searchParams = useSearchParams();
-  
+
   // Read directly from searchParams instead of storing in state
   const sessionId = searchParams.get("session_id");
   const type = searchParams.get("type");

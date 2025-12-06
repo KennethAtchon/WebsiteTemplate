@@ -4,7 +4,7 @@
 import {
   Order as PrismaOrder,
   User as PrismaUser,
-  Prisma,
+  Prisma as _Prisma,
 } from "@/infrastructure/database/lib/generated/prisma";
 
 // Extended types for UI components with computed fields

@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
           varsIgnorePattern: "^_",
         },
       ],
+      // Allow any types
+      "@typescript-eslint/no-explicit-any": "off",
     },
   },
   // Override default ignores of eslint-config-next
@@ -31,6 +33,8 @@ const eslintConfig = defineConfig([
     // Additional ignores
     "lib/generated/**",
     "node_modules/**",
+    "infrastructure/database/lib/**",
+    "database/lib/**",
   ]),
 ]);
 

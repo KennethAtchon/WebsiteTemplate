@@ -8,7 +8,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getAuth, User } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 import { debugLog } from "@/shared/utils/debug";
 
 export type SubscriptionRole = "basic" | "pro" | "enterprise" | null;

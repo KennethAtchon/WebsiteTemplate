@@ -38,7 +38,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
   const { user, authLoading } = useApp();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [isCreating, setIsCreating] = useState(true);
+  const [_isCreating, setIsCreating] = useState(true);
   const [showError, setShowError] = useState(false);
   const orderCreationAttempted = useRef(false);
   const { authenticatedFetch } = useAuthenticatedFetch();

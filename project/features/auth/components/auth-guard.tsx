@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, startTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useApp } from "@/shared/contexts/app-context";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
@@ -75,10 +75,12 @@ export function AuthGuard({
   useEffect(() => {
     // Skip auth routes (sign-in, sign-up) and public routes
     if (isAuthRoute(pathname) || isPublicRoute(pathname, publicRoutes)) {
-      setVerificationState({
-        isVerified: false,
-        isVerifying: false,
-        skipAuthentication: true,
+      startTransition(() => {
+        setVerificationState({
+          isVerified: false,
+          isVerifying: false,
+          skipAuthentication: true,
+        });
       });
       return;
     }

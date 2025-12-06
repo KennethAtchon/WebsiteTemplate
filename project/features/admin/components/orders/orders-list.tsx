@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import Link from "next/link";
 
 import { debugLog } from "@/shared/utils/debug";
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
@@ -48,7 +47,6 @@ import {
 import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 
 import { OrderForm } from "./order-form";
-import { OrderProductsButton } from "./helper/order-products-button";
 import { OrderProductsModal } from "./helper/order-products-modal";
 
 // Constants
@@ -252,7 +250,7 @@ export function OrdersList({
   /**
    * Handle viewing order products
    */
-  const handleViewProducts = (order: Order): void => {
+  const _handleViewProducts = (order: Order): void => {
     setViewProductsOrder(order);
     setViewProductsOpen(true);
   };

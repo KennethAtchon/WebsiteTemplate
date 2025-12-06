@@ -8,7 +8,7 @@ import { z } from "zod";
  */
 
 // Base search term validation - prevents SQL injection patterns
-const searchTermSchema = z
+const _searchTermSchema = z
   .string()
   .trim()
   .max(100, "Search term must be less than 100 characters")

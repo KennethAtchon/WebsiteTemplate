@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   reportError,
   withTimeout,
-  ErrorCategory,
+  ErrorCategory as _ErrorCategory,
 } from "./global-error-handler";
 import debugLog from "@/shared/utils/debug/debug";
 

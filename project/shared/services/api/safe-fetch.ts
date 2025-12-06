@@ -4,10 +4,7 @@
  * Prevents hanging requests that could crash the application
  */
 
-import {
-  withTimeout,
-  reportError,
-} from "@/shared/utils/error-handling/global-error-handler";
+import { reportError } from "@/shared/utils/error-handling/global-error-handler";
 import { debugLog } from "@/shared/utils/debug";
 
 export interface SafeFetchOptions extends RequestInit {

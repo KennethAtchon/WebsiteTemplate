@@ -72,7 +72,7 @@ class DatabasePerformanceMonitor {
           this.handleSlowQueryFromEvent(event, duration);
         }
       });
-    } catch (error) {
+    } catch {
       // If query events aren't available (e.g., logging not enabled),
       // we'll use a wrapper approach instead
       debugLog.warn(

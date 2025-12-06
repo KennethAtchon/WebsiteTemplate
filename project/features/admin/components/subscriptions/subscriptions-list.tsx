@@ -92,11 +92,17 @@ export function SubscriptionsList() {
   );
 
   // Fetch subscriptions with pagination
-  const { data, loading, error, pagination, fetchPage, refetch } =
-    usePaginatedData<Subscription>(fetcher, {
-      initialLimit: 20,
-      serviceName: "subscriptions-list",
-    });
+  const {
+    data,
+    loading,
+    error,
+    pagination,
+    fetchPage,
+    refetch: _refetch,
+  } = usePaginatedData<Subscription>(fetcher, {
+    initialLimit: 20,
+    serviceName: "subscriptions-list",
+  });
 
   // Refetch when filters change
   useEffect(() => {

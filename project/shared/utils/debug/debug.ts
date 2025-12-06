@@ -50,7 +50,7 @@ class DebugLogger {
   }
 
   private formatMessage(
-    level: LogLevel,
+    _level: LogLevel,
     message: string,
     context?: DebugContext,
     data?: any
@@ -156,7 +156,7 @@ class DebugLogger {
           timezoneOffset: this.getTimezoneOffset(),
         }
       );
-    } catch (error) {
+    } catch {
       // Fallback logging without timezone info if there's an error
       this.debug(
         `${operation}: ${originalTime} -> ${convertedTime} (timezone error)`,
@@ -170,7 +170,7 @@ class DebugLogger {
       return typeof Intl !== "undefined"
         ? Intl.DateTimeFormat().resolvedOptions().timeZone
         : "Unknown";
-    } catch (error) {
+    } catch {
       return "Unknown";
     }
   }
@@ -178,7 +178,7 @@ class DebugLogger {
   private getTimezoneOffset(): number {
     try {
       return new Date().getTimezoneOffset();
-    } catch (error) {
+    } catch {
       return 0;
     }
   }
@@ -284,7 +284,7 @@ export const setDebugEnabled = (enabled: boolean) =>
 
 // Log level helpers
 export { getLogLevel };
-export const setLogLevel = (level: LogLevel) => {
+export const setLogLevel = (_level: LogLevel) => {
   // This would need to be implemented if you want runtime log level changes
   // For now, log level is controlled by environment variable
   console.warn(

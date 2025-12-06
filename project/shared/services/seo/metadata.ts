@@ -114,8 +114,8 @@ export function generateBusinessMetadata(
     description: string;
   }
 ): Metadata {
-  const businessName = DEFAULT_CONFIG.siteName;
-  const businessDescription =
+  const _businessName = DEFAULT_CONFIG.siteName;
+  const _businessDescription =
     BUSINESS_DESCRIPTION ||
     "Professional calculator suite with subscription-based access";
 

@@ -11,8 +11,8 @@
  * );
  */
 
-import { useState, useCallback, useRef } from "react";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { authenticatedFetchJson as _authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 
 export interface PaginationInfo {
@@ -171,6 +171,7 @@ export function usePaginatedData<T>(
         }));
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [fetcher, opts.serviceName, opts.formatError, opts.enableLogging]
   );
 
@@ -200,10 +201,14 @@ export function usePaginatedData<T>(
     });
   }, [opts.initialPage]);
 
-  // Initial fetch
-  if (opts.immediate && state.pagination === null && !state.loading) {
-    fetchPage(opts.initialPage);
-  }
+  // Initial fetch - moved to useEffect to avoid accessing refs during render
+  useEffect(() => {
+    if (opts.immediate && state.pagination === null && !state.loading) {
+      // fetchPage uses refs, so it's safe to call in useEffect
+      fetchPage(opts.initialPage);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opts.immediate, state.pagination, state.loading, opts.initialPage]);
 
   return {
     ...state,

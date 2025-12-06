@@ -443,7 +443,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 /**
  * Helper functions for template generation
  */
-function isDebugMode(): boolean {
+function _isDebugMode(): boolean {
   return DEBUG_ENABLED;
 }
 

@@ -675,6 +675,7 @@ const enhancedPrisma = new Proxy(prisma, {
                   }, CONNECTION_POOL_CONFIG.queryTimeout);
                 });
 
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
                 const queryPromise = (modelMethod as Function).apply(
                   modelTarget,
                   args

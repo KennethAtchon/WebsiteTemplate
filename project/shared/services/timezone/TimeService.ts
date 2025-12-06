@@ -1,5 +1,5 @@
-import { toZonedTime, fromZonedTime, format } from "date-fns-tz";
-import { isValid, parseISO } from "date-fns";
+import { toZonedTime, fromZonedTime } from "date-fns-tz";
+import { parseISO } from "date-fns";
 
 /**
  * Comprehensive timezone service for handling IANA timezone conversions
@@ -356,7 +356,7 @@ export class TimeService {
           transitions.fall = date2; // Fall back
         }
       }
-    } catch (error) {
+    } catch {
       // Return empty object if DST detection fails
     }
 

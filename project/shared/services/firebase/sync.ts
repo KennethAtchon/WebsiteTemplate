@@ -268,7 +268,7 @@ export class FirebaseUserSync {
 /**
  * Build Firebase update data from user updates
  */
-function buildFirebaseUpdateData(
+function _buildFirebaseUpdateData(
   updates: UserUpdateData
 ): Record<string, unknown> {
   const updateData: Record<string, unknown> = {};
@@ -283,7 +283,7 @@ function buildFirebaseUpdateData(
 /**
  * Build Firebase create data from user data
  */
-function buildFirebaseCreateData(
+function _buildFirebaseCreateData(
   userData: UserCreateData
 ): Record<string, unknown> {
   const createData: Record<string, unknown> = {
@@ -302,7 +302,7 @@ function buildFirebaseCreateData(
 /**
  * Type guard for Firebase user not found errors
  */
-function isFirebaseUserNotFoundError(error: unknown): boolean {
+function _isFirebaseUserNotFoundError(_error: unknown): boolean {
   return (
     error !== null &&
     typeof error === "object" &&

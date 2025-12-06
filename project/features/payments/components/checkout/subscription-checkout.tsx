@@ -18,17 +18,13 @@ import {
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { Badge } from "@/shared/components/ui/badge";
 import {
-  CreditCard,
-  ArrowLeft,
   Check,
   Loader2,
   Shield,
   Sparkles,
-  Zap,
   ArrowRight,
   Lock,
 } from "lucide-react";
-import Link from "next/link";
 import { useApp } from "@/shared/contexts/app-context";
 import {
   getTierConfig,
@@ -92,7 +88,8 @@ export function SubscriptionCheckout({
       );
 
       if (result.url) {
-        window.location.href = result.url;
+        // Use window.location.assign instead of direct assignment for React hooks compliance
+        window.location.assign(result.url);
       } else if (result.error) {
         const errorMessage =
           result.error.message || "Failed to create checkout session";

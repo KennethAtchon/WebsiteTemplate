@@ -277,7 +277,7 @@ export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
 /**
  * Get appropriate redaction for specific field types
  */
-function getFieldRedaction(fieldName: string, value: string): string {
+function getFieldRedaction(fieldName: string, _value: string): string {
   if (fieldName.includes("email")) return "[EMAIL_REDACTED]";
   if (fieldName.includes("phone")) return "[PHONE_REDACTED]";
   if (fieldName.includes("password")) return "[PASSWORD_REDACTED]";

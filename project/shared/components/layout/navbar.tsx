@@ -191,11 +191,7 @@ function MobileMenu({
 /**
  * Mobile menu authentication buttons with translations
  */
-function MobileMenuAuthButtons({
-  onLinkClick,
-}: {
-  onLinkClick: () => void;
-}) {
+function MobileMenuAuthButtons({ onLinkClick }: { onLinkClick: () => void }) {
   const t = useTranslations("navigation");
 
   return (

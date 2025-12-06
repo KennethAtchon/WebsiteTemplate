@@ -42,7 +42,7 @@ function getEnvVarAsBoolean(
   return envValue.toLowerCase() === "true" || envValue === "1";
 }
 
-function getEnvVarAsNumber(
+function _getEnvVarAsNumber(
   name: string,
   defaultValue?: number,
   value?: string

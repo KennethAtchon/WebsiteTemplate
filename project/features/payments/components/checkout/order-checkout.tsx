@@ -92,7 +92,7 @@ export function OrderCheckout({
         quantity: item.quantity,
       }));
 
-      const subtotal = calculateSubtotal();
+      const _subtotal = calculateSubtotal();
       const baseUrl = window.location.origin;
 
       // Create checkout session for one-time payment

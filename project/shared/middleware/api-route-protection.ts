@@ -12,7 +12,7 @@ import {
 } from "@/features/auth/services/firebase-middleware";
 import { getSessionId } from "@/shared/services/session/session-manager";
 import { debugLog } from "@/shared/utils/debug";
-import { getAllowedCorsOrigins, APP_ENV } from "@/shared/utils/config/envUtil";
+import { getAllowedCorsOrigins } from "@/shared/utils/config/envUtil";
 
 export interface ProtectionOptions {
   /** Skip rate limiting for this route */
@@ -223,7 +223,7 @@ async function validateAuthentication(
     }
 
     return null;
-  } catch (error) {
+  } catch {
     // Firebase middleware functions handle their own errors, but just in case
     return new NextResponse(
       JSON.stringify({

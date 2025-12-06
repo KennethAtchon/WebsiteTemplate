@@ -5,13 +5,7 @@
  */
 
 import { LucideIcon } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { cn } from "@/shared/utils/helpers/utils";
 
 export interface FeatureCardProps {

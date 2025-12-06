@@ -5,7 +5,7 @@
  */
 
 import React from "react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, Phone } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import {
   Card,

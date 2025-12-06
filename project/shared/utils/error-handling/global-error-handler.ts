@@ -202,7 +202,7 @@ function generateErrorId(): string {
 function structureError(
   error: Error,
   context: Partial<ErrorContext> = {},
-  source: "unhandledRejection" | "uncaughtException" | "manual" = "manual"
+  _source: "unhandledRejection" | "uncaughtException" | "manual" = "manual"
 ): StructuredError {
   const category = categorizeError(error);
   const severity = determineErrorSeverity(error, category);
@@ -439,7 +439,7 @@ export function withErrorHandling<T extends (...args: any[]) => Promise<any>>(
     try {
       return await fn(...args);
     } catch (error) {
-      const structuredError = reportError(error as Error, context);
+      const _structuredError = reportError(error as Error, context);
 
       // Re-throw the error so the caller can handle it appropriately
       throw error;

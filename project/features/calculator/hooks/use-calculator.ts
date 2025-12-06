@@ -6,7 +6,7 @@
  */
 
 // External packages
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, startTransition } from "react";
 
 // Features (domain logic)
 import { useApp } from "@/shared/contexts/app-context";
@@ -115,10 +115,15 @@ export function useCalculator(): UseCalculatorResult {
   // Check access on mount and when user/role changes
   useEffect(() => {
     if (user && !subscriptionLoading) {
-      checkAccess();
+      // checkAccess is a callback that sets state, wrap in startTransition
+      startTransition(() => {
+        checkAccess();
+      });
     } else {
-      setCanUseCalculator(false);
-      setUsageLimitReached(false);
+      startTransition(() => {
+        setCanUseCalculator(false);
+        setUsageLimitReached(false);
+      });
     }
   }, [user, role, subscriptionLoading, checkAccess]);
 

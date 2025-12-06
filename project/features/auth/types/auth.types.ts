@@ -50,7 +50,7 @@ export interface AuthResult {
   user: DatabaseUser;
 }
 
-export interface AdminAuthResult extends AuthResult {}
+export type AdminAuthResult = AuthResult;
 
 export interface AdminAuthResultWithDbUserId extends AdminAuthResult {
   dbUserId: string;
