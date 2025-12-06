@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
-import FAQAccordion from "./FAQAccordion";
+import FAQAccordion from "./faq-accordion";
 
 interface FAQItem {
   question: string;

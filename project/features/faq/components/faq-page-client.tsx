@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { faqCategories, type FAQCategory } from "@/features/faq/data/faq-data";
-import FAQCategories from "@/features/faq/components/FAQCategories";
-import FAQSearch from "@/features/faq/components/FAQSearch";
+import FAQCategories from "@/features/faq/components/faq-categories";
+import FAQSearch from "@/features/faq/components/faq-search";
 
 const filterFAQsBySearchTerm = (searchTerm: string): FAQCategory[] => {
   if (!searchTerm) {

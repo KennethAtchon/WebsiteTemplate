@@ -16,13 +16,13 @@ import {
 } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import { CalculatorInput } from "./calculator-input";
-import { useCalculator } from "@/features/calculator/hooks/use-calculator";
+import { useCalculator } from "../hooks/use-calculator";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import {
   LoanInputs,
   LoanResult,
   AmortizationScheduleEntry,
-} from "@/features/calculator/types/calculator.types";
+} from "../types/calculator.types";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Loader2, Calculator } from "lucide-react";
 import {

@@ -24,7 +24,7 @@ import { getTierConfig } from "@/shared/constants/subscription.constants";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { useAsyncData } from "@/shared/hooks/use-async-data";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
-import { ManageSubscriptionButton } from "@/shared/components/subscriptions/ManageSubscriptionButton";
+import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 import Link from "next/link";
 import { TrendingUp, CheckCircle2 } from "lucide-react";
 import { Loader2 } from "lucide-react";

@@ -7,8 +7,8 @@
 import {
   installGlobalErrorHandlers,
   getErrorMetrics,
-} from "../error-handling/global-error-handler";
-import debugLog from "../debug";
+} from "@/shared/utils/error-handling/global-error-handler";
+import debugLog from "@/shared/utils/debug";
 import getRedisConnection from "@/shared/services/db/redis";
 import { systemLogger } from "./system-logger";
 

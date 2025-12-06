@@ -10,7 +10,7 @@ import {
   withTimeout,
   ErrorCategory,
 } from "./global-error-handler";
-import debugLog from "../debug/debug";
+import debugLog from "@/shared/utils/debug/debug";
 
 // Standard HTTP status codes
 export const HTTP_STATUS = {

@@ -11,7 +11,7 @@
  * These logs are ALWAYS printed regardless of DEBUG_ENABLED or LOG_LEVEL settings
  */
 
-import { sanitizeObject, sanitizeString } from "../security/pii-sanitization";
+import { sanitizeObject, sanitizeString } from "@/shared/utils/security/pii-sanitization";
 
 type SystemLogLevel = "info" | "warn" | "error" | "critical";
 

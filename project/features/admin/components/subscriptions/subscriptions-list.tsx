@@ -32,7 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
+import { usePaginatedData, type PaginationInfo } from "@/shared/hooks/use-paginated-data";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
@@ -56,20 +56,17 @@ export function SubscriptionsList() {
       if (tierFilter !== "all") params.append("tier", tierFilter);
 
       const result = await authenticatedFetchJson<{
-        data?: Subscription[];
-        subscriptions?: Subscription[];
-        pagination?: {
-          total: number;
-          page: number;
-          limit: number;
-          totalPages: number;
-          hasMore: boolean;
+        data: {
+          subscriptions: Subscription[];
+          pagination: PaginationInfo;
         };
       }>(`/api/admin/subscriptions?${params.toString()}`);
 
-      // Handle both new format { data, pagination } and old format { subscriptions }
-      const subscriptions = result.data || result.subscriptions || [];
-      const paginationData = result.pagination || {
+      // Latest format: { data: { subscriptions: [...], pagination: {...} } }
+      const subscriptions = Array.isArray(result.data?.subscriptions)
+        ? result.data.subscriptions
+        : [];
+      const paginationData = result.data?.pagination || {
         total: subscriptions.length,
         page,
         limit,
@@ -105,7 +102,7 @@ export function SubscriptionsList() {
 
   // Client-side search filtering
   const filteredSubscriptions = useMemo(() => {
-    if (!data) return [];
+    if (!data || !Array.isArray(data)) return [];
     return data.filter((sub) => {
       const matchesSearch =
         sub.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -129,7 +126,7 @@ export function SubscriptionsList() {
     }
   };
 
-  if (loading && !data.length) {
+  if (loading && (!Array.isArray(data) || !data.length)) {
     return (
       <Card className="border-2">
         <CardContent className="py-12">

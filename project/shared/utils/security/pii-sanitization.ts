@@ -7,7 +7,7 @@
  * Addresses Ticket #20: PII Data Exposure in Logs and API Responses
  */
 
-import { IS_PRODUCTION } from "../config/envUtil";
+import { IS_PRODUCTION } from "@/shared/utils/config/envUtil";
 
 export interface SanitizationConfig {
   preserveLength?: boolean; // Keep original length with asterisks

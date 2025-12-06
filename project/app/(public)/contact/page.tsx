@@ -24,7 +24,7 @@ import {
   HelpCircle,
   ArrowRight,
 } from "lucide-react";
-import ContactPageClient from "@/features/contact/components/ContactPageClient";
+import ContactPageClient from "@/features/contact/components/contact-page-client";
 
 const { metadata } = createPageMetadata({
   title: "Contact Us - CalcPro Calculator Suite",

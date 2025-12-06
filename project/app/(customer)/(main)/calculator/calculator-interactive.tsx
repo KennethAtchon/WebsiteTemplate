@@ -32,9 +32,9 @@ import {
 } from "@/shared/components/ui/tabs";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { Button } from "@/shared/components/ui/button";
-import { getCalculatorComponent } from "@/shared/components/calculator/calculator-component-map";
-import { FeatureGate } from "@/shared/components/subscriptions/FeatureGate";
-import { UpgradePrompt } from "@/shared/components/subscriptions/upgrade-prompt";
+import { getCalculatorComponent } from "@/features/calculator/components/calculator-component-map";
+import { FeatureGate } from "@/features/subscriptions/components/feature-gate";
+import { UpgradePrompt } from "@/features/subscriptions/components/upgrade-prompt";
 import { UsageMeter } from "@/shared/components/saas/UsageMeter";
 
 export function CalculatorInteractive() {

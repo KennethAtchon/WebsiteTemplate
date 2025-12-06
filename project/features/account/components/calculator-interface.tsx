@@ -16,7 +16,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
-import { FeatureGate } from "@/shared/components/subscriptions/FeatureGate";
+import { FeatureGate } from "@/features/subscriptions/components/feature-gate";
 import {
   Card,
   CardContent,
@@ -29,8 +29,8 @@ import {
   getAllCalculatorConfigs,
   getCalculatorIcon,
 } from "@/features/calculator/constants/calculator.constants";
-import { getCalculatorComponent } from "@/shared/components/calculator/calculator-component-map";
-import { UpgradePrompt } from "@/shared/components/subscriptions/upgrade-prompt";
+import { getCalculatorComponent } from "@/features/calculator/components/calculator-component-map";
+import { UpgradePrompt } from "@/features/subscriptions/components/upgrade-prompt";
 import type { CalculationType } from "@/features/calculator/types/calculator.types";
 
 export function CalculatorInterface() {

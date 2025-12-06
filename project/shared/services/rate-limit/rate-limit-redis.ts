@@ -1,4 +1,4 @@
-import getRedisConnection from "../db/redis";
+import getRedisConnection from "@/shared/services/db/redis";
 import { debugLog } from "@/shared/utils/debug";
 
 const RATE_LIMIT_WINDOW = 60;
