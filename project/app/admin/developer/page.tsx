@@ -2,48 +2,39 @@
  * Developer Page - Modern SaaS Design
  *
  * Developer tools for database table visualization and manipulation.
- * Note: Must remain client component due to interactive database tools.
+ * Optimized: Server component with client component for interactivity.
  */
 
-"use client";
+import { Metadata } from "next";
+import { Code } from "lucide-react";
+import { DeveloperInteractive } from "./developer-interactive";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
-import {
-  getTableConfigs,
-  generateExpectedParams,
-  type TableConfig,
-} from "@/shared/utils/system/prisma-introspection";
-import { debugLog } from "@/shared/utils/debug";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { Button } from "@/shared/components/ui/button";
-import { Label } from "@/shared/components/ui/label";
-import { Textarea } from "@/shared/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
-import {
-  Code,
-  Database,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+export const metadata: Metadata = {
+  title: "Developer Tools - Admin Dashboard | CalcPro",
+  description: "Visualize database tables and add elements with JSON",
+};
 
 export default function DeveloperPage() {
+  return (
+    <div className="space-y-6">
+      {/* Header - Server Component */}
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <Code className="h-6 w-6 text-primary" />
+          </div>
+          Developer Tools
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          Visualize database tables and add elements with JSON
+        </p>
+      </div>
+
+      {/* Interactive Tools - Client Component */}
+      <DeveloperInteractive />
+    </div>
+  );
+}
   const { authenticatedFetch } = useAuthenticatedFetch();
   const [tables, setTables] = useState<TableConfig[]>([]);
   const [selectedTable, setSelectedTable] = useState<TableConfig | null>(null);

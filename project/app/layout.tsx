@@ -3,6 +3,7 @@ import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import ThemeProviderWrapper from "@/shared/components/layout/theme-provider-wrapper";
 import { FirebaseProvider } from "@/features/auth/components/firebase-provider";
+import { AppProvider } from "@/shared/contexts/app-context";
 import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
 import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
 import {
@@ -73,7 +74,9 @@ export default function RootLayout({
       <body className={`${inter.variable} ${lora.variable} antialiased`}>
         <ErrorBoundary>
           <FirebaseProvider>
-            <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+            <AppProvider>
+              <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+            </AppProvider>
           </FirebaseProvider>
           <WebVitalsReporter />
         </ErrorBoundary>

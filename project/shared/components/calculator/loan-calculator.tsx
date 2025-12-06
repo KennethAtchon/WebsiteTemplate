@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -47,7 +47,8 @@ export function LoanCalculator() {
   const [result, setResult] = useState<LoanResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validateInputs = (): boolean => {
+  // Memoize validation function
+  const validateInputs = useCallback((): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (inputs.principal <= 0) {
@@ -62,9 +63,10 @@ export function LoanCalculator() {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [inputs]);
 
-  const handleCalculate = async () => {
+  // Memoize calculate handler
+  const handleCalculate = useCallback(async () => {
     if (!validateInputs()) {
       return;
     }
@@ -73,7 +75,29 @@ export function LoanCalculator() {
     if (calculationResult) {
       setResult(calculationResult.results as LoanResult);
     }
-  };
+  }, [inputs, validateInputs, calculate]);
+
+  // Memoize input change handlers
+  const handlePrincipalChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, principal: value })),
+    []
+  );
+
+  const handleInterestRateChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, interestRate: value })),
+    []
+  );
+
+  const handleTermChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, term: value })),
+    []
+  );
+
+  // Memoize payment schedule preview
+  const paymentSchedulePreview = useMemo(
+    () => result?.paymentSchedule?.slice(0, 12) || [],
+    [result?.paymentSchedule]
+  );
 
   return (
     <div className="space-y-6">
@@ -93,7 +117,7 @@ export function LoanCalculator() {
               label="Loan Principal"
               name="principal"
               value={inputs.principal}
-              onChange={(value) => setInputs({ ...inputs, principal: value })}
+              onChange={handlePrincipalChange}
               type="currency"
               prefix="$"
               required
@@ -103,9 +127,7 @@ export function LoanCalculator() {
               label="Interest Rate"
               name="interestRate"
               value={inputs.interestRate}
-              onChange={(value) =>
-                setInputs({ ...inputs, interestRate: value })
-              }
+              onChange={handleInterestRateChange}
               type="percentage"
               suffix="%"
               required
@@ -117,7 +139,7 @@ export function LoanCalculator() {
               label="Loan Term"
               name="term"
               value={inputs.term}
-              onChange={(value) => setInputs({ ...inputs, term: value })}
+              onChange={handleTermChange}
               suffix="months"
               required
               min={1}
@@ -212,9 +234,7 @@ export function LoanCalculator() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {result.amortizationSchedule
-                          .slice(0, 12)
-                          .map((entry) => (
+                        {paymentSchedulePreview.map((entry) => (
                             <TableRow key={entry.month}>
                               <TableCell>{entry.month}</TableCell>
                               <TableCell>

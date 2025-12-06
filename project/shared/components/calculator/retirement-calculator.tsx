@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -44,7 +44,8 @@ export function RetirementCalculator() {
   const [result, setResult] = useState<RetirementResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validateInputs = (): boolean => {
+  // Memoize validation function
+  const validateInputs = useCallback((): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (inputs.currentAge <= 0 || inputs.currentAge >= 100) {
@@ -70,9 +71,10 @@ export function RetirementCalculator() {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [inputs]);
 
-  const handleCalculate = async () => {
+  // Memoize calculate handler
+  const handleCalculate = useCallback(async () => {
     if (!validateInputs()) {
       return;
     }
@@ -81,7 +83,13 @@ export function RetirementCalculator() {
     if (calculationResult) {
       setResult(calculationResult.results as RetirementResult);
     }
-  };
+  }, [inputs, validateInputs, calculate]);
+
+  // Memoize recommendations list
+  const recommendations = useMemo(
+    () => result?.recommendations || [],
+    [result?.recommendations]
+  );
 
   return (
     <div className="space-y-6">
@@ -301,7 +309,7 @@ export function RetirementCalculator() {
                   Recommendations
                 </h3>
                 <ul className="space-y-2">
-                  {result.recommendations.map((rec, index) => (
+                  {recommendations.map((rec, index) => (
                     <li key={index} className="flex items-start gap-2">
                       <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
                       <span className="text-sm">{rec}</span>

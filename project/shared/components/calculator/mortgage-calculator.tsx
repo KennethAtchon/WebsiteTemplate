@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -51,7 +51,8 @@ export function MortgageCalculator() {
   const [result, setResult] = useState<MortgageResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validateInputs = (): boolean => {
+  // Memoize validation function
+  const validateInputs = useCallback((): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (inputs.loanAmount <= 0) {
@@ -69,9 +70,10 @@ export function MortgageCalculator() {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [inputs]);
 
-  const handleCalculate = async () => {
+  // Memoize calculate handler
+  const handleCalculate = useCallback(async () => {
     if (!validateInputs()) {
       return;
     }
@@ -80,10 +82,57 @@ export function MortgageCalculator() {
     if (calculationResult) {
       setResult(calculationResult.results as MortgageResult);
     }
-  };
+  }, [inputs, validateInputs, calculate]);
 
-  const showAmortization =
-    result?.amortizationSchedule && result.amortizationSchedule.length > 0;
+  // Memoize amortization schedule display
+  const showAmortization = useMemo(
+    () =>
+      result?.amortizationSchedule && result.amortizationSchedule.length > 0,
+    [result?.amortizationSchedule]
+  );
+
+  // Memoize first 12 months of amortization schedule
+  const amortizationPreview = useMemo(
+    () => result?.amortizationSchedule?.slice(0, 12) || [],
+    [result?.amortizationSchedule]
+  );
+
+  // Memoize input change handlers
+  const handleLoanAmountChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, loanAmount: value })),
+    []
+  );
+
+  const handleInterestRateChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, interestRate: value })),
+    []
+  );
+
+  const handleLoanTermChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, loanTerm: value })),
+    []
+  );
+
+  const handleDownPaymentChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, downPayment: value })),
+    []
+  );
+
+  const handlePropertyTaxChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, propertyTax: value })),
+    []
+  );
+
+  const handleHomeInsuranceChange = useCallback(
+    (value: number) =>
+      setInputs((prev) => ({ ...prev, homeInsurance: value })),
+    []
+  );
+
+  const handlePmiChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, pmi: value })),
+    []
+  );
 
   return (
     <div className="space-y-6">
@@ -104,7 +153,7 @@ export function MortgageCalculator() {
               label="Loan Amount"
               name="loanAmount"
               value={inputs.loanAmount}
-              onChange={(value) => setInputs({ ...inputs, loanAmount: value })}
+              onChange={handleLoanAmountChange}
               type="currency"
               prefix="$"
               required
@@ -114,9 +163,7 @@ export function MortgageCalculator() {
               label="Interest Rate"
               name="interestRate"
               value={inputs.interestRate}
-              onChange={(value) =>
-                setInputs({ ...inputs, interestRate: value })
-              }
+              onChange={handleInterestRateChange}
               type="percentage"
               suffix="%"
               required
@@ -128,7 +175,7 @@ export function MortgageCalculator() {
               label="Loan Term"
               name="loanTerm"
               value={inputs.loanTerm}
-              onChange={(value) => setInputs({ ...inputs, loanTerm: value })}
+              onChange={handleLoanTermChange}
               suffix="years"
               required
               min={1}
@@ -139,7 +186,7 @@ export function MortgageCalculator() {
               label="Down Payment"
               name="downPayment"
               value={inputs.downPayment || 0}
-              onChange={(value) => setInputs({ ...inputs, downPayment: value })}
+              onChange={handleDownPaymentChange}
               type="currency"
               prefix="$"
               min={0}
@@ -148,7 +195,7 @@ export function MortgageCalculator() {
               label="Annual Property Tax"
               name="propertyTax"
               value={inputs.propertyTax || 0}
-              onChange={(value) => setInputs({ ...inputs, propertyTax: value })}
+              onChange={handlePropertyTaxChange}
               type="currency"
               prefix="$"
               min={0}
@@ -168,7 +215,7 @@ export function MortgageCalculator() {
               label="Annual PMI"
               name="pmi"
               value={inputs.pmi || 0}
-              onChange={(value) => setInputs({ ...inputs, pmi: value })}
+              onChange={handlePmiChange}
               type="currency"
               prefix="$"
               min={0}
@@ -274,37 +321,35 @@ export function MortgageCalculator() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {result
-                        .amortizationSchedule!.slice(0, 12)
-                        .map((entry) => (
-                          <TableRow key={entry.month}>
-                            <TableCell>{entry.month}</TableCell>
-                            <TableCell>
-                              $
-                              {entry.payment.toLocaleString("en-US", {
-                                minimumFractionDigits: 2,
-                              })}
-                            </TableCell>
-                            <TableCell>
-                              $
-                              {entry.principal.toLocaleString("en-US", {
-                                minimumFractionDigits: 2,
-                              })}
-                            </TableCell>
-                            <TableCell>
-                              $
-                              {entry.interest.toLocaleString("en-US", {
-                                minimumFractionDigits: 2,
-                              })}
-                            </TableCell>
-                            <TableCell>
-                              $
-                              {entry.remainingBalance.toLocaleString("en-US", {
-                                minimumFractionDigits: 2,
-                              })}
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                      {amortizationPreview.map((entry) => (
+                        <TableRow key={entry.month}>
+                          <TableCell>{entry.month}</TableCell>
+                          <TableCell>
+                            $
+                            {entry.payment.toLocaleString("en-US", {
+                              minimumFractionDigits: 2,
+                            })}
+                          </TableCell>
+                          <TableCell>
+                            $
+                            {entry.principal.toLocaleString("en-US", {
+                              minimumFractionDigits: 2,
+                            })}
+                          </TableCell>
+                          <TableCell>
+                            $
+                            {entry.interest.toLocaleString("en-US", {
+                              minimumFractionDigits: 2,
+                            })}
+                          </TableCell>
+                          <TableCell>
+                            $
+                            {entry.remainingBalance.toLocaleString("en-US", {
+                              minimumFractionDigits: 2,
+                            })}
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </div>

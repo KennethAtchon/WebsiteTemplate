@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -51,7 +51,8 @@ export function InvestmentCalculator() {
   const [result, setResult] = useState<InvestmentResult | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validateInputs = (): boolean => {
+  // Memoize validation function
+  const validateInputs = useCallback((): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (inputs.initialInvestment < 0) {
@@ -69,9 +70,10 @@ export function InvestmentCalculator() {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
+  }, [inputs]);
 
-  const handleCalculate = async () => {
+  // Memoize calculate handler
+  const handleCalculate = useCallback(async () => {
     if (!validateInputs()) {
       return;
     }
@@ -80,15 +82,49 @@ export function InvestmentCalculator() {
     if (calculationResult) {
       setResult(calculationResult.results as InvestmentResult);
     }
-  };
+  }, [inputs, validateInputs, calculate]);
 
-  const chartData =
-    result?.growthChart?.map((entry) => ({
-      year: entry.year,
-      value: entry.value,
-      contributions: entry.contributions,
-      interest: entry.interest,
-    })) || [];
+  // Memoize chart data transformation
+  const chartData = useMemo(
+    () =>
+      result?.growthChart?.map((entry) => ({
+        year: entry.year,
+        value: entry.value,
+        contributions: entry.contributions,
+        interest: entry.interest,
+      })) || [],
+    [result?.growthChart]
+  );
+
+  // Memoize input change handlers
+  const handleInitialInvestmentChange = useCallback(
+    (value: number) =>
+      setInputs((prev) => ({ ...prev, initialInvestment: value })),
+    []
+  );
+
+  const handleMonthlyContributionChange = useCallback(
+    (value: number) =>
+      setInputs((prev) => ({ ...prev, monthlyContribution: value })),
+    []
+  );
+
+  const handleAnnualInterestRateChange = useCallback(
+    (value: number) =>
+      setInputs((prev) => ({ ...prev, annualInterestRate: value })),
+    []
+  );
+
+  const handleYearsChange = useCallback(
+    (value: number) => setInputs((prev) => ({ ...prev, years: value })),
+    []
+  );
+
+  const handleCompoundFrequencyChange = useCallback(
+    (value: number) =>
+      setInputs((prev) => ({ ...prev, compoundFrequency: value })),
+    []
+  );
 
   return (
     <div className="space-y-6">
@@ -109,9 +145,7 @@ export function InvestmentCalculator() {
               label="Initial Investment"
               name="initialInvestment"
               value={inputs.initialInvestment}
-              onChange={(value) =>
-                setInputs({ ...inputs, initialInvestment: value })
-              }
+              onChange={handleInitialInvestmentChange}
               type="currency"
               prefix="$"
               min={0}
@@ -121,9 +155,7 @@ export function InvestmentCalculator() {
               label="Monthly Contribution"
               name="monthlyContribution"
               value={inputs.monthlyContribution || 0}
-              onChange={(value) =>
-                setInputs({ ...inputs, monthlyContribution: value })
-              }
+              onChange={handleMonthlyContributionChange}
               type="currency"
               prefix="$"
               min={0}
@@ -133,9 +165,7 @@ export function InvestmentCalculator() {
               label="Annual Interest Rate"
               name="annualInterestRate"
               value={inputs.annualInterestRate}
-              onChange={(value) =>
-                setInputs({ ...inputs, annualInterestRate: value })
-              }
+              onChange={handleAnnualInterestRateChange}
               type="percentage"
               suffix="%"
               required
@@ -147,7 +177,7 @@ export function InvestmentCalculator() {
               label="Investment Period"
               name="years"
               value={inputs.years}
-              onChange={(value) => setInputs({ ...inputs, years: value })}
+              onChange={handleYearsChange}
               suffix="years"
               required
               min={1}
