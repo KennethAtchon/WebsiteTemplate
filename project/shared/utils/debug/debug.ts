@@ -6,7 +6,10 @@
  * All logging automatically sanitizes PII data for GDPR compliance and security
  */
 
-import { sanitizeObject, sanitizeString } from "@/shared/utils/security/pii-sanitization";
+import {
+  sanitizeObject,
+  sanitizeString,
+} from "@/shared/utils/security/pii-sanitization";
 import { DEBUG_ENABLED, LOG_LEVEL } from "@/shared/utils/config/envUtil";
 
 const getLogLevel = (): LogLevel => {

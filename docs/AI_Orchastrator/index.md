@@ -16,6 +16,11 @@ AI_Orchastrator/
 │   ├── security-engineer.md
 │   └── UI-design-expert.md
 │
+├── consider/                    # 💭 Architecture Considerations
+│   ├── api-data-caching-swr-react-query.md
+│   ├── graphql-architecture.md
+│   └── automatic-translation-system.md
+│
 └── architecture/                # 🏗️ Architecture documentation
     ├── README.md               # Architecture index
     │
@@ -74,6 +79,12 @@ AI_Orchastrator/
 - [Code Organization Expert](./roles/code-organization-expert.md) - Code structure and organization patterns
 - [Security Engineer](./roles/security-engineer.md) - Security best practices and implementation
 - [UI Design Expert](./roles/UI-design-expert.md) - UI/UX design, React components, and visual aesthetics
+
+### [Architecture Considerations](./consider/)
+**Proposed features and architectural decisions:**
+- [API Data Caching (SWR & React Query)](./consider/api-data-caching-swr-react-query.md) - Caching strategies for API data
+- [GraphQL Architecture](./consider/graphql-architecture.md) - GraphQL integration options
+- [Automatic Translation System](./consider/automatic-translation-system.md) - i18n and multi-language support
 
 ---
 

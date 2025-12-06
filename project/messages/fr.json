@@ -1,0 +1,102 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "submit": "Soumettre",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "sort": "Trier",
+    "actions": "Actions"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "features": "Fonctionnalités",
+    "pricing": "Tarifs",
+    "about": "À propos",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "signIn": "Se connecter",
+    "signUp": "S'inscrire",
+    "dashboard": "Tableau de bord",
+    "account": "Compte",
+    "calculator": "Calculateur",
+    "privacy": "Politique de Confidentialité",
+    "terms": "Conditions d'Utilisation"
+  },
+  "calculator": {
+    "title": "Calculateur Financier",
+    "mortgage": {
+      "title": "Calculateur d'Hypothèque",
+      "description": "Calculez vos mensualités hypothécaires",
+      "principal": "Montant du Prêt",
+      "rate": "Taux d'Intérêt (%)",
+      "term": "Durée du Prêt (années)",
+      "calculate": "Calculer",
+      "monthlyPayment": "Paiement Mensuel"
+    },
+    "loan": {
+      "title": "Calculateur de Prêt",
+      "description": "Calculez les paiements et intérêts du prêt"
+    },
+    "investment": {
+      "title": "Calculateur d'Investissement",
+      "description": "Calculez les rendements d'investissement"
+    },
+    "retirement": {
+      "title": "Planificateur de Retraite",
+      "description": "Planifiez vos économies de retraite"
+    }
+  },
+  "subscription": {
+    "title": "Plans d'Abonnement",
+    "basic": "Basique",
+    "pro": "Pro",
+    "enterprise": "Entreprise",
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "subscribe": "S'abonner",
+    "currentPlan": "Plan Actuel",
+    "upgrade": "Mettre à niveau",
+    "downgrade": "Rétrograder",
+    "cancel": "Annuler l'Abonnement"
+  },
+  "account": {
+    "title": "Paramètres du Compte",
+    "profile": "Profil",
+    "subscription": "Abonnement",
+    "usage": "Utilisation",
+    "history": "Historique",
+    "settings": "Paramètres"
+  },
+  "admin": {
+    "title": "Tableau de Bord Administrateur",
+    "customers": "Clients",
+    "orders": "Commandes",
+    "subscriptions": "Abonnements",
+    "analytics": "Analyses"
+  },
+  "errors": {
+    "generic": "Quelque chose s'est mal passé. Veuillez réessayer.",
+    "network": "Erreur réseau. Veuillez vérifier votre connexion.",
+    "unauthorized": "Vous n'êtes pas autorisé à accéder à cette ressource.",
+    "notFound": "La ressource demandée est introuvable.",
+    "validation": "Veuillez vérifier votre saisie et réessayer."
+  },
+  "forms": {
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "required": "Ce champ est obligatoire",
+    "invalidEmail": "Veuillez entrer une adresse e-mail valide",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères"
+  }
+}

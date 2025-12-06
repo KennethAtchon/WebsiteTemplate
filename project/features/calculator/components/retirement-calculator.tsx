@@ -18,10 +18,7 @@ import { Button } from "@/shared/components/ui/button";
 import { CalculatorInput } from "./calculator-input";
 import { useCalculator } from "../hooks/use-calculator";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
-import {
-  RetirementInputs,
-  RetirementResult,
-} from "../types/calculator.types";
+import { RetirementInputs, RetirementResult } from "../types/calculator.types";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Loader2, Target } from "lucide-react";
 import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";

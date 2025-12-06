@@ -86,4 +86,3 @@ export function ManageSubscriptionButton({
     </button>
   );
 }
-

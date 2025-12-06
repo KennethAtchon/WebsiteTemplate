@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
 import {
   getAllowedCorsOrigins,
   IS_PRODUCTION,
 } from "@/shared/utils/config/envUtil";
+import { locales, defaultLocale } from "@/shared/i18n/config";
 
 /**
  * CORS configuration with strict origin validation
@@ -74,13 +76,32 @@ const applyCorsHeaders = (
   );
 };
 
+// Create next-intl middleware
+const intlMiddleware = createMiddleware({
+  locales,
+  defaultLocale,
+  localePrefix: "never", // Don't show locale in URL - use cookie/header instead
+  localeDetection: true, // Detect from Accept-Language header and cookie
+});
+
 /**
  * Security headers middleware for comprehensive protection
  * Protects against XSS, clickjacking, MIME sniffing, CORS attacks, and other web attacks
  * Also includes comprehensive rate limiting for all API endpoints
+ * Integrated with next-intl for internationalization
  */
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // Handle i18n routing first (but skip API routes)
+  if (!pathname.startsWith("/api/")) {
+    const intlResponse = intlMiddleware(request);
+    if (intlResponse) {
+      // Apply security headers to intl response
+      applySecurityHeaders(intlResponse, request);
+      return intlResponse;
+    }
+  }
 
   // Handle CORS preflight requests for API routes
   if (request.method === "OPTIONS" && pathname.startsWith("/api/")) {
@@ -112,6 +133,19 @@ export async function middleware(request: NextRequest) {
 
   const response = NextResponse.next();
 
+  // Apply security headers
+  applySecurityHeaders(response, request);
+
+  return response;
+}
+
+/**
+ * Applies comprehensive security headers to a response
+ */
+function applySecurityHeaders(
+  response: NextResponse,
+  request: NextRequest
+): void {
   // Content Security Policy - Strict policy to prevent XSS
   const csp = [
     "default-src 'self'",
@@ -191,18 +225,20 @@ export async function middleware(request: NextRequest) {
   }
 
   // Apply CORS headers to API responses
-  if (pathname.startsWith("/api/")) {
+  if (request.nextUrl.pathname.startsWith("/api/")) {
     applyCorsHeaders(response, request);
   }
-
-  return response;
 }
 
 /**
  * Middleware configuration - applies to all routes
+ * Updated to work with next-intl locale routing
  */
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)",
+    // Match all pathnames except for
+    // - … if they start with `/api`, `/_next` or `/_vercel`
+    // - … the ones containing a dot (e.g. `favicon.ico`)
+    "/((?!api|_next|_vercel|.*\\..*).*)",
   ],
 };

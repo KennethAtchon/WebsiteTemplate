@@ -1,7 +1,7 @@
 /**
  * Script to rename PascalCase component files to kebab-case
  * and update all imports across the codebase
- * 
+ *
  * Usage: npx tsx scripts/rename-to-kebab-case.ts
  */
 
@@ -93,25 +93,19 @@ async function updateImportsInFile(
     const newNameWithoutExt = basename(rename.newName, extname(rename.newName));
 
     // Escape special regex characters in the old name
-    const escapedOldName = oldNameWithoutExt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedOldName = oldNameWithoutExt.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
 
     // Update import paths - handle various import patterns
     const patterns = [
       // @/features/.../OldName or @/shared/.../OldName
-      new RegExp(
-        `(@/(?:features|shared)/[^"']*/)${escapedOldName}(["'])`,
-        "g"
-      ),
+      new RegExp(`(@/(?:features|shared)/[^"']*/)${escapedOldName}(["'])`, "g"),
       // Relative imports: ./OldName or ../OldName or ../../OldName
-      new RegExp(
-        `(["\'](?:\\.\\./)+[^"']*/)${escapedOldName}(["'])`,
-        "g"
-      ),
+      new RegExp(`(["\'](?:\\.\\./)+[^"']*/)${escapedOldName}(["'])`, "g"),
       // Same directory: ./OldName
-      new RegExp(
-        `(["\']\\./)${escapedOldName}(["'])`,
-        "g"
-      ),
+      new RegExp(`(["\']\\./)${escapedOldName}(["'])`, "g"),
     ];
 
     for (const pattern of patterns) {
@@ -227,7 +221,9 @@ async function main() {
     }
   }
 
-  console.log(`\n✅ Done! Renamed ${filesToRename.length} files and updated ${updatedCount} import statements.`);
+  console.log(
+    `\n✅ Done! Renamed ${filesToRename.length} files and updated ${updatedCount} import statements.`
+  );
 }
 
 // Run the script
@@ -235,4 +231,3 @@ main().catch((error) => {
   console.error("❌ Error:", error);
   process.exit(1);
 });
-

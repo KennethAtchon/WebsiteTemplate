@@ -32,7 +32,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { usePaginatedData, type PaginationInfo } from "@/shared/hooks/use-paginated-data";
+import {
+  usePaginatedData,
+  type PaginationInfo,
+} from "@/shared/hooks/use-paginated-data";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";

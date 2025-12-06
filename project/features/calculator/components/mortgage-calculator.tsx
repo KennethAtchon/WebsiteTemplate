@@ -18,10 +18,7 @@ import { Button } from "@/shared/components/ui/button";
 import { CalculatorInput } from "./calculator-input";
 import { useCalculator } from "../hooks/use-calculator";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
-import {
-  MortgageInputs,
-  MortgageResult,
-} from "../types/calculator.types";
+import { MortgageInputs, MortgageResult } from "../types/calculator.types";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Loader2, Calculator } from "lucide-react";
 import {
@@ -362,4 +359,3 @@ export function MortgageCalculator() {
     </div>
   );
 }
-

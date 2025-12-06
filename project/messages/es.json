@@ -1,0 +1,102 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "error": "Ocurrió un error",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "submit": "Enviar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "actions": "Acciones"
+  },
+  "navigation": {
+    "home": "Inicio",
+    "features": "Características",
+    "pricing": "Precios",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "faq": "Preguntas Frecuentes",
+    "signIn": "Iniciar Sesión",
+    "signUp": "Registrarse",
+    "dashboard": "Panel",
+    "account": "Cuenta",
+    "calculator": "Calculadora",
+    "privacy": "Política de Privacidad",
+    "terms": "Términos de Servicio"
+  },
+  "calculator": {
+    "title": "Calculadora Financiera",
+    "mortgage": {
+      "title": "Calculadora de Hipoteca",
+      "description": "Calcule sus pagos mensuales de hipoteca",
+      "principal": "Monto del Préstamo",
+      "rate": "Tasa de Interés (%)",
+      "term": "Plazo del Préstamo (años)",
+      "calculate": "Calcular",
+      "monthlyPayment": "Pago Mensual"
+    },
+    "loan": {
+      "title": "Calculadora de Préstamo",
+      "description": "Calcule los pagos e intereses del préstamo"
+    },
+    "investment": {
+      "title": "Calculadora de Inversión",
+      "description": "Calcule los rendimientos de inversión"
+    },
+    "retirement": {
+      "title": "Planificador de Jubilación",
+      "description": "Planifique sus ahorros para la jubilación"
+    }
+  },
+  "subscription": {
+    "title": "Planes de Suscripción",
+    "basic": "Básico",
+    "pro": "Pro",
+    "enterprise": "Empresarial",
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "subscribe": "Suscribirse",
+    "currentPlan": "Plan Actual",
+    "upgrade": "Actualizar",
+    "downgrade": "Degradar",
+    "cancel": "Cancelar Suscripción"
+  },
+  "account": {
+    "title": "Configuración de Cuenta",
+    "profile": "Perfil",
+    "subscription": "Suscripción",
+    "usage": "Uso",
+    "history": "Historial",
+    "settings": "Configuración"
+  },
+  "admin": {
+    "title": "Panel de Administración",
+    "customers": "Clientes",
+    "orders": "Pedidos",
+    "subscriptions": "Suscripciones",
+    "analytics": "Análisis"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Por favor, intente de nuevo.",
+    "network": "Error de red. Por favor, verifique su conexión.",
+    "unauthorized": "No está autorizado para acceder a este recurso.",
+    "notFound": "El recurso solicitado no se encontró.",
+    "validation": "Por favor, verifique su entrada e intente de nuevo."
+  },
+  "forms": {
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "name": "Nombre",
+    "required": "Este campo es obligatorio",
+    "invalidEmail": "Por favor, ingrese una dirección de correo electrónico válida",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres"
+  }
+}

@@ -97,4 +97,3 @@ export const CALCULATOR_COMPONENT_MAP: Record<CalculationType, ComponentType> =
 export function getCalculatorComponent(type: CalculationType): ComponentType {
   return CALCULATOR_COMPONENT_MAP[type];
 }
-

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getLocale } from "next-intl/server";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import ThemeProviderWrapper from "@/shared/components/layout/theme-provider-wrapper";
@@ -12,6 +13,7 @@ import {
 } from "@/shared/services/seo/structured-data";
 import { ErrorBoundary } from "@/shared/components/layout/error-boundary";
 import { WebVitalsReporter } from "@/shared/components/analytics/web-vitals-reporter";
+import { locales, type Locale } from "@/shared/i18n/config";
 
 // Initialize error handling and monitoring on server side only
 if (typeof window === "undefined") {
@@ -38,7 +40,7 @@ const lora = Lora({
   preload: true,
 });
 
-export const metadata: Metadata = generateBusinessMetadata({
+export const metadata = generateBusinessMetadata({
   title: "CalcPro - Professional Financial Calculators",
   description:
     "Comprehensive suite of financial calculators for mortgage, loans, investment, and retirement planning.",
@@ -57,13 +59,47 @@ const websiteSchema = generateWebsiteSchema(
   DEFAULT_BUSINESS_INFO.name
 );
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Get locale from middleware (cookie/header) - no locale in URL with localePrefix: 'never'
+  const locale = (await getLocale()) as Locale;
+
+  // Validate locale (should always be valid due to middleware, but safety check)
+  if (!locales.includes(locale)) {
+    // Fallback to default locale if somehow invalid
+    const fallbackLocale: Locale = "en";
+    const messages = await getMessages({ locale: fallbackLocale });
+
+    return (
+      <html lang={fallbackLocale} suppressHydrationWarning className="light">
+        <head>
+          <StructuredDataStatic
+            data={[organizationSchema, websiteSchema]}
+            id="global"
+          />
+        </head>
+        <body className={`${inter.variable} ${lora.variable} antialiased`}>
+          <ErrorBoundary>
+            <NextIntlClientProvider messages={messages}>
+              <AppProvider>
+                <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+              </AppProvider>
+              <WebVitalsReporter />
+            </NextIntlClientProvider>
+          </ErrorBoundary>
+        </body>
+      </html>
+    );
+  }
+
+  // Load messages for the detected locale
+  const messages = await getMessages();
+
   return (
-    <html lang="en" suppressHydrationWarning className="light">
+    <html lang={locale} suppressHydrationWarning className="light">
       <head>
         <StructuredDataStatic
           data={[organizationSchema, websiteSchema]}
@@ -72,10 +108,12 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} ${lora.variable} antialiased`}>
         <ErrorBoundary>
-          <AppProvider>
-            <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
-          </AppProvider>
-          <WebVitalsReporter />
+          <NextIntlClientProvider messages={messages}>
+            <AppProvider>
+              <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+            </AppProvider>
+            <WebVitalsReporter />
+          </NextIntlClientProvider>
         </ErrorBoundary>
       </body>
     </html>
