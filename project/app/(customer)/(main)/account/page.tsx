@@ -28,10 +28,10 @@ export default async function AccountPage() {
         {/* Header Section - Server Component */}
         <div className="mb-8 space-y-2">
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-            {t("account.page.title")}
+            {t("account_page_title")}
           </h1>
           <p className="text-lg text-muted-foreground">
-            {t("account.page.description")}
+            {t("account_page_description")}
           </p>
         </div>
 

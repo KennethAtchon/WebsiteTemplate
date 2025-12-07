@@ -57,18 +57,18 @@ export function InvestmentCalculator() {
     const newErrors: Record<string, string> = {};
 
     if (inputs.initialInvestment < 0) {
-      newErrors.initialInvestment = t("calculator.investment.error.initial");
+      newErrors.initialInvestment = t("calculator_investment_error_initial");
     }
     if (inputs.monthlyContribution && inputs.monthlyContribution < 0) {
       newErrors.monthlyContribution = t(
-        "calculator.investment.error.contribution"
+        "calculator_investment_error_contribution"
       );
     }
     if (inputs.annualInterestRate < 0 || inputs.annualInterestRate > 100) {
-      newErrors.annualInterestRate = t("calculator.investment.error.rate");
+      newErrors.annualInterestRate = t("calculator_investment_error_rate");
     }
     if (inputs.years <= 0) {
-      newErrors.years = t("calculator.investment.error.period");
+      newErrors.years = t("calculator_investment_error_period");
     }
 
     setErrors(newErrors);
@@ -135,16 +135,16 @@ export function InvestmentCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5" />
-            {t("calculator.investment.title")}
+            {t("calculator_investment_title")}
           </CardTitle>
           <CardDescription>
-            {t("calculator.investment.description")}
+            {t("calculator_investment_description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <CalculatorInput
-              label={t("calculator.investment.initial")}
+              label={t("calculator_investment_initial")}
               name="initialInvestment"
               value={inputs.initialInvestment}
               onChange={handleInitialInvestmentChange}
@@ -154,7 +154,7 @@ export function InvestmentCalculator() {
               error={errors.initialInvestment}
             />
             <CalculatorInput
-              label={t("calculator.investment.monthly.contribution")}
+              label={t("calculator_investment_monthly_contribution")}
               name="monthlyContribution"
               value={inputs.monthlyContribution || 0}
               onChange={handleMonthlyContributionChange}
@@ -164,7 +164,7 @@ export function InvestmentCalculator() {
               error={errors.monthlyContribution}
             />
             <CalculatorInput
-              label={t("calculator.investment.annual.rate")}
+              label={t("calculator_investment_annual_rate")}
               name="annualInterestRate"
               value={inputs.annualInterestRate}
               onChange={handleAnnualInterestRateChange}
@@ -176,11 +176,11 @@ export function InvestmentCalculator() {
               error={errors.annualInterestRate}
             />
             <CalculatorInput
-              label={t("calculator.investment.period")}
+              label={t("calculator_investment_period")}
               name="years"
               value={inputs.years}
               onChange={handleYearsChange}
-              suffix={t("calculator.years")}
+              suffix={t("calculator_years")}
               required
               min={1}
               max={100}
@@ -198,7 +198,7 @@ export function InvestmentCalculator() {
             <Alert>
               <AlertDescription>
                 {t(
-                  "common.you.have.reached.your.monthly.calculation.limit.please.upgra"
+                  "common_you_have_reached_your_monthly_calculation_limit_please_upgra"
                 )}
               </AlertDescription>
             </Alert>
@@ -213,10 +213,10 @@ export function InvestmentCalculator() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("calculator.mortgage.calculating")}
+                {t("calculator_mortgage_calculating")}
               </>
             ) : (
-              t("calculator.investment.calculate")
+              t("calculator_investment_calculate")
             )}
           </Button>
         </CardContent>
@@ -225,13 +225,13 @@ export function InvestmentCalculator() {
       {result && (
         <Card>
           <CardHeader>
-            <CardTitle>{t("calculator.mortgage.results")}</CardTitle>
+            <CardTitle>{t("calculator_mortgage_results")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.investment.future.value")}
+                  {t("calculator_investment_future_value")}
                 </p>
                 <p className="text-2xl font-bold">
                   $
@@ -242,7 +242,7 @@ export function InvestmentCalculator() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.investment.total.contributions")}
+                  {t("calculator_investment_total_contributions")}
                 </p>
                 <p className="text-xl font-semibold">
                   $
@@ -253,7 +253,7 @@ export function InvestmentCalculator() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.investment.total.interest")}
+                  {t("calculator_investment_total_interest")}
                 </p>
                 <p className="text-xl font-semibold text-green-600">
                   $
@@ -267,7 +267,7 @@ export function InvestmentCalculator() {
             {chartData.length > 0 && (
               <div className="mt-6">
                 <h3 className="mb-4 text-lg font-semibold">
-                  {t("calculator.investment.growth.chart")}
+                  {t("calculator_investment_growth_chart")}
                 </h3>
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={chartData}>

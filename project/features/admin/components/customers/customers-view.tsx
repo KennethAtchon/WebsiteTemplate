@@ -43,10 +43,10 @@ export function CustomersView() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <Users className="h-6 w-6 text-primary" />
           </div>
-          {t("admin.customers.title")}
+          {t("admin_customers_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("admin.customers.manage.track")}
+          {t("admin_customers_manage_track")}
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export function CustomersView() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder={t("admin.customers.search.placeholder")}
+            placeholder={t("admin_customers_search_placeholder")}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             onKeyDown={(event) => {
@@ -68,7 +68,7 @@ export function CustomersView() {
           />
         </div>
         <Button onClick={handleSearch} className="shadow-sm">
-          {t("admin.customers.search")}
+          {t("admin_customers_search")}
         </Button>
       </div>
 
@@ -79,19 +79,19 @@ export function CustomersView() {
             value="all"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            {t("admin.customers.all")}
+            {t("admin_customers_all")}
           </TabsTrigger>
           <TabsTrigger
             value="active"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            {t("admin.customers.active")}
+            {t("admin_customers_active")}
           </TabsTrigger>
           <TabsTrigger
             value="inactive"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            {t("admin.customers.inactive")}
+            {t("admin_customers_inactive")}
           </TabsTrigger>
         </TabsList>
 

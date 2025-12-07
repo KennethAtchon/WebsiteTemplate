@@ -3,7 +3,7 @@
  * Script to replace hardcoded text strings in source files with translation keys
  *
  * Scans .tsx and .ts files for hardcoded strings that exist in the translation file
- * and replaces them with t('translation.key') calls
+ * and replaces them with t('translation_key') calls
  */
 
 import fs from "fs";
@@ -199,7 +199,7 @@ function processFile(
         Math.max(0, match.index - 50),
         match.index
       );
-      if (!beforeText.includes("t(") && !beforeText.includes("{t(")) {
+      if (!beforeText.includes("t(") && !beforeText_includes("{t(")) {
         matches.push({
           fullMatch: match[0],
           quote: '"',

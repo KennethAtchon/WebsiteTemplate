@@ -24,7 +24,7 @@ export function ManageSubscriptionButton({
   const t = useTranslations();
   const [loading, setLoading] = useState(false);
   const defaultChildren =
-    children || t("account.subscription.manage.subscription");
+    children || t("account_subscription_manage_subscription");
 
   const handleClick = async () => {
     if (loading || disabled) return;
@@ -74,7 +74,7 @@ export function ManageSubscriptionButton({
         error
       );
 
-      alert(t("subscription.manage.failed"));
+      alert(t("subscription_manage_failed"));
     } finally {
       setLoading(false);
     }
@@ -86,7 +86,7 @@ export function ManageSubscriptionButton({
       disabled={loading || disabled}
       className={className}
     >
-      {loading ? t("subscription.manage.loading") : defaultChildren}
+      {loading ? t("subscription_manage_loading") : defaultChildren}
     </button>
   );
 }

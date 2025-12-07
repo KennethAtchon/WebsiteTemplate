@@ -38,32 +38,32 @@ export default async function PricingPage() {
 
   const pricingFAQs = [
     {
-      question: t("pricing.faq.change.plan"),
-      answer: t("pricing.faq.change.plan.answer"),
+      question: t("pricing_faq_change_plan"),
+      answer: t("pricing_faq_change_plan_answer"),
     },
     {
-      question: t("pricing.faq.exceed.limit"),
-      answer: t("pricing.faq.exceed.limit.answer"),
+      question: t("pricing_faq_exceed_limit"),
+      answer: t("pricing_faq_exceed_limit_answer"),
     },
     {
-      question: t("pricing.faq.refunds"),
-      answer: t("pricing.faq.refunds.answer"),
+      question: t("pricing_faq_refunds"),
+      answer: t("pricing_faq_refunds_answer"),
     },
     {
-      question: t("pricing.faq.cancel"),
-      answer: t("pricing.faq.cancel.answer"),
+      question: t("pricing_faq_cancel"),
+      answer: t("pricing_faq_cancel_answer"),
     },
     {
-      question: t("pricing.faq.payment.methods"),
-      answer: t("pricing.faq.payment.methods.answer"),
+      question: t("pricing_faq_payment_methods"),
+      answer: t("pricing_faq_payment_methods_answer"),
     },
     {
-      question: t("pricing.faq.free.trial"),
-      answer: t("pricing.faq.free.trial.answer"),
+      question: t("pricing_faq_free_trial"),
+      answer: t("pricing_faq_free_trial_answer"),
     },
   ];
 
-  const titleParts = t("pricing.title").split(" ");
+  const titleParts = t("pricing_title").split(" ");
   const titleFirst = titleParts.slice(0, 2).join(" ");
   const titleSecond = titleParts.slice(2).join(" ");
 
@@ -72,7 +72,7 @@ export default async function PricingPage() {
       <HeroSection
         badge={{
           icon: CheckCircle2,
-          text: t("pricing.badge"),
+          text: t("pricing_badge"),
         }}
         title={
           <>
@@ -82,7 +82,7 @@ export default async function PricingPage() {
             </span>
           </>
         }
-        description={t("pricing.description")}
+        description={t("pricing_description")}
       />
 
       {/* Interactive Pricing Section - Full Width */}
@@ -92,10 +92,10 @@ export default async function PricingPage() {
       <Section maxWidth="3xl">
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("pricing.faq.title")}
+            {t("pricing_faq_title")}
           </h2>
           <p className="text-lg text-muted-foreground">
-            {t("pricing.faq.description")}
+            {t("pricing_faq_description")}
           </p>
         </div>
         <Card className="border-2">
@@ -125,17 +125,17 @@ export default async function PricingPage() {
         <Card className="border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
           <CardContent className="p-12 text-center">
             <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-              {t("pricing.ready.title")}
+              {t("pricing_ready_title")}
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              {t("pricing.ready.description")}
+              {t("pricing_ready_description")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
                 <Link
                   href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=monthly`}
                 >
-                  {t("common.start.free.trial")}
+                  {t("common_start_free_trial")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -145,7 +145,7 @@ export default async function PricingPage() {
                 size="lg"
                 className="text-lg px-8 h-12 border-2"
               >
-                <Link href="/contact">{t("common.contact.sales")}</Link>
+                <Link href="/contact">{t("common_contact_sales")}</Link>
               </Button>
             </div>
           </CardContent>

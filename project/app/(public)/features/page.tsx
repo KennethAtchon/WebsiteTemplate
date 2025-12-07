@@ -50,53 +50,53 @@ export default async function FeaturesPage() {
   const CALCULATOR_FEATURES = [
     {
       icon: Calculator,
-      title: t("features.mortgage.title"),
-      description: t("features.mortgage.description"),
+      title: t("features_mortgage_title"),
+      description: t("features_mortgage_description"),
       features: [
-        t("features.mortgage.feature.1"),
-        t("features.mortgage.feature.2"),
-        t("features.mortgage.feature.3"),
-        t("features.mortgage.feature.4"),
-        t("features.mortgage.feature.5"),
+        t("features_mortgage_feature_1"),
+        t("features_mortgage_feature_2"),
+        t("features_mortgage_feature_3"),
+        t("features_mortgage_feature_4"),
+        t("features_mortgage_feature_5"),
       ],
       availableIn: ["basic", "pro", "enterprise"],
     },
     {
       icon: TrendingUp,
-      title: t("features.loan.title"),
-      description: t("features.loan.description"),
+      title: t("features_loan_title"),
+      description: t("features_loan_description"),
       features: [
-        t("features.loan.feature.1"),
-        t("features.loan.feature.2"),
-        t("features.loan.feature.3"),
-        t("features.loan.feature.4"),
-        t("features.loan.feature.5"),
+        t("features_loan_feature_1"),
+        t("features_loan_feature_2"),
+        t("features_loan_feature_3"),
+        t("features_loan_feature_4"),
+        t("features_loan_feature_5"),
       ],
       availableIn: ["basic", "pro", "enterprise"],
     },
     {
       icon: BarChart3,
-      title: t("features.investment.title"),
-      description: t("features.investment.description"),
+      title: t("features_investment_title"),
+      description: t("features_investment_description"),
       features: [
-        t("features.investment.feature.1"),
-        t("features.investment.feature.2"),
-        t("features.investment.feature.3"),
-        t("features.investment.feature.4"),
-        t("features.investment.feature.5"),
+        t("features_investment_feature_1"),
+        t("features_investment_feature_2"),
+        t("features_investment_feature_3"),
+        t("features_investment_feature_4"),
+        t("features_investment_feature_5"),
       ],
       availableIn: ["pro", "enterprise"],
     },
     {
       icon: Shield,
-      title: t("features.retirement.title"),
-      description: t("features.retirement.description"),
+      title: t("features_retirement_title"),
+      description: t("features_retirement_description"),
       features: [
-        t("features.retirement.feature.1"),
-        t("features.retirement.feature.2"),
-        t("features.retirement.feature.3"),
-        t("features.retirement.feature.4"),
-        t("features.retirement.feature.5"),
+        t("features_retirement_feature_1"),
+        t("features_retirement_feature_2"),
+        t("features_retirement_feature_3"),
+        t("features_retirement_feature_4"),
+        t("features_retirement_feature_5"),
       ],
       availableIn: ["pro", "enterprise"],
     },
@@ -105,8 +105,8 @@ export default async function FeaturesPage() {
   const PLATFORM_FEATURES = [
     {
       icon: Download,
-      title: t("features.export.title"),
-      description: t("features.export.description"),
+      title: t("features_export_title"),
+      description: t("features_export_description"),
       tiers: {
         basic: "PDF",
         pro: "PDF, Excel, CSV",
@@ -115,8 +115,8 @@ export default async function FeaturesPage() {
     },
     {
       icon: Lock,
-      title: t("features.secure.title"),
-      description: t("features.secure.description"),
+      title: t("features_secure_title"),
+      description: t("features_secure_description"),
       tiers: {
         basic: "Standard security",
         pro: "Enhanced security",
@@ -125,8 +125,8 @@ export default async function FeaturesPage() {
     },
     {
       icon: Globe,
-      title: t("features.access.title"),
-      description: t("features.access.description"),
+      title: t("features_access_title"),
+      description: t("features_access_description"),
       tiers: {
         basic: "Web access",
         pro: "Web + mobile optimized",
@@ -135,8 +135,8 @@ export default async function FeaturesPage() {
     },
     {
       icon: FileText,
-      title: t("features.history.title"),
-      description: t("features.history.description"),
+      title: t("features_history_title"),
+      description: t("features_history_description"),
       tiers: {
         basic: "30 days history",
         pro: "1 year history",
@@ -147,35 +147,35 @@ export default async function FeaturesPage() {
 
   const USE_CASES = [
     {
-      title: t("features.real.estate"),
-      description: t("features.real.estate.description"),
+      title: t("features_real_estate"),
+      description: t("features_real_estate_description"),
       icon: Calculator,
     },
     {
-      title: t("features.financial.advisors"),
-      description: t("features.financial.advisors.description"),
+      title: t("features_financial_advisors"),
+      description: t("features_financial_advisors_description"),
       icon: TrendingUp,
     },
     {
-      title: t("features.small.business"),
-      description: t("features.small.business.description"),
+      title: t("features_small_business"),
+      description: t("features_small_business_description"),
       icon: BarChart3,
     },
     {
-      title: t("features.personal.finance"),
-      description: t("features.personal.finance.description"),
+      title: t("features_personal_finance"),
+      description: t("features_personal_finance_description"),
       icon: Shield,
     },
   ];
 
-  const titleParts = t("features.title").split(" ");
+  const titleParts = t("features_title").split(" ");
   const titleFirst = titleParts.slice(0, 3).join(" ");
   const titleSecond = titleParts.slice(3).join(" ");
 
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Sparkles, text: t("features.badge") }}
+        badge={{ icon: Sparkles, text: t("features_badge") }}
         title={
           <>
             {titleFirst}{" "}
@@ -184,17 +184,17 @@ export default async function FeaturesPage() {
             </span>
           </>
         }
-        description={t("features.description")}
+        description={t("features_description")}
       />
 
       {/* Calculator Features */}
       <Section>
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("features.calculator.types")}
+            {t("features_calculator_types")}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            {t("features.calculator.types.description")}
+            {t("features_calculator_types_description")}
           </p>
         </div>
         <div className="grid gap-8 md:grid-cols-2">
@@ -247,10 +247,10 @@ export default async function FeaturesPage() {
       <Section variant="muted" padding="default">
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("features.platform.title")}
+            {t("features_platform_title")}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            {t("features.platform.description")}
+            {t("features_platform_description")}
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -273,24 +273,24 @@ export default async function FeaturesPage() {
                 <CardContent>
                   <div className="space-y-2 pt-4 border-t">
                     <div className="text-xs font-semibold text-muted-foreground uppercase">
-                      {t("features.available.in")}
+                      {t("features_available_in")}
                     </div>
                     <div className="space-y-1">
                       <div className="text-sm">
                         <span className="font-medium">
-                          {t("subscription.basic")}:
+                          {t("subscription_basic")}:
                         </span>{" "}
                         {feature.tiers.basic}
                       </div>
                       <div className="text-sm">
                         <span className="font-medium">
-                          {t("subscription.pro")}:
+                          {t("subscription_pro")}:
                         </span>{" "}
                         {feature.tiers.pro}
                       </div>
                       <div className="text-sm">
                         <span className="font-medium">
-                          {t("subscription.enterprise")}:
+                          {t("subscription_enterprise")}:
                         </span>{" "}
                         {feature.tiers.enterprise}
                       </div>
@@ -307,10 +307,10 @@ export default async function FeaturesPage() {
       <Section>
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("features.perfect.for")}
+            {t("features_perfect_for")}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            {t("features.perfect.for.description")}
+            {t("features_perfect_for_description")}
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -333,20 +333,20 @@ export default async function FeaturesPage() {
       <Section variant="gradient" maxWidth="2xl">
         <div className="text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("features.ready.to.start")}
+            {t("features_ready_to_start")}
           </h2>
           <p className="mb-8 text-lg text-muted-foreground">
-            {t("features.ready.description")}
+            {t("features_ready_description")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="saas-button">
               <Link href="/pricing">
-                {t("features.view.pricing")}
+                {t("features_view_pricing")}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="saas-button">
-              <Link href="/sign-up">{t("common.start.free.trial")}</Link>
+              <Link href="/sign-up">{t("common_start_free_trial")}</Link>
             </Button>
           </div>
         </div>

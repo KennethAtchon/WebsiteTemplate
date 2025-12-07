@@ -54,16 +54,16 @@ export function CalculatorInteractive() {
             <Calculator className="h-8 w-8 text-primary" />
           </div>
           <CardTitle className="text-2xl">
-            {t("calculator.access.required")}
+            {t("calculator_access_required")}
           </CardTitle>
-          <CardDescription>{t("calculator.sign.in.to.access")}</CardDescription>
+          <CardDescription>{t("calculator_sign_in_to_access")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button asChild className="w-full h-11">
-            <Link href="/sign-in">{t("navigation.signIn")}</Link>
+            <Link href="/sign-in">{t("navigation_signIn")}</Link>
           </Button>
           <Button asChild variant="outline" className="w-full h-11">
-            <Link href="/pricing">{t("common.view.pricing.plans")}</Link>
+            <Link href="/pricing">{t("common_view_pricing_plans")}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -79,7 +79,7 @@ export function CalculatorInteractive() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">
-                  {t("calculator.monthly.usage")}
+                  {t("calculator_monthly_usage")}
                 </p>
                 <p className="text-2xl font-bold">
                   {usageStats.currentUsage} /{" "}
@@ -100,7 +100,7 @@ export function CalculatorInteractive() {
                 <div className="flex items-center gap-2 rounded-lg bg-green-500/10 px-3 py-1.5">
                   <Zap className="h-4 w-4 text-green-600" />
                   <span className="text-sm font-medium text-green-600">
-                    {t("calculator.unlimited")}
+                    {t("calculator_unlimited")}
                   </span>
                 </div>
               )}
@@ -113,13 +113,13 @@ export function CalculatorInteractive() {
       {usageLimitReached && role && (
         <div className="mb-6">
           <ErrorAlert
-            error={t("calculator.reached.limit")}
+            error={t("calculator_reached_limit")}
             className="border-2"
           />
           <div className="mt-2 flex justify-end">
             <Button asChild variant="outline" size="sm">
               <Link href="/pricing">
-                {t("calculator.upgrade.plan")}
+                {t("calculator_upgrade_plan")}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

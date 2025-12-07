@@ -95,7 +95,7 @@ export function UsageDashboard() {
       immediate: !!user,
       serviceName: "usage-dashboard",
       formatError: (err) =>
-        err instanceof Error ? err.message : t("account.usage.unable.to.load"),
+        err instanceof Error ? err.message : t("account_usage_unable_to_load"),
     }
   );
 
@@ -142,8 +142,8 @@ export function UsageDashboard() {
     return (
       <EmptyState
         icon={Package}
-        title={t("account.usage.authentication.required")}
-        description={t("account.usage.sign.in.to.view")}
+        title={t("account_usage_authentication_required")}
+        description={t("account_usage_sign_in_to_view")}
       />
     );
   }
@@ -154,10 +154,10 @@ export function UsageDashboard() {
         <ErrorAlert error={error} />
         <EmptyState
           icon={Package}
-          title={t("account.usage.unable.to.load")}
+          title={t("account_usage_unable_to_load")}
           description={error}
           action={{
-            label: t("account.profile.try.again"),
+            label: t("account_profile_try_again"),
             onClick: () => window.location.reload(),
           }}
         />
@@ -169,9 +169,9 @@ export function UsageDashboard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t("account.usage.statistics")}</CardTitle>
+          <CardTitle>{t("account_usage_statistics")}</CardTitle>
           <CardDescription>
-            {t("account.usage.no.subscription")}
+            {t("account_usage_no_subscription")}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -187,14 +187,14 @@ export function UsageDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("account.usage.calculations.used")}
+              {t("account_usage_calculations_used")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{usageStats.currentUsage}</div>
             {usageStats?.usageLimit !== null && (
               <p className="text-xs text-muted-foreground">
-                {t("account.usage.of.limit", { limit: usageStats.usageLimit })}
+                {t("account_usage_of_limit", { limit: usageStats.usageLimit })}
               </p>
             )}
           </CardContent>
@@ -203,7 +203,7 @@ export function UsageDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("account.usage.percentage")}
+              {t("account_usage_percentage")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -220,7 +220,7 @@ export function UsageDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("account.usage.reset.date")}
+              {t("account_usage_reset_date")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -234,7 +234,7 @@ export function UsageDashboard() {
             </div>
             {usageStats?.resetDate && (
               <p className="text-xs text-muted-foreground">
-                {t("account.usage.next.billing.cycle")}
+                {t("account_usage_next_billing_cycle")}
               </p>
             )}
           </CardContent>
@@ -247,7 +247,7 @@ export function UsageDashboard() {
         usageStats.percentageUsed >= 100 && (
           <Alert variant="destructive">
             <AlertDescription>
-              {t("account.subscription.reached.limit.upgrade")}
+              {t("account_subscription_reached_limit_upgrade")}
             </AlertDescription>
           </Alert>
         )}
@@ -257,8 +257,8 @@ export function UsageDashboard() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>{t("account.usage.recent.calculations")}</CardTitle>
-              <CardDescription>{t("account.usage.last.ten")}</CardDescription>
+              <CardTitle>{t("account_usage_recent_calculations")}</CardTitle>
+              <CardDescription>{t("account_usage_last_ten")}</CardDescription>
             </div>
             <Button
               variant="outline"
@@ -267,7 +267,7 @@ export function UsageDashboard() {
               disabled={!!exportError}
             >
               <Download className="mr-2 h-4 w-4" />
-              {t("account.usage.export")}
+              {t("account_usage_export")}
             </Button>
           </div>
         </CardHeader>
@@ -276,18 +276,18 @@ export function UsageDashboard() {
           {history.length === 0 ? (
             <EmptyState
               icon={Package}
-              title={t("account.usage.no.calculations")}
-              description={t("account.usage.start.using")}
+              title={t("account_usage_no_calculations")}
+              description={t("account_usage_start_using")}
               variant="minimal"
             />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("account.usage.type")}</TableHead>
-                  <TableHead>{t("account.usage.date")}</TableHead>
+                  <TableHead>{t("account_usage_type")}</TableHead>
+                  <TableHead>{t("account_usage_date")}</TableHead>
                   <TableHead className="text-right">
-                    {t("account.usage.time")}
+                    {t("account_usage_time")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -320,13 +320,13 @@ export function UsageDashboard() {
       {/* Usage Tips */}
       <Card>
         <CardHeader>
-          <CardTitle>{t("account.usage.tips")}</CardTitle>
+          <CardTitle>{t("account_usage_tips")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>• {t("account.usage.tip.reset")}</p>
-          <p>• {t("account.usage.tip.upgrade")}</p>
-          <p>• {t("account.usage.tip.export")}</p>
-          <p>• {t("account.usage.tip.contact")}</p>
+          <p>• {t("account_usage_tip_reset")}</p>
+          <p>• {t("account_usage_tip_upgrade")}</p>
+          <p>• {t("account_usage_tip_export")}</p>
+          <p>• {t("account_usage_tip_contact")}</p>
         </CardContent>
       </Card>
     </div>

@@ -36,10 +36,10 @@ export default async function PaymentCancelPage() {
                 <XCircle className="h-12 w-12 text-amber-600" />
               </div>
               <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-                {t("payment.cancel.title")}
+                {t("payment_cancel_title")}
               </h1>
               <p className="mb-8 text-lg text-muted-foreground">
-                {t("payment.cancel.description")}
+                {t("payment_cancel_description")}
               </p>
 
               {/* Actions */}
@@ -47,7 +47,7 @@ export default async function PaymentCancelPage() {
                 <Button asChild size="lg" className="h-12 shadow-lg">
                   <Link href="/pricing">
                     <ArrowLeft className="mr-2 h-5 w-5" />
-                    {t("payment.cancel.back.to.pricing")}
+                    {t("payment_cancel_back_to_pricing")}
                   </Link>
                 </Button>
                 <Button
@@ -57,7 +57,7 @@ export default async function PaymentCancelPage() {
                   className="h-12 border-2"
                 >
                   <Link href="/contact">
-                    {t("payment.cancel.need.help")}
+                    {t("payment_cancel_need_help")}
                     <HelpCircle className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
@@ -69,37 +69,37 @@ export default async function PaymentCancelPage() {
           <Card className="mt-6 border-2">
             <CardContent className="p-6">
               <h2 className="mb-4 text-xl font-semibold">
-                {t("payment.cancel.have.questions")}
+                {t("payment_cancel_have_questions")}
               </h2>
               <div className="space-y-4">
                 <div className="rounded-lg border bg-muted/30 p-4">
                   <p className="mb-2 font-medium">
-                    {t("payment.cancel.free.trial.title")}
+                    {t("payment_cancel_free_trial_title")}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {t("payment.cancel.free.trial.description")}
+                    {t("payment_cancel_free_trial_description")}
                   </p>
                 </div>
                 <div className="rounded-lg border bg-muted/30 p-4">
                   <p className="mb-2 font-medium">
-                    {t("payment.cancel.cancel.anytime.title")}
+                    {t("payment_cancel_cancel_anytime_title")}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {t("payment.cancel.cancel.anytime.description")}
+                    {t("payment_cancel_cancel_anytime_description")}
                   </p>
                 </div>
                 <div className="rounded-lg border bg-muted/30 p-4">
                   <p className="mb-2 font-medium">
-                    {t("payment.cancel.guarantee.title")}
+                    {t("payment_cancel_guarantee_title")}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {t("payment.cancel.guarantee.description")}
+                    {t("payment_cancel_guarantee_description")}
                   </p>
                 </div>
               </div>
               <Button asChild className="mt-6 w-full" variant="outline">
                 <Link href="/pricing">
-                  {t("payment.cancel.view.plans")}
+                  {t("payment_cancel_view_plans")}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

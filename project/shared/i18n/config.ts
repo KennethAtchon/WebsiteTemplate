@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { getRequestConfig } from "next-intl/server";
 
 // Supported locales
@@ -31,12 +30,11 @@ export const localeMetadata = {
 
 export default getRequestConfig(async ({ locale }) => {
   // Validate that the incoming `locale` parameter is valid
-  if (!locale || !locales.includes(locale as Locale)) {
-    notFound();
-  }
-
-  // Ensure locale is a string (not undefined)
-  const validLocale = locale as Locale;
+  // Fallback to default locale instead of calling notFound() to avoid errors in root layout
+  const validLocale: Locale =
+    locale && locales.includes(locale as Locale)
+      ? (locale as Locale)
+      : defaultLocale;
 
   return {
     locale: validLocale,

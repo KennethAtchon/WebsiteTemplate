@@ -103,7 +103,7 @@ export function ProfileEditor() {
       });
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : t("errors.generic");
+        err instanceof Error ? err.message : t("errors_generic");
       debugLog.error(
         "Failed to fetch profile",
         { component: COMPONENT_NAME },
@@ -157,13 +157,13 @@ export function ProfileEditor() {
       const data = response.data;
       setProfile(data.profile);
       setSuccess(true);
-      toast.success(t("account.profile.updated.successfully"));
+      toast.success(t("account_profile_updated_successfully"));
 
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : t("errors.generic");
+        err instanceof Error ? err.message : t("errors_generic");
       debugLog.error(
         "Failed to update profile",
         { component: COMPONENT_NAME },
@@ -192,7 +192,7 @@ export function ProfileEditor() {
         <CardContent className="py-16 text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="mt-4 text-sm text-muted-foreground">
-            {t("account.profile.loading")}
+            {t("account_profile_loading")}
           </p>
         </CardContent>
       </Card>
@@ -208,7 +208,7 @@ export function ProfileEditor() {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
           <Button onClick={fetchProfile}>
-            {t("account.profile.try.again")}
+            {t("account_profile_try_again")}
           </Button>
         </CardContent>
       </Card>
@@ -226,15 +226,15 @@ export function ProfileEditor() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                   <User className="h-5 w-5 text-primary" />
                 </div>
-                {t("account.profile.settings")}
+                {t("account_profile_settings")}
               </CardTitle>
               <CardDescription className="mt-2">
-                {t("account.profile.manage.account")}
+                {t("account_profile_manage_account")}
               </CardDescription>
             </div>
             {isOAuthUser && (
               <Badge variant="secondary">
-                {t("account.profile.oauth.account")}
+                {t("account_profile_oauth_account")}
               </Badge>
             )}
           </div>
@@ -248,7 +248,7 @@ export function ProfileEditor() {
             <Alert className="border-green-500/50 bg-green-500/10">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-700 font-medium">
-                {t("account.profile.updated.successfully")}
+                {t("account_profile_updated_successfully")}
               </AlertDescription>
             </Alert>
           )}
@@ -260,44 +260,44 @@ export function ProfileEditor() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <User className="h-4 w-4 text-primary" />
-                {t("account.profile.basic.information")}
+                {t("account_profile_basic_information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                {t("account.profile.primary.details")}
+                {t("account_profile_primary_details")}
               </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-sm font-medium">
-                  {t("account.profile.full.name")}
+                  {t("account_profile_full_name")}
                 </Label>
                 <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
-                  placeholder={t("account.profile.enter.full.name")}
+                  placeholder={t("account_profile_enter_full_name")}
                   className="h-11"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium">
-                  {t("account.profile.email.address")}
+                  {t("account_profile_email_address")}
                 </Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  placeholder={t("account.profile.enter.email")}
+                  placeholder={t("account_profile_enter_email")}
                   disabled={isOAuthUser}
                   className="h-11"
                 />
                 <p className="text-xs text-muted-foreground">
                   {isOAuthUser
-                    ? t("account.profile.oauth.email.note")
-                    : t("account.profile.email.change.note")}
+                    ? t("account_profile_oauth_email_note")
+                    : t("account_profile_email_change_note")}
                 </p>
               </div>
             </div>
@@ -308,17 +308,17 @@ export function ProfileEditor() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <Phone className="h-4 w-4 text-primary" />
-                {t("account.profile.contact.information")}
+                {t("account_profile_contact_information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                {t("account.profile.how.to.reach")}
+                {t("account_profile_how_to_reach")}
               </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="phone" className="text-sm font-medium">
-                  {t("account.profile.phone.number")}
+                  {t("account_profile_phone_number")}
                 </Label>
                 <Input
                   id="phone"
@@ -336,13 +336,13 @@ export function ProfileEditor() {
                   className="text-sm font-medium flex items-center gap-2"
                 >
                   <MapPin className="h-3 w-3" />
-                  {t("account.profile.address")}
+                  {t("account_profile_address")}
                 </Label>
                 <Textarea
                   id="address"
                   value={formData.address}
                   onChange={(e) => handleInputChange("address", e.target.value)}
-                  placeholder={t("account.profile.enter.address")}
+                  placeholder={t("account_profile_enter_address")}
                   rows={3}
                   className="resize-none"
                 />
@@ -355,27 +355,27 @@ export function ProfileEditor() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
-                {t("account.profile.additional.information")}
+                {t("account_profile_additional_information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                {t("account.profile.share.preferences")}
+                {t("account_profile_share_preferences")}
               </p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="notes" className="text-sm font-medium">
-                {t("account.profile.notes.preferences")}
+                {t("account_profile_notes_preferences")}
               </Label>
               <Textarea
                 id="notes"
                 value={formData.notes}
                 onChange={(e) => handleInputChange("notes", e.target.value)}
-                placeholder={t("account.profile.enter.notes")}
+                placeholder={t("account_profile_enter_notes")}
                 rows={5}
                 className="resize-none"
               />
               <p className="text-xs text-muted-foreground">
-                {t("account.profile.notes.privacy")}
+                {t("account_profile_notes_privacy")}
               </p>
             </div>
           </div>
@@ -385,7 +385,7 @@ export function ProfileEditor() {
             <div className="text-sm text-muted-foreground">
               {profile && (
                 <span>
-                  {t("account.profile.last.updated")}{" "}
+                  {t("account_profile_last_updated")}{" "}
                   {profile.updatedAt
                     ? new Date(profile.updatedAt).toLocaleDateString()
                     : "N/A"}
@@ -401,12 +401,12 @@ export function ProfileEditor() {
               {saving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t("common.loading")}
+                  {t("common_loading")}
                 </>
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  {t("common.save")}
+                  {t("common_save")}
                 </>
               )}
             </Button>
@@ -423,24 +423,24 @@ export function ProfileEditor() {
             </div>
             <div className="flex-1">
               <h4 className="font-semibold mb-2">
-                {t("account.profile.privacy.security")}
+                {t("account_profile_privacy_security")}
               </h4>
               <ul className="text-sm text-muted-foreground space-y-1.5">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account.profile.encrypted.secure")}</span>
+                  <span>{t("account_profile_encrypted_secure")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account.profile.shared.authorized")}</span>
+                  <span>{t("account_profile_shared_authorized")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account.profile.update.delete")}</span>
+                  <span>{t("account_profile_update_delete")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account.profile.comply.regulations")}</span>
+                  <span>{t("account_profile_comply_regulations")}</span>
                 </li>
               </ul>
             </div>

@@ -25,10 +25,10 @@ export default async function ContactMessagesPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <MessageSquare className="h-6 w-6 text-primary" />
           </div>
-          {t("admin.contact.messages.title")}
+          {t("admin_contact_messages_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("admin.contact.messages.view.manage")}
+          {t("admin_contact_messages_view_manage")}
         </p>
       </div>
 

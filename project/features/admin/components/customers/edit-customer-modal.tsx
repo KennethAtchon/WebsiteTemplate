@@ -79,7 +79,7 @@ export function EditCustomerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("admin.customers")}</DialogTitle>
+          <DialogTitle>{t("admin_customers")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -127,9 +127,9 @@ export function EditCustomerModal({
             />
           </div>
           <DialogFooter>
-            <Button type="submit">{t("common.save")}</Button>
+            <Button type="submit">{t("common_save")}</Button>
             <Button type="button" variant="outline" onClick={handleClose}>
-              {t("common.cancel")}
+              {t("common_cancel")}
             </Button>
           </DialogFooter>
         </form>

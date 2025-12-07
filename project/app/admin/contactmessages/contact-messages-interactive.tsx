@@ -136,7 +136,7 @@ export function ContactMessagesInteractive() {
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="text-muted-foreground">
-            {t("admin.contact.messages.loading")}
+            {t("admin_contact_messages_loading")}
           </p>
         </div>
       </div>
@@ -150,7 +150,7 @@ export function ContactMessagesInteractive() {
           <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-5 w-5" />
             <span className="font-medium">
-              {t("admin.contact.messages.error", { error })}
+              {t("admin_contact_messages_error", { error })}
             </span>
           </div>
         </CardContent>
@@ -164,21 +164,21 @@ export function ContactMessagesInteractive() {
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-2xl">
-              {t("admin.contact.messages.all.messages")}
+              {t("admin_contact_messages_all_messages")}
             </CardTitle>
             <CardDescription className="mt-1">
-              {t("admin.contact.messages.count", {
+              {t("admin_contact_messages_count", {
                 count: messages.length,
                 message:
                   messages.length === 1
-                    ? t("admin.contact.messages.message.singular")
-                    : t("admin.contact.messages.message.plural"),
+                    ? t("admin_contact_messages_message_singular")
+                    : t("admin_contact_messages_message_plural"),
               })}
             </CardDescription>
           </div>
           <Badge variant="secondary" className="text-sm">
             <Mail className="h-3 w-3 mr-1" />
-            {messages.length} {t("admin.contact.messages.total")}
+            {messages.length} {t("admin_contact_messages_total")}
           </Badge>
         </div>
       </CardHeader>
@@ -188,22 +188,22 @@ export function ContactMessagesInteractive() {
             <TableHeader>
               <TableRow className="bg-muted/50">
                 <TableHead className="font-semibold">
-                  {t("admin.contact.messages.name")}
+                  {t("admin_contact_messages_name")}
                 </TableHead>
                 <TableHead className="font-semibold">
-                  {t("admin.contact.messages.email")}
+                  {t("admin_contact_messages_email")}
                 </TableHead>
                 <TableHead className="font-semibold">
-                  {t("admin.contact.messages.phone")}
+                  {t("admin_contact_messages_phone")}
                 </TableHead>
                 <TableHead className="font-semibold">
-                  {t("admin.contact.messages.subject")}
+                  {t("admin_contact_messages_subject")}
                 </TableHead>
                 <TableHead className="font-semibold">
-                  {t("admin.contact.messages.message")}
+                  {t("admin_contact_messages_message")}
                 </TableHead>
                 <TableHead className="font-semibold">
-                  {t("admin.contact.messages.received.at")}
+                  {t("admin_contact_messages_received_at")}
                 </TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
@@ -219,7 +219,7 @@ export function ContactMessagesInteractive() {
                     <div className="flex flex-col items-center justify-center gap-2">
                       <MessageSquare className="h-8 w-8 text-muted-foreground" />
                       <p className="text-muted-foreground">
-                        {t("admin.contact.messages.no.messages")}
+                        {t("admin_contact_messages_no_messages")}
                       </p>
                     </div>
                   </TableCell>
@@ -272,17 +272,17 @@ const ContactMessageRow = React.memo(function ContactMessageRow({
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <MoreHorizontal className="h-4 w-4" />
               <span className="sr-only">
-                {t("admin.contact.messages.actions")}
+                {t("admin_contact_messages_actions")}
               </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>
-              {t("admin.contact.messages.actions")}
+              {t("admin_contact_messages_actions")}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled className="text-muted-foreground">
-              {t("admin.contact.messages.no.actions.available")}
+              {t("admin_contact_messages_no_actions_available")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

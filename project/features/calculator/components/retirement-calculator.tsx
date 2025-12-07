@@ -50,27 +50,27 @@ export function RetirementCalculator() {
     const newErrors: Record<string, string> = {};
 
     if (inputs.currentAge <= 0 || inputs.currentAge >= 100) {
-      newErrors.currentAge = t("calculator.retirement.error.current.age");
+      newErrors.currentAge = t("calculator_retirement_error_current_age");
     }
     if (inputs.retirementAge <= inputs.currentAge) {
-      newErrors.retirementAge = t("calculator.retirement.error.retirement.age");
+      newErrors.retirementAge = t("calculator_retirement_error_retirement_age");
     }
     if (inputs.currentSavings < 0) {
       newErrors.currentSavings = t(
-        "calculator.retirement.error.current.savings"
+        "calculator_retirement_error_current_savings"
       );
     }
     if (inputs.monthlyContribution < 0) {
       newErrors.monthlyContribution = t(
-        "calculator.retirement.error.contribution"
+        "calculator_retirement_error_contribution"
       );
     }
     if (inputs.annualReturnRate < 0 || inputs.annualReturnRate > 100) {
-      newErrors.annualReturnRate = t("calculator.retirement.error.return.rate");
+      newErrors.annualReturnRate = t("calculator_retirement_error_return_rate");
     }
     if (inputs.expectedRetirementSpending <= 0) {
       newErrors.expectedRetirementSpending = t(
-        "calculator.retirement.error.spending"
+        "calculator_retirement_error_spending"
       );
     }
 
@@ -102,39 +102,39 @@ export function RetirementCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
-            {t("calculator.retirement.title")}
+            {t("calculator_retirement_title")}
           </CardTitle>
           <CardDescription>
-            {t("calculator.retirement.description")}
+            {t("calculator_retirement_description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <CalculatorInput
-              label={t("calculator.retirement.current.age")}
+              label={t("calculator_retirement_current_age")}
               name="currentAge"
               value={inputs.currentAge}
               onChange={(value) => setInputs({ ...inputs, currentAge: value })}
-              suffix={t("calculator.years")}
+              suffix={t("calculator_years")}
               required
               min={1}
               max={99}
               error={errors.currentAge}
             />
             <CalculatorInput
-              label={t("calculator.retirement.retirement.age")}
+              label={t("calculator_retirement_retirement_age")}
               name="retirementAge"
               value={inputs.retirementAge}
               onChange={(value) =>
                 setInputs({ ...inputs, retirementAge: value })
               }
-              suffix={t("calculator.years")}
+              suffix={t("calculator_years")}
               required
               min={inputs.currentAge + 1}
               error={errors.retirementAge}
             />
             <CalculatorInput
-              label={t("calculator.retirement.current.savings")}
+              label={t("calculator_retirement_current_savings")}
               name="currentSavings"
               value={inputs.currentSavings}
               onChange={(value) =>
@@ -146,7 +146,7 @@ export function RetirementCalculator() {
               error={errors.currentSavings}
             />
             <CalculatorInput
-              label={t("calculator.retirement.monthly.contribution")}
+              label={t("calculator_retirement_monthly_contribution")}
               name="monthlyContribution"
               value={inputs.monthlyContribution}
               onChange={(value) =>
@@ -159,7 +159,7 @@ export function RetirementCalculator() {
               error={errors.monthlyContribution}
             />
             <CalculatorInput
-              label={t("calculator.retirement.annual.return")}
+              label={t("calculator_retirement_annual_return")}
               name="annualReturnRate"
               value={inputs.annualReturnRate}
               onChange={(value) =>
@@ -173,7 +173,7 @@ export function RetirementCalculator() {
               error={errors.annualReturnRate}
             />
             <CalculatorInput
-              label={t("calculator.retirement.monthly.spending")}
+              label={t("calculator_retirement_monthly_spending")}
               name="expectedRetirementSpending"
               value={inputs.expectedRetirementSpending}
               onChange={(value) =>
@@ -186,13 +186,13 @@ export function RetirementCalculator() {
               error={errors.expectedRetirementSpending}
             />
             <CalculatorInput
-              label={t("calculator.retirement.life.expectancy")}
+              label={t("calculator_retirement_life_expectancy")}
               name="lifeExpectancy"
               value={inputs.lifeExpectancy || 85}
               onChange={(value) =>
                 setInputs({ ...inputs, lifeExpectancy: value })
               }
-              suffix={t("calculator.years")}
+              suffix={t("calculator_years")}
               min={inputs.retirementAge + 1}
               max={120}
             />
@@ -208,7 +208,7 @@ export function RetirementCalculator() {
             <Alert>
               <AlertDescription>
                 {t(
-                  "common.you.have.reached.your.monthly.calculation.limit.please.upgra"
+                  "common_you_have_reached_your_monthly_calculation_limit_please_upgra"
                 )}
               </AlertDescription>
             </Alert>
@@ -223,10 +223,10 @@ export function RetirementCalculator() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("calculator.mortgage.calculating")}
+                {t("calculator_mortgage_calculating")}
               </>
             ) : (
-              t("calculator.retirement.calculate")
+              t("calculator_retirement_calculate")
             )}
           </Button>
         </CardContent>
@@ -235,7 +235,7 @@ export function RetirementCalculator() {
       {result && (
         <Card>
           <CardHeader>
-            <CardTitle>{t("calculator.retirement.results")}</CardTitle>
+            <CardTitle>{t("calculator_retirement_results")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert variant={result.isOnTrack ? "default" : "destructive"}>
@@ -256,7 +256,7 @@ export function RetirementCalculator() {
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.retirement.savings.at.retirement")}
+                  {t("calculator_retirement_savings_at_retirement")}
                 </p>
                 <p className="text-2xl font-bold">
                   $
@@ -267,15 +267,15 @@ export function RetirementCalculator() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("common.years.in.retirement")}
+                  {t("common_years_in_retirement")}
                 </p>
                 <p className="text-xl font-semibold">
-                  {result.yearsInRetirement} {t("calculator.years")}
+                  {result.yearsInRetirement} {t("calculator_years")}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.retirement.monthly.income")}
+                  {t("calculator_retirement_monthly_income")}
                 </p>
                 <p className="text-xl font-semibold">
                   $
@@ -287,7 +287,7 @@ export function RetirementCalculator() {
               {result.shortfall && (
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {t("calculator.retirement.shortfall")}
+                    {t("calculator_retirement_shortfall")}
                   </p>
                   <p className="text-xl font-semibold text-destructive">
                     $
@@ -300,7 +300,7 @@ export function RetirementCalculator() {
               {result.surplus && (
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {t("calculator.retirement.surplus")}
+                    {t("calculator_retirement_surplus")}
                   </p>
                   <p className="text-xl font-semibold text-green-600">
                     $
@@ -316,7 +316,7 @@ export function RetirementCalculator() {
               <div className="mt-6">
                 <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold">
                   <AlertCircle className="h-5 w-5" />
-                  {t("calculator.retirement.recommendations")}
+                  {t("calculator_retirement_recommendations")}
                 </h3>
                 <ul className="space-y-2">
                   {recommendations.map((rec, index) => (

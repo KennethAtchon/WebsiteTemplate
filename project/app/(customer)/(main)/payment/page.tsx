@@ -46,7 +46,7 @@ export default async function PaymentPage() {
           <Button variant="ghost" asChild>
             <Link href="/checkout">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              {t("payment.back.to.checkout")}
+              {t("payment_back_to_checkout")}
             </Link>
           </Button>
         </div>
@@ -55,13 +55,13 @@ export default async function PaymentPage() {
         <div className="mb-8 text-center">
           <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 px-4 py-1.5">
             <Lock className="w-4 h-4 mr-2" />
-            {t("payment.secure.payment")}
+            {t("payment_secure_payment")}
           </Badge>
           <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-            {t("payment.complete.your.payment")}
+            {t("payment_complete_your_payment")}
           </h1>
           <p className="text-lg text-muted-foreground">
-            {t("payment.secure.processing")}
+            {t("payment_secure_processing")}
           </p>
         </div>
 
@@ -70,9 +70,9 @@ export default async function PaymentPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-primary" />
-              {t("payment.information")}
+              {t("payment_information")}
             </CardTitle>
-            <CardDescription>{t("payment.processed.securely")}</CardDescription>
+            <CardDescription>{t("payment_processed_securely")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Security Features */}
@@ -83,10 +83,10 @@ export default async function PaymentPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-sm">
-                    {t("payment.ssl.encrypted")}
+                    {t("payment_ssl_encrypted")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {t("payment.bank.level.security")}
+                    {t("payment_bank_level_security")}
                   </p>
                 </div>
               </div>
@@ -96,10 +96,10 @@ export default async function PaymentPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-sm">
-                    {t("payment.secure.processing.badge")}
+                    {t("payment_secure_processing_badge")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {t("payment.pci.compliant")}
+                    {t("payment_pci_compliant")}
                   </p>
                 </div>
               </div>
@@ -108,29 +108,29 @@ export default async function PaymentPage() {
             {/* Payment Form Placeholder */}
             <div className="rounded-lg border-2 border-dashed bg-muted/30 p-12 text-center">
               <Sparkles className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <p className="mb-2 font-medium">{t("payment.processing")}</p>
+              <p className="mb-2 font-medium">{t("payment_processing")}</p>
               <p className="text-sm text-muted-foreground">
-                {t("payment.form.will.be.integrated")}
+                {t("payment_form_will_be_integrated")}
               </p>
             </div>
 
             {/* Trust Indicators */}
             <div className="space-y-2 rounded-lg border bg-primary/5 p-4">
               <p className="text-sm font-semibold">
-                {t("payment.your.payment.is.secure")}
+                {t("payment_your_payment_is_secure")}
               </p>
               <ul className="space-y-1 text-xs text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  {t("payment.never.store.card")}
+                  {t("payment_never_store_card")}
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  {t("payment.protected.by.stripe")}
+                  {t("payment_protected_by_stripe")}
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  {t("payment.pci.dss.level.1")}
+                  {t("payment_pci_dss_level_1")}
                 </li>
               </ul>
             </div>

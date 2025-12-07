@@ -372,10 +372,10 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
 
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose}>
-              {t("common.cancel")}
+              {t("common_cancel")}
             </Button>
             <Button type="submit">
-              {order ? t("common.save") : t("common.submit")}
+              {order ? t("common_save") : t("common_submit")}
             </Button>
           </div>
         </form>

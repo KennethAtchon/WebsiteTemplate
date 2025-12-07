@@ -335,7 +335,7 @@ export function OrderDetailModal({
         color: darkGray,
       });
 
-      page.drawText("Email: support@calcpro.com", {
+      page.drawText("Email: support@calcpro_com", {
         x: 50,
         y: yPosition - 20,
         size: 10,

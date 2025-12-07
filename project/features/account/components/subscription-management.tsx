@@ -75,14 +75,14 @@ export function SubscriptionManagement() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t("account.subscription.no.active")}</CardTitle>
+          <CardTitle>{t("account_subscription_no_active")}</CardTitle>
           <CardDescription>
-            {t("account.subscription.subscribe.to.access")}
+            {t("account_subscription_subscribe_to_access")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild>
-            <Link href="/pricing">{t("common.view.pricing.plans")}</Link>
+            <Link href="/pricing">{t("common_view_pricing_plans")}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -101,13 +101,13 @@ export function SubscriptionManagement() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                {t("account.subscription.current.plan")}
+                {t("account_subscription_current_plan")}
                 <Badge variant="default">
-                  {t("account.subscription.active")}
+                  {t("account_subscription_active")}
                 </Badge>
               </CardTitle>
               <CardDescription>
-                {t("account.subscription.plan.price", {
+                {t("account_subscription_plan_price", {
                   name: tierConfig.name,
                   price: tierConfig.price,
                   billingCycle: tierConfig.billingCycle,
@@ -116,7 +116,7 @@ export function SubscriptionManagement() {
             </div>
             <Button variant="outline" asChild>
               <Link href="/pricing">
-                {t("account.subscription.change.plan")}
+                {t("account_subscription_change_plan")}
               </Link>
             </Button>
           </div>
@@ -125,7 +125,7 @@ export function SubscriptionManagement() {
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <p className="text-sm text-muted-foreground">
-                {t("account.subscription.billing.cycle")}
+                {t("account_subscription_billing_cycle")}
               </p>
               <p className="text-lg font-semibold capitalize">
                 {tierConfig.billingCycle}
@@ -134,7 +134,7 @@ export function SubscriptionManagement() {
             {usageStats?.resetDate && (
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("account.subscription.next.billing.date")}
+                  {t("account_subscription_next_billing_date")}
                 </p>
                 <p className="text-lg font-semibold">
                   {new Date(usageStats.resetDate).toLocaleDateString()}
@@ -151,12 +151,12 @@ export function SubscriptionManagement() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5" />
-              {t("account.subscription.usage.this.month")}
+              {t("account_subscription_usage_this_month")}
             </CardTitle>
             <CardDescription>
               {usageStats.usageLimit === null
-                ? t("account.subscription.unlimited.calculations")
-                : t("account.subscription.calculations.used", {
+                ? t("account_subscription_unlimited_calculations")
+                : t("account_subscription_calculations_used", {
                     current: usageStats.currentUsage,
                     limit: usageStats.usageLimit,
                   })}
@@ -168,13 +168,13 @@ export function SubscriptionManagement() {
                 <Progress value={usageStats.percentageUsed} className="h-2" />
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
-                    {t("account.subscription.percent.used", {
+                    {t("account_subscription_percent_used", {
                       percentage: usageStats.percentageUsed,
                     })}
                   </span>
                   {usageStats.resetDate && (
                     <span className="text-muted-foreground">
-                      {t("account.subscription.resets.on")}{" "}
+                      {t("account_subscription_resets_on")}{" "}
                       {new Date(usageStats.resetDate).toLocaleDateString()}
                     </span>
                   )}
@@ -186,7 +186,7 @@ export function SubscriptionManagement() {
               (usageStats.limitReached || usageStats.percentageUsed >= 100) && (
                 <Alert variant="destructive">
                   <AlertDescription>
-                    {t("account.subscription.reached.limit.upgrade")}
+                    {t("account_subscription_reached_limit_upgrade")}
                   </AlertDescription>
                 </Alert>
               )}
@@ -197,7 +197,7 @@ export function SubscriptionManagement() {
       {/* Plan Features */}
       <Card>
         <CardHeader>
-          <CardTitle>{t("account.subscription.plan.features")}</CardTitle>
+          <CardTitle>{t("account_subscription_plan_features")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="space-y-2">
@@ -205,8 +205,8 @@ export function SubscriptionManagement() {
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
                 {tierConfig.features.maxCalculationsPerMonth === -1
-                  ? t("account.subscription.unlimited.calculations.feature")
-                  : t("account.subscription.calculations.per.month", {
+                  ? t("account_subscription_unlimited_calculations_feature")
+                  : t("account_subscription_calculations_per_month", {
                       count:
                         tierConfig.features.maxCalculationsPerMonth.toLocaleString(),
                     })}
@@ -215,7 +215,7 @@ export function SubscriptionManagement() {
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                {t("account.subscription.calculator.types", {
+                {t("account_subscription_calculator_types", {
                   count: tierConfig.features.calculationTypes.length,
                 })}
               </span>
@@ -223,7 +223,7 @@ export function SubscriptionManagement() {
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                {t("account.subscription.export.to", {
+                {t("account_subscription_export_to", {
                   formats: tierConfig.features.exportFormats
                     .join(", ")
                     .toUpperCase(),
@@ -233,7 +233,7 @@ export function SubscriptionManagement() {
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                {t("account.subscription.support.level", {
+                {t("account_subscription_support_level", {
                   level: tierConfig.features.supportLevel,
                 })}
               </span>
@@ -242,7 +242,7 @@ export function SubscriptionManagement() {
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span className="text-sm">
-                  {t("account.subscription.api.access")}
+                  {t("account_subscription_api_access")}
                 </span>
               </li>
             )}
@@ -254,22 +254,22 @@ export function SubscriptionManagement() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {t("account.subscription.billing.subscription")}
+            {t("account_subscription_billing_subscription")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button variant="outline" asChild className="flex-1">
               <Link href="/pricing">
-                {t("account.subscription.upgrade.plan")}
+                {t("account_subscription_upgrade_plan")}
               </Link>
             </Button>
             <ManageSubscriptionButton className="flex-1">
-              {t("account.subscription.manage.subscription")}
+              {t("account_subscription_manage_subscription")}
             </ManageSubscriptionButton>
           </div>
           <p className="text-xs text-muted-foreground">
-            {t("account.subscription.manage.stripe.portal")}
+            {t("account_subscription_manage_stripe_portal")}
           </p>
         </CardContent>
       </Card>

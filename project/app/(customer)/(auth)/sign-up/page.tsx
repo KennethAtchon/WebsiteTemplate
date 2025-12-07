@@ -69,11 +69,11 @@ export default function SignUpPage() {
     confirmPassword: string
   ): string | null => {
     if (password !== confirmPassword) {
-      return t("auth.passwords.do.not.match");
+      return t("auth_passwords_do_not_match");
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      return t("auth.password.min.length", { min: MIN_PASSWORD_LENGTH });
+      return t("auth_password_min_length", { min: MIN_PASSWORD_LENGTH });
     }
 
     return null;
@@ -98,7 +98,7 @@ export default function SignUpPage() {
       const errorMessage =
         error instanceof Error
           ? error.message
-          : t("auth.create.account.failed");
+          : t("auth_create_account_failed");
       debugLog.error(
         "Sign-up failed",
         {
@@ -124,7 +124,7 @@ export default function SignUpPage() {
       const errorMessage =
         error instanceof Error
           ? error.message
-          : t("auth.sign.up.google.failed");
+          : t("auth_sign_up_google_failed");
       debugLog.error(
         "Google sign-up failed",
         {
@@ -157,7 +157,7 @@ export default function SignUpPage() {
             <Button variant="ghost" asChild>
               <Link href="/" className="text-sm">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                {t("auth.back.to.home")}
+                {t("auth_back_to_home")}
               </Link>
             </Button>
           </div>
@@ -169,22 +169,22 @@ export default function SignUpPage() {
                 <UserPlus className="h-6 w-6 text-primary" />
               </div>
               <CardTitle className="text-3xl font-bold">
-                {t("auth.create.account")}
+                {t("auth_create_account")}
               </CardTitle>
               <CardDescription className="text-base">
-                {t("auth.sign.up.description")}
+                {t("auth_sign_up_description")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="name" className="text-sm font-medium">
-                    {t("auth.full.name")}
+                    {t("auth_full_name")}
                   </Label>
                   <Input
                     id="name"
                     type="text"
-                    placeholder={t("auth.enter.full.name")}
+                    placeholder={t("auth_enter_full_name")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -195,12 +195,12 @@ export default function SignUpPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    {t("forms.email")}
+                    {t("forms_email")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder={t("auth.enter.email")}
+                    placeholder={t("auth_enter_email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -211,13 +211,13 @@ export default function SignUpPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-medium">
-                    {t("forms.password")}
+                    {t("forms_password")}
                   </Label>
                   <div className="relative">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder={t("auth.create.password", {
+                      placeholder={t("auth_create_password", {
                         min: MIN_PASSWORD_LENGTH,
                       })}
                       value={password}
@@ -249,13 +249,13 @@ export default function SignUpPage() {
                     htmlFor="confirmPassword"
                     className="text-sm font-medium"
                   >
-                    {t("auth.confirm.password")}
+                    {t("auth_confirm_password")}
                   </Label>
                   <div className="relative">
                     <Input
                       id="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
-                      placeholder={t("auth.confirm.password.placeholder")}
+                      placeholder={t("auth_confirm_password_placeholder")}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
@@ -295,8 +295,8 @@ export default function SignUpPage() {
                   disabled={loading}
                 >
                   {loading
-                    ? t("auth.creating.account")
-                    : t("auth.create.account.button")}
+                    ? t("auth_creating_account")
+                    : t("auth_create_account_button")}
                 </Button>
               </form>
 
@@ -306,7 +306,7 @@ export default function SignUpPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                   <span className="bg-background px-2 text-muted-foreground">
-                    {t("auth.or.continue.with")}
+                    {t("auth_or_continue_with")}
                   </span>
                 </div>
               </div>
@@ -336,18 +336,18 @@ export default function SignUpPage() {
                     fill="#EA4335"
                   />
                 </svg>
-                {t("auth.continue.with.google")}
+                {t("auth_continue_with_google")}
               </Button>
 
               <div className="text-center text-sm pt-2">
                 <span className="text-muted-foreground">
-                  {t("auth.have.account")}{" "}
+                  {t("auth_have_account")}{" "}
                 </span>
                 <Link
                   href={SIGN_IN_PATH}
                   className="text-primary hover:underline font-medium"
                 >
-                  {t("navigation.signIn")}
+                  {t("navigation_signIn")}
                 </Link>
               </div>
             </CardContent>
@@ -357,11 +357,11 @@ export default function SignUpPage() {
           <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth.free.trial")}</span>
+              <span>{t("auth_free_trial")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth.no.credit.card")}</span>
+              <span>{t("auth_no_credit_card")}</span>
             </div>
           </div>
         </div>

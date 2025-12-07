@@ -162,7 +162,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       setTouched(allFieldsTouched);
       setFieldErrors(validation.errors);
       setIsSubmitting(false);
-      toast.error(t("contact.form.fix.errors"));
+      toast.error(t("contact_form_fix_errors"));
       return;
     }
 
@@ -188,7 +188,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         component: "ContactForm",
       });
 
-      toast.success(t("contact.form.success"));
+      toast.success(t("contact_form_success"));
       onSuccess();
       resetForm();
     } catch (error) {
@@ -199,7 +199,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         },
         error
       );
-      toast.error(t("contact.form.error"));
+      toast.error(t("contact_form_error"));
     } finally {
       setIsSubmitting(false);
     }
@@ -227,7 +227,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="name"
           className="text-sm font-medium flex items-center gap-2"
         >
-          {t("contact.form.your.name")}{" "}
+          {t("contact_form_your_name")}{" "}
           <span className="text-destructive">*</span>
           {getFieldIcon("name")}
         </Label>
@@ -237,7 +237,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.name}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder={t("contact.form.placeholder.name")}
+          placeholder={t("contact_form_placeholder_name")}
           required
           disabled={isSubmitting}
           className={getFieldClasses("name")}
@@ -255,7 +255,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="email"
           className="text-sm font-medium flex items-center gap-2"
         >
-          {t("contact.form.email.address")}{" "}
+          {t("contact_form_email_address")}{" "}
           <span className="text-destructive">*</span>
           {getFieldIcon("email")}
         </Label>
@@ -266,7 +266,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.email}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder={t("contact.form.placeholder.email")}
+          placeholder={t("contact_form_placeholder_email")}
           required
           disabled={isSubmitting}
           className={getFieldClasses("email")}
@@ -284,9 +284,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="phone"
           className="text-sm font-medium flex items-center gap-2"
         >
-          {t("contact.form.phone.number")}{" "}
+          {t("contact_form_phone_number")}{" "}
           <span className="text-xs text-muted-foreground font-normal">
-            {t("contact.form.phone.optional")}
+            {t("contact_form_phone_optional")}
           </span>
           {getFieldIcon("phone")}
         </Label>
@@ -297,7 +297,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.phone}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder={t("contact.form.placeholder.phone")}
+          placeholder={t("contact_form_placeholder_phone")}
           disabled={isSubmitting}
           className={getFieldClasses("phone")}
         />
@@ -311,7 +311,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
       <div className="space-y-3">
         <Label className="text-sm font-medium flex items-center gap-2">
-          {t("contact.form.what.contacting")}{" "}
+          {t("contact_form_what_contacting")}{" "}
           <span className="text-destructive">*</span>
           {getFieldIcon("subject")}
         </Label>
@@ -333,7 +333,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="general"
               className="text-sm font-normal cursor-pointer"
             >
-              {t("contact.form.general.inquiry")}
+              {t("contact_form_general_inquiry")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -345,7 +345,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="subscription"
               className="text-sm font-normal cursor-pointer"
             >
-              {t("contact.form.subscription.question")}
+              {t("contact_form_subscription_question")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -354,7 +354,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="billing"
               className="text-sm font-normal cursor-pointer"
             >
-              {t("contact.form.billing.question")}
+              {t("contact_form_billing_question")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -363,7 +363,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="technical"
               className="text-sm font-normal cursor-pointer"
             >
-              {t("contact.form.technical.support")}
+              {t("contact_form_technical_support")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -372,7 +372,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="other"
               className="text-sm font-normal cursor-pointer"
             >
-              {t("contact.form.other")}
+              {t("contact_form_other")}
             </Label>
           </div>
         </RadioGroup>
@@ -389,7 +389,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="message"
           className="text-sm font-medium flex items-center gap-2"
         >
-          {t("contact.form.your.message")}{" "}
+          {t("contact_form_your_message")}{" "}
           <span className="text-destructive">*</span>
           {getFieldIcon("message")}
         </Label>
@@ -399,7 +399,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.message}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder={t("contact.form.placeholder.message")}
+          placeholder={t("contact_form_placeholder_message")}
           required
           disabled={isSubmitting}
           className={`min-h-[150px] resize-none text-base border-2 rounded-lg transition-all ${
@@ -427,10 +427,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         {isSubmitting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            {t("contact.form.sending")}
+            {t("contact_form_sending")}
           </>
         ) : (
-          t("contact.form.send.message")
+          t("contact_form_send_message")
         )}
       </Button>
     </form>

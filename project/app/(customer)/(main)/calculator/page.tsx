@@ -34,10 +34,10 @@ export default async function CalculatorPage() {
             </div>
             <div>
               <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-                {t("calculator.page.title")}
+                {t("calculator_page_title")}
               </h1>
               <p className="text-lg text-muted-foreground mt-1">
-                {t("calculator.page.description")}
+                {t("calculator_page_description")}
               </p>
             </div>
           </div>

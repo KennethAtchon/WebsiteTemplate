@@ -131,7 +131,7 @@ export function CheckoutInteractive() {
           computedOrderItems = [
             {
               name: decodeURIComponent(itemParam),
-              description: t("common.one.time.purchase"),
+              description: t("common_one_time_purchase"),
               price: price,
               quantity: quantity,
             },
@@ -191,20 +191,20 @@ export function CheckoutInteractive() {
           <Link href={checkoutType === "subscription" ? "/pricing" : "/"}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             {checkoutType === "subscription"
-              ? t("checkout.back.to.pricing")
-              : t("checkout.back.to.home")}
+              ? t("checkout_back_to_pricing")
+              : t("checkout_back_to_home")}
           </Link>
         </Button>
         <div className="space-y-2">
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
             {checkoutType === "subscription"
-              ? t("checkout.complete.subscription")
-              : t("checkout.order.checkout")}
+              ? t("checkout_complete_subscription")
+              : t("checkout_order_checkout")}
           </h1>
           <p className="text-lg text-muted-foreground">
             {checkoutType === "subscription"
-              ? t("checkout.subscription.description")
-              : t("checkout.order.description")}
+              ? t("checkout_subscription_description")
+              : t("checkout_order_description")}
           </p>
         </div>
       </div>

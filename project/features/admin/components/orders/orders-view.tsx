@@ -32,10 +32,10 @@ export function OrdersView() {
   const t = useTranslations();
 
   const STATUS_TABS = [
-    { value: "all", label: t("admin.orders.all") },
-    { value: "pending", label: t("admin.orders.pending") },
-    { value: "paid", label: t("admin.orders.paid") },
-    { value: "cancelled", label: t("admin.orders.cancelled") },
+    { value: "all", label: t("admin_orders_all") },
+    { value: "pending", label: t("admin_orders_pending") },
+    { value: "paid", label: t("admin_orders_paid") },
+    { value: "cancelled", label: t("admin_orders_cancelled") },
   ] as const;
   const [isAddOrderOpen, setIsAddOrderOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -68,15 +68,15 @@ export function OrdersView() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <ShoppingCart className="h-6 w-6 text-primary" />
             </div>
-            {t("admin.orders.title")}
+            {t("admin_orders_title")}
           </h1>
           <p className="text-muted-foreground text-lg">
-            {t("admin.orders.manage.track")}
+            {t("admin_orders_manage_track")}
           </p>
         </div>
         <Button onClick={handleAddOrderOpen} className="shadow-sm">
           <Plus className="mr-2 h-4 w-4" />
-          {t("admin.orders.add.order")}
+          {t("admin_orders_add_order")}
         </Button>
       </div>
 
@@ -85,7 +85,7 @@ export function OrdersView() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           type="search"
-          placeholder={t("admin.orders.search.placeholder")}
+          placeholder={t("admin_orders_search_placeholder")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-9 h-11"

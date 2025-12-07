@@ -80,11 +80,11 @@ function ErrorBoundaryContent({
           <div className="flex items-center gap-2">
             <AlertCircle className="h-5 w-5 text-destructive" />
             <CardTitle>
-              {t("shared.error.boundary.something.went.wrong")}
+              {t("shared_error_boundary_something_went_wrong")}
             </CardTitle>
           </div>
           <CardDescription>
-            {t("shared.error.boundary.unexpected.error")}
+            {t("shared_error_boundary_unexpected_error")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -97,14 +97,14 @@ function ErrorBoundaryContent({
           )}
           <div className="flex gap-2">
             <Button onClick={onReset} variant="outline" className="flex-1">
-              {t("shared.error.boundary.try.again")}
+              {t("shared_error_boundary_try_again")}
             </Button>
             <Button
               onClick={() => window.location.reload()}
               variant="default"
               className="flex-1"
             >
-              {t("shared.error.boundary.refresh.page")}
+              {t("shared_error_boundary_refresh_page")}
             </Button>
           </div>
         </CardContent>

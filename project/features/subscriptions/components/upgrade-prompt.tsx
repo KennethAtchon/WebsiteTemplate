@@ -61,10 +61,10 @@ export function UpgradePrompt({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {Icon && <Icon className="h-5 w-5 text-primary" />}
-          {t("subscription.upgrade.feature", { tier: tierName })}
+          {t("subscription_upgrade_feature", { tier: tierName })}
         </CardTitle>
         <CardDescription>
-          {t("subscription.available.in", { featureName, tierDescription })}
+          {t("subscription_available_in", { featureName, tierDescription })}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -73,7 +73,7 @@ export function UpgradePrompt({
         )}
         <Button asChild className="w-full sm:w-auto">
           <Link href="/pricing">
-            {t("subscription.upgrade.to", { tier: tierName })}
+            {t("subscription_upgrade_to", { tier: tierName })}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>

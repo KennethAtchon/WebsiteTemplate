@@ -68,12 +68,12 @@ export function OrderCheckout({
 
   const handleCheckout = async () => {
     if (!user) {
-      setError(t("checkout.error.sign.in"));
+      setError(t("checkout_error_sign_in"));
       return;
     }
 
     if (items.length === 0) {
-      setError(t("checkout.error.add.items"));
+      setError(t("checkout_error_add_items"));
       return;
     }
 
@@ -112,15 +112,15 @@ export function OrderCheckout({
       if (result.url) {
         window.location.href = result.url;
       } else if (result.error) {
-        setError(result.error.message || t("checkout.error.failed.session"));
+        setError(result.error.message || t("checkout_error_failed_session"));
         setIsProcessing(false);
       } else {
-        setError(t("checkout.error.failed.session"));
+        setError(t("checkout_error_failed_session"));
         setIsProcessing(false);
       }
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : t("checkout.error.occurred");
+        err instanceof Error ? err.message : t("checkout_error_occurred");
       setError(errorMessage);
       setIsProcessing(false);
     }
@@ -141,7 +141,7 @@ export function OrderCheckout({
   const removeItem = (index: number) => {
     const newItems = items.filter((_, i) => i !== index);
     if (newItems.length === 0) {
-      setError(t("checkout.error.one.item.required"));
+      setError(t("checkout_error_one_item_required"));
       return;
     }
     updateItems(newItems);
@@ -151,8 +151,8 @@ export function OrderCheckout({
     updateItems([
       ...items,
       {
-        name: t("checkout.item.name"),
-        description: t("checkout.description.placeholder"),
+        name: t("checkout_item_name"),
+        description: t("checkout_description_placeholder"),
         price: 0,
         quantity: 1,
       },
@@ -180,9 +180,9 @@ export function OrderCheckout({
       <Card className="mb-6 border-blue-200 bg-blue-50/50 dark:bg-blue-950/20">
         <CardHeader>
           <CardTitle className="text-lg">
-            {t("checkout.quick.add.products")}
+            {t("checkout_quick_add_products")}
           </CardTitle>
-          <CardDescription>{t("checkout.click.to.add")}</CardDescription>
+          <CardDescription>{t("checkout_click_to_add")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -216,9 +216,9 @@ export function OrderCheckout({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShoppingCart className="h-5 w-5" />
-                {t("checkout.order.items")}
+                {t("checkout_order_items")}
               </CardTitle>
-              <CardDescription>{t("checkout.review.adjust")}</CardDescription>
+              <CardDescription>{t("checkout_review_adjust")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {items.map((item, index) => (
@@ -229,7 +229,7 @@ export function OrderCheckout({
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center justify-between">
                       <Label htmlFor={`item-${index}-name`}>
-                        {t("checkout.item.name")}
+                        {t("checkout_item_name")}
                       </Label>
                     </div>
                     <Input
@@ -240,7 +240,7 @@ export function OrderCheckout({
                         newItems[index].name = e.target.value;
                         updateItems(newItems);
                       }}
-                      placeholder={t("checkout.item.name.placeholder")}
+                      placeholder={t("checkout_item_name_placeholder")}
                     />
                     <Input
                       value={item.description}
@@ -249,13 +249,13 @@ export function OrderCheckout({
                         newItems[index].description = e.target.value;
                         updateItems(newItems);
                       }}
-                      placeholder={t("checkout.description.placeholder")}
+                      placeholder={t("checkout_description_placeholder")}
                       className="text-sm"
                     />
                     <div className="flex gap-2">
                       <div className="flex-1">
                         <Label htmlFor={`item-${index}-price`}>
-                          {t("checkout.price")}
+                          {t("checkout_price")}
                         </Label>
                         <Input
                           id={`item-${index}-price`}
@@ -273,7 +273,7 @@ export function OrderCheckout({
                       </div>
                       <div className="w-24">
                         <Label htmlFor={`item-${index}-quantity`}>
-                          {t("checkout.quantity")}
+                          {t("checkout_quantity")}
                         </Label>
                         <Input
                           id={`item-${index}-quantity`}
@@ -297,14 +297,14 @@ export function OrderCheckout({
                       onClick={() => removeItem(index)}
                       className="self-start"
                     >
-                      {t("checkout.remove")}
+                      {t("checkout_remove")}
                     </Button>
                   )}
                 </div>
               ))}
               <Button variant="outline" onClick={addItem} className="w-full">
                 <Package className="mr-2 h-4 w-4" />
-                {t("checkout.add.item")}
+                {t("checkout_add_item")}
               </Button>
             </CardContent>
           </Card>
@@ -316,7 +316,7 @@ export function OrderCheckout({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5" />
-                {t("checkout.order.summary")}
+                {t("checkout_order_summary")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -335,7 +335,7 @@ export function OrderCheckout({
               <div className="border-t pt-4 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">
-                    {t("checkout.total")}
+                    {t("checkout_total")}
                   </span>
                   <span className="text-2xl font-bold">
                     <DollarSign className="inline h-5 w-5" />
@@ -352,17 +352,17 @@ export function OrderCheckout({
                 {isProcessing ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t("checkout.processing")}
+                    {t("checkout_processing")}
                   </>
                 ) : (
                   <>
                     <CreditCard className="mr-2 h-4 w-4" />
-                    {t("checkout.proceed.to.payment")}
+                    {t("checkout_proceed_to_payment")}
                   </>
                 )}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
-                {t("checkout.redirected.to.stripe")}
+                {t("checkout_redirected_to_stripe")}
               </p>
             </CardContent>
           </Card>
@@ -378,15 +378,15 @@ export function OrderCheckout({
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">
-                {t("checkout.one.time.purchase")}
+                {t("checkout_one_time_purchase")}
               </h3>
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                {t("checkout.one.time.purchase.description")}{" "}
+                {t("checkout_one_time_purchase_description")}{" "}
                 <Link
                   href="/pricing"
                   className="underline font-medium hover:text-blue-900"
                 >
-                  {t("checkout.our.pricing.page")}
+                  {t("checkout_our_pricing_page")}
                 </Link>
                 .
               </p>

@@ -62,7 +62,7 @@ export default function SignInPage() {
       router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error ? error.message : t("auth.sign.in.failed");
+        error instanceof Error ? error.message : t("auth_sign_in_failed");
       debugLog.error(
         "Sign-in failed",
         {
@@ -88,7 +88,7 @@ export default function SignInPage() {
       const errorMessage =
         error instanceof Error
           ? error.message
-          : t("auth.sign.in.google.failed");
+          : t("auth_sign_in_google_failed");
       debugLog.error(
         "Google sign-in failed",
         {
@@ -121,7 +121,7 @@ export default function SignInPage() {
             <Button variant="ghost" asChild>
               <Link href="/" className="text-sm">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                {t("auth.back.to.home")}
+                {t("auth_back_to_home")}
               </Link>
             </Button>
           </div>
@@ -133,22 +133,22 @@ export default function SignInPage() {
                 <LogIn className="h-6 w-6 text-primary" />
               </div>
               <CardTitle className="text-3xl font-bold">
-                {t("auth.welcome.back")}
+                {t("auth_welcome_back")}
               </CardTitle>
               <CardDescription className="text-base">
-                {t("auth.sign.in.description")}
+                {t("auth_sign_in_description")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    {t("forms.email")}
+                    {t("forms_email")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder={t("auth.enter.email")}
+                    placeholder={t("auth_enter_email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -159,13 +159,13 @@ export default function SignInPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-medium">
-                    {t("forms.password")}
+                    {t("forms_password")}
                   </Label>
                   <div className="relative">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder={t("auth.enter.password")}
+                      placeholder={t("auth_enter_password")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
@@ -202,7 +202,7 @@ export default function SignInPage() {
                   className="w-full h-11 font-semibold shadow-sm"
                   disabled={loading}
                 >
-                  {loading ? t("auth.signing.in") : t("navigation.signIn")}
+                  {loading ? t("auth_signing_in") : t("navigation_signIn")}
                 </Button>
               </form>
 
@@ -212,7 +212,7 @@ export default function SignInPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                   <span className="bg-background px-2 text-muted-foreground">
-                    {t("auth.or.continue.with")}
+                    {t("auth_or_continue_with")}
                   </span>
                 </div>
               </div>
@@ -242,18 +242,18 @@ export default function SignInPage() {
                     fill="#EA4335"
                   />
                 </svg>
-                {t("auth.continue.with.google")}
+                {t("auth_continue_with_google")}
               </Button>
 
               <div className="text-center text-sm pt-2">
                 <span className="text-muted-foreground">
-                  {t("auth.no.account")}{" "}
+                  {t("auth_no_account")}{" "}
                 </span>
                 <Link
                   href={SIGN_UP_PATH}
                   className="text-primary hover:underline font-medium"
                 >
-                  {t("navigation.signUp")}
+                  {t("navigation_signUp")}
                 </Link>
               </div>
             </CardContent>
@@ -263,11 +263,11 @@ export default function SignInPage() {
           <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth.free.trial")}</span>
+              <span>{t("auth_free_trial")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth.no.credit.card")}</span>
+              <span>{t("auth_no_credit_card")}</span>
             </div>
           </div>
         </div>

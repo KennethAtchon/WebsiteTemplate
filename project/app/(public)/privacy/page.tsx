@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Shield, text: t("privacy.badge") }}
+        badge={{ icon: Shield, text: t("privacy_badge") }}
         title={
           <>
             Privacy
@@ -36,21 +36,21 @@ export default async function PrivacyPage() {
             </span>
           </>
         }
-        description={t("privacy.description")}
+        description={t("privacy_description")}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Lock className="w-5 h-5 text-primary" />
-            <span>{t("privacy.secure.data")}</span>
+            <span>{t("privacy_secure_data")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-primary" />
-            <span>{t("privacy.protected.information")}</span>
+            <span>{t("privacy_protected_information")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Eye className="w-5 h-5 text-primary" />
-            <span>{t("privacy.transparent.practices")}</span>
+            <span>{t("privacy_transparent_practices")}</span>
           </div>
         </div>
       </HeroSection>
@@ -60,95 +60,95 @@ export default async function PrivacyPage() {
           <CardContent className="p-8 md:p-12 space-y-8">
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy.introduction")}
+                {t("privacy_introduction")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                {t("privacy.introduction.text")}
+                {t("privacy_introduction_text")}
               </p>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy.information.collect")}
+                {t("privacy_information_collect")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                {t("privacy.information.collect.text")}
+                {t("privacy_information_collect_text")}
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("privacy.account.info")}</span>
+                  <span>{t("privacy_account_info")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("privacy.payment.info")}</span>
+                  <span>{t("privacy_payment_info")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("privacy.usage.data")}</span>
+                  <span>{t("privacy_usage_data")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("privacy.device.info")}</span>
+                  <span>{t("privacy_device_info")}</span>
                 </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy.how.use")}
+                {t("privacy_how_use")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t(
-                  "common.your.information.is.used.to.provide.and.improve.our.services"
+                  "common_your_information_is_used_to_provide_and_improve_our_services"
                 )}
               </p>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy.data.security")}
+                {t("privacy_data_security")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                {t("privacy.data.security.text")}
+                {t("privacy_data_security_text")}
               </p>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy.your.rights")}
+                {t("privacy_your_rights")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-4">
                 {t(
-                  "common.you.have.the.right.to.access.correct.or.delete.your.personal"
+                  "common_you_have_the_right_to_access_correct_or_delete_your_personal"
                 )}
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("common.access.your.personal.data")}</span>
+                  <span>{t("common_access_your_personal_data")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("common.request.data.correction.or.deletion")}</span>
+                  <span>{t("common_request_data_correction_or_deletion")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("common.opt.out.of.marketing.communications")}</span>
+                  <span>{t("common_opt_out_of_marketing_communications")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("common.export.your.data")}</span>
+                  <span>{t("common_export_your_data")}</span>
                 </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy.contact.us")}
+                {t("privacy_contact_us")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                {t("privacy.contact.text")}{" "}
+                {t("privacy_contact_text")}{" "}
                 <a
                   href="mailto:support@calcpro.com"
                   className="text-primary hover:underline"

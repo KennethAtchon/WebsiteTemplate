@@ -237,11 +237,11 @@ export function DashboardView() {
 
   const formatPercentageChange = (percentChange: number | null): string => {
     if (percentChange === null) {
-      return t("admin.dashboard.no.comparison.data");
+      return t("admin_dashboard_no_comparison_data");
     }
 
     const sign = percentChange > 0 ? "+" : "";
-    return t("admin.dashboard.percent.change", {
+    return t("admin_dashboard_percent_change", {
       sign,
       value: percentChange.toFixed(PERCENTAGE_DECIMAL_PLACES),
     });
@@ -280,56 +280,56 @@ export function DashboardView() {
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-4xl font-bold tracking-tight">
-          {t("admin.dashboard.overview")}
+          {t("admin_dashboard_overview")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("admin.dashboard.monitor.performance")}
+          {t("admin_dashboard_monitor_performance")}
         </p>
       </div>
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
-          title={t("admin.dashboard.monthly.recurring.revenue")}
+          title={t("admin_dashboard_monthly_recurring_revenue")}
           icon={DollarSign}
           value={subscriptionsData.data?.mrr ?? 0}
-          change={t("admin.dashboard.subscription.revenue")}
+          change={t("admin_dashboard_subscription_revenue")}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
-          loadingText={t("admin.dashboard.loading")}
+          loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
         />
 
         <MetricCard
-          title={t("admin.dashboard.active.subscriptions")}
+          title={t("admin_dashboard_active_subscriptions")}
           icon={CreditCard}
           value={subscriptionsData.data?.activeSubscriptions ?? 0}
-          change={t("admin.dashboard.currently.active")}
+          change={t("admin_dashboard_currently_active")}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
-          loadingText={t("admin.dashboard.loading")}
+          loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
 
         <MetricCard
-          title={t("admin.dashboard.average.revenue.per.user")}
+          title={t("admin_dashboard_average_revenue_per_user")}
           icon={TrendingUp}
           value={subscriptionsData.data?.arpu ?? 0}
-          change={t("admin.dashboard.churn", {
+          change={t("admin_dashboard_churn", {
             rate: subscriptionsData.data?.churnRate?.toFixed(2) ?? 0,
           })}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
-          loadingText={t("admin.dashboard.loading")}
+          loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
         />
 
         <MetricCard
-          title={t("admin.dashboard.total.customers")}
+          title={t("admin_dashboard_total_customers")}
           icon={Users}
           value={customersData.data?.totalCustomers ?? 0}
           change={formatPercentageChange(
@@ -337,7 +337,7 @@ export function DashboardView() {
           )}
           loading={customersData.loading}
           error={customersData.error}
-          loadingText={t("admin.dashboard.loading")}
+          loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
       </div>
@@ -345,7 +345,7 @@ export function DashboardView() {
       {/* Additional Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <MetricCard
-          title={t("admin.dashboard.conversion.rate")}
+          title={t("admin_dashboard_conversion_rate")}
           icon={TrendingUp}
           value={`${conversionData.data?.conversionRate ?? 0}%`}
           change={formatPercentageChange(
@@ -353,11 +353,11 @@ export function DashboardView() {
           )}
           loading={conversionData.loading}
           error={conversionData.error}
-          loadingText={t("admin.dashboard.loading")}
+          loadingText={t("admin_dashboard_loading")}
         />
 
         <MetricCard
-          title={t("admin.dashboard.total.revenue")}
+          title={t("admin_dashboard_total_revenue")}
           icon={DollarSign}
           value={revenueData.data?.totalRevenue ?? 0}
           change={formatPercentageChange(
@@ -365,7 +365,7 @@ export function DashboardView() {
           )}
           loading={revenueData.loading}
           error={revenueData.error}
-          loadingText={t("admin.dashboard.loading")}
+          loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
@@ -375,11 +375,11 @@ export function DashboardView() {
       {/* Sections */}
       <div className="grid gap-6 lg:grid-cols-2">
         <TabSection
-          title={t("admin.dashboard.recent.orders")}
-          description={t("admin.dashboard.review.latest.orders")}
+          title={t("admin_dashboard_recent_orders")}
+          description={t("admin_dashboard_review_latest_orders")}
           icon={DollarSign}
           linkHref="/admin/orders"
-          linkText={t("admin.dashboard.view.all.orders")}
+          linkText={t("admin_dashboard_view_all_orders")}
         >
           <Card className="border-2">
             <CardContent className="pt-6">
@@ -389,11 +389,11 @@ export function DashboardView() {
         </TabSection>
 
         <TabSection
-          title={t("admin.subscriptions.title")}
-          description={t("admin.dashboard.view.manage.subscriptions")}
+          title={t("admin_subscriptions_title")}
+          description={t("admin_dashboard_view_manage_subscriptions")}
           icon={CreditCard}
           linkHref="/admin/subscriptions"
-          linkText={t("admin.dashboard.view.all.subscriptions")}
+          linkText={t("admin_dashboard_view_all_subscriptions")}
         >
           <Card className="border-2">
             <CardContent className="pt-6">
@@ -411,7 +411,7 @@ export function DashboardView() {
                   <>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
-                        {t("admin.dashboard.active.subscriptions.label")}
+                        {t("admin_dashboard_active_subscriptions_label")}
                       </span>
                       <span className="text-2xl font-bold">
                         {subscriptionsData.data?.activeSubscriptions ?? 0}
@@ -419,7 +419,7 @@ export function DashboardView() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
-                        {t("admin.dashboard.monthly.recurring.revenue.label")}
+                        {t("admin_dashboard_monthly_recurring_revenue_label")}
                       </span>
                       <span className="text-lg font-semibold">
                         {subscriptionsData.data?.mrr?.toLocaleString(
@@ -430,7 +430,7 @@ export function DashboardView() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
-                        {t("admin.dashboard.churn.rate")}
+                        {t("admin_dashboard_churn_rate")}
                       </span>
                       <span className="text-lg font-semibold">
                         {subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%

@@ -57,13 +57,13 @@ export function LoanCalculator() {
     const newErrors: Record<string, string> = {};
 
     if (inputs.principal <= 0) {
-      newErrors.principal = t("calculator.loan.error.principal");
+      newErrors.principal = t("calculator_loan_error_principal");
     }
     if (inputs.interestRate <= 0 || inputs.interestRate > 100) {
-      newErrors.interestRate = t("calculator.loan.error.interest.rate");
+      newErrors.interestRate = t("calculator_loan_error_interest_rate");
     }
     if (inputs.term <= 0) {
-      newErrors.term = t("calculator.loan.error.term");
+      newErrors.term = t("calculator_loan_error_term");
     }
 
     setErrors(newErrors);
@@ -110,14 +110,14 @@ export function LoanCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            {t("calculator.loan.title")}
+            {t("calculator_loan_title")}
           </CardTitle>
-          <CardDescription>{t("calculator.loan.description")}</CardDescription>
+          <CardDescription>{t("calculator_loan_description")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
             <CalculatorInput
-              label={t("calculator.loan.principal")}
+              label={t("calculator_loan_principal")}
               name="principal"
               value={inputs.principal}
               onChange={handlePrincipalChange}
@@ -127,7 +127,7 @@ export function LoanCalculator() {
               error={errors.principal}
             />
             <CalculatorInput
-              label={t("calculator.mortgage.interest.rate")}
+              label={t("calculator_mortgage_interest_rate")}
               name="interestRate"
               value={inputs.interestRate}
               onChange={handleInterestRateChange}
@@ -139,11 +139,11 @@ export function LoanCalculator() {
               error={errors.interestRate}
             />
             <CalculatorInput
-              label={t("calculator.loan.term")}
+              label={t("calculator_loan_term")}
               name="term"
               value={inputs.term}
               onChange={handleTermChange}
-              suffix={t("calculator.months")}
+              suffix={t("calculator_months")}
               required
               min={1}
               error={errors.term}
@@ -160,7 +160,7 @@ export function LoanCalculator() {
             <Alert>
               <AlertDescription>
                 {t(
-                  "common.you.have.reached.your.monthly.calculation.limit.please.upgra"
+                  "common_you_have_reached_your_monthly_calculation_limit_please_upgra"
                 )}
               </AlertDescription>
             </Alert>
@@ -175,10 +175,10 @@ export function LoanCalculator() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("calculator.mortgage.calculating")}
+                {t("calculator_mortgage_calculating")}
               </>
             ) : (
-              t("calculator.loan.calculate")
+              t("calculator_loan_calculate")
             )}
           </Button>
         </CardContent>
@@ -187,13 +187,13 @@ export function LoanCalculator() {
       {result && (
         <Card>
           <CardHeader>
-            <CardTitle>{t("calculator.mortgage.results")}</CardTitle>
+            <CardTitle>{t("calculator_mortgage_results")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.loan.monthly.payment")}
+                  {t("calculator_loan_monthly_payment")}
                 </p>
                 <p className="text-2xl font-bold">
                   $
@@ -204,7 +204,7 @@ export function LoanCalculator() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.loan.total.payment")}
+                  {t("calculator_loan_total_payment")}
                 </p>
                 <p className="text-xl font-semibold">
                   $
@@ -215,7 +215,7 @@ export function LoanCalculator() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator.mortgage.total.interest")}
+                  {t("calculator_mortgage_total_interest")}
                 </p>
                 <p className="text-xl font-semibold">
                   $
@@ -230,26 +230,26 @@ export function LoanCalculator() {
               result.amortizationSchedule.length > 0 && (
                 <div className="mt-6">
                   <h3 className="mb-4 text-lg font-semibold">
-                    {t("calculator.loan.amortization.schedule")}
+                    {t("calculator_loan_amortization_schedule")}
                   </h3>
                   <div className="max-h-96 overflow-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
                           <TableHead>
-                            {t("calculator.mortgage.amortization.month")}
+                            {t("calculator_mortgage_amortization_month")}
                           </TableHead>
                           <TableHead>
-                            {t("calculator.mortgage.amortization.payment")}
+                            {t("calculator_mortgage_amortization_payment")}
                           </TableHead>
                           <TableHead>
-                            {t("calculator.mortgage.amortization.principal")}
+                            {t("calculator_mortgage_amortization_principal")}
                           </TableHead>
                           <TableHead>
-                            {t("calculator.mortgage.amortization.interest")}
+                            {t("calculator_mortgage_amortization_interest")}
                           </TableHead>
                           <TableHead>
-                            {t("calculator.mortgage.amortization.balance")}
+                            {t("calculator_mortgage_amortization_balance")}
                           </TableHead>
                         </TableRow>
                       </TableHeader>

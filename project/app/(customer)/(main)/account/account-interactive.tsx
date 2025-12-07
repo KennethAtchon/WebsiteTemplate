@@ -43,10 +43,10 @@ export function AccountInteractive() {
         >
           <Calculator className="h-4 w-4" />
           <span className="hidden sm:inline">
-            {t("account.tabs.calculator")}
+            {t("account_tabs_calculator")}
           </span>
           <span className="sm:hidden">
-            {t("account.tabs.calculator.short")}
+            {t("account_tabs_calculator_short")}
           </span>
         </TabsTrigger>
         <TabsTrigger
@@ -55,10 +55,10 @@ export function AccountInteractive() {
         >
           <CreditCard className="h-4 w-4" />
           <span className="hidden sm:inline">
-            {t("account.tabs.subscription")}
+            {t("account_tabs_subscription")}
           </span>
           <span className="sm:hidden">
-            {t("account.tabs.subscription.short")}
+            {t("account_tabs_subscription_short")}
           </span>
         </TabsTrigger>
         <TabsTrigger
@@ -66,21 +66,21 @@ export function AccountInteractive() {
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <TrendingUp className="h-4 w-4" />
-          {t("account.tabs.usage")}
+          {t("account_tabs_usage")}
         </TabsTrigger>
         <TabsTrigger
           value="orders"
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <Package className="h-4 w-4" />
-          {t("account.tabs.orders")}
+          {t("account_tabs_orders")}
         </TabsTrigger>
         <TabsTrigger
           value="profile"
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <User className="h-4 w-4" />
-          {t("account.tabs.profile")}
+          {t("account_tabs_profile")}
         </TabsTrigger>
       </TabsList>
 
@@ -101,18 +101,18 @@ export function AccountInteractive() {
         <Card className="border-2">
           <CardHeader>
             <CardTitle className="text-2xl">
-              {t("account.orders.history")}
+              {t("account_orders_history")}
             </CardTitle>
-            <CardDescription>{t("account.orders.view.past")}</CardDescription>
+            <CardDescription>{t("account_orders_view_past")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Package className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-lg font-medium text-foreground mb-2">
-                {t("account.orders.no.orders")}
+                {t("account_orders_no_orders")}
               </p>
               <p className="text-muted-foreground">
-                {t("account.orders.will.appear")}
+                {t("account_orders_will_appear")}
               </p>
             </div>
           </CardContent>

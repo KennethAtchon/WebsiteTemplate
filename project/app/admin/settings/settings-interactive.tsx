@@ -395,10 +395,10 @@ export function SettingsInteractive() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t("common.loading")}
+                  {t("common_loading")}
                 </>
               ) : (
-                t("common.save")
+                t("common_save")
               )}
             </Button>
           </form>

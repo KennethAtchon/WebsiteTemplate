@@ -13,7 +13,7 @@ import {
 } from "@/shared/services/seo/structured-data";
 import { ErrorBoundary } from "@/shared/components/layout/error-boundary";
 import { WebVitalsReporter } from "@/shared/components/analytics/web-vitals-reporter";
-import { locales, type Locale } from "@/shared/i18n/config";
+import { locales, defaultLocale, type Locale } from "@/shared/i18n/config";
 
 // Initialize error handling and monitoring on server side only
 if (typeof window === "undefined") {
@@ -65,38 +65,29 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Get locale from middleware (cookie/header) - no locale in URL with localePrefix: 'never'
-  const locale = (await getLocale()) as Locale;
-
-  // Validate locale (should always be valid due to middleware, but safety check)
-  if (!locales.includes(locale)) {
-    // Fallback to default locale if somehow invalid
-    const fallbackLocale: Locale = "en";
-    const messages = await getMessages({ locale: fallbackLocale });
-
-    return (
-      <html lang={fallbackLocale} suppressHydrationWarning className="light">
-        <head>
-          <StructuredDataStatic
-            data={[organizationSchema, websiteSchema]}
-            id="global"
-          />
-        </head>
-        <body className={`${inter.variable} ${lora.variable} antialiased`}>
-          <ErrorBoundary>
-            <NextIntlClientProvider messages={messages}>
-              <AppProvider>
-                <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
-              </AppProvider>
-              <WebVitalsReporter />
-            </NextIntlClientProvider>
-          </ErrorBoundary>
-        </body>
-      </html>
-    );
+  // Wrap in try-catch to handle cases where getLocale() might fail in root layout
+  let locale: Locale = defaultLocale;
+  try {
+    const detectedLocale = await getLocale();
+    if (detectedLocale && locales.includes(detectedLocale as Locale)) {
+      locale = detectedLocale as Locale;
+    }
+  } catch (error) {
+    // Fallback to default locale if getLocale() fails
+    console.warn("Failed to get locale, using default:", error);
+    locale = defaultLocale;
   }
 
   // Load messages for the detected locale
-  const messages = await getMessages();
+  let messages;
+  try {
+    messages = await getMessages({ locale });
+  } catch (error) {
+    // If messages fail to load, try default locale
+    console.warn("Failed to load messages for locale, using default:", error);
+    messages = await getMessages({ locale: defaultLocale });
+    locale = defaultLocale;
+  }
 
   return (
     <html lang={locale} suppressHydrationWarning className="light">
