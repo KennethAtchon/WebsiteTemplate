@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
+import { mutate } from "swr";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -217,6 +218,12 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
         `Order ${operation} successful`,
         { component: COMPONENT_NAME },
         { orderId: order?.id }
+      );
+
+      // Invalidate SWR cache for orders list to refresh data
+      // This will trigger a refetch of any orders list that's currently displayed
+      mutate(
+        (key) => typeof key === "string" && key.includes("/api/admin/orders")
       );
 
       // Trigger parent callback if provided

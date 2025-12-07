@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import {
   Card,
@@ -37,7 +37,6 @@ import {
   usePaginatedData,
   type PaginationInfo,
 } from "@/shared/hooks/use-paginated-data";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 import { Subscription } from "@/features/subscriptions/types/subscription.types";
@@ -50,9 +49,9 @@ export function SubscriptionsList() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [tierFilter, setTierFilter] = useState<string>("all");
 
-  // Memoize the fetcher function so it updates when filters change
-  const fetcher = useCallback(
-    async (page: number, limit: number) => {
+  // Build URL with filters - SWR will cache each unique combination
+  const urlBuilder = useMemo(
+    () => (page: number, limit: number) => {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: limit.toString(),
@@ -60,20 +59,36 @@ export function SubscriptionsList() {
       if (statusFilter !== "all") params.append("status", statusFilter);
       if (tierFilter !== "all") params.append("tier", tierFilter);
 
-      const result = await authenticatedFetchJson<{
+      return `/api/admin/subscriptions?${params.toString()}`;
+    },
+    [statusFilter, tierFilter]
+  );
+
+  // Fetch subscriptions with pagination using SWR
+  const {
+    data,
+    loading,
+    error,
+    pagination,
+    fetchPage,
+    refetch: _refetch,
+  } = usePaginatedData<Subscription>(urlBuilder, {
+    initialLimit: 20,
+    serviceName: "subscriptions-list",
+    transformResponse: (response: unknown) => {
+      const apiResponse = response as {
         subscriptions: Subscription[];
         pagination: PaginationInfo;
-      }>(`/api/admin/subscriptions?${params.toString()}`);
-
+      };
       // Response is auto-unwrapped by authenticatedFetchJson
-      const subscriptions = Array.isArray(result.subscriptions)
-        ? result.subscriptions
+      const subscriptions = Array.isArray(apiResponse.subscriptions)
+        ? apiResponse.subscriptions
         : [];
-      const paginationData = result.pagination || {
+      const paginationData = apiResponse.pagination || {
         total: subscriptions.length,
-        page,
-        limit,
-        totalPages: Math.ceil(subscriptions.length / limit),
+        page: 1,
+        limit: 20,
+        totalPages: Math.ceil(subscriptions.length / 20),
         hasMore: false,
       };
 
@@ -88,20 +103,6 @@ export function SubscriptionsList() {
         },
       };
     },
-    [statusFilter, tierFilter]
-  );
-
-  // Fetch subscriptions with pagination
-  const {
-    data,
-    loading,
-    error,
-    pagination,
-    fetchPage,
-    refetch: _refetch,
-  } = usePaginatedData<Subscription>(fetcher, {
-    initialLimit: 20,
-    serviceName: "subscriptions-list",
   });
 
   // Refetch when filters change

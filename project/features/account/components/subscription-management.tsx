@@ -21,8 +21,8 @@ import { Progress } from "@/shared/components/ui/progress";
 import { useApp } from "@/shared/contexts/app-context";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useAsyncData } from "@/shared/hooks/use-async-data";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 import Link from "next/link";
@@ -42,25 +42,16 @@ export function SubscriptionManagement() {
   const t = useTranslations();
   const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
+  const fetcher = useSWRFetcher();
 
+  // Fetch usage stats with SWR
   const {
     data: usageStats,
-    loading,
     error,
-  } = useAsyncData<UsageStats>(
-    async () => {
-      if (!user) {
-        throw new Error("User not authenticated");
-      }
-      return authenticatedFetchJson<UsageStats>("/api/calculator/usage");
-    },
-    [user],
-    {
-      immediate: !!user,
-      serviceName: "subscription-management",
-      formatError: (err) =>
-        err instanceof Error ? err.message : "Failed to load usage data",
-    }
+    isLoading: loading,
+  } = useSWR<UsageStats>(
+    user ? "/api/calculator/usage" : null,
+    fetcher as (url: string) => Promise<UsageStats>
   );
 
   if (loading || subscriptionLoading) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import {
   MoreHorizontal,
@@ -9,11 +9,10 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import { debugLog } from "@/shared/utils/debug";
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { OrderWithDetails } from "@/shared/types";
 import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 
@@ -175,9 +174,9 @@ export function OrdersList({
   );
   const [viewProductsOpen, setViewProductsOpen] = useState(false);
 
-  // Memoize the fetcher function so it updates when filters change
-  const fetcher = useCallback(
-    async (page: number, pageLimit: number) => {
+  // Build URL with filters - SWR will cache each unique combination
+  const urlBuilder = useMemo(
+    () => (page: number, pageLimit: number) => {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: pageLimit.toString(),
@@ -191,25 +190,40 @@ export function OrdersList({
         params.append("status", statusFilter.trim());
       }
 
-      const url = `${API_ENDPOINT}?${params.toString()}`;
-      const data = await authenticatedFetchJson<OrdersApiResponse>(url);
+      return `${API_ENDPOINT}?${params.toString()}`;
+    },
+    [searchQuery, statusFilter]
+  );
 
+  // Fetch orders with pagination using SWR
+  const {
+    data: orders,
+    loading,
+    error,
+    pagination,
+    fetchPage,
+    refetch,
+  } = usePaginatedData<Order>(urlBuilder, {
+    initialLimit: limit || 20,
+    serviceName: "orders-list",
+    transformResponse: (response: unknown) => {
+      const apiResponse = response as OrdersApiResponse;
       // Handle both new format { data, pagination } and old format { orders }
-      const orders = data.orders || [];
-      const paginationData = data.pagination || {
-        total: orders.length,
-        page,
-        limit: pageLimit,
-        totalPages: Math.ceil(orders.length / pageLimit),
+      const orderList = apiResponse.orders || [];
+      const paginationData = apiResponse.pagination || {
+        total: orderList.length,
+        page: 1,
+        limit: limit || 20,
+        totalPages: Math.ceil(orderList.length / (limit || 20)),
         hasMore: false,
-        hasPrevious: page > 1,
-        showing: orders.length,
-        from: (page - 1) * pageLimit + 1,
-        to: (page - 1) * pageLimit + orders.length,
+        hasPrevious: false,
+        showing: orderList.length,
+        from: 1,
+        to: orderList.length,
       };
 
       return {
-        data: orders,
+        data: orderList,
         pagination: {
           page: paginationData.page,
           limit: paginationData.limit,
@@ -219,20 +233,6 @@ export function OrdersList({
         },
       };
     },
-    [searchQuery, statusFilter]
-  );
-
-  // Fetch orders with pagination
-  const {
-    data: orders,
-    loading,
-    error,
-    pagination,
-    fetchPage,
-    refetch,
-  } = usePaginatedData<Order>(fetcher, {
-    initialLimit: limit || 20,
-    serviceName: "orders-list",
   });
 
   // Refetch when filters change (with debounce)

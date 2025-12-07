@@ -6,7 +6,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -14,8 +13,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useApp } from "@/shared/contexts/app-context";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { Loader2 } from "lucide-react";
+import useSWR from "swr";
 import {
   BarChart,
   Bar,
@@ -50,45 +52,24 @@ interface AnalyticsData {
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
 export function SubscriptionAnalytics() {
-  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { user } = useApp();
+  const fetcher = useSWRFetcher();
 
-  useEffect(() => {
-    loadAnalytics();
-  }, []);
-
-  const loadAnalytics = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const data = await authenticatedFetchJson<AnalyticsData>(
-        "/api/admin/subscriptions/analytics"
-      );
-      setAnalytics(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load analytics");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Fetch analytics with SWR - automatically handles caching, deduplication, and background revalidation
+  const {
+    data: analytics,
+    error,
+    isLoading: loading,
+  } = useSWR<AnalyticsData>(
+    user ? "/api/admin/subscriptions/analytics" : null,
+    fetcher as (url: string) => Promise<AnalyticsData>
+  );
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <Card>
-        <CardContent className="pt-6">
-          <p className="text-destructive">{error}</p>
-        </CardContent>
-      </Card>
     );
   }
 
@@ -104,6 +85,8 @@ export function SubscriptionAnalytics() {
 
   return (
     <div className="space-y-6">
+      <ErrorAlert error={error} />
+
       {/* Key Metrics */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>

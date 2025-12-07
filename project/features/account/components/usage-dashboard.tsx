@@ -8,6 +8,7 @@
 "use client";
 
 import { useState } from "react";
+import useSWR from "swr";
 import {
   Card,
   CardContent,
@@ -17,7 +18,7 @@ import {
 } from "@/shared/components/ui/card";
 import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useAsyncData } from "@/shared/hooks/use-async-data";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { Loader2, Download, Package } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
@@ -50,46 +51,37 @@ interface CalculationHistory {
   calculationTime: number;
 }
 
-interface UsageData {
-  stats: UsageStats;
-  history: CalculationHistory[];
-}
-
 export function UsageDashboard() {
   const t = useTranslations();
   const { user } = useApp();
+  const fetcher = useSWRFetcher();
 
-  // Fetch usage data (stats + history)
-  const { data, loading, error } = useAsyncData<UsageData>(
-    async () => {
-      if (!user) {
-        throw new Error("User not authenticated");
-      }
+  // Fetch usage stats and history in parallel with SWR
+  // SWR automatically handles caching, deduplication, and background revalidation
+  const {
+    data: usageStats,
+    error: statsError,
+    isLoading: statsLoading,
+  } = useSWR<UsageStats>(
+    user ? "/api/calculator/usage" : null,
+    fetcher as (url: string) => Promise<UsageStats>
+  );
 
-      const [stats, historyResponse] = await Promise.all([
-        authenticatedFetchJson<UsageStats>("/api/calculator/usage"),
-        authenticatedFetchJson<CalculationHistory[]>(
-          "/api/calculator/history?limit=10"
-        ).catch(() => []),
-      ]);
-
-      // Responses are auto-unwrapped by authenticatedFetchJson
-      return {
-        stats,
-        history: historyResponse || [],
-      };
-    },
-    [user],
+  const {
+    data: history,
+    error: historyError,
+    isLoading: historyLoading,
+  } = useSWR<CalculationHistory[]>(
+    user ? "/api/calculator/history?limit=10" : null,
+    fetcher as (url: string) => Promise<CalculationHistory[]>,
     {
-      immediate: !!user,
-      serviceName: "usage-dashboard",
-      formatError: (err) =>
-        err instanceof Error ? err.message : t("account_usage_unable_to_load"),
+      // Don't throw on error for history - just return empty array
+      onError: () => {},
     }
   );
 
-  const usageStats = data?.stats ?? null;
-  const history = data?.history ?? [];
+  const loading = statsLoading || historyLoading;
+  const error = statsError || historyError;
   const [exportError, setExportError] = useState<string | null>(null);
 
   const handleExportUsage = async () => {
@@ -138,13 +130,17 @@ export function UsageDashboard() {
   }
 
   if (error) {
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : t("account_usage_unable_to_load");
     return (
       <div className="space-y-6">
-        <ErrorAlert error={error} />
+        <ErrorAlert error={errorMessage} />
         <EmptyState
           icon={Package}
           title={t("account_usage_unable_to_load")}
-          description={error}
+          description={errorMessage}
           action={{
             label: t("account_profile_try_again"),
             onClick: () => window.location.reload(),
@@ -262,7 +258,7 @@ export function UsageDashboard() {
         </CardHeader>
         <CardContent>
           <ErrorAlert error={exportError} />
-          {history.length === 0 ? (
+          {(history?.length ?? 0) === 0 ? (
             <EmptyState
               icon={Package}
               title={t("account_usage_no_calculations")}
@@ -281,7 +277,7 @@ export function UsageDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {history.map((calc) => (
+                {(history || []).map((calc) => (
                   <TableRow key={calc.id}>
                     <TableCell className="font-medium">
                       {getCalculationTypeLabel(calc.type)}

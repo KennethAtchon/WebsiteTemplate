@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
+import useSWR from "swr";
 
-import { debugLog } from "@/shared/utils/debug";
-import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 
@@ -145,6 +147,9 @@ function StatusBadge({
  */
 export function CustomersList({ limit, search }: CustomersListProps) {
   const t = useTranslations();
+  const { user } = useApp();
+  const fetcher = useSWRFetcher();
+
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false);
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null);
@@ -156,82 +161,77 @@ export function CustomersList({ limit, search }: CustomersListProps) {
     status: "",
   });
 
-  // Memoize the fetcher function so it updates when search changes
-  const fetcher = useCallback(
-    async (page: number, pageLimit: number) => {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: pageLimit.toString(),
-      });
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageLimit = limit || 20;
 
-      // Add search filter if provided
-      if (search && search.trim()) {
-        params.append("search", search.trim());
-      }
+  // Build SWR key with page and search - SWR will cache each unique combination
+  const swrKey = useMemo(() => {
+    if (!user) return null;
 
-      const url = `/api/users?${params.toString()}`;
-      const data = await authenticatedFetchJson<ApiResponse>(url);
+    const params = new URLSearchParams({
+      page: currentPage.toString(),
+      limit: pageLimit.toString(),
+    });
 
-      // Handle both new format { data, pagination } and old format { users }
-      const customers = data.users || [];
-      const paginationData = data.pagination || {
-        total: customers.length,
-        page,
-        limit: pageLimit,
-        totalPages: Math.ceil(customers.length / pageLimit),
-        hasMore: false,
-        hasPrevious: page > 1,
-        showing: customers.length,
-        from: (page - 1) * pageLimit + 1,
-        to: (page - 1) * pageLimit + customers.length,
-      };
+    if (search && search.trim()) {
+      params.append("search", search.trim());
+    }
 
-      return {
-        data: customers,
-        pagination: {
-          page: paginationData.page,
-          limit: paginationData.limit,
-          total: paginationData.total,
-          totalPages: paginationData.totalPages,
-          hasMore: paginationData.hasMore || false,
-        },
-      };
-    },
-    [search]
+    return `/api/users?${params.toString()}`;
+  }, [user, currentPage, pageLimit, search]);
+
+  // Fetch customers with SWR
+  const {
+    data: apiResponse,
+    error,
+    isLoading: loading,
+    mutate: refetch,
+  } = useSWR<ApiResponse>(
+    swrKey,
+    fetcher as (url: string) => Promise<ApiResponse>
   );
 
-  // Fetch customers with pagination
-  const {
-    data: customers,
-    loading,
-    error,
-    pagination,
-    fetchPage,
-    refetch,
-  } = usePaginatedData<Customer>(fetcher, {
-    initialLimit: limit || 20,
-    serviceName: "customers-list",
-  });
+  // Extract customers and pagination from response
+  const customers = apiResponse?.users || [];
+  const paginationData = apiResponse?.pagination || {
+    total: customers.length,
+    page: currentPage,
+    limit: pageLimit,
+    totalPages: Math.ceil(customers.length / pageLimit),
+    hasMore: false,
+    hasPrevious: currentPage > 1,
+    showing: customers.length,
+    from: (currentPage - 1) * pageLimit + 1,
+    to: (currentPage - 1) * pageLimit + customers.length,
+  };
 
-  // Refetch when search changes (with debounce)
+  const pagination = {
+    page: paginationData.page,
+    limit: paginationData.limit,
+    total: paginationData.total,
+    totalPages: paginationData.totalPages,
+    hasMore: paginationData.hasMore || false,
+  };
+
+  // Reset to page 1 when search changes (with debounce)
   useEffect(() => {
     const DEBOUNCE_DELAY = 1000; // 1 second debounce
     const handler = setTimeout(() => {
-      fetchPage(1); // Reset to first page when search changes
+      setCurrentPage(1); // Reset to first page when search changes
     }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(handler);
-  }, [search, limit, fetchPage]);
+  }, [search]);
 
-  // Since we now handle filtering and pagination server-side,
-  // we display customers as-is from the API response
-  const displayCustomers = customers || [];
+  // Display customers as-is from the API response
+  const displayCustomers = customers;
 
   /**
    * Handle page navigation
    */
   const handlePageChange = (page: number): void => {
-    fetchPage(page);
+    setCurrentPage(page);
   };
 
   /**

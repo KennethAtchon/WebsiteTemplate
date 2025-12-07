@@ -2,17 +2,34 @@
  * usePaginatedData Hook
  *
  * Hook for managing paginated data fetching with loading, error, and pagination states.
- * Useful for list components that need pagination.
+ * Now powered by SWR for automatic caching, deduplication, and background revalidation.
  *
  * @example
+ * // Simple usage with URL builder
  * const { data, loading, error, pagination, fetchPage } = usePaginatedData(
- *   (page, limit) => authenticatedFetchJson(`/api/items?page=${page}&limit=${limit}`),
+ *   (page, limit) => `/api/items?page=${page}&limit=${limit}`,
  *   { page: 1, limit: 20 }
+ * );
+ *
+ * @example
+ * // With response transformer for different API formats
+ * const { data, loading, error, pagination, fetchPage } = usePaginatedData(
+ *   (page, limit) => `/api/orders?page=${page}&limit=${limit}`,
+ *   {
+ *     page: 1,
+ *     limit: 20,
+ *     transformResponse: (response) => ({
+ *       data: response.orders || [],
+ *       pagination: response.pagination,
+ *     }),
+ *   }
  * );
  */
 
-import { useState, useCallback, useRef, useEffect } from "react";
-import { authenticatedFetchJson as _authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useState, useCallback, useMemo } from "react";
+import useSWR from "swr";
+import { useApp } from "@/shared/contexts/app-context";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 
 export interface PaginationInfo {
@@ -57,14 +74,19 @@ export interface UsePaginatedDataOptions {
    * @default true
    */
   enableLogging?: boolean;
+  /**
+   * Transform the API response to match PaginatedResponse format
+   * Useful when API returns different structure (e.g., { orders: [], pagination: {} })
+   */
+  transformResponse?: (response: unknown) => PaginatedResponse<unknown>;
 }
 
-const DEFAULT_OPTIONS: Required<UsePaginatedDataOptions> = {
+const DEFAULT_OPTIONS: Required<
+  Omit<UsePaginatedDataOptions, "formatError" | "transformResponse">
+> = {
   initialPage: 1,
   initialLimit: 20,
   immediate: true,
-  formatError: (error) =>
-    error instanceof Error ? error.message : "Unknown error occurred",
   serviceName: "use-paginated-data",
   enableLogging: true,
 };
@@ -77,13 +99,13 @@ export interface PaginatedState<T> {
 }
 
 /**
- * Hook for managing paginated data fetching
+ * Hook for managing paginated data fetching with SWR
  *
- * @param fetcher - Function that accepts page and limit, returns paginated response
+ * @param urlBuilder - Function that builds the API URL from page and limit
  * @param options - Configuration options
  */
 export function usePaginatedData<T>(
-  fetcher: (page: number, limit: number) => Promise<PaginatedResponse<T>>,
+  urlBuilder: (page: number, limit: number) => string,
   options: UsePaginatedDataOptions = {}
 ): PaginatedState<T> & {
   fetchPage: (page: number) => Promise<void>;
@@ -92,126 +114,146 @@ export function usePaginatedData<T>(
   refetch: () => Promise<void>;
   reset: () => void;
 } {
-  const opts = { ...DEFAULT_OPTIONS, ...options };
-  const [state, setState] = useState<PaginatedState<T>>({
-    data: [],
-    loading: opts.immediate,
-    error: null,
-    pagination: null,
-  });
+  const opts = {
+    ...DEFAULT_OPTIONS,
+    formatError: (error: unknown) =>
+      error instanceof Error ? error.message : "Unknown error occurred",
+    ...options,
+  };
 
-  const currentPageRef = useRef(opts.initialPage);
-  const currentLimitRef = useRef(opts.initialLimit);
-  const isMountedRef = useRef(true);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const { user, authLoading } = useApp();
 
-  const fetchPage = useCallback(
-    async (page: number) => {
-      // Cancel previous request if still pending
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
+  // Page state management
+  const [currentPage, setCurrentPage] = useState(opts.initialPage);
+  const currentLimit = opts.initialLimit;
 
-      abortControllerRef.current = new AbortController();
-      const signal = abortControllerRef.current.signal;
+  // Build SWR key from URL builder
+  const swrKey = useMemo(() => {
+    if (!opts.immediate || authLoading || !user) {
+      return null;
+    }
 
-      currentPageRef.current = page;
-      setState((prev) => ({ ...prev, loading: true, error: null }));
+    return urlBuilder(currentPage, currentLimit);
+  }, [
+    currentPage,
+    currentLimit,
+    opts.immediate,
+    authLoading,
+    user,
+    urlBuilder,
+  ]);
 
-      try {
-        const response = await fetcher(page, currentLimitRef.current);
-
-        // Check if component is still mounted and request wasn't aborted
-        if (!isMountedRef.current || signal.aborted) {
-          return;
-        }
-
-        if (opts.enableLogging) {
-          debugLog.info(
-            `Successfully fetched ${opts.serviceName} page ${page}`,
-            {
-              service: opts.serviceName,
-              operation: "fetch-page",
-              page,
-              limit: currentLimitRef.current,
-            }
-          );
-        }
-
-        setState({
-          data: response.data,
-          pagination: response.pagination,
-          loading: false,
-          error: null,
+  // Create a fetcher that handles the paginated response format
+  // Destructure opts properties to satisfy React Compiler memoization
+  const { serviceName, enableLogging, transformResponse } = opts;
+  const paginatedFetcher = useCallback(
+    async (url: string): Promise<PaginatedResponse<T>> => {
+      if (enableLogging) {
+        debugLog.info(`Fetching ${serviceName} page ${currentPage}`, {
+          service: serviceName,
+          operation: "fetch-page",
+          page: currentPage,
+          limit: currentLimit,
+          url,
         });
-      } catch (error) {
-        // Ignore aborted requests
-        if (signal.aborted || !isMountedRef.current) {
-          return;
-        }
-
-        const errorMessage = opts.formatError(error);
-
-        if (opts.enableLogging) {
-          debugLog.error(
-            `Failed to fetch ${opts.serviceName} page ${page}`,
-            {
-              service: opts.serviceName,
-              operation: "fetch-page",
-              page,
-            },
-            error
-          );
-        }
-
-        setState((prev) => ({
-          ...prev,
-          loading: false,
-          error: errorMessage,
-        }));
       }
+
+      // Fetch the data - authenticatedFetchJson auto-unwraps { data: ... } responses
+      const rawResponse = await authenticatedFetchJson<unknown>(url);
+
+      // Transform response if transformer provided, otherwise assume it's already in the right format
+      let response: PaginatedResponse<T>;
+      if (transformResponse) {
+        response = transformResponse(rawResponse) as PaginatedResponse<T>;
+      } else {
+        // Assume response is already in PaginatedResponse format
+        response = rawResponse as PaginatedResponse<T>;
+      }
+
+      if (enableLogging) {
+        debugLog.info(
+          `Successfully fetched ${serviceName} page ${currentPage}`,
+          {
+            service: serviceName,
+            operation: "fetch-page",
+            page: currentPage,
+            limit: currentLimit,
+            itemCount: response?.data?.length || 0,
+          }
+        );
+      }
+
+      return response;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fetcher, opts.serviceName, opts.formatError, opts.enableLogging]
+    [currentPage, currentLimit, serviceName, enableLogging, transformResponse]
   );
 
+  // Use SWR for data fetching with caching
+  const {
+    data: response,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR<PaginatedResponse<T>>(swrKey, paginatedFetcher, {
+    // Only fetch if immediate is true and user is authenticated
+    revalidateOnFocus: true,
+    revalidateOnReconnect: true,
+    dedupingInterval: 2000,
+    onError: (err) => {
+      if (opts.enableLogging) {
+        debugLog.error(
+          `Failed to fetch ${opts.serviceName} page ${currentPage}`,
+          {
+            service: opts.serviceName,
+            operation: "fetch-page",
+            page: currentPage,
+          },
+          err
+        );
+      }
+    },
+  });
+
+  // Extract data and pagination from response
+  const data = response?.data || [];
+  const pagination = response?.pagination || null;
+
+  // Format error message
+  const errorMessage = error ? opts.formatError(error) : null;
+
+  // Navigation functions
+  const fetchPage = useCallback(async (page: number) => {
+    setCurrentPage(page);
+    // SWR will automatically refetch when the key changes
+  }, []);
+
   const fetchNext = useCallback(async () => {
-    if (state.pagination?.hasMore) {
-      await fetchPage(currentPageRef.current + 1);
+    if (pagination?.hasMore) {
+      await fetchPage(currentPage + 1);
     }
-  }, [state.pagination, fetchPage]);
+  }, [pagination, currentPage, fetchPage]);
 
   const fetchPrevious = useCallback(async () => {
-    if (currentPageRef.current > 1) {
-      await fetchPage(currentPageRef.current - 1);
+    if (currentPage > 1) {
+      await fetchPage(currentPage - 1);
     }
-  }, [fetchPage]);
+  }, [currentPage, fetchPage]);
 
   const refetch = useCallback(async () => {
-    await fetchPage(currentPageRef.current);
-  }, [fetchPage]);
+    await mutate();
+  }, [mutate]);
 
   const reset = useCallback(() => {
-    currentPageRef.current = opts.initialPage;
-    setState({
-      data: [],
-      loading: false,
-      error: null,
-      pagination: null,
-    });
-  }, [opts.initialPage]);
-
-  // Initial fetch - moved to useEffect to avoid accessing refs during render
-  useEffect(() => {
-    if (opts.immediate && state.pagination === null && !state.loading) {
-      // fetchPage uses refs, so it's safe to call in useEffect
-      fetchPage(opts.initialPage);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opts.immediate, state.pagination, state.loading, opts.initialPage]);
+    setCurrentPage(opts.initialPage);
+    // Clear SWR cache for this key
+    mutate(undefined, { revalidate: false });
+  }, [opts.initialPage, mutate]);
 
   return {
-    ...state,
+    data,
+    loading: isLoading,
+    error: errorMessage,
+    pagination,
     fetchPage,
     fetchNext,
     fetchPrevious,
