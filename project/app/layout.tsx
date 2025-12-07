@@ -64,7 +64,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Get locale from middleware (cookie/header) - no locale in URL with localePrefix: 'never'
+  // Get locale from cookie or Accept-Language header, fallback to defaultLocale
   // Wrap in try-catch to handle cases where getLocale() might fail in root layout
   let locale: Locale = defaultLocale;
   try {

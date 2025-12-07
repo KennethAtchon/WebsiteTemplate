@@ -18,17 +18,14 @@ function updateTranslationKeysInFile(filePath: string): number {
   let count = 0;
 
   // Find all t("___") or t('___') patterns and replace dots with underscores
-  content = content.replace(
-    /t\((["'])([^"']*)\1\)/g,
-    (match, quote, key) => {
-      if (key.includes(".")) {
-        const newKey = key.replace(/\./g, "_");
-        count++;
-        return `t(${quote}${newKey}${quote})`;
-      }
-      return match;
+  content = content.replace(/t\((["'])([^"']*)\1\)/g, (match, quote, key) => {
+    if (key.includes(".")) {
+      const newKey = key.replace(/\./g, "_");
+      count++;
+      return `t(${quote}${newKey}${quote})`;
     }
-  );
+    return match;
+  });
 
   if (count > 0) {
     fs.writeFileSync(filePath, content, "utf-8");

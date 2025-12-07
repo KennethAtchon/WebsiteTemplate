@@ -196,6 +196,8 @@ export async function authenticatedFetch(
 
 /**
  * Authenticated fetch with JSON response parsing
+ * Automatically unwraps responses with { data: ... } structure from createSuccessResponse
+ * System APIs (health, csrf, etc.) that return unwrapped responses are handled transparently
  */
 export async function authenticatedFetchJson<T = unknown>(
   url: string,
@@ -208,7 +210,23 @@ export async function authenticatedFetchJson<T = unknown>(
     throw new Error(errorMessage);
   }
 
-  return response.json() as Promise<T>;
+  const jsonData = await response.json();
+
+  // Auto-unwrap standardized API responses that use createSuccessResponse
+  // These have the structure: { data: T, meta?: {...} }
+  // System APIs (health, csrf, etc.) return unwrapped data and are passed through as-is
+  if (
+    jsonData &&
+    typeof jsonData === "object" &&
+    "data" in jsonData &&
+    Object.keys(jsonData).length <= 2 && // Only 'data' or 'data' + 'meta'
+    (Object.keys(jsonData).length === 1 || "meta" in jsonData)
+  ) {
+    return jsonData.data as T;
+  }
+
+  // Return unwrapped data for system APIs or non-standard responses
+  return jsonData as T;
 }
 
 /**

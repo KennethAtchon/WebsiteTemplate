@@ -59,17 +59,15 @@ export function SubscriptionsList() {
       if (tierFilter !== "all") params.append("tier", tierFilter);
 
       const result = await authenticatedFetchJson<{
-        data: {
-          subscriptions: Subscription[];
-          pagination: PaginationInfo;
-        };
+        subscriptions: Subscription[];
+        pagination: PaginationInfo;
       }>(`/api/admin/subscriptions?${params.toString()}`);
 
-      // Latest format: { data: { subscriptions: [...], pagination: {...} } }
-      const subscriptions = Array.isArray(result.data?.subscriptions)
-        ? result.data.subscriptions
+      // Response is auto-unwrapped by authenticatedFetchJson
+      const subscriptions = Array.isArray(result.subscriptions)
+        ? result.subscriptions
         : [];
-      const paginationData = result.data?.pagination || {
+      const paginationData = result.pagination || {
         total: subscriptions.length,
         page,
         limit,

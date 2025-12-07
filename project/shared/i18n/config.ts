@@ -1,3 +1,24 @@
+/**
+ * i18n Configuration
+ *
+ * This configuration is for CLIENT-SIDE and UI translations only.
+ *
+ * ⚠️ IMPORTANT: DO NOT use translations in API routes (/app/api/<endpoint>/route.ts)
+ *
+ * Why API routes should NOT use translations:
+ * - API responses are consumed by client code, not directly by users
+ * - Error messages should use error codes that client UI translates
+ * - Hardcoded English messages maintain consistency across API consumers
+ * - HTTP status codes serve as the primary communication protocol
+ * - Avoids complexity of determining locale for backend-to-backend communication
+ *
+ * Translation usage:
+ * ✅ USE in: Page components, UI components, client-side code
+ * ❌ DO NOT USE in: API route handlers, server actions returning raw data
+ *
+ * See: project/shared/utils/api/response-helpers.ts for API response patterns
+ */
+
 import { getRequestConfig } from "next-intl/server";
 
 // Supported locales

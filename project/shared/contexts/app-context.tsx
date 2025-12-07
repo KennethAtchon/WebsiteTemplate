@@ -249,30 +249,21 @@ export function AppProvider({ children }: AppProviderProps) {
       setProfileError(null);
 
       const response = await authenticatedFetchJson<{
-        data: {
-          profile: UserProfile;
-          isOAuthUser: boolean;
-        };
+        profile: UserProfile;
+        isOAuthUser: boolean;
       }>("/api/customer/profile");
 
-      // Debug: Log the response structure to understand what we're receiving
+      // Response is auto-unwrapped by authenticatedFetchJson
       debugLog.debug(
         "Profile API response received",
         { service: "app-context", operation: "fetchProfile" },
         {
           response,
-          hasData: !!response.data,
-          hasProfile: !!response.data?.profile,
+          hasProfile: !!response.profile,
         }
       );
 
-      // Unwrap the data property from the standardized API response
-      // Handle both wrapped (data) and direct response formats for compatibility
-      const profileData =
-        response.data?.profile ||
-        (response as unknown as { profile?: UserProfile }).profile;
-
-      if (!profileData) {
+      if (!response.profile) {
         debugLog.error(
           "Profile data not found in response",
           { service: "app-context", operation: "fetchProfile" },
@@ -281,11 +272,11 @@ export function AppProvider({ children }: AppProviderProps) {
         throw new Error("Profile data not found in response");
       }
 
-      setProfile(profileData);
+      setProfile(response.profile);
       debugLog.info("User profile loaded successfully", {
         service: "app-context",
         operation: "fetchProfile",
-        userId: profileData.id,
+        userId: response.profile.id,
       });
     } catch (error) {
       const errorMessage =
@@ -328,21 +319,19 @@ export function AppProvider({ children }: AppProviderProps) {
         setProfileError(null);
 
         const response = await authenticatedFetchJson<{
-          data: {
-            message: string;
-            profile: UserProfile;
-          };
+          message: string;
+          profile: UserProfile;
         }>("/api/customer/profile", {
           method: "PUT",
           body: JSON.stringify(updates),
         });
 
-        // Unwrap the data property from the standardized API response
-        if (!response.data?.profile) {
+        // Response is auto-unwrapped by authenticatedFetchJson
+        if (!response.profile) {
           throw new Error("Profile data not found in response");
         }
 
-        setProfile(response.data.profile);
+        setProfile(response.profile);
         debugLog.info("User profile updated successfully", {
           service: "app-context",
           operation: "updateProfile",

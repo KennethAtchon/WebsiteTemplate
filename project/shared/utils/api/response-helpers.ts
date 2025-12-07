@@ -3,6 +3,42 @@
  *
  * Utilities for creating standardized API responses.
  * Ensures consistency across all API routes.
+ *
+ * ## Response Standardization Pattern
+ *
+ * **Backend (API Routes):** Use `createSuccessResponse` to wrap data
+ * ```typescript
+ * return createSuccessResponse({ id: '123', name: 'John' });
+ * // Returns: { data: { id: '123', name: 'John' } }
+ * ```
+ *
+ * **Frontend (Client Code):** Use `authenticatedFetchJson` for auto-unwrapping
+ * ```typescript
+ * const user = await authenticatedFetchJson<User>('/api/users/123');
+ * // Receives: { id: '123', name: 'John' } (unwrapped automatically)
+ * ```
+ *
+ * This pattern provides:
+ * - ✅ Consistent API response structure across all routes
+ * - ✅ Clean client code (no manual .data access needed)
+ * - ✅ Type safety (TypeScript knows the unwrapped type)
+ * - ✅ Backward compatibility (system APIs with custom formats pass through)
+ *
+ * ⚠️ IMPORTANT: API responses DO NOT use translations (next-intl)
+ *
+ * Design rationale:
+ * - API error messages are intentionally in English for consistency
+ * - Client-side code handles translation of user-facing messages
+ * - HTTP status codes + error codes are the primary communication
+ * - This follows REST API best practices where APIs are locale-agnostic
+ * - Backend-to-backend communication should be language-independent
+ *
+ * Pattern for client-side translation:
+ * 1. API returns: { error: "User not found", code: "NOT_FOUND" }
+ * 2. Client catches error and translates: t("errors_user_not_found")
+ * 3. User sees message in their preferred language
+ *
+ * DO NOT import or use next-intl in API routes.
  */
 
 import { NextResponse } from "next/server";

@@ -199,7 +199,7 @@ function processFile(
         Math.max(0, match.index - 50),
         match.index
       );
-      if (!beforeText.includes("t(") && !beforeText_includes("{t(")) {
+      if (!beforeText.includes("t(") && !beforeText.includes("{t(")) {
         matches.push({
           fullMatch: match[0],
           quote: '"',

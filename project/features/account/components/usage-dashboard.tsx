@@ -66,28 +66,17 @@ export function UsageDashboard() {
         throw new Error("User not authenticated");
       }
 
-      const [statsResponse, historyResponse] = await Promise.all([
-        authenticatedFetchJson<{ data: UsageStats } | UsageStats>(
-          "/api/calculator/usage"
-        ),
-        authenticatedFetchJson<{
-          data: CalculationHistory[];
-          pagination: unknown;
-        }>("/api/calculator/history?limit=10").catch(() => ({
-          data: [],
-          pagination: null,
-        })),
+      const [stats, historyResponse] = await Promise.all([
+        authenticatedFetchJson<UsageStats>("/api/calculator/usage"),
+        authenticatedFetchJson<CalculationHistory[]>(
+          "/api/calculator/history?limit=10"
+        ).catch(() => []),
       ]);
 
-      // Handle both new format { data: T } and old format T for backward compatibility
-      const stats =
-        "data" in statsResponse && statsResponse.data
-          ? statsResponse.data
-          : (statsResponse as UsageStats);
-
+      // Responses are auto-unwrapped by authenticatedFetchJson
       return {
         stats,
-        history: historyResponse.data || [],
+        history: historyResponse || [],
       };
     },
     [user],

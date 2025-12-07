@@ -141,13 +141,61 @@ Accept-Language: en-US
 
 ### Response Format
 
-**Success Response:**
+#### Standardized Success Response (Backend)
+
+All business API routes should use `createSuccessResponse` helper:
+
+```typescript
+import { createSuccessResponse } from '@/shared/utils/api/response-helpers';
+
+// Single resource
+return createSuccessResponse({ 
+  id: '123',
+  name: 'John Doe'
+});
+// Returns: { data: { id: '123', name: 'John Doe' } }
+
+// With metadata
+return createSuccessResponse(
+  { users: [...] },
+  { timestamp: '2024-01-01', version: '1.0' }
+);
+// Returns: { 
+//   data: { users: [...] }, 
+//   meta: { timestamp: '2024-01-01', version: '1.0' }
+// }
+```
+
+#### Auto-Unwrapping (Frontend)
+
+The `authenticatedFetchJson` helper **automatically unwraps** standardized responses:
+
+```typescript
+// Backend API returns: { data: { id: '123', name: 'John' } }
+const user = await authenticatedFetchJson<User>('/api/users/123');
+// Frontend receives: { id: '123', name: 'John' }
+
+// Backend API returns: { data: [...], meta: {...} }
+const users = await authenticatedFetchJson<User[]>('/api/users');
+// Frontend receives: [...]
+```
+
+**Key Points:**
+- ✅ Backend wraps responses in `{ data: T }` using `createSuccessResponse`
+- ✅ Frontend unwraps automatically via `authenticatedFetchJson`
+- ✅ System APIs (health, csrf) that return special formats pass through unchanged
+- ✅ Type-safe: Use `authenticatedFetchJson<T>` where T is the unwrapped data type
+
+#### Response Structures
+
+**Success Response (what API returns):**
 ```typescript
 {
   data: T | T[],           // The actual data
-  total?: number,          // For paginated lists
-  page?: number,           // Current page
-  pageSize?: number        // Items per page
+  meta?: {                 // Optional metadata
+    timestamp: string,
+    [key: string]: unknown
+  }
 }
 ```
 
@@ -403,6 +451,41 @@ if (!result.success) {
   );
 }
 ```
+
+### 5. Use Response Helpers
+
+```typescript
+// ✅ CORRECT - Use standardized response helpers
+import { 
+  createSuccessResponse, 
+  createErrorResponse,
+  createNotFoundResponse 
+} from '@/shared/utils/api/response-helpers';
+
+export async function GET(request: NextRequest) {
+  const user = await findUser(id);
+  if (!user) {
+    return createNotFoundResponse('User not found');
+  }
+  return createSuccessResponse(user);
+}
+
+// ❌ WRONG - Manual response construction
+export async function GET(request: NextRequest) {
+  const user = await findUser(id);
+  return NextResponse.json({ data: user }); // Inconsistent structure
+}
+```
+
+**Available Response Helpers:**
+- `createSuccessResponse(data, meta?, status?)` - Standard success response
+- `createPaginatedResponse(data, page, limit, total)` - Paginated list
+- `createErrorResponse(message, status, code?, details?)` - Generic error
+- `createBadRequestResponse(message, details?)` - 400 Bad Request
+- `createUnauthorizedResponse(message?)` - 401 Unauthorized
+- `createForbiddenResponse(message?)` - 403 Forbidden
+- `createNotFoundResponse(message?)` - 404 Not Found
+- `createInternalErrorResponse(message?, details?)` - 500 Internal Error
 
 ---
 

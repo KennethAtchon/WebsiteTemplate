@@ -37,7 +37,6 @@ import { debugLog } from "@/shared/utils/debug";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
-import { ApiResponse } from "@/shared/types/api.types";
 
 const COMPONENT_NAME = "ProfileEditor";
 const API_ENDPOINT = "/api/customer/profile";
@@ -87,19 +86,16 @@ export function ProfileEditor() {
 
     try {
       const response =
-        await authenticatedFetchJson<ApiResponse<ProfileResponse>>(
-          API_ENDPOINT
-        );
-      // Unwrap the data property from the standardized API response
-      const data = response.data;
-      setProfile(data.profile);
-      setIsOAuthUser(data.isOAuthUser);
+        await authenticatedFetchJson<ProfileResponse>(API_ENDPOINT);
+      // Response is auto-unwrapped by authenticatedFetchJson
+      setProfile(response.profile);
+      setIsOAuthUser(response.isOAuthUser);
       setFormData({
-        name: data.profile.name || "",
-        email: data.profile.email || "",
-        phone: data.profile.phone || "",
-        address: data.profile.address || "",
-        notes: data.profile.notes || "",
+        name: response.profile.name || "",
+        email: response.profile.email || "",
+        phone: response.profile.phone || "",
+        address: response.profile.address || "",
+        notes: response.profile.notes || "",
       });
     } catch (err) {
       const errorMessage =
@@ -146,16 +142,16 @@ export function ProfileEditor() {
         requestData.email = formData.email;
       }
 
-      const response = await authenticatedFetchJson<
-        ApiResponse<ProfileUpdateResponse>
-      >(API_ENDPOINT, {
-        method: "PUT",
-        body: JSON.stringify(requestData),
-      });
+      const response = await authenticatedFetchJson<ProfileUpdateResponse>(
+        API_ENDPOINT,
+        {
+          method: "PUT",
+          body: JSON.stringify(requestData),
+        }
+      );
 
-      // Unwrap the data property from the standardized API response
-      const data = response.data;
-      setProfile(data.profile);
+      // Response is auto-unwrapped by authenticatedFetchJson
+      setProfile(response.profile);
       setSuccess(true);
       toast.success(t("account_profile_updated_successfully"));
 
