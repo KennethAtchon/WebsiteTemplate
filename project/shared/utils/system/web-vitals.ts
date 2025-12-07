@@ -62,7 +62,9 @@ function sendToAnalytics(metric: Metric) {
   }
 
   // Console logging for development
-  if (process.env.NODE_ENV === "development") {
+  // Use NEXT_PUBLIC_APP_ENV for client-side environment detection
+  const isDevelopment = process.env.NEXT_PUBLIC_APP_ENV === "development";
+  if (isDevelopment) {
     console.log(
       `%c[Web Vitals] ${metric.name}`,
       `color: ${metric.rating === "good" ? "green" : metric.rating === "needs-improvement" ? "orange" : "red"}`,

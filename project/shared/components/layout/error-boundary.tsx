@@ -11,6 +11,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -88,7 +89,7 @@ function ErrorBoundaryContent({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {process.env.NODE_ENV === "development" && error && (
+          {IS_DEVELOPMENT && error && (
             <div className="rounded-md bg-muted p-3">
               <p className="text-sm font-mono text-destructive">
                 {error.message}

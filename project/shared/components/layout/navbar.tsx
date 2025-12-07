@@ -31,20 +31,19 @@ export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useApp();
-  const t = useTranslations("navigation");
-  const tShared = useTranslations("shared");
+  const t = useTranslations();
 
   // Navigation configuration - SaaS Calculator App
   const PUBLIC_NAVIGATION_LINKS: NavigationLink[] = [
-    { href: "/", label: t("home") },
-    { href: "/pricing", label: t("pricing") },
-    { href: "/faq", label: t("faq") },
-    { href: "/contact", label: t("contact") },
+    { href: "/", label: t("navigation_home") },
+    { href: "/pricing", label: t("navigation_pricing") },
+    { href: "/faq", label: t("navigation_faq") },
+    { href: "/contact", label: t("navigation_contact") },
   ];
 
   const USER_ONLY_LINKS: NavigationLink[] = [
-    { href: "/calculator", label: t("calculator") },
-    { href: "/account", label: t("account") },
+    { href: "/calculator", label: t("navigation_calculator") },
+    { href: "/account", label: t("navigation_account") },
   ];
 
   // Build navigation links based on authentication state
@@ -101,10 +100,10 @@ export default function NavBar() {
           {!user && (
             <div className="hidden md:flex items-center gap-2">
               <Button variant="ghost" asChild>
-                <Link href="/sign-in">{t("signIn")}</Link>
+                <Link href="/sign-in">{t("navigation_signIn")}</Link>
               </Button>
               <Button asChild className="shadow-sm">
-                <Link href="/sign-up">{t("signUp")}</Link>
+                <Link href="/sign-up">{t("navigation_signUp")}</Link>
               </Button>
             </div>
           )}
@@ -116,8 +115,8 @@ export default function NavBar() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={
               menuOpen
-                ? tShared("navbar.close.menu")
-                : tShared("navbar.open.menu")
+                ? t("shared_navbar_close_menu")
+                : t("shared_navbar_open_menu")
             }
           >
             {menuOpen ? (
@@ -197,18 +196,18 @@ function MobileMenu({
  * Mobile menu authentication buttons with translations
  */
 function MobileMenuAuthButtons({ onLinkClick }: { onLinkClick: () => void }) {
-  const t = useTranslations("navigation");
+  const t = useTranslations();
 
   return (
     <div className="flex flex-col gap-2 pt-4 mt-4 border-t">
       <Button variant="outline" asChild className="w-full">
         <Link href="/sign-in" onClick={onLinkClick}>
-          {t("signIn")}
+          {t("navigation_signIn")}
         </Link>
       </Button>
       <Button asChild className="w-full shadow-sm">
         <Link href="/sign-up" onClick={onLinkClick}>
-          {t("signUp")}
+          {t("navigation_signUp")}
         </Link>
       </Button>
     </div>

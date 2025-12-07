@@ -9,6 +9,7 @@ import {
   BUSINESS_NAME,
   BUSINESS_DESCRIPTION,
   BASE_URL,
+  APP_ENV,
 } from "@/shared/utils/config/envUtil";
 
 export interface SEOConfig {
@@ -58,7 +59,17 @@ export function generateMetadata(config: SEOConfig): Metadata {
   const canonicalUrl = canonical || DEFAULT_CONFIG.baseUrl;
   const allKeywords = [...DEFAULT_CONFIG.defaultKeywords, ...keywords];
 
+  // Determine metadataBase URL - use BASE_URL if available, otherwise use localhost for dev
+  // This is used by Next.js to resolve relative image URLs for OpenGraph/Twitter cards
+  const baseUrlForMetadata =
+    DEFAULT_CONFIG.baseUrl !== "[BASE_URL]" && DEFAULT_CONFIG.baseUrl
+      ? DEFAULT_CONFIG.baseUrl
+      : APP_ENV === "production"
+        ? "https://calcpro.com" // Fallback for production if BASE_URL not set
+        : "http://localhost:3000"; // Development fallback
+
   return {
+    metadataBase: new URL(baseUrlForMetadata),
     title: fullTitle,
     description,
     keywords: allKeywords.length > 0 ? allKeywords.join(", ") : undefined,

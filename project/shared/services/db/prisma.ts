@@ -109,7 +109,7 @@ const CONNECTION_POOL_CONFIG = {
 // Connection pool configuration for production readiness
 const getConnectionPoolConfig = (): Prisma.PrismaClientOptions => {
   const isProduction = APP_ENV === "production";
-  const isTestEnv = APP_ENV === "test" || process.env.NODE_ENV === "test";
+  const isTestEnv = APP_ENV === "test";
 
   const config: Prisma.PrismaClientOptions = {
     log: isProduction
@@ -138,7 +138,7 @@ function getDatabaseUrlWithPooling(): string {
   const url = new URL(baseUrl);
 
   // Use smaller connection pool for tests to avoid hanging
-  const isTestEnv = APP_ENV === "test" || process.env.NODE_ENV === "test";
+  const isTestEnv = APP_ENV === "test";
   const maxConnections = isTestEnv ? 5 : CONNECTION_POOL_CONFIG.maxConnections;
 
   // Connection pool settings for high availability
@@ -611,7 +611,7 @@ if (APP_ENV === "production") {
   if (!global.prisma) {
     global.prisma = createPrismaClient();
     // Only start monitoring in development, not in test environment
-    if (APP_ENV !== "test" && process.env.NODE_ENV !== "test") {
+    if (APP_ENV !== "test") {
       startConnectionPoolMonitoring();
     }
   }

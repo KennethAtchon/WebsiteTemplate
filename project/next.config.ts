@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { APP_ENV } from "./shared/utils/config/envUtil";
 
 const withNextIntl = createNextIntlPlugin("./shared/i18n/config.ts");
 
@@ -55,7 +56,7 @@ const nextConfig: NextConfig = {
           {
             key: "Access-Control-Allow-Origin",
             value:
-              process.env.NODE_ENV === "production"
+              APP_ENV === "production"
                 ? process.env.CORS_ALLOWED_ORIGINS ||
                   "https://calcpro.com,https://backup.calcpro.com,https://calcpro-production.up.railway.app"
                 : "http://localhost:3000",

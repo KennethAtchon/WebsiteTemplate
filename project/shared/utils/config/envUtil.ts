@@ -70,10 +70,9 @@ function getEnvVarAsArray(
 // App & Environment
 // ============================================================================
 export const APP_ENV = getEnvVar("APP_ENV", false) || "development";
-export const NODE_ENV = getEnvVar("NODE_ENV", false) || "development";
-export const IS_PRODUCTION = NODE_ENV === "production";
-export const IS_DEVELOPMENT = NODE_ENV === "development";
-export const IS_TEST = NODE_ENV === "test" || APP_ENV === "test";
+export const IS_PRODUCTION = APP_ENV === "production";
+export const IS_DEVELOPMENT = APP_ENV === "development";
+export const IS_TEST = APP_ENV === "test";
 
 // ============================================================================
 // Database

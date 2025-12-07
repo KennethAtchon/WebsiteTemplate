@@ -3,6 +3,7 @@ import { prisma, getQueryStats } from "@/shared/services/db/prisma";
 import getRedisConnection from "@/shared/services/db/redis";
 import { debugLog } from "@/shared/utils/debug";
 import { withPublicProtection } from "@/shared/middleware/api-route-protection";
+import { APP_ENV } from "@/shared/utils/config/envUtil";
 
 // Health check timeout constants
 // Health check timeout constants (HEALTH_CHECK_TIMEOUT removed as unused)
@@ -38,7 +39,7 @@ async function getHandler(_request: NextRequest) {
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
       version: process.env.npm_package_version || "unknown",
-      environment: process.env.NODE_ENV || "unknown",
+      environment: APP_ENV || "unknown",
       checks: {
         database: extractHealthResult(dbResult, "database"),
         redis: extractHealthResult(redisResult, "redis"),

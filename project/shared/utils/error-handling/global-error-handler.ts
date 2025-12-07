@@ -5,6 +5,7 @@
  */
 
 import debugLog from "@/shared/utils/debug/debug";
+import { APP_ENV } from "@/shared/utils/config/envUtil";
 
 // Error severity levels
 export enum ErrorSeverity {
@@ -486,6 +487,6 @@ export function withTimeout<T>(
 }
 
 // Auto-install handlers in production (server-side only)
-if (process.env.NODE_ENV === "production" && typeof window === "undefined") {
+if (APP_ENV === "production" && typeof window === "undefined") {
   installGlobalErrorHandlers();
 }

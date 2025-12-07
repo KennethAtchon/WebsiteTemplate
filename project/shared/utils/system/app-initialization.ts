@@ -11,6 +11,7 @@ import {
 import debugLog from "@/shared/utils/debug";
 import getRedisConnection from "@/shared/services/db/redis";
 import { systemLogger } from "./system-logger";
+import { APP_ENV } from "@/shared/utils/config/envUtil";
 
 let isInitialized = false;
 
@@ -394,6 +395,6 @@ function formatUptime(seconds: number): string {
 /**
  * Force initialization in production environments
  */
-if (process.env.NODE_ENV === "production") {
+if (APP_ENV === "production") {
   initializeApp();
 }

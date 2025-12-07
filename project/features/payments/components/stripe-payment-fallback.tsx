@@ -17,6 +17,7 @@ import {
 } from "@/features/payments/services/payment-service";
 import { CheckoutLineItem } from "@/features/payments/services/stripe-checkout";
 import { debugLog } from "@/shared/utils/debug";
+import { IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 // Constants
 const COMPONENT_NAME = "StripePaymentFallback";
@@ -652,7 +653,7 @@ export default function StripePaymentFallback() {
             )}
 
             {/* Error details for debugging (only in development) */}
-            {process.env.NODE_ENV === "development" && error.details && (
+            {IS_DEVELOPMENT && error.details && (
               <details className="mb-4 text-left">
                 <summary className="text-sm text-gray-500 cursor-pointer">
                   {LABELS.validation.debugDetails}

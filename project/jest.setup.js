@@ -150,7 +150,6 @@ jest.mock("next/image", () => ({
 }));
 
 // Mock environment variables
-process.env.NODE_ENV = "test";
 process.env.APP_ENV = "test";
 process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "test-api-key";
 process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "test-domain.firebaseapp.com";
