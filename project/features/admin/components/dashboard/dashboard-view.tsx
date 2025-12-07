@@ -28,6 +28,7 @@ import {
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { useApp } from "@/shared/contexts/app-context";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 
 interface CustomersCountResponse {
   totalCustomers: number;
@@ -72,14 +73,7 @@ const CURRENCY_FORMAT_OPTIONS = {
 const PERCENTAGE_DECIMAL_PLACES = 1;
 const DASHBOARD_LIST_LIMIT = 5;
 
-function formatPercentageChange(percentChange: number | null): string {
-  if (percentChange === null) {
-    return "No comparison data";
-  }
-
-  const sign = percentChange > 0 ? "+" : "";
-  return `${sign}${percentChange.toFixed(PERCENTAGE_DECIMAL_PLACES)}% from last month`;
-}
+// formatPercentageChange moved to component to use translations
 
 function useMetricData<T>(
   endpoint: string,
@@ -162,7 +156,8 @@ function MetricCard({
   loading,
   error,
   formatValue,
-}: MetricCardProps) {
+  loadingText,
+}: MetricCardProps & { loadingText?: string }) {
   const displayValue =
     formatValue && typeof value === "number" ? formatValue(value) : value;
 
@@ -180,7 +175,7 @@ function MetricCard({
         {loading ? (
           <div className="flex items-center gap-2 text-2xl font-bold text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
-            Loading...
+            {loadingText || "Loading..."}
           </div>
         ) : error ? (
           <div className="flex items-center gap-2 text-sm text-destructive">
@@ -237,7 +232,20 @@ function TabSection({
 }
 
 export function DashboardView() {
+  const t = useTranslations();
   const { user, authLoading } = useApp();
+
+  const formatPercentageChange = (percentChange: number | null): string => {
+    if (percentChange === null) {
+      return t("admin.dashboard.no.comparison.data");
+    }
+
+    const sign = percentChange > 0 ? "+" : "";
+    return t("admin.dashboard.percent.change", {
+      sign,
+      value: percentChange.toFixed(PERCENTAGE_DECIMAL_PLACES),
+    });
+  };
 
   const customersData = useMetricData<CustomersCountResponse>(
     "/api/users/customers-count",
@@ -272,51 +280,56 @@ export function DashboardView() {
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-4xl font-bold tracking-tight">
-          Dashboard Overview
+          {t("admin.dashboard.overview")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          Monitor your business performance and track key metrics at a glance
+          {t("admin.dashboard.monitor.performance")}
         </p>
       </div>
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
-          title="Monthly Recurring Revenue"
+          title={t("admin.dashboard.monthly.recurring.revenue")}
           icon={DollarSign}
           value={subscriptionsData.data?.mrr ?? 0}
-          change="Subscription revenue"
+          change={t("admin.dashboard.subscription.revenue")}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
+          loadingText={t("admin.dashboard.loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
         />
 
         <MetricCard
-          title="Active Subscriptions"
+          title={t("admin.dashboard.active.subscriptions")}
           icon={CreditCard}
           value={subscriptionsData.data?.activeSubscriptions ?? 0}
-          change="Currently active"
+          change={t("admin.dashboard.currently.active")}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
+          loadingText={t("admin.dashboard.loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
 
         <MetricCard
-          title="Average Revenue Per User"
+          title={t("admin.dashboard.average.revenue.per.user")}
           icon={TrendingUp}
           value={subscriptionsData.data?.arpu ?? 0}
-          change={`Churn: ${subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%`}
+          change={t("admin.dashboard.churn", {
+            rate: subscriptionsData.data?.churnRate?.toFixed(2) ?? 0,
+          })}
           loading={subscriptionsData.loading}
           error={subscriptionsData.error}
+          loadingText={t("admin.dashboard.loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
         />
 
         <MetricCard
-          title="Total Customers"
+          title={t("admin.dashboard.total.customers")}
           icon={Users}
           value={customersData.data?.totalCustomers ?? 0}
           change={formatPercentageChange(
@@ -324,6 +337,7 @@ export function DashboardView() {
           )}
           loading={customersData.loading}
           error={customersData.error}
+          loadingText={t("admin.dashboard.loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
       </div>
@@ -331,7 +345,7 @@ export function DashboardView() {
       {/* Additional Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <MetricCard
-          title="Conversion Rate"
+          title={t("admin.dashboard.conversion.rate")}
           icon={TrendingUp}
           value={`${conversionData.data?.conversionRate ?? 0}%`}
           change={formatPercentageChange(
@@ -339,10 +353,11 @@ export function DashboardView() {
           )}
           loading={conversionData.loading}
           error={conversionData.error}
+          loadingText={t("admin.dashboard.loading")}
         />
 
         <MetricCard
-          title="Total Revenue"
+          title={t("admin.dashboard.total.revenue")}
           icon={DollarSign}
           value={revenueData.data?.totalRevenue ?? 0}
           change={formatPercentageChange(
@@ -350,6 +365,7 @@ export function DashboardView() {
           )}
           loading={revenueData.loading}
           error={revenueData.error}
+          loadingText={t("admin.dashboard.loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
@@ -359,11 +375,11 @@ export function DashboardView() {
       {/* Sections */}
       <div className="grid gap-6 lg:grid-cols-2">
         <TabSection
-          title="Recent Orders"
-          description="Review latest customer orders and transactions"
+          title={t("admin.dashboard.recent.orders")}
+          description={t("admin.dashboard.review.latest.orders")}
           icon={DollarSign}
           linkHref="/admin/orders"
-          linkText="View All Orders"
+          linkText={t("admin.dashboard.view.all.orders")}
         >
           <Card className="border-2">
             <CardContent className="pt-6">
@@ -373,11 +389,11 @@ export function DashboardView() {
         </TabSection>
 
         <TabSection
-          title="Subscriptions"
-          description="View and manage customer subscriptions"
+          title={t("admin.subscriptions.title")}
+          description={t("admin.dashboard.view.manage.subscriptions")}
           icon={CreditCard}
           linkHref="/admin/subscriptions"
-          linkText="View All Subscriptions"
+          linkText={t("admin.dashboard.view.all.subscriptions")}
         >
           <Card className="border-2">
             <CardContent className="pt-6">
@@ -395,7 +411,7 @@ export function DashboardView() {
                   <>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
-                        Active Subscriptions
+                        {t("admin.dashboard.active.subscriptions.label")}
                       </span>
                       <span className="text-2xl font-bold">
                         {subscriptionsData.data?.activeSubscriptions ?? 0}
@@ -403,7 +419,7 @@ export function DashboardView() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
-                        Monthly Recurring Revenue
+                        {t("admin.dashboard.monthly.recurring.revenue.label")}
                       </span>
                       <span className="text-lg font-semibold">
                         {subscriptionsData.data?.mrr?.toLocaleString(
@@ -414,7 +430,7 @@ export function DashboardView() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
-                        Churn Rate
+                        {t("admin.dashboard.churn.rate")}
                       </span>
                       <span className="text-lg font-semibold">
                         {subscriptionsData.data?.churnRate?.toFixed(2) ?? 0}%

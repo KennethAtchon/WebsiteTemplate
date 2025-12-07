@@ -23,7 +23,7 @@ import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
 import { faqCategories } from "@/features/faq/data/faq-data";
 import Link from "next/link";
-import { getTranslations } from 'next-intl/server';
+import { getTranslations } from "next-intl/server";
 
 const { metadata } = createPageMetadata({
   title: "FAQ - Professional Calculator Suite",
@@ -40,16 +40,16 @@ export default async function FAQPage() {
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: HelpCircle, text: t('faq.badge') }}
+        badge={{ icon: HelpCircle, text: t("faq.badge") }}
         title={
           <>
-            {t('faq.title').split(' ').slice(0, 2).join(' ')}
+            {t("faq.title").split(" ").slice(0, 2).join(" ")}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              {t('faq.title').split(' ').slice(2).join(' ')}
+              {t("faq.title").split(" ").slice(2).join(" ")}
             </span>
           </>
         }
-        description={t('faq.metadata.description')}
+        description={t("faq.metadata.description")}
       />
 
       {/* FAQ Content */}
@@ -96,16 +96,16 @@ export default async function FAQPage() {
               <Sparkles className="h-8 w-8 text-primary" />
             </div>
             <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-              {t('faq.still.have.questions')}
+              {t("faq.still.have.questions")}
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              {t('faq.cant.find')}
+              {t("faq.cant.find")}
             </p>
             <Link
               href="/contact"
               className="inline-flex items-center gap-2 text-primary hover:underline font-semibold"
             >
-              {t('faq.contact.support')}
+              {t("faq.contact.support")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </CardContent>

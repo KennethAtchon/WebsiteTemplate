@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useApp } from "@/shared/contexts/app-context";
+import { useTranslations } from "next-intl";
 import {
   createProductCheckout,
   CheckoutLineItem,
@@ -50,6 +51,7 @@ export function OrderCheckout({
   initialItems,
   onItemsChange,
 }: OrderCheckoutProps) {
+  const t = useTranslations();
   const { user } = useApp();
   const [items, setItems] = useState<OrderItem[]>(initialItems);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -66,12 +68,12 @@ export function OrderCheckout({
 
   const handleCheckout = async () => {
     if (!user) {
-      setError("Please sign in to continue");
+      setError(t("checkout.error.sign.in"));
       return;
     }
 
     if (items.length === 0) {
-      setError("Please add at least one item to purchase");
+      setError(t("checkout.error.add.items"));
       return;
     }
 
@@ -110,17 +112,15 @@ export function OrderCheckout({
       if (result.url) {
         window.location.href = result.url;
       } else if (result.error) {
-        setError(result.error.message || "Failed to create checkout session");
+        setError(result.error.message || t("checkout.error.failed.session"));
         setIsProcessing(false);
       } else {
-        setError("Failed to create checkout session");
+        setError(t("checkout.error.failed.session"));
         setIsProcessing(false);
       }
     } catch (err) {
       const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "An error occurred during checkout";
+        err instanceof Error ? err.message : t("checkout.error.occurred");
       setError(errorMessage);
       setIsProcessing(false);
     }
@@ -141,7 +141,7 @@ export function OrderCheckout({
   const removeItem = (index: number) => {
     const newItems = items.filter((_, i) => i !== index);
     if (newItems.length === 0) {
-      setError("At least one item is required");
+      setError(t("checkout.error.one.item.required"));
       return;
     }
     updateItems(newItems);
@@ -151,8 +151,8 @@ export function OrderCheckout({
     updateItems([
       ...items,
       {
-        name: "New Item",
-        description: "Item description",
+        name: t("checkout.item.name"),
+        description: t("checkout.description.placeholder"),
         price: 0,
         quantity: 1,
       },
@@ -179,10 +179,10 @@ export function OrderCheckout({
       {/* Quick Add Products */}
       <Card className="mb-6 border-blue-200 bg-blue-50/50 dark:bg-blue-950/20">
         <CardHeader>
-          <CardTitle className="text-lg">Quick Add Products</CardTitle>
-          <CardDescription>
-            Click to add a product to your order
-          </CardDescription>
+          <CardTitle className="text-lg">
+            {t("checkout.quick.add.products")}
+          </CardTitle>
+          <CardDescription>{t("checkout.click.to.add")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -216,11 +216,9 @@ export function OrderCheckout({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ShoppingCart className="h-5 w-5" />
-                Order Items
+                {t("checkout.order.items")}
               </CardTitle>
-              <CardDescription>
-                Review and adjust your order items
-              </CardDescription>
+              <CardDescription>{t("checkout.review.adjust")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {items.map((item, index) => (
@@ -230,7 +228,9 @@ export function OrderCheckout({
                 >
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label htmlFor={`item-${index}-name`}>Item Name</Label>
+                      <Label htmlFor={`item-${index}-name`}>
+                        {t("checkout.item.name")}
+                      </Label>
                     </div>
                     <Input
                       id={`item-${index}-name`}
@@ -240,7 +240,7 @@ export function OrderCheckout({
                         newItems[index].name = e.target.value;
                         updateItems(newItems);
                       }}
-                      placeholder="Item name"
+                      placeholder={t("checkout.item.name.placeholder")}
                     />
                     <Input
                       value={item.description}
@@ -249,12 +249,14 @@ export function OrderCheckout({
                         newItems[index].description = e.target.value;
                         updateItems(newItems);
                       }}
-                      placeholder="Description"
+                      placeholder={t("checkout.description.placeholder")}
                       className="text-sm"
                     />
                     <div className="flex gap-2">
                       <div className="flex-1">
-                        <Label htmlFor={`item-${index}-price`}>Price ($)</Label>
+                        <Label htmlFor={`item-${index}-price`}>
+                          {t("checkout.price")}
+                        </Label>
                         <Input
                           id={`item-${index}-price`}
                           type="number"
@@ -270,7 +272,9 @@ export function OrderCheckout({
                         />
                       </div>
                       <div className="w-24">
-                        <Label htmlFor={`item-${index}-quantity`}>Qty</Label>
+                        <Label htmlFor={`item-${index}-quantity`}>
+                          {t("checkout.quantity")}
+                        </Label>
                         <Input
                           id={`item-${index}-quantity`}
                           type="number"
@@ -293,14 +297,14 @@ export function OrderCheckout({
                       onClick={() => removeItem(index)}
                       className="self-start"
                     >
-                      Remove
+                      {t("checkout.remove")}
                     </Button>
                   )}
                 </div>
               ))}
               <Button variant="outline" onClick={addItem} className="w-full">
                 <Package className="mr-2 h-4 w-4" />
-                Add Item
+                {t("checkout.add.item")}
               </Button>
             </CardContent>
           </Card>
@@ -312,7 +316,7 @@ export function OrderCheckout({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5" />
-                Order Summary
+                {t("checkout.order.summary")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -330,7 +334,9 @@ export function OrderCheckout({
               </div>
               <div className="border-t pt-4 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-lg font-semibold">Total</span>
+                  <span className="text-lg font-semibold">
+                    {t("checkout.total")}
+                  </span>
                   <span className="text-2xl font-bold">
                     <DollarSign className="inline h-5 w-5" />
                     {subtotal.toFixed(2)}
@@ -346,17 +352,17 @@ export function OrderCheckout({
                 {isProcessing ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
+                    {t("checkout.processing")}
                   </>
                 ) : (
                   <>
                     <CreditCard className="mr-2 h-4 w-4" />
-                    Proceed to Payment
+                    {t("checkout.proceed.to.payment")}
                   </>
                 )}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
-                You'll be redirected to Stripe to complete your payment
+                {t("checkout.redirected.to.stripe")}
               </p>
             </CardContent>
           </Card>
@@ -372,16 +378,15 @@ export function OrderCheckout({
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">
-                One-Time Purchase
+                {t("checkout.one.time.purchase")}
               </h3>
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                This is a one-time purchase. For recurring subscriptions, please
-                visit{" "}
+                {t("checkout.one.time.purchase.description")}{" "}
                 <Link
                   href="/pricing"
                   className="underline font-medium hover:text-blue-900"
                 >
-                  our pricing page
+                  {t("checkout.our.pricing.page")}
                 </Link>
                 .
               </p>

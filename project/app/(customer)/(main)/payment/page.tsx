@@ -25,6 +25,7 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { getTranslations } from "next-intl/server";
 
 const { metadata } = createPageMetadata({
   title: "Payment - CalcPro Calculator Suite",
@@ -36,7 +37,8 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-export default function PaymentPage() {
+export default async function PaymentPage() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="customer">
       <div className="container mx-auto px-4 py-16 md:py-24 max-w-3xl">
@@ -44,7 +46,7 @@ export default function PaymentPage() {
           <Button variant="ghost" asChild>
             <Link href="/checkout">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Checkout
+              {t("payment.back.to.checkout")}
             </Link>
           </Button>
         </div>
@@ -53,13 +55,13 @@ export default function PaymentPage() {
         <div className="mb-8 text-center">
           <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 px-4 py-1.5">
             <Lock className="w-4 h-4 mr-2" />
-            Secure Payment
+            {t("payment.secure.payment")}
           </Badge>
           <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-            Complete Your Payment
+            {t("payment.complete.your.payment")}
           </h1>
           <p className="text-lg text-muted-foreground">
-            Secure payment processing powered by Stripe
+            {t("payment.secure.processing")}
           </p>
         </div>
 
@@ -68,11 +70,9 @@ export default function PaymentPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-primary" />
-              Payment Information
+              {t("payment.information")}
             </CardTitle>
-            <CardDescription>
-              Your payment is processed securely through Stripe
-            </CardDescription>
+            <CardDescription>{t("payment.processed.securely")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Security Features */}
@@ -82,9 +82,11 @@ export default function PaymentPage() {
                   <Shield className="h-5 w-5 text-green-600" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">SSL Encrypted</p>
+                  <p className="font-semibold text-sm">
+                    {t("payment.ssl.encrypted")}
+                  </p>
                   <p className="text-xs text-muted-foreground">
-                    Bank-level security
+                    {t("payment.bank.level.security")}
                   </p>
                 </div>
               </div>
@@ -93,8 +95,12 @@ export default function PaymentPage() {
                   <CheckCircle2 className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">Secure Processing</p>
-                  <p className="text-xs text-muted-foreground">PCI compliant</p>
+                  <p className="font-semibold text-sm">
+                    {t("payment.secure.processing.badge")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("payment.pci.compliant")}
+                  </p>
                 </div>
               </div>
             </div>
@@ -102,27 +108,29 @@ export default function PaymentPage() {
             {/* Payment Form Placeholder */}
             <div className="rounded-lg border-2 border-dashed bg-muted/30 p-12 text-center">
               <Sparkles className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <p className="mb-2 font-medium">Payment Processing</p>
+              <p className="mb-2 font-medium">{t("payment.processing")}</p>
               <p className="text-sm text-muted-foreground">
-                Payment form will be integrated here with Stripe Elements
+                {t("payment.form.will.be.integrated")}
               </p>
             </div>
 
             {/* Trust Indicators */}
             <div className="space-y-2 rounded-lg border bg-primary/5 p-4">
-              <p className="text-sm font-semibold">Your payment is secure</p>
+              <p className="text-sm font-semibold">
+                {t("payment.your.payment.is.secure")}
+              </p>
               <ul className="space-y-1 text-xs text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  We never store your card details
+                  {t("payment.never.store.card")}
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  Protected by Stripe's security infrastructure
+                  {t("payment.protected.by.stripe")}
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  PCI DSS Level 1 compliant
+                  {t("payment.pci.dss.level.1")}
                 </li>
               </ul>
             </div>

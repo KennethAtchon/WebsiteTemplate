@@ -21,21 +21,22 @@ import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 
 import { OrdersList } from "@/features/admin/components/orders/orders-list";
 import { OrderForm } from "@/features/admin/components/orders/order-form";
+import { useTranslations } from "next-intl";
 
-const SEARCH_PLACEHOLDER = "Search orders by customer or ID...";
 const SEARCH_MAX_WIDTH = "max-w-sm";
 const MODAL_MAX_WIDTH = "sm:max-w-[600px]";
 
 type OrderStatusFilter = "all" | "pending" | "paid" | "cancelled";
 
-const STATUS_TABS = [
-  { value: "all", label: "All Orders" },
-  { value: "pending", label: "Pending" },
-  { value: "paid", label: "Paid" },
-  { value: "cancelled", label: "Cancelled" },
-] as const;
-
 export function OrdersView() {
+  const t = useTranslations();
+
+  const STATUS_TABS = [
+    { value: "all", label: t("admin.orders.all") },
+    { value: "pending", label: t("admin.orders.pending") },
+    { value: "paid", label: t("admin.orders.paid") },
+    { value: "cancelled", label: t("admin.orders.cancelled") },
+  ] as const;
   const [isAddOrderOpen, setIsAddOrderOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [ordersRefreshKey, setOrdersRefreshKey] = useState(0);
@@ -67,15 +68,15 @@ export function OrdersView() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <ShoppingCart className="h-6 w-6 text-primary" />
             </div>
-            Orders
+            {t("admin.orders.title")}
           </h1>
           <p className="text-muted-foreground text-lg">
-            Manage and track all customer orders, payments, and transactions
+            {t("admin.orders.manage.track")}
           </p>
         </div>
         <Button onClick={handleAddOrderOpen} className="shadow-sm">
           <Plus className="mr-2 h-4 w-4" />
-          Add Order
+          {t("admin.orders.add.order")}
         </Button>
       </div>
 
@@ -84,7 +85,7 @@ export function OrdersView() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           type="search"
-          placeholder={SEARCH_PLACEHOLDER}
+          placeholder={t("admin.orders.search.placeholder")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-9 h-11"

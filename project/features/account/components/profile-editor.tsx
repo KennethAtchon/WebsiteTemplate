@@ -41,17 +41,7 @@ import { ApiResponse } from "@/shared/types/api.types";
 
 const COMPONENT_NAME = "ProfileEditor";
 const API_ENDPOINT = "/api/customer/profile";
-
-const MESSAGES = {
-  success: "Profile updated successfully!",
-  fetchError: "Failed to fetch profile",
-  updateError: "Failed to update profile",
-  emailChangeNote: "Changing your email will update your login credentials.",
-  oauthEmailNote:
-    "Email cannot be changed for Google/OAuth accounts. Please update through your OAuth provider.",
-  notesPrivacy:
-    "This information helps us provide you with better service. All information is kept confidential.",
-} as const;
+// MESSAGES moved to translations - using t() function instead
 
 interface Profile {
   id: string;
@@ -113,7 +103,7 @@ export function ProfileEditor() {
       });
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : MESSAGES.fetchError;
+        err instanceof Error ? err.message : t("errors.generic");
       debugLog.error(
         "Failed to fetch profile",
         { component: COMPONENT_NAME },
@@ -123,7 +113,7 @@ export function ProfileEditor() {
     } finally {
       setLoading(false);
     }
-  }, [user, authenticatedFetchJson]);
+  }, [user, authenticatedFetchJson, t]);
 
   useEffect(() => {
     if (user) {
@@ -167,13 +157,13 @@ export function ProfileEditor() {
       const data = response.data;
       setProfile(data.profile);
       setSuccess(true);
-      toast.success(MESSAGES.success);
+      toast.success(t("account.profile.updated.successfully"));
 
       // Clear success message after 3 seconds
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : MESSAGES.updateError;
+        err instanceof Error ? err.message : t("errors.generic");
       debugLog.error(
         "Failed to update profile",
         { component: COMPONENT_NAME },
@@ -202,7 +192,7 @@ export function ProfileEditor() {
         <CardContent className="py-16 text-center">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="mt-4 text-sm text-muted-foreground">
-            Loading profile...
+            {t("account.profile.loading")}
           </p>
         </CardContent>
       </Card>
@@ -217,7 +207,9 @@ export function ProfileEditor() {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
-          <Button onClick={fetchProfile}>Try Again</Button>
+          <Button onClick={fetchProfile}>
+            {t("account.profile.try.again")}
+          </Button>
         </CardContent>
       </Card>
     );
@@ -234,13 +226,17 @@ export function ProfileEditor() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
                   <User className="h-5 w-5 text-primary" />
                 </div>
-                Profile Settings
+                {t("account.profile.settings")}
               </CardTitle>
               <CardDescription className="mt-2">
-                Manage your account information and preferences
+                {t("account.profile.manage.account")}
               </CardDescription>
             </div>
-            {isOAuthUser && <Badge variant="secondary">OAuth Account</Badge>}
+            {isOAuthUser && (
+              <Badge variant="secondary">
+                {t("account.profile.oauth.account")}
+              </Badge>
+            )}
           </div>
         </CardHeader>
       </Card>
@@ -252,7 +248,7 @@ export function ProfileEditor() {
             <Alert className="border-green-500/50 bg-green-500/10">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
               <AlertDescription className="text-green-700 font-medium">
-                Profile updated successfully!
+                {t("account.profile.updated.successfully")}
               </AlertDescription>
             </Alert>
           )}
@@ -264,44 +260,44 @@ export function ProfileEditor() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <User className="h-4 w-4 text-primary" />
-                Basic Information
+                {t("account.profile.basic.information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your primary account details
+                {t("account.profile.primary.details")}
               </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-sm font-medium">
-                  Full Name
+                  {t("account.profile.full.name")}
                 </Label>
                 <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
-                  placeholder="Enter your full name"
+                  placeholder={t("account.profile.enter.full.name")}
                   className="h-11"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm font-medium">
-                  Email Address
+                  {t("account.profile.email.address")}
                 </Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={t("account.profile.enter.email")}
                   disabled={isOAuthUser}
                   className="h-11"
                 />
                 <p className="text-xs text-muted-foreground">
                   {isOAuthUser
-                    ? MESSAGES.oauthEmailNote
-                    : MESSAGES.emailChangeNote}
+                    ? t("account.profile.oauth.email.note")
+                    : t("account.profile.email.change.note")}
                 </p>
               </div>
             </div>
@@ -312,17 +308,17 @@ export function ProfileEditor() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <Phone className="h-4 w-4 text-primary" />
-                Contact Information
+                {t("account.profile.contact.information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                How we can reach you
+                {t("account.profile.how.to.reach")}
               </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="phone" className="text-sm font-medium">
-                  Phone Number
+                  {t("account.profile.phone.number")}
                 </Label>
                 <Input
                   id="phone"
@@ -340,13 +336,13 @@ export function ProfileEditor() {
                   className="text-sm font-medium flex items-center gap-2"
                 >
                   <MapPin className="h-3 w-3" />
-                  Address
+                  {t("account.profile.address")}
                 </Label>
                 <Textarea
                   id="address"
                   value={formData.address}
                   onChange={(e) => handleInputChange("address", e.target.value)}
-                  placeholder="Enter your full address"
+                  placeholder={t("account.profile.enter.address")}
                   rows={3}
                   className="resize-none"
                 />
@@ -359,27 +355,27 @@ export function ProfileEditor() {
             <div>
               <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
-                Additional Information
+                {t("account.profile.additional.information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Share any preferences or notes
+                {t("account.profile.share.preferences")}
               </p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="notes" className="text-sm font-medium">
-                Notes & Preferences
+                {t("account.profile.notes.preferences")}
               </Label>
               <Textarea
                 id="notes"
                 value={formData.notes}
                 onChange={(e) => handleInputChange("notes", e.target.value)}
-                placeholder="Enter any additional notes or preferences..."
+                placeholder={t("account.profile.enter.notes")}
                 rows={5}
                 className="resize-none"
               />
               <p className="text-xs text-muted-foreground">
-                {MESSAGES.notesPrivacy}
+                {t("account.profile.notes.privacy")}
               </p>
             </div>
           </div>
@@ -389,7 +385,7 @@ export function ProfileEditor() {
             <div className="text-sm text-muted-foreground">
               {profile && (
                 <span>
-                  Last updated:{" "}
+                  {t("account.profile.last.updated")}{" "}
                   {profile.updatedAt
                     ? new Date(profile.updatedAt).toLocaleDateString()
                     : "N/A"}
@@ -426,27 +422,25 @@ export function ProfileEditor() {
               <Shield className="h-5 w-5 text-primary" />
             </div>
             <div className="flex-1">
-              <h4 className="font-semibold mb-2">Privacy & Security</h4>
+              <h4 className="font-semibold mb-2">
+                {t("account.profile.privacy.security")}
+              </h4>
               <ul className="text-sm text-muted-foreground space-y-1.5">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Your personal information is encrypted and secure</span>
+                  <span>{t("account.profile.encrypted.secure")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>
-                    Information is only shared with authorized personnel
-                  </span>
+                  <span>{t("account.profile.shared.authorized")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>
-                    You can update or delete your information at any time
-                  </span>
+                  <span>{t("account.profile.update.delete")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>We comply with all privacy regulations</span>
+                  <span>{t("account.profile.comply.regulations")}</span>
                 </li>
               </ul>
             </div>

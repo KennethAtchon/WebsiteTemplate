@@ -10,7 +10,7 @@ import { PageLayout } from "@/shared/components/layout/page-layout";
 import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
-import { getTranslations } from 'next-intl/server';
+import { getTranslations } from "next-intl/server";
 
 const { metadata } = createPageMetadata({
   title: "Terms of Service - CalcPro Calculator Suite",
@@ -27,7 +27,7 @@ export default async function TermsPage() {
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Scale, text: t('terms.badge') }}
+        badge={{ icon: Scale, text: t("terms.badge") }}
         title={
           <>
             Terms of
@@ -36,21 +36,21 @@ export default async function TermsPage() {
             </span>
           </>
         }
-        description={t('terms.description')}
+        description={t("terms.description")}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
-            <span>{t('terms.legal.agreement')}</span>
+            <span>{t("terms.legal.agreement")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Scale className="w-5 h-5 text-primary" />
-            <span>{t('terms.fair.terms')}</span>
+            <span>{t("terms.fair.terms")}</span>
           </div>
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-primary" />
-            <span>{t('terms.important.disclaimers')}</span>
+            <span>{t("terms.important.disclaimers")}</span>
           </div>
         </div>
       </HeroSection>
@@ -59,71 +59,87 @@ export default async function TermsPage() {
         <Card className="border-2 shadow-lg">
           <CardContent className="p-8 md:p-12 space-y-8">
             <section>
-              <h2 className="text-3xl font-bold mb-4">{t('terms.acceptance')}</h2>
+              <h2 className="text-3xl font-bold mb-4">
+                {t("terms.acceptance")}
+              </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                {t('terms.acceptance.text')}
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-3xl font-bold mb-4">{t('terms.use.services')}</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                {t('common.you.agree.to.use.our.services.only.for.lawful.purposes.and.i')}
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-3xl font-bold mb-4">{t('terms.user.accounts')}</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                {t('terms.user.accounts.text')}
-              </p>
-            </section>
-
-            <section>
-              <h2 className="text-3xl font-bold mb-4">{t('terms.subscription')}</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed mb-4">
-                {t('terms.subscription.text')}
-              </p>
-              <ul className="space-y-2 text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t('terms.subscription.trial')}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t('terms.subscription.cancel')}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t('terms.subscription.guarantee')}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t('terms.subscription.access')}</span>
-                </li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-3xl font-bold mb-4">{t('terms.intellectual.property')}</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                {t('common.all.content.and.materials.provided.through.calcpro.services.')}
+                {t("terms.acceptance.text")}
               </p>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t('terms.limitation')}
+                {t("terms.use.services")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                {t('terms.limitation.text')}
+                {t(
+                  "common.you.agree.to.use.our.services.only.for.lawful.purposes.and.i"
+                )}
               </p>
             </section>
 
             <section>
-              <h2 className="text-3xl font-bold mb-4">{t('terms.contact.us')}</h2>
+              <h2 className="text-3xl font-bold mb-4">
+                {t("terms.user.accounts")}
+              </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                {t('terms.contact.text')}{" "}
+                {t("terms.user.accounts.text")}
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-3xl font-bold mb-4">
+                {t("terms.subscription")}
+              </h2>
+              <p className="text-lg text-muted-foreground leading-relaxed mb-4">
+                {t("terms.subscription.text")}
+              </p>
+              <ul className="space-y-2 text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>{t("terms.subscription.trial")}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>{t("terms.subscription.cancel")}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>{t("terms.subscription.guarantee")}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>{t("terms.subscription.access")}</span>
+                </li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 className="text-3xl font-bold mb-4">
+                {t("terms.intellectual.property")}
+              </h2>
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                {t(
+                  "common.all.content.and.materials.provided.through.calcpro.services."
+                )}
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-3xl font-bold mb-4">
+                {t("terms.limitation")}
+              </h2>
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                {t("terms.limitation.text")}
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-3xl font-bold mb-4">
+                {t("terms.contact.us")}
+              </h2>
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                {t("terms.contact.text")}{" "}
                 <a
                   href="mailto:support@calcpro.com"
                   className="text-primary hover:underline"

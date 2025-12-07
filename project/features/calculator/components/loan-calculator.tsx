@@ -25,6 +25,7 @@ import {
 } from "../types/calculator.types";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Loader2, Calculator } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -35,6 +36,7 @@ import {
 } from "@/shared/components/ui/table";
 
 export function LoanCalculator() {
+  const t = useTranslations();
   const { role } = useSubscription();
   const {
     calculate,
@@ -55,18 +57,18 @@ export function LoanCalculator() {
     const newErrors: Record<string, string> = {};
 
     if (inputs.principal <= 0) {
-      newErrors.principal = "Principal amount must be greater than 0";
+      newErrors.principal = t("calculator.loan.error.principal");
     }
     if (inputs.interestRate <= 0 || inputs.interestRate > 100) {
-      newErrors.interestRate = "Interest rate must be between 0 and 100";
+      newErrors.interestRate = t("calculator.loan.error.interest.rate");
     }
     if (inputs.term <= 0) {
-      newErrors.term = "Loan term must be greater than 0";
+      newErrors.term = t("calculator.loan.error.term");
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [inputs]);
+  }, [inputs, t]);
 
   // Memoize calculate handler
   const handleCalculate = useCallback(async () => {
@@ -108,16 +110,14 @@ export function LoanCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            Loan Calculator
+            {t("calculator.loan.title")}
           </CardTitle>
-          <CardDescription>
-            Calculate your monthly loan payment and total interest
-          </CardDescription>
+          <CardDescription>{t("calculator.loan.description")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
             <CalculatorInput
-              label="Loan Principal"
+              label={t("calculator.loan.principal")}
               name="principal"
               value={inputs.principal}
               onChange={handlePrincipalChange}
@@ -127,7 +127,7 @@ export function LoanCalculator() {
               error={errors.principal}
             />
             <CalculatorInput
-              label="Interest Rate"
+              label={t("calculator.mortgage.interest.rate")}
               name="interestRate"
               value={inputs.interestRate}
               onChange={handleInterestRateChange}
@@ -139,11 +139,11 @@ export function LoanCalculator() {
               error={errors.interestRate}
             />
             <CalculatorInput
-              label="Loan Term"
+              label={t("calculator.loan.term")}
               name="term"
               value={inputs.term}
               onChange={handleTermChange}
-              suffix="months"
+              suffix={t("calculator.months")}
               required
               min={1}
               error={errors.term}
@@ -159,8 +159,9 @@ export function LoanCalculator() {
           {usageLimitReached && role && (
             <Alert>
               <AlertDescription>
-                You have reached your monthly calculation limit. Please upgrade
-                your plan to continue.
+                {t(
+                  "common.you.have.reached.your.monthly.calculation.limit.please.upgra"
+                )}
               </AlertDescription>
             </Alert>
           )}
@@ -174,10 +175,10 @@ export function LoanCalculator() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Calculating...
+                {t("calculator.mortgage.calculating")}
               </>
             ) : (
-              "Calculate Loan Payment"
+              t("calculator.loan.calculate")
             )}
           </Button>
         </CardContent>
@@ -186,12 +187,14 @@ export function LoanCalculator() {
       {result && (
         <Card>
           <CardHeader>
-            <CardTitle>Calculation Results</CardTitle>
+            <CardTitle>{t("calculator.mortgage.results")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <p className="text-sm text-muted-foreground">Monthly Payment</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("calculator.loan.monthly.payment")}
+                </p>
                 <p className="text-2xl font-bold">
                   $
                   {result.monthlyPayment.toLocaleString("en-US", {
@@ -200,7 +203,9 @@ export function LoanCalculator() {
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Total Payment</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("calculator.loan.total.payment")}
+                </p>
                 <p className="text-xl font-semibold">
                   $
                   {result.totalPayment.toLocaleString("en-US", {
@@ -209,7 +214,9 @@ export function LoanCalculator() {
                 </p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Total Interest</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("calculator.mortgage.total.interest")}
+                </p>
                 <p className="text-xl font-semibold">
                   $
                   {result.totalInterest.toLocaleString("en-US", {
@@ -223,17 +230,27 @@ export function LoanCalculator() {
               result.amortizationSchedule.length > 0 && (
                 <div className="mt-6">
                   <h3 className="mb-4 text-lg font-semibold">
-                    Amortization Schedule (First 12 Months)
+                    {t("calculator.loan.amortization.schedule")}
                   </h3>
                   <div className="max-h-96 overflow-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Month</TableHead>
-                          <TableHead>Payment</TableHead>
-                          <TableHead>Principal</TableHead>
-                          <TableHead>Interest</TableHead>
-                          <TableHead>Remaining Balance</TableHead>
+                          <TableHead>
+                            {t("calculator.mortgage.amortization.month")}
+                          </TableHead>
+                          <TableHead>
+                            {t("calculator.mortgage.amortization.payment")}
+                          </TableHead>
+                          <TableHead>
+                            {t("calculator.mortgage.amortization.principal")}
+                          </TableHead>
+                          <TableHead>
+                            {t("calculator.mortgage.amortization.interest")}
+                          </TableHead>
+                          <TableHead>
+                            {t("calculator.mortgage.amortization.balance")}
+                          </TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>

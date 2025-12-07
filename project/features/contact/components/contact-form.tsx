@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 import {
   validateContactField,
   formatContactPhoneNumber,
@@ -42,6 +43,7 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({ onSuccess }: ContactFormProps) {
+  const t = useTranslations();
   const [isMounted, setIsMounted] = useState(false);
   const [formData, setFormData] = useState<ContactFormData>(() => ({
     name: "",
@@ -160,7 +162,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
       setTouched(allFieldsTouched);
       setFieldErrors(validation.errors);
       setIsSubmitting(false);
-      toast.error("Please fix the errors below before submitting.");
+      toast.error(t("contact.form.fix.errors"));
       return;
     }
 
@@ -186,9 +188,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         component: "ContactForm",
       });
 
-      toast.success(
-        "Your message has been sent successfully! We'll get back to you soon."
-      );
+      toast.success(t("contact.form.success"));
       onSuccess();
       resetForm();
     } catch (error) {
@@ -199,7 +199,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         },
         error
       );
-      toast.error("There was an error submitting the form. Please try again.");
+      toast.error(t("contact.form.error"));
     } finally {
       setIsSubmitting(false);
     }
@@ -227,7 +227,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="name"
           className="text-sm font-medium flex items-center gap-2"
         >
-          Your Name <span className="text-destructive">*</span>
+          {t("contact.form.your.name")}{" "}
+          <span className="text-destructive">*</span>
           {getFieldIcon("name")}
         </Label>
         <Input
@@ -236,7 +237,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.name}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder="John Smith"
+          placeholder={t("contact.form.placeholder.name")}
           required
           disabled={isSubmitting}
           className={getFieldClasses("name")}
@@ -254,7 +255,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="email"
           className="text-sm font-medium flex items-center gap-2"
         >
-          Email Address <span className="text-destructive">*</span>
+          {t("contact.form.email.address")}{" "}
+          <span className="text-destructive">*</span>
           {getFieldIcon("email")}
         </Label>
         <Input
@@ -264,7 +266,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.email}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder="john@example.com"
+          placeholder={t("contact.form.placeholder.email")}
           required
           disabled={isSubmitting}
           className={getFieldClasses("email")}
@@ -282,9 +284,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="phone"
           className="text-sm font-medium flex items-center gap-2"
         >
-          Phone Number{" "}
+          {t("contact.form.phone.number")}{" "}
           <span className="text-xs text-muted-foreground font-normal">
-            (Optional)
+            {t("contact.form.phone.optional")}
           </span>
           {getFieldIcon("phone")}
         </Label>
@@ -295,7 +297,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.phone}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder="(123) 456-7890"
+          placeholder={t("contact.form.placeholder.phone")}
           disabled={isSubmitting}
           className={getFieldClasses("phone")}
         />
@@ -309,7 +311,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
       <div className="space-y-3">
         <Label className="text-sm font-medium flex items-center gap-2">
-          What are you contacting us about?{" "}
+          {t("contact.form.what.contacting")}{" "}
           <span className="text-destructive">*</span>
           {getFieldIcon("subject")}
         </Label>
@@ -331,7 +333,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="general"
               className="text-sm font-normal cursor-pointer"
             >
-              General Inquiry
+              {t("contact.form.general.inquiry")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -343,7 +345,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="subscription"
               className="text-sm font-normal cursor-pointer"
             >
-              Subscription Question
+              {t("contact.form.subscription.question")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -352,7 +354,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="billing"
               className="text-sm font-normal cursor-pointer"
             >
-              Billing & Payment
+              {t("contact.form.billing.question")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -361,7 +363,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="technical"
               className="text-sm font-normal cursor-pointer"
             >
-              Technical Support
+              {t("contact.form.technical.support")}
             </Label>
           </div>
           <div className="flex items-center space-x-2">
@@ -370,7 +372,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
               htmlFor="other"
               className="text-sm font-normal cursor-pointer"
             >
-              Other
+              {t("contact.form.other")}
             </Label>
           </div>
         </RadioGroup>
@@ -387,7 +389,8 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="message"
           className="text-sm font-medium flex items-center gap-2"
         >
-          Your Message <span className="text-destructive">*</span>
+          {t("contact.form.your.message")}{" "}
+          <span className="text-destructive">*</span>
           {getFieldIcon("message")}
         </Label>
         <Textarea
@@ -396,7 +399,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.message}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder="Please provide any additional details or questions you have..."
+          placeholder={t("contact.form.placeholder.message")}
           required
           disabled={isSubmitting}
           className={`min-h-[150px] resize-none text-base border-2 rounded-lg transition-all ${
@@ -424,10 +427,10 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
         {isSubmitting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Sending...
+            {t("contact.form.sending")}
           </>
         ) : (
-          "Send Message"
+          t("contact.form.send.message")
         )}
       </Button>
     </form>

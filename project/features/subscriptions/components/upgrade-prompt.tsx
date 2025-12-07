@@ -18,6 +18,7 @@ import {
   SubscriptionTier,
   getTierDescription,
 } from "@/shared/constants/subscription.constants";
+import { useTranslations } from "next-intl";
 
 export interface UpgradePromptProps {
   /**
@@ -49,6 +50,7 @@ export function UpgradePrompt({
   icon: Icon,
   className,
 }: UpgradePromptProps) {
+  const t = useTranslations();
   const tierName = requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1);
   const tierDescription = getTierDescription(requiredTier);
 
@@ -59,10 +61,10 @@ export function UpgradePrompt({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {Icon && <Icon className="h-5 w-5 text-primary" />}
-          {tierName} Feature
+          {t("subscription.upgrade.feature", { tier: tierName })}
         </CardTitle>
         <CardDescription>
-          {featureName} is available in {tierDescription} plans
+          {t("subscription.available.in", { featureName, tierDescription })}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -71,7 +73,7 @@ export function UpgradePrompt({
         )}
         <Button asChild className="w-full sm:w-auto">
           <Link href="/pricing">
-            Upgrade to {tierName}
+            {t("subscription.upgrade.to", { tier: tierName })}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>

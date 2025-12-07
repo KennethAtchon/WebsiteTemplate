@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 
 interface ManageSubscriptionButtonProps {
   className?: string;
@@ -17,10 +18,13 @@ interface ManageSubscriptionButtonProps {
 
 export function ManageSubscriptionButton({
   className = "",
-  children = "Manage Subscription",
+  children,
   disabled = false,
 }: ManageSubscriptionButtonProps) {
+  const t = useTranslations();
   const [loading, setLoading] = useState(false);
+  const defaultChildren =
+    children || t("account.subscription.manage.subscription");
 
   const handleClick = async () => {
     if (loading || disabled) return;
@@ -70,7 +74,7 @@ export function ManageSubscriptionButton({
         error
       );
 
-      alert("Failed to open customer portal. Please try again.");
+      alert(t("subscription.manage.failed"));
     } finally {
       setLoading(false);
     }
@@ -82,7 +86,7 @@ export function ManageSubscriptionButton({
       disabled={loading || disabled}
       className={className}
     >
-      {loading ? "Loading..." : children}
+      {loading ? t("subscription.manage.loading") : defaultChildren}
     </button>
   );
 }

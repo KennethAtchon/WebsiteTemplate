@@ -10,6 +10,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Calculator, ArrowRight, Zap } from "lucide-react";
 import { useApp } from "@/shared/contexts/app-context";
+import { useTranslations } from "next-intl";
 import { useCalculator } from "@/features/calculator/hooks/use-calculator";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import type { CalculationType } from "@/features/calculator/types/calculator.types";
@@ -38,6 +39,7 @@ import { UpgradePrompt } from "@/features/subscriptions/components/upgrade-promp
 import { UsageMeter } from "@/shared/components/saas/UsageMeter";
 
 export function CalculatorInteractive() {
+  const t = useTranslations();
   const { user } = useApp();
   const { role } = useSubscription();
   const { usageStats, usageLimitReached } = useCalculator();
@@ -51,17 +53,17 @@ export function CalculatorInteractive() {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
             <Calculator className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl">Access Required</CardTitle>
-          <CardDescription>
-            Please sign in to access our professional calculator suite
-          </CardDescription>
+          <CardTitle className="text-2xl">
+            {t("calculator.access.required")}
+          </CardTitle>
+          <CardDescription>{t("calculator.sign.in.to.access")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button asChild className="w-full h-11">
-            <Link href="/sign-in">Sign In</Link>
+            <Link href="/sign-in">{t("navigation.signIn")}</Link>
           </Button>
           <Button asChild variant="outline" className="w-full h-11">
-            <Link href="/pricing">View Pricing</Link>
+            <Link href="/pricing">{t("common.view.pricing.plans")}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -77,7 +79,7 @@ export function CalculatorInteractive() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">
-                  Monthly Usage
+                  {t("calculator.monthly.usage")}
                 </p>
                 <p className="text-2xl font-bold">
                   {usageStats.currentUsage} /{" "}
@@ -98,7 +100,7 @@ export function CalculatorInteractive() {
                 <div className="flex items-center gap-2 rounded-lg bg-green-500/10 px-3 py-1.5">
                   <Zap className="h-4 w-4 text-green-600" />
                   <span className="text-sm font-medium text-green-600">
-                    Unlimited
+                    {t("calculator.unlimited")}
                   </span>
                 </div>
               )}
@@ -111,13 +113,13 @@ export function CalculatorInteractive() {
       {usageLimitReached && role && (
         <div className="mb-6">
           <ErrorAlert
-            error="You've reached your monthly calculation limit"
+            error={t("calculator.reached.limit")}
             className="border-2"
           />
           <div className="mt-2 flex justify-end">
             <Button asChild variant="outline" size="sm">
               <Link href="/pricing">
-                Upgrade Plan
+                {t("calculator.upgrade.plan")}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

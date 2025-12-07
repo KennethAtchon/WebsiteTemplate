@@ -17,6 +17,7 @@ import {
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { TimeService } from "@/shared/services/timezone/TimeService";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -67,6 +68,7 @@ const DEFAULT_TIMEZONE = "UTC";
 const DATE_FORMAT = "MMM d, yyyy h:mm a zzz";
 
 export function ContactMessagesInteractive() {
+  const t = useTranslations();
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -133,7 +135,9 @@ export function ContactMessagesInteractive() {
       <div className="flex items-center justify-center py-12">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-          <p className="text-muted-foreground">Loading contact messages...</p>
+          <p className="text-muted-foreground">
+            {t("admin.contact.messages.loading")}
+          </p>
         </div>
       </div>
     );
@@ -145,7 +149,9 @@ export function ContactMessagesInteractive() {
         <CardContent className="pt-6">
           <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-5 w-5" />
-            <span className="font-medium">Error: {error}</span>
+            <span className="font-medium">
+              {t("admin.contact.messages.error", { error })}
+            </span>
           </div>
         </CardContent>
       </Card>
@@ -157,15 +163,22 @@ export function ContactMessagesInteractive() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-2xl">All Messages</CardTitle>
+            <CardTitle className="text-2xl">
+              {t("admin.contact.messages.all.messages")}
+            </CardTitle>
             <CardDescription className="mt-1">
-              {messages.length} {messages.length === 1 ? "message" : "messages"}{" "}
-              received
+              {t("admin.contact.messages.count", {
+                count: messages.length,
+                message:
+                  messages.length === 1
+                    ? t("admin.contact.messages.message.singular")
+                    : t("admin.contact.messages.message.plural"),
+              })}
             </CardDescription>
           </div>
           <Badge variant="secondary" className="text-sm">
             <Mail className="h-3 w-3 mr-1" />
-            {messages.length} Total
+            {messages.length} {t("admin.contact.messages.total")}
           </Badge>
         </div>
       </CardHeader>
@@ -174,12 +187,24 @@ export function ContactMessagesInteractive() {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
-                <TableHead className="font-semibold">Name</TableHead>
-                <TableHead className="font-semibold">Email</TableHead>
-                <TableHead className="font-semibold">Phone</TableHead>
-                <TableHead className="font-semibold">Subject</TableHead>
-                <TableHead className="font-semibold">Message</TableHead>
-                <TableHead className="font-semibold">Received At</TableHead>
+                <TableHead className="font-semibold">
+                  {t("admin.contact.messages.name")}
+                </TableHead>
+                <TableHead className="font-semibold">
+                  {t("admin.contact.messages.email")}
+                </TableHead>
+                <TableHead className="font-semibold">
+                  {t("admin.contact.messages.phone")}
+                </TableHead>
+                <TableHead className="font-semibold">
+                  {t("admin.contact.messages.subject")}
+                </TableHead>
+                <TableHead className="font-semibold">
+                  {t("admin.contact.messages.message")}
+                </TableHead>
+                <TableHead className="font-semibold">
+                  {t("admin.contact.messages.received.at")}
+                </TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -194,7 +219,7 @@ export function ContactMessagesInteractive() {
                     <div className="flex flex-col items-center justify-center gap-2">
                       <MessageSquare className="h-8 w-8 text-muted-foreground" />
                       <p className="text-muted-foreground">
-                        No contact messages found.
+                        {t("admin.contact.messages.no.messages")}
                       </p>
                     </div>
                   </TableCell>
@@ -214,6 +239,8 @@ const ContactMessageRow = React.memo(function ContactMessageRow({
 }: {
   message: ContactMessage & { formattedDate: string };
 }) {
+  const t = useTranslations();
+
   return (
     <TableRow className="hover:bg-muted/50 transition-colors">
       <TableCell className="font-medium">{message.name}</TableCell>
@@ -244,14 +271,18 @@ const ContactMessageRow = React.memo(function ContactMessageRow({
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <MoreHorizontal className="h-4 w-4" />
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">
+                {t("admin.contact.messages.actions")}
+              </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {t("admin.contact.messages.actions")}
+            </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled className="text-muted-foreground">
-              No actions available
+              {t("admin.contact.messages.no.actions.available")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -32,6 +32,7 @@ export default function NavBar() {
   const pathname = usePathname();
   const { user } = useApp();
   const t = useTranslations("navigation");
+  const tShared = useTranslations("shared");
 
   // Navigation configuration - SaaS Calculator App
   const PUBLIC_NAVIGATION_LINKS: NavigationLink[] = [
@@ -113,7 +114,11 @@ export default function NavBar() {
             size="icon"
             variant="ghost"
             onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={
+              menuOpen
+                ? tShared("navbar.close.menu")
+                : tShared("navbar.open.menu")
+            }
           >
             {menuOpen ? (
               <X className="h-5 w-5" />

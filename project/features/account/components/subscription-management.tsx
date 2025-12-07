@@ -28,6 +28,7 @@ import { ManageSubscriptionButton } from "@/features/subscriptions/components/ma
 import Link from "next/link";
 import { TrendingUp, CheckCircle2 } from "lucide-react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface UsageStats {
   currentUsage: number;
@@ -38,6 +39,7 @@ interface UsageStats {
 }
 
 export function SubscriptionManagement() {
+  const t = useTranslations();
   const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
 
@@ -73,14 +75,14 @@ export function SubscriptionManagement() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>No Active Subscription</CardTitle>
+          <CardTitle>{t("account.subscription.no.active")}</CardTitle>
           <CardDescription>
-            Subscribe to a plan to access the calculator features
+            {t("account.subscription.subscribe.to.access")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild>
-            <Link href="/pricing">View Pricing Plans</Link>
+            <Link href="/pricing">{t("common.view.pricing.plans")}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -99,23 +101,32 @@ export function SubscriptionManagement() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                Current Plan
-                <Badge variant="default">Active</Badge>
+                {t("account.subscription.current.plan")}
+                <Badge variant="default">
+                  {t("account.subscription.active")}
+                </Badge>
               </CardTitle>
               <CardDescription>
-                {tierConfig.name} Plan - ${tierConfig.price}/
-                {tierConfig.billingCycle}
+                {t("account.subscription.plan.price", {
+                  name: tierConfig.name,
+                  price: tierConfig.price,
+                  billingCycle: tierConfig.billingCycle,
+                })}
               </CardDescription>
             </div>
             <Button variant="outline" asChild>
-              <Link href="/pricing">Change Plan</Link>
+              <Link href="/pricing">
+                {t("account.subscription.change.plan")}
+              </Link>
             </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <p className="text-sm text-muted-foreground">Billing Cycle</p>
+              <p className="text-sm text-muted-foreground">
+                {t("account.subscription.billing.cycle")}
+              </p>
               <p className="text-lg font-semibold capitalize">
                 {tierConfig.billingCycle}
               </p>
@@ -123,7 +134,7 @@ export function SubscriptionManagement() {
             {usageStats?.resetDate && (
               <div>
                 <p className="text-sm text-muted-foreground">
-                  Next Billing Date
+                  {t("account.subscription.next.billing.date")}
                 </p>
                 <p className="text-lg font-semibold">
                   {new Date(usageStats.resetDate).toLocaleDateString()}
@@ -140,12 +151,15 @@ export function SubscriptionManagement() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5" />
-              Usage This Month
+              {t("account.subscription.usage.this.month")}
             </CardTitle>
             <CardDescription>
               {usageStats.usageLimit === null
-                ? "Unlimited calculations"
-                : `${usageStats.currentUsage} of ${usageStats.usageLimit} calculations used`}
+                ? t("account.subscription.unlimited.calculations")
+                : t("account.subscription.calculations.used", {
+                    current: usageStats.currentUsage,
+                    limit: usageStats.usageLimit,
+                  })}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -154,11 +168,13 @@ export function SubscriptionManagement() {
                 <Progress value={usageStats.percentageUsed} className="h-2" />
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
-                    {usageStats.percentageUsed}% used
+                    {t("account.subscription.percent.used", {
+                      percentage: usageStats.percentageUsed,
+                    })}
                   </span>
                   {usageStats.resetDate && (
                     <span className="text-muted-foreground">
-                      Resets on{" "}
+                      {t("account.subscription.resets.on")}{" "}
                       {new Date(usageStats.resetDate).toLocaleDateString()}
                     </span>
                   )}
@@ -170,8 +186,7 @@ export function SubscriptionManagement() {
               (usageStats.limitReached || usageStats.percentageUsed >= 100) && (
                 <Alert variant="destructive">
                   <AlertDescription>
-                    You have reached your monthly calculation limit. Upgrade
-                    your plan to continue using the calculators.
+                    {t("account.subscription.reached.limit.upgrade")}
                   </AlertDescription>
                 </Alert>
               )}
@@ -182,7 +197,7 @@ export function SubscriptionManagement() {
       {/* Plan Features */}
       <Card>
         <CardHeader>
-          <CardTitle>Plan Features</CardTitle>
+          <CardTitle>{t("account.subscription.plan.features")}</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="space-y-2">
@@ -190,33 +205,45 @@ export function SubscriptionManagement() {
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
                 {tierConfig.features.maxCalculationsPerMonth === -1
-                  ? "Unlimited calculations"
-                  : `${tierConfig.features.maxCalculationsPerMonth.toLocaleString()} calculations/month`}
+                  ? t("account.subscription.unlimited.calculations.feature")
+                  : t("account.subscription.calculations.per.month", {
+                      count:
+                        tierConfig.features.maxCalculationsPerMonth.toLocaleString(),
+                    })}
               </span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                {tierConfig.features.calculationTypes.length} calculator types
+                {t("account.subscription.calculator.types", {
+                  count: tierConfig.features.calculationTypes.length,
+                })}
               </span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                Export to{" "}
-                {tierConfig.features.exportFormats.join(", ").toUpperCase()}
+                {t("account.subscription.export.to", {
+                  formats: tierConfig.features.exportFormats
+                    .join(", ")
+                    .toUpperCase(),
+                })}
               </span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               <span className="text-sm">
-                {tierConfig.features.supportLevel} support
+                {t("account.subscription.support.level", {
+                  level: tierConfig.features.supportLevel,
+                })}
               </span>
             </li>
             {tierConfig.features.apiAccess && (
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
-                <span className="text-sm">API Access</span>
+                <span className="text-sm">
+                  {t("account.subscription.api.access")}
+                </span>
               </li>
             )}
           </ul>
@@ -226,20 +253,23 @@ export function SubscriptionManagement() {
       {/* Billing Actions */}
       <Card>
         <CardHeader>
-          <CardTitle>Billing & Subscription</CardTitle>
+          <CardTitle>
+            {t("account.subscription.billing.subscription")}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button variant="outline" asChild className="flex-1">
-              <Link href="/pricing">Upgrade Plan</Link>
+              <Link href="/pricing">
+                {t("account.subscription.upgrade.plan")}
+              </Link>
             </Button>
             <ManageSubscriptionButton className="flex-1">
-              Manage Subscription
+              {t("account.subscription.manage.subscription")}
             </ManageSubscriptionButton>
           </div>
           <p className="text-xs text-muted-foreground">
-            Manage your subscription, payment methods, and view invoices through
-            the Stripe Customer Portal.
+            {t("account.subscription.manage.stripe.portal")}
           </p>
         </CardContent>
       </Card>

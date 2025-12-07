@@ -23,11 +23,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 
 const REDIRECT_PATH = "/";
 const SIGN_UP_PATH = "/sign-up";
 
 export default function SignInPage() {
+  const t = useTranslations();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -60,7 +62,7 @@ export default function SignInPage() {
       router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error ? error.message : "Failed to sign in";
+        error instanceof Error ? error.message : t("auth.sign.in.failed");
       debugLog.error(
         "Sign-in failed",
         {
@@ -86,7 +88,7 @@ export default function SignInPage() {
       const errorMessage =
         error instanceof Error
           ? error.message
-          : "Failed to sign in with Google";
+          : t("auth.sign.in.google.failed");
       debugLog.error(
         "Google sign-in failed",
         {
@@ -119,7 +121,7 @@ export default function SignInPage() {
             <Button variant="ghost" asChild>
               <Link href="/" className="text-sm">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Home
+                {t("auth.back.to.home")}
               </Link>
             </Button>
           </div>
@@ -130,21 +132,23 @@ export default function SignInPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                 <LogIn className="h-6 w-6 text-primary" />
               </div>
-              <CardTitle className="text-3xl font-bold">Welcome back</CardTitle>
+              <CardTitle className="text-3xl font-bold">
+                {t("auth.welcome.back")}
+              </CardTitle>
               <CardDescription className="text-base">
-                Sign in to your CalcPro account to access your calculators
+                {t("auth.sign.in.description")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    Email
+                    {t("forms.email")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder={t("auth.enter.email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -155,13 +159,13 @@ export default function SignInPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-medium">
-                    Password
+                    {t("forms.password")}
                   </Label>
                   <div className="relative">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
+                      placeholder={t("auth.enter.password")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
@@ -198,7 +202,7 @@ export default function SignInPage() {
                   className="w-full h-11 font-semibold shadow-sm"
                   disabled={loading}
                 >
-                  {loading ? "Signing in..." : "Sign In"}
+                  {loading ? t("auth.signing.in") : t("navigation.signIn")}
                 </Button>
               </form>
 
@@ -208,7 +212,7 @@ export default function SignInPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                   <span className="bg-background px-2 text-muted-foreground">
-                    Or continue with
+                    {t("auth.or.continue.with")}
                   </span>
                 </div>
               </div>
@@ -238,18 +242,18 @@ export default function SignInPage() {
                     fill="#EA4335"
                   />
                 </svg>
-                Continue with Google
+                {t("auth.continue.with.google")}
               </Button>
 
               <div className="text-center text-sm pt-2">
                 <span className="text-muted-foreground">
-                  Don't have an account?{" "}
+                  {t("auth.no.account")}{" "}
                 </span>
                 <Link
                   href={SIGN_UP_PATH}
                   className="text-primary hover:underline font-medium"
                 >
-                  Sign up
+                  {t("navigation.signUp")}
                 </Link>
               </div>
             </CardContent>
@@ -259,11 +263,11 @@ export default function SignInPage() {
           <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>14-day free trial</span>
+              <span>{t("auth.free.trial")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>No credit card required</span>
+              <span>{t("auth.no.credit.card")}</span>
             </div>
           </div>
         </div>

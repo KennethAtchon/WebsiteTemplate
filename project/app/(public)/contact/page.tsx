@@ -25,7 +25,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import ContactPageClient from "@/features/contact/components/contact-page-client";
-import { getTranslations } from 'next-intl/server';
+import { getTranslations } from "next-intl/server";
 
 const { metadata } = createPageMetadata({
   title: "Contact Us - CalcPro Calculator Suite",
@@ -42,9 +42,9 @@ export default async function ContactPage() {
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: MessageSquare, text: t('contact.badge') }}
-        title={t('contact.title')}
-        description={t('contact.description')}
+        badge={{ icon: MessageSquare, text: t("contact.badge") }}
+        title={t("contact.title")}
+        description={t("contact.description")}
       />
 
       {/* Contact Section */}
@@ -56,10 +56,10 @@ export default async function ContactPage() {
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center gap-2">
                   <MessageSquare className="h-5 w-5 text-primary" />
-                  {t('contact.send.message')}
+                  {t("contact.send.message")}
                 </CardTitle>
                 <CardDescription>
-                  {t('contact.form.description')}
+                  {t("contact.form.description")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -72,40 +72,42 @@ export default async function ContactPage() {
           <div className="space-y-6">
             <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
               <CardHeader>
-                <CardTitle className="text-xl">{t('contact.information')}</CardTitle>
+                <CardTitle className="text-xl">
+                  {t("contact.information")}
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 <FeatureCard
                   icon={Mail}
-                  title={t('contact.email')}
-                  description={t('contact.email.address')}
+                  title={t("contact.email")}
+                  description={t("contact.email.address")}
                 >
                   <a
                     href="mailto:support@calcpro.com"
                     className="text-sm text-primary hover:underline flex items-center gap-1 mt-2"
                   >
-                    {t('contact.send.email')}
+                    {t("contact.send.email")}
                     <ArrowRight className="h-3 w-3" />
                   </a>
                 </FeatureCard>
 
                 <FeatureCard
                   icon={Phone}
-                  title={t('contact.phone')}
-                  description={t('contact.phone.number')}
+                  title={t("contact.phone")}
+                  description={t("contact.phone.number")}
                 >
                   <p className="text-xs text-muted-foreground mt-2">
-                    {t('contact.phone.hours')}
+                    {t("contact.phone.hours")}
                   </p>
                 </FeatureCard>
 
                 <FeatureCard
                   icon={HelpCircle}
-                  title={t('contact.support')}
-                  description={t('contact.support.description')}
+                  title={t("contact.support")}
+                  description={t("contact.support.description")}
                 >
                   <p className="text-xs text-muted-foreground mt-2">
-                    {t('contact.support.priority')}
+                    {t("contact.support.priority")}
                   </p>
                 </FeatureCard>
               </CardContent>
@@ -114,7 +116,9 @@ export default async function ContactPage() {
             {/* Help Resources */}
             <Card className="border-2">
               <CardHeader>
-                <CardTitle className="text-lg">{t('contact.need.help')}</CardTitle>
+                <CardTitle className="text-lg">
+                  {t("contact.need.help")}
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <a
@@ -122,14 +126,14 @@ export default async function ContactPage() {
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ArrowRight className="h-4 w-4" />
-                  {t('contact.visit.faq')}
+                  {t("contact.visit.faq")}
                 </a>
                 <a
                   href="/pricing"
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ArrowRight className="h-4 w-4" />
-                  {t('contact.view.pricing')}
+                  {t("contact.view.pricing")}
                 </a>
               </CardContent>
             </Card>

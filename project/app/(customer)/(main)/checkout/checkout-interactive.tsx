@@ -12,6 +12,7 @@ import { Button } from "@/shared/components/ui/button";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useApp } from "@/shared/contexts/app-context";
+import { useTranslations } from "next-intl";
 import {
   SUBSCRIPTION_TIERS,
   SubscriptionTier,
@@ -32,6 +33,7 @@ interface OrderItem {
 }
 
 export function CheckoutInteractive() {
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useApp();
@@ -129,7 +131,7 @@ export function CheckoutInteractive() {
           computedOrderItems = [
             {
               name: decodeURIComponent(itemParam),
-              description: "One-time purchase",
+              description: t("common.one.time.purchase"),
               price: price,
               quantity: quantity,
             },
@@ -163,7 +165,7 @@ export function CheckoutInteractive() {
         router.push("/pricing");
       }
     }
-  }, [searchParams, user, router]);
+  }, [searchParams, user, router, t]);
 
   if (!checkoutType) {
     return (
@@ -189,20 +191,20 @@ export function CheckoutInteractive() {
           <Link href={checkoutType === "subscription" ? "/pricing" : "/"}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             {checkoutType === "subscription"
-              ? "Back to Pricing"
-              : "Back to home"}
+              ? t("checkout.back.to.pricing")
+              : t("checkout.back.to.home")}
           </Link>
         </Button>
         <div className="space-y-2">
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
             {checkoutType === "subscription"
-              ? "Complete Your Subscription"
-              : "Order Checkout"}
+              ? t("checkout.complete.subscription")
+              : t("checkout.order.checkout")}
           </h1>
           <p className="text-lg text-muted-foreground">
             {checkoutType === "subscription"
-              ? "You're just one step away from accessing all features"
-              : "Complete your one-time purchase"}
+              ? t("checkout.subscription.description")
+              : t("checkout.order.description")}
           </p>
         </div>
       </div>

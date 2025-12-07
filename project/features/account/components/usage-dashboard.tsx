@@ -24,6 +24,7 @@ import { Progress } from "@/shared/components/ui/progress";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
+import { useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -55,6 +56,7 @@ interface UsageData {
 }
 
 export function UsageDashboard() {
+  const t = useTranslations();
   const { user } = useApp();
 
   // Fetch usage data (stats + history)
@@ -93,7 +95,7 @@ export function UsageDashboard() {
       immediate: !!user,
       serviceName: "usage-dashboard",
       formatError: (err) =>
-        err instanceof Error ? err.message : "Failed to load usage data",
+        err instanceof Error ? err.message : t("account.usage.unable.to.load"),
     }
   );
 
@@ -140,8 +142,8 @@ export function UsageDashboard() {
     return (
       <EmptyState
         icon={Package}
-        title="Authentication Required"
-        description="Please sign in to view your usage statistics"
+        title={t("account.usage.authentication.required")}
+        description={t("account.usage.sign.in.to.view")}
       />
     );
   }
@@ -152,10 +154,10 @@ export function UsageDashboard() {
         <ErrorAlert error={error} />
         <EmptyState
           icon={Package}
-          title="Unable to Load Usage Data"
+          title={t("account.usage.unable.to.load")}
           description={error}
           action={{
-            label: "Try Again",
+            label: t("account.profile.try.again"),
             onClick: () => window.location.reload(),
           }}
         />
@@ -167,8 +169,10 @@ export function UsageDashboard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Usage Statistics</CardTitle>
-          <CardDescription>No subscription found</CardDescription>
+          <CardTitle>{t("account.usage.statistics")}</CardTitle>
+          <CardDescription>
+            {t("account.usage.no.subscription")}
+          </CardDescription>
         </CardHeader>
       </Card>
     );
@@ -183,14 +187,14 @@ export function UsageDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Calculations Used
+              {t("account.usage.calculations.used")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{usageStats.currentUsage}</div>
             {usageStats?.usageLimit !== null && (
               <p className="text-xs text-muted-foreground">
-                of {usageStats.usageLimit} limit
+                {t("account.usage.of.limit", { limit: usageStats.usageLimit })}
               </p>
             )}
           </CardContent>
@@ -199,7 +203,7 @@ export function UsageDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Usage Percentage
+              {t("account.usage.percentage")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -216,7 +220,7 @@ export function UsageDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Reset Date
+              {t("account.usage.reset.date")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -230,7 +234,7 @@ export function UsageDashboard() {
             </div>
             {usageStats?.resetDate && (
               <p className="text-xs text-muted-foreground">
-                Next billing cycle
+                {t("account.usage.next.billing.cycle")}
               </p>
             )}
           </CardContent>
@@ -243,8 +247,7 @@ export function UsageDashboard() {
         usageStats.percentageUsed >= 100 && (
           <Alert variant="destructive">
             <AlertDescription>
-              You have reached your monthly calculation limit. Upgrade your plan
-              to continue using the calculators.
+              {t("account.subscription.reached.limit.upgrade")}
             </AlertDescription>
           </Alert>
         )}
@@ -254,8 +257,8 @@ export function UsageDashboard() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Recent Calculations</CardTitle>
-              <CardDescription>Your last 10 calculations</CardDescription>
+              <CardTitle>{t("account.usage.recent.calculations")}</CardTitle>
+              <CardDescription>{t("account.usage.last.ten")}</CardDescription>
             </div>
             <Button
               variant="outline"
@@ -264,7 +267,7 @@ export function UsageDashboard() {
               disabled={!!exportError}
             >
               <Download className="mr-2 h-4 w-4" />
-              Export
+              {t("account.usage.export")}
             </Button>
           </div>
         </CardHeader>
@@ -273,17 +276,19 @@ export function UsageDashboard() {
           {history.length === 0 ? (
             <EmptyState
               icon={Package}
-              title="No Calculations Yet"
-              description="Start using the calculators to see your history here"
+              title={t("account.usage.no.calculations")}
+              description={t("account.usage.start.using")}
               variant="minimal"
             />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Time</TableHead>
+                  <TableHead>{t("account.usage.type")}</TableHead>
+                  <TableHead>{t("account.usage.date")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("account.usage.time")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -315,13 +320,13 @@ export function UsageDashboard() {
       {/* Usage Tips */}
       <Card>
         <CardHeader>
-          <CardTitle>Usage Tips</CardTitle>
+          <CardTitle>{t("account.usage.tips")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>• Calculations reset at the beginning of each billing cycle</p>
-          <p>• Upgrade to Pro or Enterprise for more calculations</p>
-          <p>• Export your calculations to save them for later</p>
-          <p>• Contact support if you need a temporary limit increase</p>
+          <p>• {t("account.usage.tip.reset")}</p>
+          <p>• {t("account.usage.tip.upgrade")}</p>
+          <p>• {t("account.usage.tip.export")}</p>
+          <p>• {t("account.usage.tip.contact")}</p>
         </CardContent>
       </Card>
     </div>

@@ -30,8 +30,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { useTranslations } from "next-intl";
 
 export function AccountInteractive() {
+  const t = useTranslations();
   return (
     <Tabs defaultValue="calculator" className="space-y-6">
       <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1 bg-muted/50">
@@ -40,37 +42,45 @@ export function AccountInteractive() {
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <Calculator className="h-4 w-4" />
-          <span className="hidden sm:inline">Calculator</span>
-          <span className="sm:hidden">Calc</span>
+          <span className="hidden sm:inline">
+            {t("account.tabs.calculator")}
+          </span>
+          <span className="sm:hidden">
+            {t("account.tabs.calculator.short")}
+          </span>
         </TabsTrigger>
         <TabsTrigger
           value="subscription"
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <CreditCard className="h-4 w-4" />
-          <span className="hidden sm:inline">Subscription</span>
-          <span className="sm:hidden">Plan</span>
+          <span className="hidden sm:inline">
+            {t("account.tabs.subscription")}
+          </span>
+          <span className="sm:hidden">
+            {t("account.tabs.subscription.short")}
+          </span>
         </TabsTrigger>
         <TabsTrigger
           value="usage"
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <TrendingUp className="h-4 w-4" />
-          Usage
+          {t("account.tabs.usage")}
         </TabsTrigger>
         <TabsTrigger
           value="orders"
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <Package className="h-4 w-4" />
-          Orders
+          {t("account.tabs.orders")}
         </TabsTrigger>
         <TabsTrigger
           value="profile"
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <User className="h-4 w-4" />
-          Profile
+          {t("account.tabs.profile")}
         </TabsTrigger>
       </TabsList>
 
@@ -90,19 +100,19 @@ export function AccountInteractive() {
       <TabsContent value="orders" className="space-y-6 mt-6">
         <Card className="border-2">
           <CardHeader>
-            <CardTitle className="text-2xl">Order History</CardTitle>
-            <CardDescription>
-              View your past orders and subscriptions
-            </CardDescription>
+            <CardTitle className="text-2xl">
+              {t("account.orders.history")}
+            </CardTitle>
+            <CardDescription>{t("account.orders.view.past")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Package className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-lg font-medium text-foreground mb-2">
-                No orders yet
+                {t("account.orders.no.orders")}
               </p>
               <p className="text-muted-foreground">
-                Your order history will appear here once you make a purchase
+                {t("account.orders.will.appear")}
               </p>
             </div>
           </CardContent>

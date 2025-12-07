@@ -15,6 +15,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 
 // Constants - SaaS Calculator App
 const COMPANY_NAME = "CalcPro";
@@ -38,6 +39,7 @@ const SIGN_IN_ROUTE = "/sign-in";
  * Includes contact details, business hours, quick links, and admin verification modal.
  */
 export default function FooterCustom() {
+  const t = useTranslations();
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [adminCode, setAdminCode] = useState("");
   const { user } = useApp();
@@ -83,7 +85,7 @@ export default function FooterCustom() {
    */
   const handleAdminCodeSubmit = async () => {
     if (!user || !adminCode.trim()) {
-      alert("Please enter a code");
+      alert(t("shared.footer.admin.please.enter.code"));
       return;
     }
 
@@ -104,7 +106,7 @@ export default function FooterCustom() {
         await user.getIdToken(true);
         router.push(ADMIN_DASHBOARD_ROUTE);
       } else {
-        alert(result.error || "Invalid admin code");
+        alert(result.error || t("shared.footer.admin.invalid.code"));
       }
     } catch (error) {
       debugLog.error(
@@ -112,7 +114,7 @@ export default function FooterCustom() {
         { service: "footer-custom", operation: "handleAdminCodeSubmit" },
         error
       );
-      alert("Error verifying admin code. Please try again.");
+      alert(t("shared.footer.admin.error.verifying"));
     }
 
     setAdminCode("");
@@ -130,14 +132,16 @@ export default function FooterCustom() {
             <p className="mt-4 text-gray-700">{COMPANY_TAGLINE}</p>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold">Product</h3>
+            <h3 className="mb-4 text-lg font-bold">
+              {t("shared.footer.product")}
+            </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="/pricing"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Pricing
+                  {t("navigation.pricing")}
                 </Link>
               </li>
               <li>
@@ -145,12 +149,12 @@ export default function FooterCustom() {
                   href="/calculator"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Calculators
+                  {t("shared.footer.calculators")}
                 </Link>
               </li>
               <li>
                 <Link href="/faq" className="text-gray-700 hover:text-teal-600">
-                  FAQs
+                  {t("navigation.faq")}
                 </Link>
               </li>
               <li>
@@ -158,20 +162,22 @@ export default function FooterCustom() {
                   href="/contact"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Contact Us
+                  {t("navigation.contact")}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold">Resources</h3>
+            <h3 className="mb-4 text-lg font-bold">
+              {t("shared.footer.resources")}
+            </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="/features"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Features
+                  {t("navigation.features")}
                 </Link>
               </li>
               <li>
@@ -179,7 +185,7 @@ export default function FooterCustom() {
                   href="/api/docs"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  API Documentation
+                  {t("shared.footer.api.documentation")}
                 </Link>
               </li>
               <li>
@@ -187,13 +193,15 @@ export default function FooterCustom() {
                   href="/support"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  Support
+                  {t("shared.footer.support")}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold">Contact</h3>
+            <h3 className="mb-4 text-lg font-bold">
+              {t("shared.footer.contact")}
+            </h3>
             <address className="not-italic">
               <p className="mb-2 text-gray-700">
                 {CONTACT_INFO.address.street}
@@ -218,7 +226,9 @@ export default function FooterCustom() {
             </address>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold">Hours</h3>
+            <h3 className="mb-4 text-lg font-bold">
+              {t("shared.footer.hours")}
+            </h3>
             <ul className="space-y-2 text-gray-700">
               <li>{BUSINESS_HOURS}</li>
             </ul>
@@ -226,21 +236,21 @@ export default function FooterCustom() {
         </div>
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row">
           <p className="text-center text-gray-700 md:text-left">
-            &copy; {new Date().getFullYear()} Copyright {COMPANY_FULL_NAME}. All
-            Rights Reserved
+            &copy; {new Date().getFullYear()}{" "}
+            {t("shared.footer.copyright", { company: COMPANY_FULL_NAME })}
           </p>
           <div className="flex gap-4">
             <Link href="/privacy" className="text-gray-700 hover:text-teal-600">
-              Privacy Policy
+              {t("navigation.privacy")}
             </Link>
             <Link href="/terms" className="text-gray-700 hover:text-teal-600">
-              Terms of Service
+              {t("navigation.terms")}
             </Link>
             <button
               onClick={handleAdminClick}
               className="text-gray-700 hover:text-teal-600"
             >
-              Admin
+              {t("shared.footer.admin")}
             </button>
           </div>
         </div>
@@ -249,15 +259,15 @@ export default function FooterCustom() {
       <Dialog open={isAdminModalOpen} onOpenChange={setIsAdminModalOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Admin Access</DialogTitle>
+            <DialogTitle>{t("shared.footer.admin.access")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              Please enter the admin code to access the admin dashboard.
+              {t("shared.footer.admin.enter.code")}
             </p>
             <Input
               type="password"
-              placeholder="Enter admin code"
+              placeholder={t("shared.footer.admin.code.placeholder")}
               value={adminCode}
               onChange={(e) => setAdminCode(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleAdminCodeSubmit()}
@@ -267,9 +277,11 @@ export default function FooterCustom() {
                 variant="outline"
                 onClick={() => setIsAdminModalOpen(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
-              <Button onClick={handleAdminCodeSubmit}>Access Admin</Button>
+              <Button onClick={handleAdminCodeSubmit}>
+                {t("shared.footer.admin.access.button")}
+              </Button>
             </div>
           </div>
         </DialogContent>

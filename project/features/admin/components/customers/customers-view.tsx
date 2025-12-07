@@ -19,12 +19,13 @@ import {
 } from "@/shared/components/ui/tabs";
 
 import { CustomersList } from "@/features/admin/components/customers/customers-list";
+import { useTranslations } from "next-intl";
 
-const SEARCH_PLACEHOLDER = "Search customers...";
 const MAX_SEARCH_WIDTH = "max-w-sm";
 const ENTER_KEY = "Enter";
 
 export function CustomersView() {
+  const t = useTranslations();
   const [listKey, setListKey] = useState(0);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -42,11 +43,10 @@ export function CustomersView() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <Users className="h-6 w-6 text-primary" />
           </div>
-          Customers
+          {t("admin.customers.title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          Manage and track all customer information, history, and engagement
-          metrics
+          {t("admin.customers.manage.track")}
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export function CustomersView() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder={SEARCH_PLACEHOLDER}
+            placeholder={t("admin.customers.search.placeholder")}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             onKeyDown={(event) => {
@@ -68,7 +68,7 @@ export function CustomersView() {
           />
         </div>
         <Button onClick={handleSearch} className="shadow-sm">
-          Search
+          {t("admin.customers.search")}
         </Button>
       </div>
 
@@ -79,19 +79,19 @@ export function CustomersView() {
             value="all"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            All Customers
+            {t("admin.customers.all")}
           </TabsTrigger>
           <TabsTrigger
             value="active"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            Active
+            {t("admin.customers.active")}
           </TabsTrigger>
           <TabsTrigger
             value="inactive"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            Inactive
+            {t("admin.customers.inactive")}
           </TabsTrigger>
         </TabsList>
 

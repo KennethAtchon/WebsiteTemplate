@@ -10,6 +10,7 @@ import { PageLayout } from "@/shared/components/layout/page-layout";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { CalculatorInteractive } from "./calculator-interactive";
+import { getTranslations } from "next-intl/server";
 
 const { metadata } = createPageMetadata({
   title: "Financial Calculators - Professional Calculator Suite",
@@ -20,7 +21,8 @@ const { metadata } = createPageMetadata({
 
 export { metadata };
 
-export default function CalculatorPage() {
+export default async function CalculatorPage() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="customer">
       <Section maxWidth="7xl" padding="sm">
@@ -32,11 +34,10 @@ export default function CalculatorPage() {
             </div>
             <div>
               <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-                Financial Calculators
+                {t("calculator.page.title")}
               </h1>
               <p className="text-lg text-muted-foreground mt-1">
-                Professional calculation tools for mortgages, loans,
-                investments, and retirement planning
+                {t("calculator.page.description")}
               </p>
             </div>
           </div>

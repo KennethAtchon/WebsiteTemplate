@@ -11,6 +11,7 @@ import { XCircle, ArrowLeft, HelpCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { getTranslations } from "next-intl/server";
 
 const { metadata } = createPageMetadata({
   title: "Checkout Cancelled - CalcPro Calculator Suite",
@@ -22,7 +23,8 @@ const { metadata } = createPageMetadata({
 export const revalidate = 3600;
 export { metadata };
 
-export default function PaymentCancelPage() {
+export default async function PaymentCancelPage() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="customer">
       <div className="container mx-auto px-4 py-16 md:py-24">
@@ -34,10 +36,10 @@ export default function PaymentCancelPage() {
                 <XCircle className="h-12 w-12 text-amber-600" />
               </div>
               <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-                Checkout Cancelled
+                {t("payment.cancel.title")}
               </h1>
               <p className="mb-8 text-lg text-muted-foreground">
-                No charges were made. Your subscription was not activated.
+                {t("payment.cancel.description")}
               </p>
 
               {/* Actions */}
@@ -45,7 +47,7 @@ export default function PaymentCancelPage() {
                 <Button asChild size="lg" className="h-12 shadow-lg">
                   <Link href="/pricing">
                     <ArrowLeft className="mr-2 h-5 w-5" />
-                    Back to Pricing
+                    {t("payment.cancel.back.to.pricing")}
                   </Link>
                 </Button>
                 <Button
@@ -55,7 +57,7 @@ export default function PaymentCancelPage() {
                   className="h-12 border-2"
                 >
                   <Link href="/contact">
-                    Need Help?
+                    {t("payment.cancel.need.help")}
                     <HelpCircle className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
@@ -66,32 +68,38 @@ export default function PaymentCancelPage() {
           {/* Why Cancel? */}
           <Card className="mt-6 border-2">
             <CardContent className="p-6">
-              <h2 className="mb-4 text-xl font-semibold">Have Questions?</h2>
+              <h2 className="mb-4 text-xl font-semibold">
+                {t("payment.cancel.have.questions")}
+              </h2>
               <div className="space-y-4">
                 <div className="rounded-lg border bg-muted/30 p-4">
-                  <p className="mb-2 font-medium">14-Day Free Trial</p>
+                  <p className="mb-2 font-medium">
+                    {t("payment.cancel.free.trial.title")}
+                  </p>
                   <p className="text-sm text-muted-foreground">
-                    Try CalcPro risk-free for 14 days. No credit card required
-                    to start.
+                    {t("payment.cancel.free.trial.description")}
                   </p>
                 </div>
                 <div className="rounded-lg border bg-muted/30 p-4">
-                  <p className="mb-2 font-medium">Cancel Anytime</p>
+                  <p className="mb-2 font-medium">
+                    {t("payment.cancel.cancel.anytime.title")}
+                  </p>
                   <p className="text-sm text-muted-foreground">
-                    You can cancel your subscription at any time with no
-                    penalties or fees.
+                    {t("payment.cancel.cancel.anytime.description")}
                   </p>
                 </div>
                 <div className="rounded-lg border bg-muted/30 p-4">
-                  <p className="mb-2 font-medium">Money-Back Guarantee</p>
+                  <p className="mb-2 font-medium">
+                    {t("payment.cancel.guarantee.title")}
+                  </p>
                   <p className="text-sm text-muted-foreground">
-                    Not satisfied? Get a full refund within 14 days of purchase.
+                    {t("payment.cancel.guarantee.description")}
                   </p>
                 </div>
               </div>
               <Button asChild className="mt-6 w-full" variant="outline">
                 <Link href="/pricing">
-                  View Plans
+                  {t("payment.cancel.view.plans")}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
