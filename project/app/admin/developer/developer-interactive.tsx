@@ -7,6 +7,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import {
   getTableConfigs,
@@ -42,6 +43,7 @@ import {
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
 export function DeveloperInteractive() {
+  const t = useTranslations();
   const { authenticatedFetch } = useAuthenticatedFetch();
   const [tables, setTables] = useState<TableConfig[]>([]);
   const [selectedTable, setSelectedTable] = useState<TableConfig | null>(null);
@@ -77,7 +79,7 @@ export function DeveloperInteractive() {
         setExpectedParamsMap(paramsMap);
       } catch (err) {
         debugLog.error(`Failed to load schema: ${err}`);
-        setError("Failed to load database schema");
+        setError(t("admin_developer_error_load_schema"));
       } finally {
         setSchemaLoading(false);
       }
@@ -136,7 +138,7 @@ export function DeveloperInteractive() {
           setTotalCount(Array.isArray(arr) ? arr.length : 0);
         }
       } catch (err: unknown) {
-        let message = "Unknown error";
+        let message = t("admin_developer_error_unknown");
         if (err && typeof err === "object" && "message" in err) {
           message = (err as Error).message;
         }
@@ -149,7 +151,7 @@ export function DeveloperInteractive() {
           },
           err
         );
-        setError("Failed to fetch data: " + message);
+        setError(`${t("admin_developer_error_fetch_table")}: ${message}`);
         setTableData([]);
       } finally {
         setLoading(false);
@@ -230,7 +232,7 @@ export function DeveloperInteractive() {
         },
         parseError
       );
-      setError("Invalid JSON input.");
+      setError(t("admin_developer_error_invalid_json"));
       return;
     }
     try {
@@ -242,7 +244,7 @@ export function DeveloperInteractive() {
         const errorData = await response.json();
         setError("API error: " + (errorData.message || response.statusText));
       } else {
-        setMessage("Successfully added element to " + selectedTable.name);
+        setMessage(t("admin_developer_success_added", { tableName: selectedTable.name }));
         setJsonInput("");
         fetchTableData(currentPage);
       }
@@ -366,16 +368,16 @@ export function DeveloperInteractive() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Database className="h-5 w-5 text-primary" />
-                Table: {selectedTable.name}
+                {t("admin_developer_table_name", { tableName: selectedTable.name })}
               </CardTitle>
               <CardDescription>
-                Key Fields: {selectedTable.keyFields.join(", ")}
+                {t("admin_developer_table_key_fields", { fields: selectedTable.keyFields.join(", ") })}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
                 <Label className="text-sm font-semibold mb-2 block">
-                  Expected POST Parameters:
+                  {t("admin_developer_expected_post_parameters")}
                 </Label>
                 <pre className="bg-muted p-4 rounded-lg overflow-auto text-xs font-mono border">
                   {JSON.stringify(expectedParams, null, 2)}

@@ -5,15 +5,18 @@
  * Optimized: Server component with client component for interactivity.
  */
 
-import { Metadata } from "next";
 import { MessageSquare } from "lucide-react";
 import { ContactMessagesInteractive } from "./contact-messages-interactive";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Contact Messages - Admin Dashboard | CalcPro",
-  description: "View and manage customer inquiries and support requests",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("metadata_admin_contact_messages_title"),
+    description: t("metadata_admin_contact_messages_description"),
+  };
+}
 
 export default async function ContactMessagesPage() {
   const t = await getTranslations();

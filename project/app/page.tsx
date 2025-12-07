@@ -19,21 +19,24 @@ import {
   Sparkles,
   BarChart3,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title:
-    "Professional Calculator Suite - Financial Calculators for Your Business",
-  description:
-    "Calculate mortgages, loans, investments, and retirement planning with our professional calculator suite. Start your free trial today.",
-  path: "/",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_home_title"),
+    description: t("metadata_home_description"),
+    path: "/",
+  }).metadata;
+}
 
 export const revalidate = 3600;
-export { metadata };
 
 const REDIRECT_PATH = "/pricing";
 
 export default async function Home() {
+  const t = await getTranslations();
   return (
     <PageLayout variant="public">
       {/* Hero Section - Modern SaaS Style */}
@@ -44,19 +47,17 @@ export default async function Home() {
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-background/80 px-4 py-2 text-sm backdrop-blur-sm">
               <Sparkles className="h-4 w-4 text-primary" />
               <span className="text-muted-foreground">
-                14-day free trial • No credit card required
+                {t("home_hero_badge")}
               </span>
             </div>
             <h1 className="mb-6 text-5xl font-bold tracking-tight md:text-6xl lg:text-7xl">
-              Financial Calculators
+              {t("home_hero_title_line1")}
               <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-                Built for Professionals
+                {t("home_hero_title_line2")}
               </span>
             </h1>
             <p className="mb-10 text-xl text-muted-foreground md:text-2xl max-w-3xl mx-auto leading-relaxed">
-              Powerful, accurate calculations for mortgages, loans, investments,
-              and retirement planning. Trusted by thousands of professionals
-              worldwide.
+              {t("home_hero_description")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button
@@ -65,7 +66,7 @@ export default async function Home() {
                 className="text-lg px-8 h-12 shadow-lg hover:shadow-xl transition-all saas-button"
               >
                 <Link href={`/sign-up?redirect_url=${REDIRECT_PATH}`}>
-                  Start Free Trial
+                  {t("home_hero_cta_start_trial")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -75,12 +76,11 @@ export default async function Home() {
                 size="lg"
                 className="text-lg px-8 h-12 border-2 saas-button"
               >
-                <Link href="/pricing">View Pricing</Link>
+                <Link href="/pricing">{t("home_hero_cta_view_pricing")}</Link>
               </Button>
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              ✨ No credit card required • Cancel anytime • 14-day money-back
-              guarantee
+              {t("home_hero_footer")}
             </p>
           </div>
         </div>
@@ -92,19 +92,19 @@ export default async function Home() {
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>10,000+ Active Users</span>
+              <span>{t("home_trust_active_users")}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>99.9% Uptime</span>
+              <span>{t("home_trust_uptime")}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>Bank-Level Security</span>
+              <span>{t("home_trust_security")}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>24/7 Support</span>
+              <span>{t("home_trust_support")}</span>
             </div>
           </div>
         </div>
@@ -114,11 +114,10 @@ export default async function Home() {
       <section className="container py-20 md:py-28">
         <div className="text-center mb-16">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl">
-            Everything You Need
+            {t("home_features_title")}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Professional-grade calculators with industry-standard formulas and
-            detailed reporting
+            {t("home_features_description")}
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -128,11 +127,10 @@ export default async function Home() {
                 <Calculator className="h-6 w-6" />
               </div>
               <h3 className="mb-2 text-xl font-semibold">
-                Mortgage Calculator
+                {t("home_features_mortgage_title")}
               </h3>
               <p className="text-sm text-muted-foreground">
-                Calculate monthly payments, total interest, and complete
-                amortization schedules with precision.
+                {t("home_features_mortgage_description")}
               </p>
             </CardContent>
           </Card>
@@ -142,11 +140,10 @@ export default async function Home() {
                 <TrendingUp className="h-6 w-6" />
               </div>
               <h3 className="mb-2 text-xl font-semibold">
-                Investment Calculator
+                {t("home_features_investment_title")}
               </h3>
               <p className="text-sm text-muted-foreground">
-                Plan your investments with compound interest calculations and
-                growth projections over time.
+                {t("home_features_investment_description")}
               </p>
             </CardContent>
           </Card>
@@ -155,10 +152,9 @@ export default async function Home() {
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 transition-transform group-hover:scale-110">
                 <Shield className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 text-xl font-semibold">Loan Calculator</h3>
+              <h3 className="mb-2 text-xl font-semibold">{t("home_features_loan_title")}</h3>
               <p className="text-sm text-muted-foreground">
-                Calculate loan payments, interest rates, and detailed repayment
-                schedules instantly.
+                {t("home_features_loan_description")}
               </p>
             </CardContent>
           </Card>
@@ -167,10 +163,9 @@ export default async function Home() {
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition-transform group-hover:scale-110">
                 <Zap className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 text-xl font-semibold">Retirement Planner</h3>
+              <h3 className="mb-2 text-xl font-semibold">{t("home_features_retirement_title")}</h3>
               <p className="text-sm text-muted-foreground">
-                Plan for retirement with comprehensive savings analysis and
-                income projections.
+                {t("home_features_retirement_description")}
               </p>
             </CardContent>
           </Card>
@@ -183,7 +178,7 @@ export default async function Home() {
           <div className="mx-auto max-w-4xl">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Why Professionals Choose CalcPro
+                {t("home_benefits_title")}
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-3">
@@ -192,31 +187,28 @@ export default async function Home() {
                   <BarChart3 className="h-8 w-8 text-primary" />
                 </div>
                 <h3 className="mb-2 text-xl font-semibold">
-                  Accurate Calculations
+                  {t("home_benefits_accurate_title")}
                 </h3>
                 <p className="text-muted-foreground">
-                  Industry-standard formulas ensure precise results for all your
-                  financial calculations
+                  {t("home_benefits_accurate_description")}
                 </p>
               </div>
               <div className="text-center">
                 <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-500/10">
                   <Shield className="h-8 w-8 text-purple-600" />
                 </div>
-                <h3 className="mb-2 text-xl font-semibold">Export & Share</h3>
+                <h3 className="mb-2 text-xl font-semibold">{t("home_benefits_export_title")}</h3>
                 <p className="text-muted-foreground">
-                  Export results to PDF, Excel, or CSV. Share calculations with
-                  your team or clients seamlessly
+                  {t("home_benefits_export_description")}
                 </p>
               </div>
               <div className="text-center">
                 <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/10">
                   <Zap className="h-8 w-8 text-blue-600" />
                 </div>
-                <h3 className="mb-2 text-xl font-semibold">Secure & Private</h3>
+                <h3 className="mb-2 text-xl font-semibold">{t("home_benefits_secure_title")}</h3>
                 <p className="text-muted-foreground">
-                  Your data is encrypted and secure. We never share your
-                  calculations with third parties
+                  {t("home_benefits_secure_description")}
                 </p>
               </div>
             </div>
@@ -229,16 +221,15 @@ export default async function Home() {
         <Card className="border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
           <CardContent className="p-12 text-center">
             <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-              Ready to Get Started?
+              {t("home_cta_title")}
             </h2>
             <p className="mb-8 mx-auto max-w-2xl text-lg text-muted-foreground">
-              Join thousands of professionals who trust CalcPro for their
-              financial planning needs. Start your free trial today.
+              {t("home_cta_description")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
                 <Link href="/pricing">
-                  View Pricing Plans
+                  {t("home_cta_view_pricing")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -248,7 +239,7 @@ export default async function Home() {
                 size="lg"
                 className="text-lg px-8 h-12 border-2"
               >
-                <Link href="/contact">Contact Sales</Link>
+                <Link href="/contact">{t("home_cta_contact_sales")}</Link>
               </Button>
             </div>
           </CardContent>

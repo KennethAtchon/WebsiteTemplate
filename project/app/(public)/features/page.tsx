@@ -33,16 +33,18 @@ import {
 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Features - Professional Calculator Suite",
-  description:
-    "Discover powerful calculator features including mortgage, loan, investment, and retirement planning tools. Export to multiple formats and access via API.",
-  path: "/features",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_features_title"),
+    description: t("features_description"),
+    path: "/features",
+  }).metadata;
+}
 
 export const revalidate = 3600;
-export { metadata };
 
 export default async function FeaturesPage() {
   const t = await getTranslations();
@@ -118,9 +120,9 @@ export default async function FeaturesPage() {
       title: t("features_secure_title"),
       description: t("features_secure_description"),
       tiers: {
-        basic: "Standard security",
-        pro: "Enhanced security",
-        enterprise: "Enterprise-grade security",
+        basic: t("features_tier_security_basic"),
+        pro: t("features_tier_security_pro"),
+        enterprise: t("features_tier_security_enterprise"),
       },
     },
     {
@@ -128,9 +130,9 @@ export default async function FeaturesPage() {
       title: t("features_access_title"),
       description: t("features_access_description"),
       tiers: {
-        basic: "Web access",
-        pro: "Web + mobile optimized",
-        enterprise: "Web + mobile + API access",
+        basic: t("features_tier_access_basic"),
+        pro: t("features_tier_access_pro"),
+        enterprise: t("features_tier_access_enterprise"),
       },
     },
     {
@@ -138,9 +140,9 @@ export default async function FeaturesPage() {
       title: t("features_history_title"),
       description: t("features_history_description"),
       tiers: {
-        basic: "30 days history",
-        pro: "1 year history",
-        enterprise: "Unlimited history",
+        basic: t("features_tier_history_basic"),
+        pro: t("features_tier_history_pro"),
+        enterprise: t("features_tier_history_enterprise"),
       },
     },
   ];

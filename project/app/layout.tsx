@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getLocale } from "next-intl/server";
+import { getMessages, getLocale, getTranslations } from "next-intl/server";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import ThemeProviderWrapper from "@/shared/components/layout/theme-provider-wrapper";
@@ -14,6 +14,7 @@ import {
 import { ErrorBoundary } from "@/shared/components/layout/error-boundary";
 import { WebVitalsReporter } from "@/shared/components/analytics/web-vitals-reporter";
 import { locales, defaultLocale, type Locale } from "@/shared/i18n/config";
+import type { Metadata } from "next";
 
 // Initialize error handling and monitoring on server side only
 if (typeof window === "undefined") {
@@ -40,12 +41,14 @@ const lora = Lora({
   preload: true,
 });
 
-export const metadata = generateBusinessMetadata({
-  title: "CalcPro - Professional Financial Calculators",
-  description:
-    "Comprehensive suite of financial calculators for mortgage, loans, investment, and retirement planning.",
-  image: "/images/og-default.jpg",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return generateBusinessMetadata({
+    title: t("metadata_root_title"),
+    description: t("metadata_root_description"),
+    image: "/images/og-default.jpg",
+  });
+}
 
 export const viewport = {
   width: "device-width",

@@ -23,16 +23,19 @@ import {
   TrendingUp,
   Shield,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "About Us - CalcPro Calculator Suite",
-  description:
-    "Learn about CalcPro, our mission to provide professional financial calculation tools, and our commitment to accuracy and reliability.",
-  path: "/about",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_about_title"),
+    description: t("about_metadata_description"),
+    path: "/about",
+  }).metadata;
+}
 
 export const revalidate = 3600;
-export { metadata };
 
 export default function AboutPage() {
   const t = useTranslations();

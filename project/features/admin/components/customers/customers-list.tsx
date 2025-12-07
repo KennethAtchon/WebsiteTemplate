@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { debugLog } from "@/shared/utils/debug";
@@ -436,11 +437,11 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                   >
                     <EmptyState
                       icon={Users}
-                      title="No customers found"
+                      title={t("common_no_customers_found")}
                       description={
                         search
-                          ? "No customers match your search criteria"
-                          : "No customers available"
+                          ? t("common_no_customers_match_your_search_criteria")
+                          : t("common_no_customers_found")
                       }
                       variant="minimal"
                     />

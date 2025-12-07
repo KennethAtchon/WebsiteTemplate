@@ -154,13 +154,13 @@ export function SettingsInteractive() {
   // Memoize user info display
   const userInfo = useMemo(
     () => ({
-      name: form.name || "Unavailable",
-      email: form.email || "Unavailable",
-      phone: form.phone || "Unavailable",
-      address: form.address || "Unavailable",
-      role: form.role || "Unavailable",
+      name: form.name || t("common_unavailable"),
+      email: form.email || t("common_unavailable"),
+      phone: form.phone || t("common_unavailable"),
+      address: form.address || t("common_unavailable"),
+      role: form.role || t("common_unavailable"),
     }),
-    [form]
+    [form, t]
   );
 
   if (fetching) {
@@ -189,7 +189,7 @@ export function SettingsInteractive() {
           <div className="space-y-1">
             <p className="text-sm font-medium text-muted-foreground">Name</p>
             <p className="text-base font-semibold">
-              {userInfo.name !== "Unavailable" ? (
+              {userInfo.name !== t("common_unavailable") ? (
                 userInfo.name
               ) : (
                 <span className="text-muted-foreground italic">
@@ -201,7 +201,7 @@ export function SettingsInteractive() {
           <div className="space-y-1">
             <p className="text-sm font-medium text-muted-foreground">Email</p>
             <p className="text-base font-semibold">
-              {userInfo.email !== "Unavailable" ? (
+              {userInfo.email !== t("common_unavailable") ? (
                 userInfo.email
               ) : (
                 <span className="text-muted-foreground italic">
@@ -225,7 +225,7 @@ export function SettingsInteractive() {
           <div className="space-y-1">
             <p className="text-sm font-medium text-muted-foreground">Address</p>
             <p className="text-base font-semibold">
-              {userInfo.address !== "Unavailable" ? (
+              {userInfo.address !== t("common_unavailable") ? (
                 userInfo.address
               ) : (
                 <span className="text-muted-foreground italic">
@@ -237,7 +237,7 @@ export function SettingsInteractive() {
           <div className="space-y-1 pt-2 border-t">
             <p className="text-sm font-medium text-muted-foreground">Role</p>
             <p className="text-base font-semibold">
-              {userInfo.role !== "Unavailable" ? (
+              {userInfo.role !== t("common_unavailable") ? (
                 userInfo.role
               ) : (
                 <span className="text-muted-foreground italic">
@@ -270,50 +270,50 @@ export function SettingsInteractive() {
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="Enter your name"
+                  placeholder={t("admin_settings_placeholder_name")}
                   autoComplete="name"
                   className="h-11"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("common_email_address")}</Label>
                 <Input
                   id="email"
                   name="email"
                   value={form.email}
                   readOnly
                   disabled
-                  placeholder="Email"
+                  placeholder={t("admin_settings_placeholder_email")}
                   autoComplete="email"
                   className="h-11 bg-muted"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Email cannot be changed
+                  {t("common_email_cannot_be_changed")}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">{t("common_phone_number")}</Label>
                 <Input
                   id="phone"
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  placeholder="Enter your phone number"
+                  placeholder={t("admin_settings_placeholder_phone")}
                   autoComplete="tel"
                   className="h-11"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="address">Address</Label>
+                <Label htmlFor="address">{t("common_address")}</Label>
                 <Input
                   id="address"
                   name="address"
                   value={form.address}
                   onChange={handleChange}
-                  placeholder="Enter your address"
+                  placeholder={t("admin_settings_placeholder_address")}
                   autoComplete="street-address"
                   className="h-11"
                 />
@@ -321,17 +321,17 @@ export function SettingsInteractive() {
             </div>
 
             <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-semibold">Change Password</h3>
+              <h3 className="text-lg font-semibold">{t("common_change_password")}</h3>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword">Current Password</Label>
+                  <Label htmlFor="currentPassword">{t("common_current_password")}</Label>
                   <Input
                     id="currentPassword"
                     name="currentPassword"
                     type="password"
                     value={form.currentPassword}
                     onChange={handleChange}
-                    placeholder="Enter current password"
+                    placeholder={t("admin_settings_placeholder_current_password")}
                     autoComplete="current-password"
                     className="h-11"
                   />
@@ -345,14 +345,14 @@ export function SettingsInteractive() {
                       type="password"
                       value={form.newPassword}
                       onChange={handleChange}
-                      placeholder="Enter new password"
+                      placeholder={t("admin_settings_placeholder_new_password")}
                       autoComplete="new-password"
                       className="h-11"
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="confirmPassword">
-                      Confirm New Password
+                      {t("common_confirm_new_password")}
                     </Label>
                     <Input
                       id="confirmPassword"
@@ -360,7 +360,7 @@ export function SettingsInteractive() {
                       type="password"
                       value={form.confirmPassword}
                       onChange={handleChange}
-                      placeholder="Confirm new password"
+                      placeholder={t("admin_settings_placeholder_confirm_password")}
                       autoComplete="new-password"
                       className="h-11"
                     />

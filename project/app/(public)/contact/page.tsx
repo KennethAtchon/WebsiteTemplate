@@ -26,13 +26,16 @@ import {
 } from "lucide-react";
 import ContactPageClient from "@/features/contact/components/contact-page-client";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Contact Us - CalcPro Calculator Suite",
-  description:
-    "Get in touch with CalcPro. Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.",
-  path: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_contact_title"),
+    description: t("contact_metadata_description"),
+    path: "/contact",
+  }).metadata;
+}
 
 export const revalidate = 3600;
 export { metadata };

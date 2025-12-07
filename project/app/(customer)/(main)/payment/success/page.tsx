@@ -25,15 +25,19 @@
 import { PaymentSuccessInteractive } from "./payment-success-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Payment Success - CalcPro Calculator Suite",
-  description: "Your payment was successful. Thank you for your purchase!",
-  path: "/payment/success",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_payment_success_title"),
+    description: t("metadata_payment_success_description"),
+    path: "/payment/success",
+  }).metadata;
+}
 
 export const revalidate = 3600;
-export { metadata };
 
 export default function PaymentSuccessPage() {
   return (

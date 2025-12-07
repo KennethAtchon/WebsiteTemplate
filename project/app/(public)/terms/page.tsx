@@ -11,13 +11,16 @@ import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Terms of Service - CalcPro Calculator Suite",
-  description:
-    "Read our terms of service to understand the legal agreement for using CalcPro's professional financial calculation tools.",
-  path: "/terms",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_terms_title"),
+    description: t("terms_metadata_description"),
+    path: "/terms",
+  }).metadata;
+}
 
 export const revalidate = 3600;
 export { metadata };

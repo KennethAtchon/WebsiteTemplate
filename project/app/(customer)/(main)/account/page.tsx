@@ -10,15 +10,16 @@ import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { AccountInteractive } from "./account-interactive";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Account Dashboard - Professional Calculator Suite",
-  description:
-    "Manage your subscription, view usage statistics, and access professional financial calculators.",
-  path: "/account",
-});
-
-export { metadata };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_account_title"),
+    description: t("metadata_account_description"),
+    path: "/account",
+  }).metadata;
+}
 
 export default async function AccountPage() {
   const t = await getTranslations();

@@ -12,16 +12,18 @@ import Link from "next/link";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Checkout Cancelled - CalcPro Calculator Suite",
-  description:
-    "Your checkout was cancelled. No charges were made. Return to pricing or contact us for assistance.",
-  path: "/payment/cancel",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_payment_cancel_title"),
+    description: t("metadata_payment_cancel_description"),
+    path: "/payment/cancel",
+  }).metadata;
+}
 
 export const revalidate = 3600;
-export { metadata };
 
 export default async function PaymentCancelPage() {
   const t = await getTranslations();

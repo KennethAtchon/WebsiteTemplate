@@ -11,15 +11,16 @@ import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { CalculatorInteractive } from "./calculator-interactive";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Financial Calculators - Professional Calculator Suite",
-  description:
-    "Professional calculation tools for mortgages, loans, investments, and retirement planning.",
-  path: "/calculator",
-});
-
-export { metadata };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_calculator_title"),
+    description: t("metadata_calculator_description"),
+    path: "/calculator",
+  }).metadata;
+}
 
 export default async function CalculatorPage() {
   const t = await getTranslations();

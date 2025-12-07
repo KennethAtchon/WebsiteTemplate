@@ -22,13 +22,16 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Pricing - Professional Calculator Suite",
-  description:
-    "Choose the plan that's right for you. All plans include a 14-day free trial with full access. Simple, transparent pricing.",
-  path: "/pricing",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_pricing_title"),
+    description: t("pricing_metadata_description"),
+    path: "/pricing",
+  }).metadata;
+}
 
 export const revalidate = 3600;
 export { metadata };

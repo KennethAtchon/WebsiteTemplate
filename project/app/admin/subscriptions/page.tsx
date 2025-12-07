@@ -6,14 +6,17 @@
  * Optimized: Server component with client view component.
  */
 
-import { Metadata } from "next";
 import { SubscriptionsView } from "@/features/admin/components/subscriptions/subscriptions-view";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Subscriptions - Admin Dashboard | CalcPro",
-  description:
-    "Manage subscriptions, view analytics, and handle subscription-related operations",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("metadata_admin_subscriptions_title"),
+    description: t("metadata_admin_subscriptions_description"),
+  };
+}
 
 export default function AdminSubscriptionsPage() {
   return <SubscriptionsView />;

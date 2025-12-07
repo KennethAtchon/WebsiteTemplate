@@ -5,16 +5,21 @@
  * Optimized: Server component with client component for interactivity.
  */
 
-import { Metadata } from "next";
 import { Code } from "lucide-react";
 import { DeveloperInteractive } from "./developer-interactive";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Developer Tools - Admin Dashboard | CalcPro",
-  description: "Visualize database tables and add elements with JSON",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("metadata_admin_developer_title"),
+    description: t("metadata_admin_developer_description"),
+  };
+}
 
-export default function DeveloperPage() {
+export default async function DeveloperPage() {
+  const t = await getTranslations();
   return (
     <div className="space-y-6">
       {/* Header - Server Component */}
@@ -23,10 +28,10 @@ export default function DeveloperPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <Code className="h-6 w-6 text-primary" />
           </div>
-          Developer Tools
+          {t("metadata_admin_developer_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          Visualize database tables and add elements with JSON
+          {t("metadata_admin_developer_description")}
         </p>
       </div>
 

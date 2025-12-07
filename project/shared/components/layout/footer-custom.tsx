@@ -20,16 +20,7 @@ import { useTranslations } from "next-intl";
 // Constants - SaaS Calculator App
 const COMPANY_NAME = "CalcPro";
 const COMPANY_FULL_NAME = "CalcPro Calculator Suite";
-const COMPANY_TAGLINE = "Professional calculation tools for modern businesses";
-const CONTACT_INFO = {
-  address: {
-    street: "123 Business Street",
-    city: "San Francisco, CA 94105",
-  },
-  phone: "+1 (555) 123-4567",
-  email: "support@calcpro.com",
-} as const;
-const BUSINESS_HOURS = "Monday - Friday: 9:00 AM - 6:00 PM PST";
+// Company tagline, contact info, and business hours are now translated
 const ADMIN_VERIFY_ENDPOINT = "/api/admin/verify";
 const ADMIN_DASHBOARD_ROUTE = "/admin/dashboard";
 const SIGN_IN_ROUTE = "/sign-in";
@@ -129,7 +120,7 @@ export default function FooterCustom() {
               <Heart className="h-6 w-6 text-teal-600" />
               <span className="text-xl font-bold">{COMPANY_NAME}</span>
             </div>
-            <p className="mt-4 text-gray-700">{COMPANY_TAGLINE}</p>
+            <p className="mt-4 text-gray-700">{t("shared_footer_company_tagline")}</p>
           </div>
           <div>
             <h3 className="mb-4 text-lg font-bold">
@@ -204,23 +195,23 @@ export default function FooterCustom() {
             </h3>
             <address className="not-italic">
               <p className="mb-2 text-gray-700">
-                {CONTACT_INFO.address.street}
+                {t("shared_footer_contact_street")}
               </p>
-              <p className="mb-2 text-gray-700">{CONTACT_INFO.address.city}</p>
+              <p className="mb-2 text-gray-700">{t("shared_footer_contact_city")}</p>
               <p className="mb-2 text-gray-700">
                 <a
-                  href={`tel:${CONTACT_INFO.phone.replace(/\D/g, "")}`}
+                  href={`tel:${t("shared_footer_contact_phone").replace(/\D/g, "")}`}
                   className="hover:text-teal-600"
                 >
-                  {CONTACT_INFO.phone}
+                  {t("shared_footer_contact_phone")}
                 </a>
               </p>
               <p className="text-gray-700">
                 <a
-                  href={`mailto:${CONTACT_INFO.email}`}
+                  href={`mailto:${t("shared_footer_contact_email")}`}
                   className="hover:text-teal-600"
                 >
-                  {CONTACT_INFO.email}
+                  {t("shared_footer_contact_email")}
                 </a>
               </p>
             </address>
@@ -230,7 +221,7 @@ export default function FooterCustom() {
               {t("shared_footer_hours")}
             </h3>
             <ul className="space-y-2 text-gray-700">
-              <li>{BUSINESS_HOURS}</li>
+              <li>{t("shared_footer_business_hours")}</li>
             </ul>
           </div>
         </div>

@@ -24,13 +24,16 @@ import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
 import { faqCategories } from "@/features/faq/data/faq-data";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "FAQ - Professional Calculator Suite",
-  description:
-    "Find answers to common questions about CalcPro, subscriptions, and features.",
-  path: "/faq",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_faq_title"),
+    description: t("faq_metadata_description"),
+    path: "/faq",
+  }).metadata;
+}
 
 export const revalidate = 3600;
 export { metadata };

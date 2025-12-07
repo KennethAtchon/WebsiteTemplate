@@ -5,14 +5,17 @@
  * Optimized: Server component with client view component.
  */
 
-import { Metadata } from "next";
 import { DashboardView } from "@/features/admin/components/dashboard/dashboard-view";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Admin Dashboard - CalcPro",
-  description:
-    "Admin dashboard for managing subscriptions, orders, and customers",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("metadata_admin_dashboard_title"),
+    description: t("admin_dashboard_overview"),
+  };
+}
 
 export default async function DashboardPage() {
   return <DashboardView />;

@@ -9,6 +9,7 @@
 import React, { useState, useEffect, startTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import UserButton from "@/features/auth/components/user-button";
 import {
   LayoutDashboard,
@@ -33,26 +34,15 @@ interface AdminNavItem {
   label: string;
 }
 
-const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { href: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/admin/subscriptions", icon: CreditCard, label: "Subscriptions" },
-  { href: "/admin/orders", icon: ShoppingCart, label: "Orders" },
-  { href: "/admin/customers", icon: Users, label: "Customers" },
-  { href: "/admin/contactmessages", icon: Mail, label: "Messages" },
-  { href: "/admin/developer", icon: Code, label: "Developer" },
-];
+// Nav items and brand config are now translated - moved to component
+const BRAND_ICON = LayoutDashboard;
 
-const BRAND_CONFIG = {
-  name: "CalcPro Admin",
-  icon: LayoutDashboard,
-} as const;
-
-function findNavItemByPath(pathname: string): AdminNavItem | undefined {
-  return ADMIN_NAV_ITEMS.find((item) => item.href === pathname);
+function findNavItemByPath(pathname: string, navItems: AdminNavItem[]): AdminNavItem | undefined {
+  return navItems.find((item) => item.href === pathname);
 }
 
-function findParentNavItem(pathname: string): AdminNavItem | undefined {
-  const parentMatches = ADMIN_NAV_ITEMS.filter((item) => {
+function findParentNavItem(pathname: string, navItems: AdminNavItem[]): AdminNavItem | undefined {
+  const parentMatches = navItems.filter((item) => {
     const normalizedHref = item.href.endsWith("/")
       ? item.href
       : `${item.href}/`;
@@ -79,27 +69,27 @@ function createSubPageTitle(parentLabel: string, subPath: string): string {
     : parentLabel;
 }
 
-function getPageTitle(pathname: string): string {
-  const exactMatch = findNavItemByPath(pathname);
+function getPageTitle(pathname: string, navItems: AdminNavItem[]): string {
+  const exactMatch = findNavItemByPath(pathname, navItems);
   if (exactMatch) {
     return exactMatch.label;
   }
 
-  const parentMatch = findParentNavItem(pathname);
+  const parentMatch = findParentNavItem(pathname, navItems);
   if (parentMatch && pathname.startsWith(parentMatch.href)) {
     const subPath = pathname.substring(parentMatch.href.length);
     return createSubPageTitle(parentMatch.label, subPath);
   }
 
   if (pathname === "/admin/" || pathname === "/admin") {
-    return "Dashboard";
+    return navItems[0]?.label || "Dashboard";
   }
 
   const pathParts = pathname.split("/");
   const lastPart = pathParts.pop() || "";
   const cleanPath = lastPart.replace(/-/g, " ");
 
-  return capitalizeWords(cleanPath) || "Dashboard";
+  return capitalizeWords(cleanPath) || navItems[0]?.label || "Dashboard";
 }
 
 interface SidebarProps {
@@ -107,8 +97,7 @@ interface SidebarProps {
 }
 
 function BrandHeader() {
-  const BrandIcon = BRAND_CONFIG.icon;
-
+  const t = useTranslations();
   return (
     <div className="flex h-16 items-center border-b border-border bg-gradient-to-r from-primary/5 to-purple-500/5 px-6">
       <Link
@@ -116,10 +105,10 @@ function BrandHeader() {
         className="flex items-center gap-3 font-bold text-lg"
       >
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-          <BrandIcon className="h-5 w-5 text-primary" />
+          <BRAND_ICON className="h-5 w-5 text-primary" />
         </div>
         <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-          {BRAND_CONFIG.name}
+          {t("admin_brand_name")}
         </span>
       </Link>
     </div>
@@ -152,12 +141,22 @@ function NavigationLink({
 }
 
 function DesktopSidebar({ pathname }: SidebarProps) {
+  const t = useTranslations();
+  const adminNavItems: AdminNavItem[] = [
+    { href: "/admin/dashboard", icon: LayoutDashboard, label: t("admin_nav_dashboard") },
+    { href: "/admin/subscriptions", icon: CreditCard, label: t("admin_nav_subscriptions") },
+    { href: "/admin/orders", icon: ShoppingCart, label: t("admin_nav_orders") },
+    { href: "/admin/customers", icon: Users, label: t("admin_nav_customers") },
+    { href: "/admin/contactmessages", icon: Mail, label: t("admin_nav_messages") },
+    { href: "/admin/developer", icon: Code, label: t("admin_nav_developer") },
+  ];
+  
   return (
     <div className="hidden w-64 flex-col border-r border-border bg-background md:flex">
       <BrandHeader />
       <div className="flex-1 overflow-auto py-4">
         <nav className="grid gap-1 px-3">
-          {ADMIN_NAV_ITEMS.map((item) => (
+          {adminNavItems.map((item) => (
             <NavigationLink
               key={item.href}
               item={item}
@@ -180,8 +179,7 @@ interface MobileSidebarProps {
 }
 
 function MobileBrandHeader({ onClose }: { onClose: () => void }) {
-  const BrandIcon = BRAND_CONFIG.icon;
-
+  const t = useTranslations();
   return (
     <div className="flex h-16 items-center justify-between border-b border-border bg-gradient-to-r from-primary/5 to-purple-500/5 px-6">
       <Link
@@ -189,10 +187,10 @@ function MobileBrandHeader({ onClose }: { onClose: () => void }) {
         className="flex items-center gap-3 font-bold text-lg"
       >
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-          <BrandIcon className="h-5 w-5 text-primary" />
+          <BRAND_ICON className="h-5 w-5 text-primary" />
         </div>
         <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-          {BRAND_CONFIG.name}
+          {t("admin_brand_name")}
         </span>
       </Link>
       <Button variant="ghost" size="icon" onClick={onClose}>
@@ -203,6 +201,16 @@ function MobileBrandHeader({ onClose }: { onClose: () => void }) {
 }
 
 function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
+  const t = useTranslations();
+  const adminNavItems: AdminNavItem[] = [
+    { href: "/admin/dashboard", icon: LayoutDashboard, label: t("admin_nav_dashboard") },
+    { href: "/admin/subscriptions", icon: CreditCard, label: t("admin_nav_subscriptions") },
+    { href: "/admin/orders", icon: ShoppingCart, label: t("admin_nav_orders") },
+    { href: "/admin/customers", icon: Users, label: t("admin_nav_customers") },
+    { href: "/admin/contactmessages", icon: Mail, label: t("admin_nav_messages") },
+    { href: "/admin/developer", icon: Code, label: t("admin_nav_developer") },
+  ];
+  
   return (
     <>
       {isOpen && (
@@ -220,7 +228,7 @@ function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
         <MobileBrandHeader onClose={onClose} />
         <div className="flex-1 overflow-y-auto py-4">
           <nav className="grid gap-1 px-3">
-            {ADMIN_NAV_ITEMS.map((item) => (
+            {adminNavItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -261,6 +269,7 @@ const INITIAL_LAYOUT_STATE: LayoutState = {
 };
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
+  const t = useTranslations();
   const [layoutState, setLayoutState] =
     useState<LayoutState>(INITIAL_LAYOUT_STATE);
   const pathname = usePathname();
@@ -268,6 +277,15 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const updateLayoutState = (updates: Partial<LayoutState>) => {
     setLayoutState((prev) => ({ ...prev, ...updates }));
   };
+
+  const adminNavItems: AdminNavItem[] = [
+    { href: "/admin/dashboard", icon: LayoutDashboard, label: t("admin_nav_dashboard") },
+    { href: "/admin/subscriptions", icon: CreditCard, label: t("admin_nav_subscriptions") },
+    { href: "/admin/orders", icon: ShoppingCart, label: t("admin_nav_orders") },
+    { href: "/admin/customers", icon: Users, label: t("admin_nav_customers") },
+    { href: "/admin/contactmessages", icon: Mail, label: t("admin_nav_messages") },
+    { href: "/admin/developer", icon: Code, label: t("admin_nav_developer") },
+  ];
 
   useEffect(() => {
     startTransition(() => {
@@ -302,11 +320,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             onClick={() => updateLayoutState({ mobileNavOpen: true })}
           >
             <Menu className="h-5 w-5" />
-            <span className="sr-only">Toggle navigation menu</span>
+            <span className="sr-only">{t("common_toggle_navigation_menu")}</span>
           </Button>
           <div className="flex-1">
             <h1 className="text-xl font-bold tracking-tight">
-              {getPageTitle(pathname)}
+              {getPageTitle(pathname, adminNavItems)}
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -317,7 +335,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               className="hover:bg-muted"
             >
               <HelpCircle className="h-5 w-5" />
-              <span className="sr-only">Help</span>
+              <span className="sr-only">{t("common_help")}</span>
             </Button>
           </div>
         </header>

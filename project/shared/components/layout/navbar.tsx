@@ -13,6 +13,7 @@ import { cn } from "@/shared/utils/helpers/utils";
 
 // Constants
 const LOGO_PATH = "/logo.png";
+// Logo alt text - could be translated but low priority (accessibility)
 const LOGO_ALT = "CalcPro Logo";
 
 /**

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import {
   MoreHorizontal,
   Package,
@@ -163,6 +164,7 @@ export function OrdersList({
   statusFilter,
   refreshKey,
 }: OrdersListProps) {
+  const t = useTranslations();
   // Edit state
   const [editOrder, setEditOrder] = useState<Order | null>(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -433,11 +435,11 @@ export function OrdersList({
                   >
                     <EmptyState
                       icon={Package}
-                      title="No orders found"
+                      title={t("admin_orders_empty_title")}
                       description={
                         searchQuery || statusFilter
-                          ? "No orders match your current filters"
-                          : "No orders available"
+                          ? t("admin_orders_empty_description")
+                          : t("common_no_orders_yet")
                       }
                       variant="minimal"
                     />

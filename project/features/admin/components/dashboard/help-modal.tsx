@@ -4,7 +4,10 @@
  * Help modal for admin dashboard with guidance on using each section.
  */
 
+"use client";
+
 import React from "react";
+import { useTranslations } from "next-intl";
 import {
   DialogContent,
   DialogDescription,
@@ -28,50 +31,7 @@ interface HelpItem {
   icon: React.ElementType;
 }
 
-const HELP_ITEMS: HelpItem[] = [
-  {
-    section: "Dashboard",
-    description:
-      "View a summary of your business, including subscription metrics, revenue, and recent activity.",
-    icon: LayoutDashboard,
-  },
-  {
-    section: "Subscriptions",
-    description:
-      "Manage customer subscriptions, view analytics, and track subscription metrics.",
-    icon: CreditCard,
-  },
-  {
-    section: "Orders",
-    description:
-      "Track and manage customer orders. You can add, edit, or view order details.",
-    icon: ShoppingCart,
-  },
-  {
-    section: "Customers",
-    description:
-      "View and manage your customer list. Click a customer to see their profile, subscription, and order history.",
-    icon: Users,
-  },
-  {
-    section: "Contact Messages",
-    description:
-      "Read and respond to messages sent by customers through your contact form.",
-    icon: Mail,
-  },
-  {
-    section: "Developer",
-    description:
-      "Access developer tools and settings for advanced configuration.",
-    icon: Code,
-  },
-  {
-    section: "Settings",
-    description:
-      "Update your account, business information, and dashboard preferences.",
-    icon: Settings,
-  },
-];
+// Help items are now translated - moved to component
 
 function HelpListItem({ section, description, icon: Icon }: HelpItem) {
   return (
@@ -88,6 +48,46 @@ function HelpListItem({ section, description, icon: Icon }: HelpItem) {
 }
 
 export function HelpModal() {
+  const t = useTranslations();
+  
+  const helpItems: HelpItem[] = [
+    {
+      section: t("admin_help_dashboard_section"),
+      description: t("admin_help_dashboard_description"),
+      icon: LayoutDashboard,
+    },
+    {
+      section: t("admin_help_subscriptions_section"),
+      description: t("admin_help_subscriptions_description"),
+      icon: CreditCard,
+    },
+    {
+      section: t("admin_help_orders_section"),
+      description: t("admin_help_orders_description"),
+      icon: ShoppingCart,
+    },
+    {
+      section: t("admin_help_customers_section"),
+      description: t("admin_help_customers_description"),
+      icon: Users,
+    },
+    {
+      section: t("admin_help_messages_section"),
+      description: t("admin_help_messages_description"),
+      icon: Mail,
+    },
+    {
+      section: t("admin_help_developer_section"),
+      description: t("admin_help_developer_description"),
+      icon: Code,
+    },
+    {
+      section: t("admin_help_settings_section"),
+      description: t("admin_help_settings_description"),
+      icon: Settings,
+    },
+  ];
+  
   return (
     <DialogContent className="max-w-2xl">
       <DialogHeader>
@@ -95,23 +95,22 @@ export function HelpModal() {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
             <HelpCircle className="h-5 w-5 text-primary" />
           </div>
-          Dashboard Help
+          {t("common_dashboard_help")}
         </DialogTitle>
         <DialogDescription className="text-base pt-2">
-          Quick guide on how to use each section of the admin dashboard
+          {t("common_quick_guide_on_how_to_use_each_section_of_the_admin_dashboard")}
         </DialogDescription>
       </DialogHeader>
 
       <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2">
-        {HELP_ITEMS.map((item) => (
+        {helpItems.map((item) => (
           <HelpListItem key={item.section} {...item} />
         ))}
       </div>
 
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">
-          If you need further assistance, please contact support or refer to the
-          documentation.
+          {t("common_if_you_need_further_assistance_please_contact_support_or_ref")}
         </p>
       </div>
     </DialogContent>

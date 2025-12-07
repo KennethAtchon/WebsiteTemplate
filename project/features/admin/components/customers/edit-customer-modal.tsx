@@ -19,19 +19,9 @@ const FIELD_IDS = {
   ADDRESS: "edit-customer-address",
 } as const;
 
-const FIELD_LABELS = {
-  NAME: "Name",
-  EMAIL: "Email",
-  PHONE: "Phone",
-  ADDRESS: "Address",
-} as const;
+// Field labels are now translated - removed constant
 
-const FIELD_PLACEHOLDERS = {
-  NAME: "Enter customer name",
-  EMAIL: "Enter email address",
-  PHONE: "Enter phone number",
-  ADDRESS: "Enter address",
-} as const;
+// Field placeholders are now translated - removed constant
 
 interface CustomerFormData {
   name: string;
@@ -83,13 +73,13 @@ export function EditCustomerModal({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor={FIELD_IDS.NAME}>{FIELD_LABELS.NAME}</Label>
+            <Label htmlFor={FIELD_IDS.NAME}>{t("common_name")}</Label>
             <Input
               id={FIELD_IDS.NAME}
               name="name"
               value={form.name}
               onChange={onFormChange}
-              placeholder={FIELD_PLACEHOLDERS.NAME}
+              placeholder={t("admin_customer_modal_placeholder_name")}
               required
             />
           </div>
@@ -101,29 +91,29 @@ export function EditCustomerModal({
               type="email"
               value={form.email}
               onChange={onFormChange}
-              placeholder={FIELD_PLACEHOLDERS.EMAIL}
+              placeholder={t("admin_customer_modal_placeholder_email")}
               required
             />
           </div>
           <div>
-            <Label htmlFor={FIELD_IDS.PHONE}>{FIELD_LABELS.PHONE}</Label>
+            <Label htmlFor={FIELD_IDS.PHONE}>{t("common_phone_number")}</Label>
             <Input
               id={FIELD_IDS.PHONE}
               name="phone"
               type="tel"
               value={form.phone || ""}
               onChange={onFormChange}
-              placeholder={FIELD_PLACEHOLDERS.PHONE}
+              placeholder={t("admin_customer_modal_placeholder_phone")}
             />
           </div>
           <div>
-            <Label htmlFor={FIELD_IDS.ADDRESS}>{FIELD_LABELS.ADDRESS}</Label>
+            <Label htmlFor={FIELD_IDS.ADDRESS}>{t("common_address")}</Label>
             <Input
               id={FIELD_IDS.ADDRESS}
               name="address"
               value={form.address || ""}
               onChange={onFormChange}
-              placeholder={FIELD_PLACEHOLDERS.ADDRESS}
+              placeholder={t("admin_customer_modal_placeholder_address")}
             />
           </div>
           <DialogFooter>

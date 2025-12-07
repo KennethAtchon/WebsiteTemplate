@@ -49,27 +49,21 @@ const ORDER_STATUS = {
   CANCELLED: "cancelled",
 } as const;
 
-const ERROR_MESSAGES = {
-  CUSTOMER_REQUIRED: "Please select a customer.",
-  SAVE_ERROR: "An error occurred while saving the order.",
-} as const;
+// Error messages are now translated - removed constant
 
-const PLACEHOLDERS = {
-  LOADING: "Loading...",
-  SELECT_CUSTOMER: "Select a customer",
-  SELECT_STATUS: "Select status",
-} as const;
+// Placeholders are now translated - removed constant
 
 const FORM_GRID_COLS = "grid-cols-1 gap-6";
 
 type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
-const orderFormSchema = z.object({
-  userId: z.string().min(1, { message: ERROR_MESSAGES.CUSTOMER_REQUIRED }),
+// Schema will be created inside component to use translations
+const createOrderFormSchema = (t: (key: string) => string) => z.object({
+  userId: z.string().min(1, { message: t("admin_order_form_error_customer_required") }),
   status: z.string(),
 });
 
-type OrderFormValues = z.infer<typeof orderFormSchema> & {
+type OrderFormValues = z.infer<ReturnType<typeof createOrderFormSchema>> & {
   id?: string;
 };
 
@@ -107,9 +101,9 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
 
   // Status options configuration
   const statusOptions: StatusOption[] = [
-    { value: ORDER_STATUS.PAID, label: "Paid" },
-    { value: ORDER_STATUS.PENDING, label: "Pending" },
-    { value: ORDER_STATUS.CANCELLED, label: "Cancelled" },
+    { value: ORDER_STATUS.PAID, label: t("common_paid") },
+    { value: ORDER_STATUS.PENDING, label: t("common_pending") },
+    { value: ORDER_STATUS.CANCELLED, label: t("common_cancelled") },
   ];
 
   /**
@@ -184,7 +178,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const defaultValues = getDefaultValues();
 
   const form = useForm<OrderFormValues>({
-    resolver: zodResolver(orderFormSchema),
+    resolver: zodResolver(createOrderFormSchema(t)),
     defaultValues,
   });
 
@@ -235,14 +229,16 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
         error
       );
 
-      alert(ERROR_MESSAGES.SAVE_ERROR);
+      alert(t("admin_order_form_error_save"));
     }
   };
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{order ? "Edit Order" : "Add New Order"}</DialogTitle>
+        <DialogTitle>
+          {order ? t("admin_order_form_edit_title") : t("admin_order_form_add_title")}
+        </DialogTitle>
       </DialogHeader>
       <Form {...form}>
         <form
@@ -255,7 +251,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
               name="userId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Customer</FormLabel>
+                  <FormLabel>{t("common_customer_information")}</FormLabel>
                   <Popover
                     open={customerSearchOpen}
                     onOpenChange={setCustomerSearchOpen}
@@ -271,7 +267,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                             ? users.find((user) => user.id === field.value)
                                 ?.name +
                               ` (${users.find((user) => user.id === field.value)?.email})`
-                            : "Search customer by email..."}
+                            : t("admin_order_form_placeholder_select_customer")}
                           <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
@@ -285,7 +281,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                       <div className="flex items-center border-b px-3">
                         <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                         <Input
-                          placeholder="Type customer email to search..."
+                          placeholder={t("admin_order_form_placeholder_customer_search")}
                           value={customerSearchTerm}
                           onChange={(e) =>
                             setCustomerSearchTerm(e.target.value)
@@ -296,11 +292,11 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                       <div className="max-h-60 overflow-auto">
                         {users.length === 0 && customerSearchTerm ? (
                           <div className="p-3 text-sm text-muted-foreground">
-                            No customers found matching "{customerSearchTerm}"
+                            {t("common_no_customers_match_your_search_criteria")}
                           </div>
                         ) : users.length === 0 ? (
                           <div className="p-3 text-sm text-muted-foreground">
-                            Start typing to search customers...
+                            {t("admin_order_form_start_typing")}
                           </div>
                         ) : (
                           users.map((user) => (
@@ -346,14 +342,14 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>{t("common_status")}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={String(field.value)}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder={PLACEHOLDERS.SELECT_STATUS} />
+                        <SelectValue placeholder={t("admin_order_form_placeholder_select_status")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

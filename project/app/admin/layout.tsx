@@ -9,15 +9,15 @@ import "@/app/globals.css";
 import type { Metadata } from "next";
 import { DashboardLayout } from "@/features/admin/components/dashboard/dashboard-layout";
 import { AuthGuard } from "@/features/auth/components/auth-guard";
+import { getTranslations } from "next-intl/server";
 
-const ADMIN_TITLE = "CalcPro Admin Dashboard";
-const ADMIN_DESCRIPTION =
-  "Admin dashboard for managing subscriptions, orders, and customers";
-
-export const metadata: Metadata = {
-  title: ADMIN_TITLE,
-  description: ADMIN_DESCRIPTION,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("metadata_admin_layout_title"),
+    description: t("metadata_admin_layout_description"),
+  };
+}
 
 interface AdminLayoutProps {
   readonly children: React.ReactNode;

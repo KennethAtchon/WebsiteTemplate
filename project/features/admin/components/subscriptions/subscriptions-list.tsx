@@ -7,6 +7,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -44,6 +45,7 @@ import { Search, Package, Loader2 } from "lucide-react";
 import Link from "next/link";
 
 export function SubscriptionsList() {
+  const t = useTranslations();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [tierFilter, setTierFilter] = useState<string>("all");
@@ -153,16 +155,16 @@ export function SubscriptionsList() {
       <CardHeader>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-2xl">All Subscriptions</CardTitle>
+            <CardTitle className="text-2xl">{t("admin_subscriptions_title")}</CardTitle>
             <CardDescription className="mt-1">
-              Manage and view all customer subscriptions
+              {t("admin_subscriptions_manage_analytics")}
             </CardDescription>
           </div>
           <div className="flex gap-2">
             <div className="relative flex-1 max-w-xs">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search subscriptions..."
+                placeholder={t("admin_subscriptions_placeholder_search")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9 h-10"
@@ -211,8 +213,8 @@ export function SubscriptionsList() {
         {filteredSubscriptions.length === 0 && !loading ? (
           <EmptyState
             icon={Package}
-            title="No Subscriptions Found"
-            description="No subscriptions match your current filters"
+            title={t("admin_subscriptions_empty_title")}
+            description={t("admin_subscriptions_empty_description")}
             variant="minimal"
           />
         ) : (

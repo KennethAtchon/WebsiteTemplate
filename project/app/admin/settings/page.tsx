@@ -5,14 +5,18 @@
  * Optimized: Server component with client component for interactivity.
  */
 
-import { Metadata } from "next";
 import { Settings } from "lucide-react";
 import { SettingsInteractive } from "./settings-interactive";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Settings - Admin Dashboard | CalcPro",
-  description: "Manage your account settings and preferences",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("metadata_admin_settings_title"),
+    description: t("metadata_admin_settings_description"),
+  };
+}
 
 export default function SettingsPage() {
   return (

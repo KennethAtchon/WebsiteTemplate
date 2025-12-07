@@ -8,16 +8,19 @@
 import { CheckoutInteractive } from "./checkout-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 
-const { metadata } = createPageMetadata({
-  title: "Checkout - CalcPro Calculator Suite",
-  description:
-    "Complete your subscription or one-time purchase. Secure checkout powered by Stripe.",
-  path: "/checkout",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return createPageMetadata({
+    title: t("metadata_checkout_title"),
+    description: t("metadata_checkout_description"),
+    path: "/checkout",
+  }).metadata;
+}
 
 export const revalidate = 3600;
-export { metadata };
 
 export default function CheckoutPage() {
   return (

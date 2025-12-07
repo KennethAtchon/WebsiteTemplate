@@ -18,6 +18,7 @@ import {
 import { CheckoutLineItem } from "@/features/payments/services/stripe-checkout";
 import { debugLog } from "@/shared/utils/debug";
 import { IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
+import { useTranslations } from "next-intl";
 
 // Constants
 const COMPONENT_NAME = "StripePaymentFallback";
@@ -39,70 +40,8 @@ const PATHS = {
   checkout: "/checkout",
 } as const;
 
-const LABELS = {
-  titles: {
-    connectionError: "Connection Error",
-    requestTimeout: "Request Timeout",
-    validationError: "Validation Error",
-    paymentError: "Payment Error",
-    genericError: "Error",
-    settingUpPayment: "Setting up your payment",
-    retryingPayment: "Retrying Payment Setup",
-  },
-  buttons: {
-    tryAgain: "Try Again",
-    retrying: "Retrying...",
-    returnToCheckout: "Return to Checkout",
-  },
-  messages: {
-    loadingTherapies: "⏳ Loading available therapies...",
-    securingPayment: "🔒 Securing your payment with Stripe...",
-    reconnecting: "🔄 Attempting to reconnect...",
-    securityNotice: "🔒 Your payment information is secure and encrypted",
-    missingOrderData: "No order data provided. Redirecting to checkout...",
-    invalidOrderFormat:
-      "Invalid order data format. Please try again from the checkout page.",
-    authRequired: "Authentication required. Please sign in and try again.",
-  },
-  processingStages: {
-    initializing: "Initializing...",
-    validatingOrderData: "Validating order data...",
-    waitingForTherapies: "Waiting for therapies to load...",
-    creatingPaymentService: "Creating payment service...",
-    processingPayment: "Processing payment...",
-    paymentComplete: "Payment completed successfully!",
-  },
-  errors: {
-    invalidOrderData: "Invalid order data format",
-    missingCustomerInfo: "Missing required customer information",
-    invalidEmail: "Invalid email address format",
-    invalidZip: "Invalid ZIP code format",
-    networkError:
-      "Network connection error. Please check your internet connection.",
-    timeoutError:
-      "Request timed out. This may be due to slow network or server issues.",
-    unavailableItems: "Some items are no longer available.",
-    paymentServiceError: "Payment service error. Please try again.",
-    unexpectedError: "An unexpected error occurred",
-    therapyTimeout: "Timeout waiting for therapies to load",
-    paymentTimeout: "Payment processing timed out",
-  },
-  validation: {
-    attemptedTimes: "Attempted",
-    time: "time",
-    times: "times",
-    attemptOf: "Attempt",
-    of: "of",
-    debugDetails: "Debug Details",
-    missingFields: "Missing fields:",
-    invalidEmail: "Invalid email:",
-    invalidZip: "Invalid ZIP:",
-    productsNotFound: "Products not found:",
-    invalidItems: "Invalid items:",
-    invalidPrice: "invalid price:",
-    invalidQuantity: "invalid quantity:",
-  },
-} as const;
+// Translation keys are now used via useTranslations hook
+// Removed LABELS constant - all strings are now translated
 
 const VALIDATION = {
   emailRegex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -140,6 +79,7 @@ export default function StripePaymentFallback() {
     component: COMPONENT_NAME,
   });
 
+  const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, userId } = { isAuthenticated: true, userId: null }; // Simplified for SaaS
@@ -150,7 +90,7 @@ export default function StripePaymentFallback() {
   const [retryCount, setRetryCount] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);
   const [processingStage, setProcessingStage] = useState<string>(
-    LABELS.processingStages.initializing
+    t("payment_fallback_initializing")
   );
 
   // Refs for cleanup and timeout management
@@ -206,7 +146,7 @@ export default function StripePaymentFallback() {
         return {
           isValid: false,
           error: {
-            message: LABELS.errors.invalidOrderData,
+            message: t("payment_fallback_error_invalid_order_data"),
             type: "validation",
             retryable: false,
             details: "Order data is missing or not an object",
@@ -225,10 +165,10 @@ export default function StripePaymentFallback() {
         return {
           isValid: false,
           error: {
-            message: LABELS.errors.missingCustomerInfo,
+            message: t("payment_fallback_error_missing_customer_info"),
             type: "validation",
             retryable: false,
-            details: `${LABELS.validation.missingFields} ${missingFields.join(", ")}`,
+            details: `${t("payment_fallback_validation_missing_fields")} ${missingFields.join(", ")}`,
           },
         };
       }
@@ -238,10 +178,10 @@ export default function StripePaymentFallback() {
         return {
           isValid: false,
           error: {
-            message: LABELS.errors.invalidEmail,
+            message: t("payment_fallback_error_invalid_email"),
             type: "validation",
             retryable: false,
-            details: `${LABELS.validation.invalidEmail} ${data.email}`,
+            details: `${t("payment_fallback_validation_invalid_email")} ${data.email}`,
           },
         };
       }
@@ -251,10 +191,10 @@ export default function StripePaymentFallback() {
         return {
           isValid: false,
           error: {
-            message: LABELS.errors.invalidZip,
+            message: t("payment_fallback_error_invalid_zip"),
             type: "validation",
             retryable: false,
-            details: `${LABELS.validation.invalidZip} ${data.zip}`,
+            details: `${t("payment_fallback_validation_invalid_zip")} ${data.zip}`,
           },
         };
       }
@@ -274,7 +214,7 @@ export default function StripePaymentFallback() {
         } as ValidOrderData,
       };
     },
-    []
+    [t]
   );
 
   // Enhanced error handling function
@@ -293,7 +233,7 @@ export default function StripePaymentFallback() {
           error.message.includes("NetworkError")
         ) {
           return {
-            message: LABELS.errors.networkError,
+            message: t("payment_fallback_error_network"),
             type: "network",
             retryable: true,
             details: error.message,
@@ -306,7 +246,7 @@ export default function StripePaymentFallback() {
           error.message.includes("Timeout")
         ) {
           return {
-            message: LABELS.errors.timeoutError,
+            message: t("payment_fallback_error_timeout"),
             type: "timeout",
             retryable: true,
             details: error.message,
@@ -316,7 +256,7 @@ export default function StripePaymentFallback() {
         // Payment-specific errors
         if (error.message.includes("Product not found")) {
           return {
-            message: LABELS.errors.unavailableItems,
+            message: t("payment_fallback_error_unavailable_items"),
             type: "validation",
             retryable: false,
             details: error.message,
@@ -330,7 +270,7 @@ export default function StripePaymentFallback() {
           error.message.includes("checkout")
         ) {
           return {
-            message: LABELS.errors.paymentServiceError,
+            message: t("payment_fallback_error_payment_service"),
             type: "payment",
             retryable: true,
             details: error.message,
@@ -346,13 +286,13 @@ export default function StripePaymentFallback() {
       }
 
       return {
-        message: LABELS.errors.unexpectedError,
+        message: t("payment_fallback_error_unexpected"),
         type: "unknown",
         retryable: true,
         details: String(error),
       };
     },
-    []
+    [t]
   );
 
   // Retry mechanism with exponential backoff
@@ -370,7 +310,7 @@ export default function StripePaymentFallback() {
           if (attempt > 1) {
             setIsRetrying(true);
             setProcessingStage(
-              `Retrying ${context} (attempt ${attempt}/${maxAttempts})...`
+              `${t("payment_fallback_retrying_payment")} (${t("payment_fallback_validation_attempt")} ${attempt} ${t("payment_fallback_validation_of")} ${maxAttempts})`
             );
           }
 
@@ -396,7 +336,7 @@ export default function StripePaymentFallback() {
       setIsRetrying(false);
       throw lastError;
     },
-    [safeSetTimeout]
+    [safeSetTimeout, t]
   );
 
   // Simplified for SaaS - no products, create empty line items
@@ -418,7 +358,7 @@ export default function StripePaymentFallback() {
         if (checkInterval) clearInterval(checkInterval);
         reject(
           new Error(
-            `${LABELS.errors.therapyTimeout} after ${TIMEOUTS.therapyLoad}ms`
+            `${t("payment_fallback_error_therapy_timeout")} after ${TIMEOUTS.therapyLoad}ms`
           )
         );
       }, TIMEOUTS.therapyLoad);
@@ -439,14 +379,14 @@ export default function StripePaymentFallback() {
   const processPayment = useCallback(
     async (validOrderData: ValidOrderData): Promise<void> => {
       return retryWithBackoff(async () => {
-        setProcessingStage(LABELS.processingStages.waitingForTherapies);
+        setProcessingStage(t("payment_fallback_waiting_for_therapies"));
         await waitForTherapiesToLoad();
 
-        setProcessingStage(LABELS.processingStages.creatingPaymentService);
+        setProcessingStage(t("payment_fallback_creating_payment_service"));
         const lineItems = createLineItems();
 
         if (lineItems.length === 0) {
-          throw new Error("No items to purchase");
+          throw new Error(t("payment_fallback_error_no_items"));
         }
 
         const paymentService = new PaymentService(
@@ -455,7 +395,7 @@ export default function StripePaymentFallback() {
           0 // subtotal - SaaS model - no products
         );
 
-        setProcessingStage(LABELS.processingStages.processingPayment);
+        setProcessingStage(t("payment_fallback_processing_payment"));
 
         // Add timeout for payment processing
         const paymentPromise = paymentService.processPayment(validOrderData, {
@@ -469,7 +409,7 @@ export default function StripePaymentFallback() {
           safeSetTimeout(() => {
             reject(
               new Error(
-                `${LABELS.errors.paymentTimeout} after ${TIMEOUTS.paymentProcess}ms`
+                `${t("payment_fallback_error_payment_timeout")} after ${TIMEOUTS.paymentProcess}ms`
               )
             );
           }, TIMEOUTS.paymentProcess);
@@ -477,7 +417,7 @@ export default function StripePaymentFallback() {
 
         await Promise.race([paymentPromise, timeoutPromise]);
 
-        setProcessingStage(LABELS.processingStages.paymentComplete);
+        setProcessingStage(t("payment_fallback_payment_complete"));
       }, "payment processing");
     },
     [
@@ -487,6 +427,7 @@ export default function StripePaymentFallback() {
       userId,
       paymentConfig,
       safeSetTimeout,
+      t,
     ]
   );
 
@@ -498,12 +439,12 @@ export default function StripePaymentFallback() {
         setError(null);
         setRetryCount(0);
         setIsRetrying(false);
-        setProcessingStage(LABELS.processingStages.validatingOrderData);
+        setProcessingStage(t("payment_fallback_validating_order_data"));
 
         // Validate authentication
         if (!isAuthenticated || !userId) {
           setError({
-            message: LABELS.messages.authRequired,
+            message: t("payment_fallback_auth_required"),
             type: "validation",
             retryable: false,
             details: `isAuthenticated: ${isAuthenticated}, userId: ${userId}`,
@@ -537,7 +478,7 @@ export default function StripePaymentFallback() {
         startTransition(() => {
           setError({
             ...errorState,
-            message: LABELS.messages.invalidOrderFormat,
+            message: t("payment_fallback_invalid_order_format"),
             retryable: false,
           });
         });
@@ -545,7 +486,7 @@ export default function StripePaymentFallback() {
     } else {
       startTransition(() => {
         setError({
-          message: LABELS.messages.missingOrderData,
+          message: t("payment_fallback_missing_order_data"),
           type: "validation",
           retryable: false,
           details: "orderData parameter missing from URL",
@@ -567,6 +508,7 @@ export default function StripePaymentFallback() {
     handleError,
     safeSetTimeout,
     router,
+    t,
   ]);
 
   // Manual retry function
@@ -598,6 +540,7 @@ export default function StripePaymentFallback() {
     validateOrderData,
     processPayment,
     handleError,
+    t,
   ]);
 
   // Enhanced error display with retry functionality
@@ -620,15 +563,15 @@ export default function StripePaymentFallback() {
     const getErrorTitle = () => {
       switch (error.type) {
         case "network":
-          return LABELS.titles.connectionError;
+          return t("payment_fallback_connection_error");
         case "timeout":
-          return LABELS.titles.requestTimeout;
+          return t("payment_fallback_request_timeout");
         case "validation":
-          return LABELS.titles.validationError;
+          return t("payment_fallback_validation_error");
         case "payment":
-          return LABELS.titles.paymentError;
+          return t("payment_fallback_payment_error");
         default:
-          return LABELS.titles.genericError;
+          return t("payment_fallback_generic_error");
       }
     };
 
@@ -645,10 +588,10 @@ export default function StripePaymentFallback() {
             {/* Show retry count if retrying */}
             {retryCount > 0 && (
               <p className="text-sm text-gray-500 mb-4">
-                {LABELS.validation.attemptedTimes} {retryCount}{" "}
+                {t("payment_fallback_validation_attempted")} {retryCount}{" "}
                 {retryCount !== 1
-                  ? LABELS.validation.times
-                  : LABELS.validation.time}
+                  ? t("payment_fallback_validation_times")
+                  : t("payment_fallback_validation_time")}
               </p>
             )}
 
@@ -656,7 +599,7 @@ export default function StripePaymentFallback() {
             {IS_DEVELOPMENT && error.details && (
               <details className="mb-4 text-left">
                 <summary className="text-sm text-gray-500 cursor-pointer">
-                  {LABELS.validation.debugDetails}
+                  {t("payment_fallback_validation_debug_details")}
                 </summary>
                 <pre className="text-xs text-gray-400 mt-2 bg-gray-100 p-2 rounded overflow-auto max-h-32">
                   {error.details}
@@ -673,7 +616,7 @@ export default function StripePaymentFallback() {
                   disabled={isProcessing}
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
-                  {LABELS.buttons.tryAgain}
+                  {t("payment_fallback_try_again")}
                 </Button>
               )}
 
@@ -684,7 +627,7 @@ export default function StripePaymentFallback() {
                   className="w-full bg-gradient-to-r from-blue-600 to-blue-700 opacity-75"
                 >
                   <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  {LABELS.buttons.retrying}
+                  {t("payment_fallback_retrying")}
                 </Button>
               )}
 
@@ -698,7 +641,7 @@ export default function StripePaymentFallback() {
                     : "w-full bg-gradient-to-r from-teal-600 to-teal-700"
                 }
               >
-                {LABELS.buttons.returnToCheckout}
+                {t("payment_fallback_return_to_checkout")}
               </Button>
             </div>
           </div>
@@ -726,8 +669,8 @@ export default function StripePaymentFallback() {
 
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
             {isRetrying
-              ? LABELS.titles.retryingPayment
-              : LABELS.titles.settingUpPayment}
+              ? t("payment_fallback_retrying_payment")
+              : t("payment_fallback_setting_up_payment")}
           </h2>
 
           {/* Progress indicator */}
@@ -737,8 +680,8 @@ export default function StripePaymentFallback() {
             {/* Show retry count if applicable */}
             {isRetrying && retryCount > 0 && (
               <div className="text-xs text-blue-600">
-                {LABELS.validation.attemptOf} {retryCount + 1}{" "}
-                {LABELS.validation.of} {RETRY_CONFIG.maxAttempts}
+                {t("payment_fallback_validation_attempt")} {retryCount + 1}{" "}
+                {t("payment_fallback_validation_of")} {RETRY_CONFIG.maxAttempts}
               </div>
             )}
           </div>
@@ -755,14 +698,14 @@ export default function StripePaymentFallback() {
 
           {/* Status messages */}
           <div className="text-sm text-gray-500 space-y-1">
-            {isProcessing && <p>{LABELS.messages.securingPayment}</p>}
-            {isRetrying && <p>{LABELS.messages.reconnecting}</p>}
+            {isProcessing && <p>{t("payment_fallback_securing_payment")}</p>}
+            {isRetrying && <p>{t("payment_fallback_reconnecting")}</p>}
           </div>
 
           {/* Safety notice */}
           <div className="mt-6 p-3 bg-gray-50 rounded-lg">
             <p className="text-xs text-gray-500">
-              {LABELS.messages.securityNotice}
+              {t("payment_fallback_security_notice")}
             </p>
           </div>
         </div>
