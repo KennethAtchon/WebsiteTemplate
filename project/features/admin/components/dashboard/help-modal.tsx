@@ -49,7 +49,7 @@ function HelpListItem({ section, description, icon: Icon }: HelpItem) {
 
 export function HelpModal() {
   const t = useTranslations();
-  
+
   const helpItems: HelpItem[] = [
     {
       section: t("admin_help_dashboard_section"),
@@ -87,7 +87,7 @@ export function HelpModal() {
       icon: Settings,
     },
   ];
-  
+
   return (
     <DialogContent className="max-w-2xl">
       <DialogHeader>
@@ -98,7 +98,9 @@ export function HelpModal() {
           {t("common_dashboard_help")}
         </DialogTitle>
         <DialogDescription className="text-base pt-2">
-          {t("common_quick_guide_on_how_to_use_each_section_of_the_admin_dashboard")}
+          {t(
+            "common_quick_guide_on_how_to_use_each_section_of_the_admin_dashboard"
+          )}
         </DialogDescription>
       </DialogHeader>
 
@@ -110,7 +112,9 @@ export function HelpModal() {
 
       <div className="pt-4 border-t">
         <p className="text-sm text-muted-foreground">
-          {t("common_if_you_need_further_assistance_please_contact_support_or_ref")}
+          {t(
+            "common_if_you_need_further_assistance_please_contact_support_or_ref"
+          )}
         </p>
       </div>
     </DialogContent>

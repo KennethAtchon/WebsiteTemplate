@@ -4,23 +4,27 @@
  * Hero section for FAQ page with modern SaaS styling.
  */
 
+"use client";
+
+import { useTranslations } from "next-intl";
 import { HelpCircle, Search, Clock } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 
-const HERO_CONTENT = {
-  BADGE_TEXT: "Help Center",
-  TITLE: "Frequently Asked Questions",
-  DESCRIPTION:
-    "Find answers to common questions about CalcPro, subscriptions, features, and how to use our calculator suite.",
-} as const;
-
-const FAQ_FEATURES = [
-  { icon: Search, label: "Search FAQs" },
-  { icon: Clock, label: "24/7 Support" },
-  { icon: HelpCircle, label: "Expert Answers" },
-] as const;
-
 export default function FAQHero() {
+  const t = useTranslations();
+
+  const HERO_CONTENT = {
+    BADGE_TEXT: t("faq_hero_badge"),
+    TITLE: t("faq_hero_title"),
+    DESCRIPTION: t("faq_hero_description"),
+  };
+
+  const FAQ_FEATURES = [
+    { icon: Search, label: t("faq_hero_search_faqs") },
+    { icon: Clock, label: t("faq_hero_24_7_support") },
+    { icon: HelpCircle, label: t("faq_hero_expert_answers") },
+  ];
+
   return (
     <section className="relative overflow-hidden border-b">
       <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-purple-500/5 to-blue-500/5" />

@@ -37,17 +37,25 @@ interface AdminNavItem {
 // Nav items and brand config are now translated - moved to component
 const BRAND_ICON = LayoutDashboard;
 
-function findNavItemByPath(pathname: string, navItems: AdminNavItem[]): AdminNavItem | undefined {
+function findNavItemByPath(
+  pathname: string,
+  navItems: AdminNavItem[]
+): AdminNavItem | undefined {
   return navItems.find((item) => item.href === pathname);
 }
 
-function findParentNavItem(pathname: string, navItems: AdminNavItem[]): AdminNavItem | undefined {
-  const parentMatches = navItems.filter((item) => {
-    const normalizedHref = item.href.endsWith("/")
-      ? item.href
-      : `${item.href}/`;
-    return pathname.startsWith(normalizedHref) && item.href !== pathname;
-  }).sort((a, b) => b.href.length - a.href.length);
+function findParentNavItem(
+  pathname: string,
+  navItems: AdminNavItem[]
+): AdminNavItem | undefined {
+  const parentMatches = navItems
+    .filter((item) => {
+      const normalizedHref = item.href.endsWith("/")
+        ? item.href
+        : `${item.href}/`;
+      return pathname.startsWith(normalizedHref) && item.href !== pathname;
+    })
+    .sort((a, b) => b.href.length - a.href.length);
 
   return parentMatches[0];
 }
@@ -69,7 +77,11 @@ function createSubPageTitle(parentLabel: string, subPath: string): string {
     : parentLabel;
 }
 
-function getPageTitle(pathname: string, navItems: AdminNavItem[]): string {
+function getPageTitle(
+  pathname: string,
+  navItems: AdminNavItem[],
+  t: (key: string) => string
+): string {
   const exactMatch = findNavItemByPath(pathname, navItems);
   if (exactMatch) {
     return exactMatch.label;
@@ -82,14 +94,16 @@ function getPageTitle(pathname: string, navItems: AdminNavItem[]): string {
   }
 
   if (pathname === "/admin/" || pathname === "/admin") {
-    return navItems[0]?.label || "Dashboard";
+    return navItems[0]?.label || t("common_dashboard");
   }
 
   const pathParts = pathname.split("/");
   const lastPart = pathParts.pop() || "";
   const cleanPath = lastPart.replace(/-/g, " ");
 
-  return capitalizeWords(cleanPath) || navItems[0]?.label || "Dashboard";
+  return (
+    capitalizeWords(cleanPath) || navItems[0]?.label || t("common_dashboard")
+  );
 }
 
 interface SidebarProps {
@@ -143,14 +157,26 @@ function NavigationLink({
 function DesktopSidebar({ pathname }: SidebarProps) {
   const t = useTranslations();
   const adminNavItems: AdminNavItem[] = [
-    { href: "/admin/dashboard", icon: LayoutDashboard, label: t("admin_nav_dashboard") },
-    { href: "/admin/subscriptions", icon: CreditCard, label: t("admin_nav_subscriptions") },
+    {
+      href: "/admin/dashboard",
+      icon: LayoutDashboard,
+      label: t("admin_nav_dashboard"),
+    },
+    {
+      href: "/admin/subscriptions",
+      icon: CreditCard,
+      label: t("admin_nav_subscriptions"),
+    },
     { href: "/admin/orders", icon: ShoppingCart, label: t("admin_nav_orders") },
     { href: "/admin/customers", icon: Users, label: t("admin_nav_customers") },
-    { href: "/admin/contactmessages", icon: Mail, label: t("admin_nav_messages") },
+    {
+      href: "/admin/contactmessages",
+      icon: Mail,
+      label: t("admin_nav_messages"),
+    },
     { href: "/admin/developer", icon: Code, label: t("admin_nav_developer") },
   ];
-  
+
   return (
     <div className="hidden w-64 flex-col border-r border-border bg-background md:flex">
       <BrandHeader />
@@ -203,14 +229,26 @@ function MobileBrandHeader({ onClose }: { onClose: () => void }) {
 function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
   const t = useTranslations();
   const adminNavItems: AdminNavItem[] = [
-    { href: "/admin/dashboard", icon: LayoutDashboard, label: t("admin_nav_dashboard") },
-    { href: "/admin/subscriptions", icon: CreditCard, label: t("admin_nav_subscriptions") },
+    {
+      href: "/admin/dashboard",
+      icon: LayoutDashboard,
+      label: t("admin_nav_dashboard"),
+    },
+    {
+      href: "/admin/subscriptions",
+      icon: CreditCard,
+      label: t("admin_nav_subscriptions"),
+    },
     { href: "/admin/orders", icon: ShoppingCart, label: t("admin_nav_orders") },
     { href: "/admin/customers", icon: Users, label: t("admin_nav_customers") },
-    { href: "/admin/contactmessages", icon: Mail, label: t("admin_nav_messages") },
+    {
+      href: "/admin/contactmessages",
+      icon: Mail,
+      label: t("admin_nav_messages"),
+    },
     { href: "/admin/developer", icon: Code, label: t("admin_nav_developer") },
   ];
-  
+
   return (
     <>
       {isOpen && (
@@ -279,11 +317,23 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   };
 
   const adminNavItems: AdminNavItem[] = [
-    { href: "/admin/dashboard", icon: LayoutDashboard, label: t("admin_nav_dashboard") },
-    { href: "/admin/subscriptions", icon: CreditCard, label: t("admin_nav_subscriptions") },
+    {
+      href: "/admin/dashboard",
+      icon: LayoutDashboard,
+      label: t("admin_nav_dashboard"),
+    },
+    {
+      href: "/admin/subscriptions",
+      icon: CreditCard,
+      label: t("admin_nav_subscriptions"),
+    },
     { href: "/admin/orders", icon: ShoppingCart, label: t("admin_nav_orders") },
     { href: "/admin/customers", icon: Users, label: t("admin_nav_customers") },
-    { href: "/admin/contactmessages", icon: Mail, label: t("admin_nav_messages") },
+    {
+      href: "/admin/contactmessages",
+      icon: Mail,
+      label: t("admin_nav_messages"),
+    },
     { href: "/admin/developer", icon: Code, label: t("admin_nav_developer") },
   ];
 
@@ -320,11 +370,13 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             onClick={() => updateLayoutState({ mobileNavOpen: true })}
           >
             <Menu className="h-5 w-5" />
-            <span className="sr-only">{t("common_toggle_navigation_menu")}</span>
+            <span className="sr-only">
+              {t("common_toggle_navigation_menu")}
+            </span>
           </Button>
           <div className="flex-1">
             <h1 className="text-xl font-bold tracking-tight">
-              {getPageTitle(pathname, adminNavItems)}
+              {getPageTitle(pathname, adminNavItems, t)}
             </h1>
           </div>
           <div className="flex items-center gap-2">

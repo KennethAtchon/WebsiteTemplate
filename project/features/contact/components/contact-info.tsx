@@ -4,7 +4,10 @@
  * Contact information display component with modern SaaS styling.
  */
 
+"use client";
+
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Clock, Mail, Phone } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import {
@@ -26,48 +29,52 @@ const CONTACT_INFO = {
   HOURS: "24/7 Email Support",
 } as const;
 
-const CONTACT_CARDS = [
-  {
-    id: "email",
-    icon: Mail,
-    title: "Email Us",
-    content: (
-      <p className="text-lg">
-        <a
-          href={CONTACT_INFO.EMAIL.href}
-          className="text-foreground hover:text-primary font-medium transition-colors duration-200 break-all"
-        >
-          {CONTACT_INFO.EMAIL.address}
-        </a>
-      </p>
-    ),
-  },
-  {
-    id: "phone",
-    icon: Phone,
-    title: "Call Us",
-    content: (
-      <p className="text-lg">
-        <a
-          href={CONTACT_INFO.PHONE.href}
-          className="text-foreground hover:text-primary font-medium transition-colors duration-200"
-        >
-          {CONTACT_INFO.PHONE.number}
-        </a>
-      </p>
-    ),
-  },
-  {
-    id: "hours",
-    icon: Clock,
-    title: "Support Hours",
-    content: (
-      <p className="text-lg text-muted-foreground">{CONTACT_INFO.HOURS}</p>
-    ),
-  },
-] as const;
-
 export default function ContactInfo() {
+  const t = useTranslations();
+
+  const CONTACT_CARDS = [
+    {
+      id: "email",
+      icon: Mail,
+      title: t("contact_info_email_us"),
+      content: (
+        <p className="text-lg">
+          <a
+            href={CONTACT_INFO.EMAIL.href}
+            className="text-foreground hover:text-primary font-medium transition-colors duration-200 break-all"
+          >
+            {CONTACT_INFO.EMAIL.address}
+          </a>
+        </p>
+      ),
+    },
+    {
+      id: "phone",
+      icon: Phone,
+      title: t("contact_info_call_us"),
+      content: (
+        <p className="text-lg">
+          <a
+            href={CONTACT_INFO.PHONE.href}
+            className="text-foreground hover:text-primary font-medium transition-colors duration-200"
+          >
+            {CONTACT_INFO.PHONE.number}
+          </a>
+        </p>
+      ),
+    },
+    {
+      id: "hours",
+      icon: Clock,
+      title: t("contact_info_support_hours"),
+      content: (
+        <p className="text-lg text-muted-foreground">
+          {t("contact_info_24_7_support")}
+        </p>
+      ),
+    },
+  ];
+
   return (
     <div>
       <div className="mb-8">
@@ -75,12 +82,11 @@ export default function ContactInfo() {
           variant="outline"
           className="mb-4 bg-primary/10 border-primary/20 text-primary"
         >
-          Contact Details
+          {t("contact_info_contact_details")}
         </Badge>
-        <h2 className="text-3xl font-bold mb-4">Contact Information</h2>
+        <h2 className="text-3xl font-bold mb-4">{t("contact_info_title")}</h2>
         <p className="text-lg text-muted-foreground leading-relaxed">
-          Reach out to us directly using the contact information below. We're
-          here to help!
+          {t("contact_info_description")}
         </p>
       </div>
 

@@ -86,7 +86,7 @@ export function DeveloperInteractive() {
     }
 
     loadSchema();
-  }, []);
+  }, [t]);
 
   // Memoize fetch function with useCallback
   const fetchTableData = useCallback(
@@ -157,7 +157,7 @@ export function DeveloperInteractive() {
         setLoading(false);
       }
     },
-    [selectedTable, pageSize, includeDeleted, authenticatedFetch]
+    [selectedTable, pageSize, includeDeleted, authenticatedFetch, t]
   );
 
   useEffect(() => {
@@ -244,7 +244,9 @@ export function DeveloperInteractive() {
         const errorData = await response.json();
         setError("API error: " + (errorData.message || response.statusText));
       } else {
-        setMessage(t("admin_developer_success_added", { tableName: selectedTable.name }));
+        setMessage(
+          t("admin_developer_success_added", { tableName: selectedTable.name })
+        );
         setJsonInput("");
         fetchTableData(currentPage);
       }
@@ -261,6 +263,7 @@ export function DeveloperInteractive() {
     authenticatedFetch,
     fetchTableData,
     currentPage,
+    t,
   ]);
 
   // Memoize expected params display
@@ -326,7 +329,9 @@ export function DeveloperInteractive() {
               onValueChange={handleTableChange}
             >
               <SelectTrigger className="w-full max-w-md">
-                <SelectValue placeholder="-- Select a table --" />
+                <SelectValue
+                  placeholder={t("admin_developer_select_table_placeholder")}
+                />
               </SelectTrigger>
               <SelectContent>
                 {tables.map((table) => (
@@ -354,7 +359,7 @@ export function DeveloperInteractive() {
                 htmlFor="includeDeleted"
                 className="text-sm font-medium cursor-pointer"
               >
-                Include deleted records (developer mode)
+                {t("admin_developer_include_deleted_label")}
               </Label>
             </div>
           )}
@@ -368,10 +373,14 @@ export function DeveloperInteractive() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Database className="h-5 w-5 text-primary" />
-                {t("admin_developer_table_name", { tableName: selectedTable.name })}
+                {t("admin_developer_table_name", {
+                  tableName: selectedTable.name,
+                })}
               </CardTitle>
               <CardDescription>
-                {t("admin_developer_table_key_fields", { fields: selectedTable.keyFields.join(", ") })}
+                {t("admin_developer_table_key_fields", {
+                  fields: selectedTable.keyFields.join(", "),
+                })}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -395,7 +404,9 @@ export function DeveloperInteractive() {
                   className="font-mono text-sm min-h-[200px]"
                   value={jsonInput}
                   onChange={(e) => setJsonInput(e.target.value)}
-                  placeholder={`Enter JSON to add a new ${selectedTable.name} element`}
+                  placeholder={t("admin_developer_json_input_placeholder", {
+                    tableName: selectedTable.name,
+                  })}
                 />
               </div>
               <Button onClick={handleSubmit} className="w-full">

@@ -373,7 +373,7 @@ export default function StripePaymentFallback() {
         }
       }, VALIDATION.pollInterval);
     });
-  }, [safeSetTimeout]);
+  }, [safeSetTimeout, t]);
 
   // Enhanced payment processing with comprehensive error handling
   const processPayment = useCallback(
@@ -540,7 +540,6 @@ export default function StripePaymentFallback() {
     validateOrderData,
     processPayment,
     handleError,
-    t,
   ]);
 
   // Enhanced error display with retry functionality

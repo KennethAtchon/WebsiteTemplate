@@ -120,7 +120,9 @@ export default function FooterCustom() {
               <Heart className="h-6 w-6 text-teal-600" />
               <span className="text-xl font-bold">{COMPANY_NAME}</span>
             </div>
-            <p className="mt-4 text-gray-700">{t("shared_footer_company_tagline")}</p>
+            <p className="mt-4 text-gray-700">
+              {t("shared_footer_company_tagline")}
+            </p>
           </div>
           <div>
             <h3 className="mb-4 text-lg font-bold">
@@ -197,7 +199,9 @@ export default function FooterCustom() {
               <p className="mb-2 text-gray-700">
                 {t("shared_footer_contact_street")}
               </p>
-              <p className="mb-2 text-gray-700">{t("shared_footer_contact_city")}</p>
+              <p className="mb-2 text-gray-700">
+                {t("shared_footer_contact_city")}
+              </p>
               <p className="mb-2 text-gray-700">
                 <a
                   href={`tel:${t("shared_footer_contact_phone").replace(/\D/g, "")}`}

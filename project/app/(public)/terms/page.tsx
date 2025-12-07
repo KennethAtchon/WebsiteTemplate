@@ -23,7 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const revalidate = 3600;
-export { metadata };
 
 export default async function TermsPage() {
   const t = await getTranslations();

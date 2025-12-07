@@ -152,7 +152,9 @@ export default async function Home() {
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 transition-transform group-hover:scale-110">
                 <Shield className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 text-xl font-semibold">{t("home_features_loan_title")}</h3>
+              <h3 className="mb-2 text-xl font-semibold">
+                {t("home_features_loan_title")}
+              </h3>
               <p className="text-sm text-muted-foreground">
                 {t("home_features_loan_description")}
               </p>
@@ -163,7 +165,9 @@ export default async function Home() {
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition-transform group-hover:scale-110">
                 <Zap className="h-6 w-6" />
               </div>
-              <h3 className="mb-2 text-xl font-semibold">{t("home_features_retirement_title")}</h3>
+              <h3 className="mb-2 text-xl font-semibold">
+                {t("home_features_retirement_title")}
+              </h3>
               <p className="text-sm text-muted-foreground">
                 {t("home_features_retirement_description")}
               </p>
@@ -197,7 +201,9 @@ export default async function Home() {
                 <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-500/10">
                   <Shield className="h-8 w-8 text-purple-600" />
                 </div>
-                <h3 className="mb-2 text-xl font-semibold">{t("home_benefits_export_title")}</h3>
+                <h3 className="mb-2 text-xl font-semibold">
+                  {t("home_benefits_export_title")}
+                </h3>
                 <p className="text-muted-foreground">
                   {t("home_benefits_export_description")}
                 </p>
@@ -206,7 +212,9 @@ export default async function Home() {
                 <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/10">
                   <Zap className="h-8 w-8 text-blue-600" />
                 </div>
-                <h3 className="mb-2 text-xl font-semibold">{t("home_benefits_secure_title")}</h3>
+                <h3 className="mb-2 text-xl font-semibold">
+                  {t("home_benefits_secure_title")}
+                </h3>
                 <p className="text-muted-foreground">
                   {t("home_benefits_secure_description")}
                 </p>

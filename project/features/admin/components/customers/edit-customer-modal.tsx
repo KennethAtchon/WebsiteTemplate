@@ -84,7 +84,7 @@ export function EditCustomerModal({
             />
           </div>
           <div>
-            <Label htmlFor={FIELD_IDS.EMAIL}>{FIELD_LABELS.EMAIL}</Label>
+            <Label htmlFor={FIELD_IDS.EMAIL}>{t("common_email")}</Label>
             <Input
               id={FIELD_IDS.EMAIL}
               name="email"

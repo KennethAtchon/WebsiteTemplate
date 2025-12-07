@@ -58,10 +58,13 @@ const FORM_GRID_COLS = "grid-cols-1 gap-6";
 type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
 // Schema will be created inside component to use translations
-const createOrderFormSchema = (t: (key: string) => string) => z.object({
-  userId: z.string().min(1, { message: t("admin_order_form_error_customer_required") }),
-  status: z.string(),
-});
+const createOrderFormSchema = (t: (key: string) => string) =>
+  z.object({
+    userId: z
+      .string()
+      .min(1, { message: t("admin_order_form_error_customer_required") }),
+    status: z.string(),
+  });
 
 type OrderFormValues = z.infer<ReturnType<typeof createOrderFormSchema>> & {
   id?: string;
@@ -237,7 +240,9 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
     <>
       <DialogHeader>
         <DialogTitle>
-          {order ? t("admin_order_form_edit_title") : t("admin_order_form_add_title")}
+          {order
+            ? t("admin_order_form_edit_title")
+            : t("admin_order_form_add_title")}
         </DialogTitle>
       </DialogHeader>
       <Form {...form}>
@@ -281,7 +286,9 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                       <div className="flex items-center border-b px-3">
                         <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                         <Input
-                          placeholder={t("admin_order_form_placeholder_customer_search")}
+                          placeholder={t(
+                            "admin_order_form_placeholder_customer_search"
+                          )}
                           value={customerSearchTerm}
                           onChange={(e) =>
                             setCustomerSearchTerm(e.target.value)
@@ -292,7 +299,9 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                       <div className="max-h-60 overflow-auto">
                         {users.length === 0 && customerSearchTerm ? (
                           <div className="p-3 text-sm text-muted-foreground">
-                            {t("common_no_customers_match_your_search_criteria")}
+                            {t(
+                              "common_no_customers_match_your_search_criteria"
+                            )}
                           </div>
                         ) : users.length === 0 ? (
                           <div className="p-3 text-sm text-muted-foreground">
@@ -349,7 +358,11 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder={t("admin_order_form_placeholder_select_status")} />
+                        <SelectValue
+                          placeholder={t(
+                            "admin_order_form_placeholder_select_status"
+                          )}
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

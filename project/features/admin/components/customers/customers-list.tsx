@@ -107,19 +107,27 @@ function getCustomerInitials(name: string): string {
 /**
  * Status badge component for displaying customer status
  */
-function StatusBadge({ status }: { status: CustomerStatus }) {
+function StatusBadge({
+  status,
+  t,
+}: {
+  status: CustomerStatus;
+  t: (key: string) => string;
+}) {
   const normalizedStatus = status.toLowerCase();
 
   if (normalizedStatus === STATUS_ACTIVE) {
     return (
-      <Badge className="bg-emerald-500 hover:bg-emerald-600">Active</Badge>
+      <Badge className="bg-emerald-500 hover:bg-emerald-600">
+        {t("common_active")}
+      </Badge>
     );
   }
 
   if (normalizedStatus === STATUS_INACTIVE) {
     return (
       <Badge variant="outline" className="text-slate-600 border-slate-600">
-        Inactive
+        {t("common_inactive")}
       </Badge>
     );
   }
@@ -136,6 +144,7 @@ function StatusBadge({ status }: { status: CustomerStatus }) {
  * with search and filtering capabilities
  */
 export function CustomersList({ limit, search }: CustomersListProps) {
+  const t = useTranslations();
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false);
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null);
@@ -393,7 +402,10 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                     </TableCell>
                     <TableCell>{customer.phone || "-"}</TableCell>
                     <TableCell>
-                      <StatusBadge status={customer.status || STATUS_ACTIVE} />
+                      <StatusBadge
+                        status={customer.status || STATUS_ACTIVE}
+                        t={t}
+                      />
                     </TableCell>
                     <TableCell>{customer.address || "-"}</TableCell>
                     <TableCell>{customer.role}</TableCell>
@@ -406,12 +418,14 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                             className="h-8 w-8"
                           >
                             <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Actions</span>
+                            <span className="sr-only">
+                              {t("common_actions")}
+                            </span>
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel className="font-bold ">
-                            Actions
+                            {t("common_actions")}
                           </DropdownMenuLabel>
                           {/* <DropdownMenuItem className="text-muted-foreground">
                             View profile
@@ -419,11 +433,15 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                           <DropdownMenuItem
                             onClick={() => handleEditCustomer(customer)}
                           >
-                            Edit customer
+                            {t("common_edit")}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem>View appointments</DropdownMenuItem>
-                          <DropdownMenuItem>View orders</DropdownMenuItem>
+                          <DropdownMenuItem>
+                            {t("common_view_appointments")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            {t("common_view_orders")}
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -454,8 +472,12 @@ export function CustomersList({ limit, search }: CustomersListProps) {
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-6 py-4 border-t">
             <div className="text-sm text-muted-foreground">
-              Showing page {pagination.page} of {pagination.totalPages} (
-              {pagination.total} total customers)
+              {t("common_pagination_showing", {
+                page: pagination.page,
+                totalPages: pagination.totalPages,
+                total: pagination.total,
+                item: t("common_pagination_customers"),
+              })}
             </div>
             <div className="flex items-center space-x-2">
               <Button
@@ -465,7 +487,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 disabled={pagination.page <= 1}
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                {t("common_pagination_previous")}
               </Button>
               <div className="flex items-center space-x-1">
                 {Array.from(
@@ -498,7 +520,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                 onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={!pagination.hasMore}
               >
-                Next
+                {t("common_pagination_next")}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>

@@ -321,7 +321,7 @@ export function ProfileEditor() {
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => handleInputChange("phone", e.target.value)}
-                  placeholder="(123) 456-7890"
+                  placeholder={t("account_profile_placeholder_phone")}
                   className="h-11"
                 />
               </div>

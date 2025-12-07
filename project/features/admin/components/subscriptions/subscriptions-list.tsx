@@ -155,7 +155,9 @@ export function SubscriptionsList() {
       <CardHeader>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-2xl">{t("admin_subscriptions_title")}</CardTitle>
+            <CardTitle className="text-2xl">
+              {t("admin_subscriptions_title")}
+            </CardTitle>
             <CardDescription className="mt-1">
               {t("admin_subscriptions_manage_analytics")}
             </CardDescription>

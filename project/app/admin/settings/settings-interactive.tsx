@@ -321,17 +321,23 @@ export function SettingsInteractive() {
             </div>
 
             <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-semibold">{t("common_change_password")}</h3>
+              <h3 className="text-lg font-semibold">
+                {t("common_change_password")}
+              </h3>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword">{t("common_current_password")}</Label>
+                  <Label htmlFor="currentPassword">
+                    {t("common_current_password")}
+                  </Label>
                   <Input
                     id="currentPassword"
                     name="currentPassword"
                     type="password"
                     value={form.currentPassword}
                     onChange={handleChange}
-                    placeholder={t("admin_settings_placeholder_current_password")}
+                    placeholder={t(
+                      "admin_settings_placeholder_current_password"
+                    )}
                     autoComplete="current-password"
                     className="h-11"
                   />
@@ -360,7 +366,9 @@ export function SettingsInteractive() {
                       type="password"
                       value={form.confirmPassword}
                       onChange={handleChange}
-                      placeholder={t("admin_settings_placeholder_confirm_password")}
+                      placeholder={t(
+                        "admin_settings_placeholder_confirm_password"
+                      )}
                       autoComplete="new-password"
                       className="h-11"
                     />
