@@ -30,6 +30,8 @@ import { auth } from "@/shared/services/firebase/config";
 import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 /**
  * User profile data from the API
@@ -81,21 +83,59 @@ interface AppContextType {
   isAdmin: boolean;
 }
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export const AppContext = createContext<AppContextType | undefined>(undefined);
+
+/**
+ * Default context value for when AppProvider is not available (e.g., during static generation).
+ * Provides safe no-op methods and default state values.
+ */
+const defaultContext: AppContextType = {
+  // Auth state - all null/false during static generation
+  user: null,
+  authLoading: false,
+  profileLoading: false,
+  profile: null,
+  profileError: null,
+
+  // Auth methods - no-ops that throw helpful errors if called
+  signIn: async () => {
+    throw new Error("Cannot sign in: AppProvider not available");
+  },
+  signUp: async () => {
+    throw new Error("Cannot sign up: AppProvider not available");
+  },
+  signInWithGoogle: async () => {
+    throw new Error("Cannot sign in with Google: AppProvider not available");
+  },
+  logout: async () => {
+    throw new Error("Cannot logout: AppProvider not available");
+  },
+
+  // Profile methods - no-ops that throw helpful errors if called
+  refreshProfile: async () => {
+    throw new Error("Cannot refresh profile: AppProvider not available");
+  },
+  updateProfile: async () => {
+    throw new Error("Cannot update profile: AppProvider not available");
+  },
+
+  // Computed values - all false during static generation
+  isAuthenticated: false,
+  isAdmin: false,
+};
 
 /**
  * Hook to access app context.
- * Must be used within an AppProvider.
+ * Returns default context if AppProvider is not available (e.g., during static generation).
+ * This allows components to work during static generation without throwing errors.
  *
- * @throws Error if used outside of AppProvider
- * @returns App context with auth and user profile state
+ * @returns App context with auth and user profile state, or default context if unavailable
  */
-export function useApp() {
+export function useApp(): AppContextType {
   const context = useContext(AppContext);
-  if (!context) {
-    throw new Error("useApp must be used within an AppProvider");
-  }
-  return context;
+  // Return default context if AppProvider is not available (e.g., during static generation)
+  // This allows components to render safely during SSG without throwing errors
+  return context ?? defaultContext;
 }
 
 /**
@@ -115,10 +155,11 @@ export function AppProvider({ children }: AppProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
-  // User profile state
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
+  // User profile state - now using SWR
+  const fetcher = useSWRFetcher<{
+    profile: UserProfile;
+    isOAuthUser: boolean;
+  }>();
 
   // Initialize Firebase auth state listener
   useEffect(() => {
@@ -234,56 +275,32 @@ export function AppProvider({ children }: AppProviderProps) {
     [user]
   );
 
-  /**
-   * Fetches user profile data from API
-   */
-  const fetchProfile = useCallback(async () => {
-    if (!user) {
-      setProfile(null);
-      setProfileError(null);
-      return;
-    }
-
-    try {
-      setProfileLoading(true);
-      setProfileError(null);
-
-      const response = await authenticatedFetchJson<{
-        profile: UserProfile;
-        isOAuthUser: boolean;
-      }>("/api/customer/profile");
-
-      // Response is auto-unwrapped by authenticatedFetchJson
-      debugLog.debug(
-        "Profile API response received",
-        { service: "app-context", operation: "fetchProfile" },
-        {
-          response,
-          hasProfile: !!response.profile,
-        }
-      );
-
-      if (!response.profile) {
-        debugLog.error(
-          "Profile data not found in response",
-          { service: "app-context", operation: "fetchProfile" },
-          { response, responseKeys: Object.keys(response || {}) }
-        );
-        throw new Error("Profile data not found in response");
+  // Use SWR for profile fetching with 5-minute cache
+  const {
+    data: profileResponse,
+    error: profileError,
+    isLoading: profileLoading,
+    mutate: mutateProfile,
+  } = useSWR<{
+    profile: UserProfile;
+    isOAuthUser: boolean;
+  }>(user && !authLoading ? "/api/customer/profile" : null, fetcher, {
+    // 5-minute cache configuration
+    revalidateIfStale: false, // Don't automatically revalidate stale data
+    revalidateOnFocus: false, // Don't revalidate on window focus (respect 5 min cache)
+    revalidateOnReconnect: false, // Don't revalidate on reconnect (respect 5 min cache)
+    refreshInterval: 300000, // Refresh every 5 minutes (300000ms)
+    dedupingInterval: 2000, // Dedupe requests within 2 seconds
+    onSuccess: (data) => {
+      if (data?.profile) {
+        debugLog.info("User profile loaded successfully", {
+          service: "app-context",
+          operation: "fetchProfile",
+          userId: data.profile.id,
+        });
       }
-
-      setProfile(response.profile);
-      debugLog.info("User profile loaded successfully", {
-        service: "app-context",
-        operation: "fetchProfile",
-        userId: response.profile.id,
-      });
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Failed to fetch user profile";
-      setProfileError(errorMessage);
-      setProfile(null);
-
+    },
+    onError: (error) => {
       debugLog.error(
         "Failed to fetch user profile",
         {
@@ -293,17 +310,32 @@ export function AppProvider({ children }: AppProviderProps) {
         },
         error
       );
-    } finally {
-      setProfileLoading(false);
-    }
-  }, [user, authenticatedFetchJson]);
+    },
+  });
+
+  // Extract profile from SWR response
+  const profile = useMemo(
+    () => profileResponse?.profile || null,
+    [profileResponse]
+  );
+
+  // Extract profile error
+  const profileErrorState = useMemo(
+    () =>
+      profileError
+        ? profileError instanceof Error
+          ? profileError.message
+          : "Failed to fetch user profile"
+        : null,
+    [profileError]
+  );
 
   /**
    * Refreshes user profile data
    */
   const refreshProfile = useCallback(async () => {
-    await fetchProfile();
-  }, [fetchProfile]);
+    await mutateProfile();
+  }, [mutateProfile]);
 
   /**
    * Updates user profile data
@@ -315,9 +347,6 @@ export function AppProvider({ children }: AppProviderProps) {
       }
 
       try {
-        setProfileLoading(true);
-        setProfileError(null);
-
         const response = await authenticatedFetchJson<{
           message: string;
           profile: UserProfile;
@@ -331,19 +360,21 @@ export function AppProvider({ children }: AppProviderProps) {
           throw new Error("Profile data not found in response");
         }
 
-        setProfile(response.profile);
+        // Update SWR cache with new profile data
+        await mutateProfile(
+          {
+            profile: response.profile,
+            isOAuthUser: profileResponse?.isOAuthUser || false,
+          },
+          false // Don't revalidate immediately
+        );
+
         debugLog.info("User profile updated successfully", {
           service: "app-context",
           operation: "updateProfile",
           userId: profile.id,
         });
       } catch (error) {
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : "Failed to update user profile";
-        setProfileError(errorMessage);
-
         debugLog.error(
           "Failed to update user profile",
           {
@@ -354,23 +385,12 @@ export function AppProvider({ children }: AppProviderProps) {
           error
         );
         throw error;
-      } finally {
-        setProfileLoading(false);
       }
     },
-    [user, profile, authenticatedFetchJson]
+    [user, profile, authenticatedFetchJson, profileResponse, mutateProfile]
   );
 
-  // Fetch profile when user changes
-  useEffect(() => {
-    if (user && !authLoading) {
-      fetchProfile();
-    } else if (!user) {
-      // Clear profile when user logs out
-      setProfile(null);
-      setProfileError(null);
-    }
-  }, [user, authLoading, fetchProfile]);
+  // SWR automatically handles fetching when user changes via the key dependency
 
   // Computed values
   const isAuthenticated = useMemo(() => !!user && !!profile, [user, profile]);
@@ -386,7 +406,7 @@ export function AppProvider({ children }: AppProviderProps) {
       authLoading,
       profileLoading,
       profile,
-      profileError,
+      profileError: profileErrorState,
 
       // Auth methods
       signIn,
@@ -407,7 +427,7 @@ export function AppProvider({ children }: AppProviderProps) {
       authLoading,
       profileLoading,
       profile,
-      profileError,
+      profileErrorState,
       signIn,
       signUp,
       signInWithGoogle,

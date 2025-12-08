@@ -6,19 +6,19 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { useApp } from "@/shared/contexts/app-context";
 import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { SubscriptionsList } from "./subscriptions-list";
 import { SubscriptionAnalytics } from "./subscription-analytics";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 interface SubscriptionStats {
   total: number;
@@ -35,35 +35,23 @@ interface SubscriptionStats {
 
 export function SubscriptionsView() {
   const { user, authLoading } = useApp();
-  const [_stats, setStats] = useState<SubscriptionStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const fetcher = useSWRFetcher<SubscriptionStats>();
 
-  useEffect(() => {
-    if (authLoading || !user) return;
+  // Use SWR for subscription analytics - automatic caching and deduplication
+  const {
+    data: _stats,
+    error: profileError,
+    isLoading: loading,
+  } = useSWR<SubscriptionStats>(
+    !authLoading && user ? "/api/admin/subscriptions/analytics" : null,
+    fetcher
+  );
 
-    loadStats();
-  }, [user, authLoading]);
-
-  const loadStats = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const data = await authenticatedFetchJson<SubscriptionStats>(
-        "/api/admin/subscriptions/analytics"
-      );
-      setStats(data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load subscription statistics"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const error = profileError
+    ? profileError instanceof Error
+      ? profileError.message
+      : "Failed to load subscription statistics"
+    : null;
 
   if (authLoading || loading) {
     return (

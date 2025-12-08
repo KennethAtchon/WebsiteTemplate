@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, startTransition } from "react";
 import dynamic from "next/dynamic";
 import { PricingCard } from "@/shared/components/saas/PricingCard";
 import {
@@ -14,10 +14,11 @@ import {
   SUBSCRIPTION_TIERS,
 } from "@/shared/constants/subscription.constants";
 import { useApp } from "@/shared/contexts/app-context";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 // Dynamically import FeatureComparison to reduce initial bundle size
 const FeatureComparison = dynamic(
@@ -200,39 +201,46 @@ export function PricingInteractive({
     "monthly" | "annual" | null
   >(initialCurrentBillingCycle);
 
-  // Fetch user's current subscription (only if not provided as props)
-  useEffect(() => {
-    if (initialTier !== undefined || !user) {
-      return;
-    }
+  const fetcher = useSWRFetcher<{
+    tier: string | null;
+    billingCycle: "monthly" | "annual" | null;
+  }>();
 
-    const fetchSubscription = async () => {
-      try {
-        const subscriptionData = await authenticatedFetchJson<{
-          tier: string | null;
-          billingCycle: "monthly" | "annual" | null;
-        }>("/api/subscriptions/current");
-
-        setCurrentTier(subscriptionData.tier);
-        setCurrentBillingCycle(subscriptionData.billingCycle);
-
-        // Set billing cycle toggle to match current subscription if available
-        if (subscriptionData.billingCycle) {
-          setBillingCycle(subscriptionData.billingCycle);
-        }
-      } catch (error) {
-        // User might not have a subscription, which is fine
+  // Use SWR for current subscription - automatic caching and deduplication
+  const { data: subscriptionData } = useSWR<{
+    tier: string | null;
+    billingCycle: "monthly" | "annual" | null;
+  }>(
+    initialTier === undefined && user ? "/api/subscriptions/current" : null,
+    fetcher,
+    {
+      // Don't throw on error - user might not have a subscription
+      onError: (error) => {
         console.debug(
           "No subscription found or error fetching subscription:",
           error
         );
-        setCurrentTier(null);
-        setCurrentBillingCycle(null);
-      }
-    };
+      },
+    }
+  );
 
-    fetchSubscription();
-  }, [user, initialTier]);
+  // Update state when subscription data loads
+  useEffect(() => {
+    if (initialTier !== undefined || !subscriptionData) {
+      return;
+    }
+
+    // Use startTransition to batch state updates and avoid cascading renders
+    startTransition(() => {
+      setCurrentTier(subscriptionData.tier);
+      setCurrentBillingCycle(subscriptionData.billingCycle);
+
+      // Set billing cycle toggle to match current subscription if available
+      if (subscriptionData.billingCycle) {
+        setBillingCycle(subscriptionData.billingCycle);
+      }
+    });
+  }, [subscriptionData, initialTier]);
 
   return (
     <>

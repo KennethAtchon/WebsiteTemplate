@@ -23,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }).metadata;
 }
 
-export const revalidate = 3600;
+// Force dynamic rendering since PageLayout uses NavBar which requires AppProvider context
+export const dynamic = "force-dynamic";
 
 export default async function PaymentCancelPage() {
   const t = await getTranslations();

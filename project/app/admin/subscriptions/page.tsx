@@ -10,6 +10,9 @@ import { SubscriptionsView } from "@/features/admin/components/subscriptions/sub
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
+// Force dynamic rendering since this page requires authentication and user context
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {

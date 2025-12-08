@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useApp } from "@/shared/contexts/app-context";
 import {
@@ -37,6 +37,9 @@ import { debugLog } from "@/shared/utils/debug";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { mutate } from "swr";
 
 const COMPONENT_NAME = "ProfileEditor";
 const API_ENDPOINT = "/api/customer/profile";
@@ -67,8 +70,32 @@ export function ProfileEditor() {
   const t = useTranslations();
   const { user } = useApp();
   const { authenticatedFetchJson } = useAuthenticatedFetch();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [isOAuthUser, setIsOAuthUser] = useState(false);
+  const fetcher = useSWRFetcher<ProfileResponse>();
+
+  // Use SWR for profile fetching with 5-minute cache
+  const {
+    data: profileResponse,
+    error: profileError,
+    isLoading: loading,
+  } = useSWR<ProfileResponse>(user ? API_ENDPOINT : null, fetcher, {
+    // 5-minute cache configuration
+    revalidateIfStale: false, // Don't automatically revalidate stale data
+    revalidateOnFocus: false, // Don't revalidate on window focus (respect 5 min cache)
+    revalidateOnReconnect: false, // Don't revalidate on reconnect (respect 5 min cache)
+    refreshInterval: 300000, // Refresh every 5 minutes (300000ms)
+    dedupingInterval: 2000, // Dedupe requests within 2 seconds
+    onError: (err) => {
+      debugLog.error(
+        "Failed to fetch profile",
+        { component: COMPONENT_NAME },
+        err
+      );
+    },
+  });
+
+  const profile = profileResponse?.profile || null;
+  const isOAuthUser = profileResponse?.isOAuthUser || false;
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -76,46 +103,33 @@ export function ProfileEditor() {
     address: "",
     notes: "",
   });
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const fetchProfile = useCallback(async () => {
-    if (!user) return;
-
-    try {
-      const response =
-        await authenticatedFetchJson<ProfileResponse>(API_ENDPOINT);
-      // Response is auto-unwrapped by authenticatedFetchJson
-      setProfile(response.profile);
-      setIsOAuthUser(response.isOAuthUser);
-      setFormData({
-        name: response.profile.name || "",
-        email: response.profile.email || "",
-        phone: response.profile.phone || "",
-        address: response.profile.address || "",
-        notes: response.profile.notes || "",
-      });
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : t("errors_generic");
-      debugLog.error(
-        "Failed to fetch profile",
-        { component: COMPONENT_NAME },
-        err
-      );
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  }, [user, authenticatedFetchJson, t]);
-
+  // Update form data when profile loads
   useEffect(() => {
-    if (user) {
-      fetchProfile();
+    if (profile) {
+      setFormData({
+        name: profile.name || "",
+        email: profile.email || "",
+        phone: profile.phone || "",
+        address: profile.address || "",
+        notes: profile.notes || "",
+      });
     }
-  }, [user, fetchProfile]);
+  }, [profile]);
+
+  // Set error from SWR
+  useEffect(() => {
+    if (profileError) {
+      const errorMessage =
+        profileError instanceof Error
+          ? profileError.message
+          : t("errors_generic");
+      setError(errorMessage);
+    }
+  }, [profileError, t]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -151,7 +165,16 @@ export function ProfileEditor() {
       );
 
       // Response is auto-unwrapped by authenticatedFetchJson
-      setProfile(response.profile);
+      // Update SWR cache with new profile data
+      await mutate(
+        API_ENDPOINT,
+        {
+          profile: response.profile,
+          isOAuthUser: isOAuthUser,
+        },
+        false // Don't revalidate immediately
+      );
+
       setSuccess(true);
       toast.success(t("account_profile_updated_successfully"));
 
@@ -203,7 +226,7 @@ export function ProfileEditor() {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
-          <Button onClick={fetchProfile}>
+          <Button onClick={() => mutate(API_ENDPOINT)}>
             {t("account_profile_try_again")}
           </Button>
         </CardContent>

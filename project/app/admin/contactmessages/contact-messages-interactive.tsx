@@ -6,7 +6,7 @@
 
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useMemo, startTransition } from "react";
 import {
   MoreHorizontal,
   Mail,
@@ -14,7 +14,6 @@ import {
   AlertCircle,
   MessageSquare,
 } from "lucide-react";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { TimeService } from "@/shared/services/timezone/TimeService";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
@@ -43,6 +42,9 @@ import {
 } from "@/shared/components/ui/table";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useApp } from "@/shared/contexts/app-context";
 
 interface ContactMessage {
   id: string;
@@ -69,10 +71,8 @@ const DATE_FORMAT = "MMM d, yyyy h:mm a zzz";
 
 export function ContactMessagesInteractive() {
   const t = useTranslations();
-  const [messages, setMessages] = useState<ContactMessage[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
+  const { user } = useApp();
+  const fetcher = useSWRFetcher<ContactMessagesResponse>();
   const [adminTimezone, setAdminTimezone] = useState<string>(DEFAULT_TIMEZONE);
 
   // Memoize timezone detection
@@ -83,40 +83,51 @@ export function ContactMessagesInteractive() {
       operation: "detectTimezone",
       timezone: detectedTimezone,
     });
-    setAdminTimezone(detectedTimezone);
+    // Use startTransition to batch state updates and avoid cascading renders
+    startTransition(() => {
+      setAdminTimezone(detectedTimezone);
+    });
   }, []);
 
-  // Memoize fetch function
-  const fetchMessages = useCallback(async () => {
-    try {
-      const data = await authenticatedFetchJson<ContactMessagesResponse>(
-        "/api/shared/contact-messages"
-      );
-      setMessages(data.messages);
-      debugLog.info("Contact messages loaded successfully", {
-        service: "admin-contact-messages",
-        operation: "fetchMessages",
-        count: data.messages.length,
-      });
-    } catch (err) {
-      const errorMessage = (err as Error).message;
-      debugLog.error(
-        "Failed to fetch contact messages",
-        {
+  // Use SWR for contact messages - automatic caching and deduplication
+  const {
+    data: messagesResponse,
+    error: messagesError,
+    isLoading: loading,
+  } = useSWR<ContactMessagesResponse>(
+    user ? "/api/shared/contact-messages" : null,
+    fetcher,
+    {
+      onSuccess: (data) => {
+        debugLog.info("Contact messages loaded successfully", {
           service: "admin-contact-messages",
           operation: "fetchMessages",
-        },
-        err
-      );
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
+          count: data.messages.length,
+        });
+      },
+      onError: (err) => {
+        debugLog.error(
+          "Failed to fetch contact messages",
+          {
+            service: "admin-contact-messages",
+            operation: "fetchMessages",
+          },
+          err
+        );
+      },
     }
-  }, [authenticatedFetchJson]);
+  );
 
-  useEffect(() => {
-    fetchMessages();
-  }, [fetchMessages]);
+  // Memoize messages array to prevent unnecessary re-renders
+  const messages = useMemo(
+    () => messagesResponse?.messages || [],
+    [messagesResponse?.messages]
+  );
+  const error = messagesError
+    ? messagesError instanceof Error
+      ? messagesError.message
+      : "Failed to fetch contact messages"
+    : null;
 
   // Memoize formatted messages with timezone conversion
   const formattedMessages = useMemo(() => {
