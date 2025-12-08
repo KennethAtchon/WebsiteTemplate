@@ -28,6 +28,13 @@ This directory contains troubleshooting guides for common issues in the CalcPro 
   - Solution: Enhanced response parsing and logging to handle multiple response formats
   - Common causes: Different response format from Firebase Extension, authentication issues
 
+### UI/Design System Issues
+
+- **[UI Design System Principles](./ui-design-system-principles.md)**
+  - Problem: Inconsistent spacing, typography, and component patterns across the UI system
+  - Solution: Comprehensive guide on creating design tokens, establishing design system rules, and refactoring components
+  - Common causes: No unified spacing system, missing typography scale, undocumented component patterns, lack of design system documentation
+
 ## How to Use
 
 1. Identify the issue you're experiencing

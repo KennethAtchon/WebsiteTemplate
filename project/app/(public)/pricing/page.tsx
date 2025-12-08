@@ -79,7 +79,7 @@ export default async function PricingPage() {
         title={
           <>
             <span>{titleFirst}</span>
-            <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
+            <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2 pb-2">
               {titleSecond}
             </span>
           </>

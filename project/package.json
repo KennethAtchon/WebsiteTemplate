@@ -28,9 +28,7 @@
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "lighthouse:ci": "lhci autorun --upload.target=temporary-public-storage",
-    "playwright:install": "playwright install",
-    "inject:translations": "tsx scripts/inject-translations.ts",
-    "inject:translations:dry": "tsx scripts/inject-translations.ts --dry-run"
+    "playwright:install": "playwright install"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.946.0",
