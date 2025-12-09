@@ -49,7 +49,7 @@ export function generateMetadata(config: SEOConfig): Metadata {
 
   const fullTitle = title.includes(DEFAULT_CONFIG.siteName)
     ? title
-    : `${title} | ${DEFAULT_CONFIG.siteName}`;
+    : `${DEFAULT_CONFIG.siteName} - ${title}`;
 
   const imageUrl = image || DEFAULT_CONFIG.defaultImage;
   const canonicalUrl = canonical || DEFAULT_CONFIG.baseUrl;

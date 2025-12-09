@@ -6,19 +6,28 @@
  * - Test CSRF protection is working
  * - Verify rate limiting is enabled on all public endpoints
  * - Review and test API route authorization logic
- * 
+ *
  * These tests use actual route handlers with mocked external services (Firebase, Redis)
  */
 
 import { NextRequest } from "next/server";
 import { GET as AdminCustomersGET } from "@/app/api/admin/customers/route";
-import { GET as CustomerProfileGET, PUT as CustomerProfilePUT } from "@/app/api/customer/profile/route";
+import {
+  GET as CustomerProfileGET,
+  PUT as CustomerProfilePUT,
+} from "@/app/api/customer/profile/route";
 import { GET as PublicSystemGET } from "@/app/api/public/system/route";
 import { GET as CSRFTokenGET } from "@/app/api/csrf/route";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { checkRateLimit } from "@/shared/services/rate-limit/rate-limit-redis";
-import { generateCSRFToken, validateCSRFToken } from "@/shared/services/csrf/csrf-protection";
-import { getSessionId, getOrCreateSessionId } from "@/shared/services/session/session-manager";
+import {
+  generateCSRFToken,
+  validateCSRFToken,
+} from "@/shared/services/csrf/csrf-protection";
+import {
+  getSessionId,
+  getOrCreateSessionId,
+} from "@/shared/services/session/session-manager";
 import { prisma } from "@/shared/services/db/prisma";
 
 // Mock external services
@@ -55,9 +64,15 @@ jest.mock("@/shared/utils/system/system-logger", () => ({
 }));
 
 const mockAdminAuth = adminAuth as jest.Mocked<typeof adminAuth>;
-const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<typeof checkRateLimit>;
-const mockGetSessionId = getSessionId as jest.MockedFunction<typeof getSessionId>;
-const mockGetOrCreateSessionId = getOrCreateSessionId as jest.MockedFunction<typeof getOrCreateSessionId>;
+const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<
+  typeof checkRateLimit
+>;
+const mockGetSessionId = getSessionId as jest.MockedFunction<
+  typeof getSessionId
+>;
+const mockGetOrCreateSessionId = getOrCreateSessionId as jest.MockedFunction<
+  typeof getOrCreateSessionId
+>;
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
 
 describe("API Security Integration Tests", () => {
@@ -71,9 +86,12 @@ describe("API Security Integration Tests", () => {
 
   describe("1. Authentication Checks on All API Routes", () => {
     it("should reject unauthenticated requests to protected customer routes", async () => {
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "GET",
+        }
+      );
 
       const response = await CustomerProfileGET(request);
       const data = await response.json();
@@ -89,7 +107,9 @@ describe("API Security Integration Tests", () => {
         email: "test@example.com",
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
       mockAdminAuth.getUser = jest.fn().mockResolvedValue({
         uid: "test-user-uid",
         displayName: "Test User",
@@ -112,12 +132,15 @@ describe("API Security Integration Tests", () => {
         updatedAt: new Date(),
       } as any);
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer valid-firebase-token",
-        },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer valid-firebase-token",
+          },
+        }
+      );
 
       const response = await CustomerProfileGET(request);
       const data = await response.json();
@@ -137,7 +160,9 @@ describe("API Security Integration Tests", () => {
         role: "user", // Not admin
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
 
       // Mock Prisma user with user role
       mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
@@ -153,12 +178,15 @@ describe("API Security Integration Tests", () => {
         updatedAt: new Date(),
       } as any);
 
-      const request = new NextRequest("http://localhost:3000/api/admin/customers", {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer user-token",
-        },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/admin/customers",
+        {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer user-token",
+          },
+        }
+      );
 
       const response = await AdminCustomersGET(request);
       const data = await response.json();
@@ -175,7 +203,9 @@ describe("API Security Integration Tests", () => {
         role: "admin",
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
 
       // Mock Prisma user with admin role
       mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
@@ -195,12 +225,15 @@ describe("API Security Integration Tests", () => {
       mockPrisma.user.count = jest.fn().mockResolvedValue(0);
       mockPrisma.user.findMany = jest.fn().mockResolvedValue([]);
 
-      const request = new NextRequest("http://localhost:3000/api/admin/customers", {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer admin-token",
-        },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/admin/customers",
+        {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer admin-token",
+          },
+        }
+      );
 
       const response = await AdminCustomersGET(request);
       const data = await response.json();
@@ -218,7 +251,9 @@ describe("API Security Integration Tests", () => {
         email: "test@example.com",
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
       mockAdminAuth.getUser = jest.fn().mockResolvedValue({
         uid: "test-user-uid",
         displayName: "Test User",
@@ -239,14 +274,17 @@ describe("API Security Integration Tests", () => {
       } as any);
 
       // Request without CSRF token
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "PUT",
-        headers: {
-          Authorization: "Bearer valid-token",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: "Updated Name" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer valid-token",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: "Updated Name" }),
+        }
+      );
 
       const response = await CustomerProfilePUT(request);
       const data = await response.json();
@@ -263,7 +301,9 @@ describe("API Security Integration Tests", () => {
         email: "test@example.com",
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
       mockAdminAuth.getUser = jest.fn().mockResolvedValue({
         uid: "test-user-uid",
         displayName: "Test User",
@@ -299,16 +339,19 @@ describe("API Security Integration Tests", () => {
       const sessionId = "test-session-id";
       const csrfToken = generateCSRFToken(sessionId);
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "PUT",
-        headers: {
-          Authorization: "Bearer valid-token",
-          "Content-Type": "application/json",
-          "X-CSRF-Token": csrfToken,
-          Cookie: `session-id=${sessionId}`,
-        },
-        body: JSON.stringify({ name: "Updated Name" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer valid-token",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            Cookie: `session-id=${sessionId}`,
+          },
+          body: JSON.stringify({ name: "Updated Name" }),
+        }
+      );
 
       const response = await CustomerProfilePUT(request);
       const data = await response.json();
@@ -326,7 +369,9 @@ describe("API Security Integration Tests", () => {
         email: "test@example.com",
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
       mockAdminAuth.getUser = jest.fn().mockResolvedValue({
         uid: "test-user-uid",
         displayName: "Test User",
@@ -347,12 +392,15 @@ describe("API Security Integration Tests", () => {
       } as any);
 
       // GET request without CSRF token should work
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer valid-token",
-        },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer valid-token",
+          },
+        }
+      );
 
       const response = await CustomerProfileGET(request);
       const data = await response.json();
@@ -367,9 +415,12 @@ describe("API Security Integration Tests", () => {
       // Mock Prisma for system status check
       mockPrisma.user.count = jest.fn().mockResolvedValue(1);
 
-      const request = new NextRequest("http://localhost:3000/api/public/system", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/public/system",
+        {
+          method: "GET",
+        }
+      );
 
       await PublicSystemGET(request);
 
@@ -384,9 +435,12 @@ describe("API Security Integration Tests", () => {
       // Mock Prisma for system status check
       mockPrisma.user.count = jest.fn().mockResolvedValue(1);
 
-      const request = new NextRequest("http://localhost:3000/api/public/system", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/public/system",
+        {
+          method: "GET",
+        }
+      );
 
       const response = await PublicSystemGET(request);
       const data = await response.json();
@@ -414,7 +468,7 @@ describe("API Security Integration Tests", () => {
       expect(response.status).toBe(200);
       expect(data).toHaveProperty("csrfToken");
       expect(data).toHaveProperty("expires");
-      
+
       // Verify token is valid
       const isValid = validateCSRFToken(data.csrfToken, sessionId);
       expect(isValid).toBe(true);
@@ -429,7 +483,9 @@ describe("API Security Integration Tests", () => {
         email: "test@example.com",
       };
 
-      mockAdminAuth.verifyIdToken = jest.fn().mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
       mockAdminAuth.getUser = jest.fn().mockResolvedValue({
         uid: "test-user-uid",
         displayName: "Test User",
@@ -449,12 +505,15 @@ describe("API Security Integration Tests", () => {
         updatedAt: new Date(),
       } as any);
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "GET",
-        headers: {
-          Authorization: "Bearer valid-token",
-        },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer valid-token",
+          },
+        }
+      );
 
       const response = await CustomerProfileGET(request);
 
@@ -465,4 +524,3 @@ describe("API Security Integration Tests", () => {
     });
   });
 });
-

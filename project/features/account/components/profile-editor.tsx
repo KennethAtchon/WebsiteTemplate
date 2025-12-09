@@ -300,7 +300,6 @@ export function ProfileEditor() {
             </div>
           </div>
 
-
           {/* Action Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-6">
             <div className="text-sm text-muted-foreground">

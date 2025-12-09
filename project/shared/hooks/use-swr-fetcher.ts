@@ -35,22 +35,19 @@ export type SWRFetcher<T = unknown> = (url: string) => Promise<T>;
  * @returns Fetcher function for use with useSWR
  */
 export function useSWRFetcher<T = unknown>(): SWRFetcher<T> {
-  const fetcher = useCallback(
-    async (url: string): Promise<T> => {
-      // authenticatedFetchJson already handles:
-      // - Authentication check (auth.currentUser - source of truth)
-      // - Firebase auth token
-      // - CSRF tokens for mutations
-      // - Session ID
-      // - Timezone headers (via add-timezone-header utility)
-      return authenticatedFetchJson<T>(url, {
-        headers: {
-          "x-timezone": TimeService.getBrowserTimezone(),
-        },
-      });
-    },
-    []
-  );
+  const fetcher = useCallback(async (url: string): Promise<T> => {
+    // authenticatedFetchJson already handles:
+    // - Authentication check (auth.currentUser - source of truth)
+    // - Firebase auth token
+    // - CSRF tokens for mutations
+    // - Session ID
+    // - Timezone headers (via add-timezone-header utility)
+    return authenticatedFetchJson<T>(url, {
+      headers: {
+        "x-timezone": TimeService.getBrowserTimezone(),
+      },
+    });
+  }, []);
 
   return fetcher;
 }

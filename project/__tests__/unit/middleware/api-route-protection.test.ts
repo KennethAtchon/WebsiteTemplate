@@ -1,7 +1,7 @@
 /**
  * Unit tests for API route protection middleware
  * Tests the middleware layer in isolation with mocked dependencies
- * 
+ *
  * For integration tests that test actual API routes, see:
  * __tests__/integration/api-security.test.ts
  */
@@ -32,8 +32,14 @@ jest.mock("@/shared/services/db/prisma", () => ({
 
 import { NextRequest, NextResponse } from "next/server";
 import { withApiProtection } from "@/shared/middleware/api-route-protection";
-import { requireAuth, requireAdmin } from "@/features/auth/services/firebase-middleware";
-import { requireCSRFToken, generateCSRFToken } from "@/shared/services/csrf/csrf-protection";
+import {
+  requireAuth,
+  requireAdmin,
+} from "@/features/auth/services/firebase-middleware";
+import {
+  requireCSRFToken,
+  generateCSRFToken,
+} from "@/shared/services/csrf/csrf-protection";
 import { applyRateLimit } from "@/shared/services/rate-limit/comprehensive-rate-limiter";
 import { getSessionId } from "@/shared/services/session/session-manager";
 jest.mock("@/shared/utils/debug", () => ({
@@ -61,10 +67,18 @@ jest.mock("@/shared/services/rate-limit/comprehensive-rate-limiter", () => ({
 }));
 
 const mockRequireAuth = requireAuth as jest.MockedFunction<typeof requireAuth>;
-const mockRequireAdmin = requireAdmin as jest.MockedFunction<typeof requireAdmin>;
-const mockRequireCSRFToken = requireCSRFToken as jest.MockedFunction<typeof requireCSRFToken>;
-const mockApplyRateLimit = applyRateLimit as jest.MockedFunction<typeof applyRateLimit>;
-const mockGetSessionId = getSessionId as jest.MockedFunction<typeof getSessionId>;
+const mockRequireAdmin = requireAdmin as jest.MockedFunction<
+  typeof requireAdmin
+>;
+const mockRequireCSRFToken = requireCSRFToken as jest.MockedFunction<
+  typeof requireCSRFToken
+>;
+const mockApplyRateLimit = applyRateLimit as jest.MockedFunction<
+  typeof applyRateLimit
+>;
+const mockGetSessionId = getSessionId as jest.MockedFunction<
+  typeof getSessionId
+>;
 
 describe("API Route Protection Middleware - Unit Tests", () => {
   beforeEach(() => {
@@ -76,9 +90,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("1. Authentication Checks on All API Routes", () => {
     it("should require authentication when requireAuth is set to 'user'", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock authentication failure
       mockRequireAuth.mockResolvedValue(
@@ -103,9 +117,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should allow authenticated requests when requireAuth is set to 'user'", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock successful authentication
       mockRequireAuth.mockResolvedValue({
@@ -134,9 +148,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should not require authentication when requireAuth is false", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       const protectedHandler = withApiProtection(mockHandler, {
         requireAuth: false,
@@ -158,9 +172,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("2. Admin Role Verification on Admin Routes", () => {
     it("should require admin role when requireAuth is set to 'admin'", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock admin authentication failure (user is not admin)
       mockRequireAdmin.mockResolvedValue(
@@ -188,9 +202,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should allow admin requests when requireAuth is set to 'admin'", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock successful admin authentication
       mockRequireAdmin.mockResolvedValue({
@@ -221,9 +235,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should reject regular users from admin routes", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // But requireAdmin should reject
       mockRequireAdmin.mockResolvedValue(
@@ -252,9 +266,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("3. CSRF Protection Testing", () => {
     it("should require CSRF token for POST requests to sensitive endpoints", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock CSRF validation failure
       mockRequireCSRFToken.mockResolvedValue(false);
@@ -263,13 +277,16 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         skipCSRF: false,
       });
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: "Test" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -281,9 +298,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should allow requests with valid CSRF token", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock successful CSRF validation
       mockRequireCSRFToken.mockResolvedValue(true);
@@ -293,14 +310,17 @@ describe("API Route Protection Middleware - Unit Tests", () => {
       });
 
       const csrfToken = generateCSRFToken("test-session-id");
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": csrfToken,
-        },
-        body: JSON.stringify({ name: "Test" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -311,17 +331,20 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should skip CSRF for GET requests", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       const protectedHandler = withApiProtection(mockHandler, {
         skipCSRF: false,
       });
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "GET",
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -333,21 +356,24 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should skip CSRF when skipCSRF option is true", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       const protectedHandler = withApiProtection(mockHandler, {
         skipCSRF: true,
       });
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: "Test" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -361,18 +387,21 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("4. Rate Limiting on Public Endpoints", () => {
     it("should apply rate limiting to public endpoints by default", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       const protectedHandler = withApiProtection(mockHandler, {
         skipRateLimit: false,
         rateLimitType: "public",
       });
 
-      const request = new NextRequest("http://localhost:3000/api/public/system", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/public/system",
+        {
+          method: "GET",
+        }
+      );
 
       await protectedHandler(request);
 
@@ -383,9 +412,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should reject requests when rate limit is exceeded", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Mock rate limit exceeded
       mockApplyRateLimit.mockResolvedValue(
@@ -400,9 +429,12 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         rateLimitType: "public",
       });
 
-      const request = new NextRequest("http://localhost:3000/api/public/system", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/public/system",
+        {
+          method: "GET",
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -413,9 +445,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should skip rate limiting when skipRateLimit is true", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       const protectedHandler = withApiProtection(mockHandler, {
         skipRateLimit: true,
@@ -433,9 +465,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("5. API Route Authorization Logic", () => {
     it("should enforce authentication before authorization", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // No token provided
       mockRequireAuth.mockResolvedValue(
@@ -446,9 +478,12 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         requireAuth: "user",
       });
 
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "GET",
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "GET",
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -459,9 +494,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should apply all protection layers in correct order", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // All checks should pass
       mockApplyRateLimit.mockResolvedValue(null);
@@ -479,15 +514,18 @@ describe("API Route Protection Middleware - Unit Tests", () => {
       });
 
       const csrfToken = generateCSRFToken("test-session-id");
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer valid-token",
-          "X-CSRF-Token": csrfToken,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: "Test" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer valid-token",
+            "X-CSRF-Token": csrfToken,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
 
       const response = await protectedHandler(request);
       const data = await response.json();
@@ -499,9 +537,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     it("should stop at first failing protection layer", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       // Rate limit fails
       mockApplyRateLimit.mockResolvedValue(
@@ -523,7 +561,7 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
       expect(response.status).toBe(429);
       expect(data.error).toBe("Rate limit exceeded");
-      
+
       // Should not proceed to CSRF or auth checks
       expect(mockRequireCSRFToken).not.toHaveBeenCalled();
       expect(mockRequireAuth).not.toHaveBeenCalled();
@@ -533,9 +571,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("6. Security Headers", () => {
     it("should add security headers to all responses", async () => {
-      const mockHandler = jest.fn().mockResolvedValue(
-        NextResponse.json({ success: true })
-      );
+      const mockHandler = jest
+        .fn()
+        .mockResolvedValue(NextResponse.json({ success: true }));
 
       const protectedHandler = withApiProtection(mockHandler, {});
 
@@ -553,4 +591,3 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
   });
 });
-

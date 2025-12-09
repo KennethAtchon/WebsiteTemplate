@@ -1,4 +1,8 @@
-import { APP_NAME, APP_DESCRIPTION, SUPPORT_EMAIL } from "@/shared/constants/app.constants";
+import {
+  APP_NAME,
+  APP_DESCRIPTION,
+  SUPPORT_EMAIL,
+} from "@/shared/constants/app.constants";
 
 export interface BusinessInfo {
   name: string;
