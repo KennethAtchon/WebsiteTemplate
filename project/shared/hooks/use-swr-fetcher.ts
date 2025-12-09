@@ -3,8 +3,10 @@
  *
  * Provides a fetcher function for SWR that integrates with:
  * - authenticatedFetchJson (handles auth, CSRF, timezone headers)
- * - useApp() for authentication state
  * - TimeService for timezone headers
+ *
+ * Note: Authentication is checked by authenticatedFetchJson using auth.currentUser directly.
+ * The SWR key should be null when user is not authenticated to prevent unnecessary fetches.
  *
  * @example
  * const fetcher = useSWRFetcher();
@@ -16,7 +18,6 @@
 
 import { useCallback } from "react";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useApp } from "@/shared/contexts/app-context";
 import { TimeService } from "@/shared/services/timezone/TimeService";
 
 /**
@@ -28,18 +29,16 @@ export type SWRFetcher<T = unknown> = (url: string) => Promise<T>;
  * Hook that returns an SWR-compatible fetcher function
  * Automatically includes authentication and timezone headers
  *
+ * Authentication is handled by authenticatedFetchJson which checks auth.currentUser directly,
+ * eliminating race conditions between React state and Firebase auth state.
+ *
  * @returns Fetcher function for use with useSWR
  */
 export function useSWRFetcher<T = unknown>(): SWRFetcher<T> {
-  const { user } = useApp();
-
   const fetcher = useCallback(
     async (url: string): Promise<T> => {
-      if (!user) {
-        throw new Error("User not authenticated");
-      }
-
       // authenticatedFetchJson already handles:
+      // - Authentication check (auth.currentUser - source of truth)
       // - Firebase auth token
       // - CSRF tokens for mutations
       // - Session ID
@@ -50,7 +49,7 @@ export function useSWRFetcher<T = unknown>(): SWRFetcher<T> {
         },
       });
     },
-    [user]
+    []
   );
 
   return fetcher;

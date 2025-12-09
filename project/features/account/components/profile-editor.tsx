@@ -24,84 +24,36 @@ import {
   User,
   Phone,
   MapPin,
-  FileText,
   Loader2,
   Save,
   CheckCircle2,
   AlertCircle,
   Shield,
 } from "lucide-react";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { toast } from "sonner";
 import { debugLog } from "@/shared/utils/debug";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
-import { mutate } from "swr";
 
 const COMPONENT_NAME = "ProfileEditor";
-const API_ENDPOINT = "/api/customer/profile";
-// MESSAGES moved to translations - using t() function instead
-
-interface Profile {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  address: string | null;
-  notes: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface ProfileResponse {
-  profile: Profile;
-  isOAuthUser: boolean;
-}
-
-interface ProfileUpdateResponse {
-  profile: Profile;
-  message?: string;
-}
 
 export function ProfileEditor() {
   const t = useTranslations();
-  const { user } = useApp();
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
-  const fetcher = useSWRFetcher<ProfileResponse>();
-
-  // Use SWR for profile fetching with 5-minute cache
   const {
-    data: profileResponse,
-    error: profileError,
-    isLoading: loading,
-  } = useSWR<ProfileResponse>(user ? API_ENDPOINT : null, fetcher, {
-    // 5-minute cache configuration
-    revalidateIfStale: false, // Don't automatically revalidate stale data
-    revalidateOnFocus: false, // Don't revalidate on window focus (respect 5 min cache)
-    revalidateOnReconnect: false, // Don't revalidate on reconnect (respect 5 min cache)
-    refreshInterval: 300000, // Refresh every 5 minutes (300000ms)
-    dedupingInterval: 2000, // Dedupe requests within 2 seconds
-    onError: (err) => {
-      debugLog.error(
-        "Failed to fetch profile",
-        { component: COMPONENT_NAME },
-        err
-      );
-    },
-  });
-
-  const profile = profileResponse?.profile || null;
-  const isOAuthUser = profileResponse?.isOAuthUser || false;
+    profile,
+    profileLoading,
+    profileError,
+    isOAuthUser,
+    updateProfile,
+    refreshProfile,
+  } = useApp();
 
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     address: "",
-    notes: "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -115,21 +67,18 @@ export function ProfileEditor() {
         email: profile.email || "",
         phone: profile.phone || "",
         address: profile.address || "",
-        notes: profile.notes || "",
       });
     }
   }, [profile]);
 
-  // Set error from SWR
+  // Set error from app-context
   useEffect(() => {
     if (profileError) {
-      const errorMessage =
-        profileError instanceof Error
-          ? profileError.message
-          : t("errors_generic");
-      setError(errorMessage);
+      setError(profileError);
+    } else {
+      setError("");
     }
-  }, [profileError, t]);
+  }, [profileError]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -138,42 +87,25 @@ export function ProfileEditor() {
   };
 
   const handleSave = async () => {
-    if (!user) return;
+    if (!profile) return;
 
     setSaving(true);
     setError("");
     setSuccess(false);
 
     try {
-      const requestData: any = {
+      const updates: Partial<typeof profile> = {
         name: formData.name,
-        phone: formData.phone,
-        address: formData.address,
-        notes: formData.notes || null,
+        phone: formData.phone || null,
+        address: formData.address || null,
       };
 
+      // Only include email if not OAuth user
       if (!isOAuthUser) {
-        requestData.email = formData.email;
+        updates.email = formData.email;
       }
 
-      const response = await authenticatedFetchJson<ProfileUpdateResponse>(
-        API_ENDPOINT,
-        {
-          method: "PUT",
-          body: JSON.stringify(requestData),
-        }
-      );
-
-      // Response is auto-unwrapped by authenticatedFetchJson
-      // Update SWR cache with new profile data
-      await mutate(
-        API_ENDPOINT,
-        {
-          profile: response.profile,
-          isOAuthUser: isOAuthUser,
-        },
-        false // Don't revalidate immediately
-      );
+      await updateProfile(updates);
 
       setSuccess(true);
       toast.success(t("account_profile_updated_successfully"));
@@ -200,12 +132,11 @@ export function ProfileEditor() {
       formData.name !== (profile.name || "") ||
       (!isOAuthUser && formData.email !== (profile.email || "")) ||
       formData.phone !== (profile.phone || "") ||
-      formData.address !== (profile.address || "") ||
-      formData.notes !== (profile.notes || "")
+      formData.address !== (profile.address || "")
     );
   };
 
-  if (loading) {
+  if (profileLoading) {
     return (
       <Card className="border-2">
         <CardContent className="py-16 text-center">
@@ -226,7 +157,7 @@ export function ProfileEditor() {
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
-          <Button onClick={() => mutate(API_ENDPOINT)}>
+          <Button onClick={() => refreshProfile()}>
             {t("account_profile_try_again")}
           </Button>
         </CardContent>
@@ -369,35 +300,6 @@ export function ProfileEditor() {
             </div>
           </div>
 
-          {/* Additional Notes Section */}
-          <div className="space-y-6 border-t pt-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
-                <FileText className="h-4 w-4 text-primary" />
-                {t("account_profile_additional_information")}
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                {t("account_profile_share_preferences")}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="notes" className="text-sm font-medium">
-                {t("account_profile_notes_preferences")}
-              </Label>
-              <Textarea
-                id="notes"
-                value={formData.notes}
-                onChange={(e) => handleInputChange("notes", e.target.value)}
-                placeholder={t("account_profile_enter_notes")}
-                rows={5}
-                className="resize-none"
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("account_profile_notes_privacy")}
-              </p>
-            </div>
-          </div>
 
           {/* Action Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-6">

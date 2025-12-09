@@ -44,6 +44,8 @@ export interface UserProfile {
   address: string | null;
   role: string | null;
   timezone: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**
@@ -61,6 +63,8 @@ interface AppContextType {
   profile: UserProfile | null;
   /** Error message if profile fetch fails */
   profileError: string | null;
+  /** Whether the user authenticated via OAuth (Google, etc.) */
+  isOAuthUser: boolean;
 
   // Authentication methods (from Firebase)
   /** Sign in with email and password */
@@ -96,6 +100,7 @@ const defaultContext: AppContextType = {
   profileLoading: false,
   profile: null,
   profileError: null,
+  isOAuthUser: false,
 
   // Auth methods - no-ops that throw helpful errors if called
   signIn: async () => {
@@ -319,6 +324,12 @@ export function AppProvider({ children }: AppProviderProps) {
     [profileResponse]
   );
 
+  // Extract isOAuthUser from SWR response
+  const isOAuthUser = useMemo(
+    () => profileResponse?.isOAuthUser || false,
+    [profileResponse]
+  );
+
   // Extract profile error
   const profileErrorState = useMemo(
     () =>
@@ -360,11 +371,12 @@ export function AppProvider({ children }: AppProviderProps) {
           throw new Error("Profile data not found in response");
         }
 
-        // Update SWR cache with new profile data
+        // Update SWR cache with new profile data, preserving isOAuthUser
+        const currentIsOAuthUser = profileResponse?.isOAuthUser || false;
         await mutateProfile(
           {
             profile: response.profile,
-            isOAuthUser: profileResponse?.isOAuthUser || false,
+            isOAuthUser: currentIsOAuthUser,
           },
           false // Don't revalidate immediately
         );
@@ -407,6 +419,7 @@ export function AppProvider({ children }: AppProviderProps) {
       profileLoading,
       profile,
       profileError: profileErrorState,
+      isOAuthUser,
 
       // Auth methods
       signIn,
@@ -428,6 +441,7 @@ export function AppProvider({ children }: AppProviderProps) {
       profileLoading,
       profile,
       profileErrorState,
+      isOAuthUser,
       signIn,
       signUp,
       signInWithGoogle,

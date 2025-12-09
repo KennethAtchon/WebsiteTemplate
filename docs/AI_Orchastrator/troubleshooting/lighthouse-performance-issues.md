@@ -974,3 +974,15 @@ pnpm start
 
 *Last Updated: December 2025*
 
+------------
+
+Optimization strategies (priority order)
+High impact
+Lazy load Firebase — Initialize Firebase only when needed, not at module load.
+Defer profile fetch — Don’t fetch the profile immediately; wait until after first paint or when needed.
+Optimize provider order — Place lighter providers first; defer heavy ones.
+Code split Firebase auth — Load the auth listener asynchronously.
+Medium impact
+Lazy load non-critical providers — Load some providers after initial render (e.g., WebVitalsReporter).
+Optimize SWR config — Reduce initial revalidation overhead.
+Font optimization — Already using display: swap; consider subsetting or self-hosting.
