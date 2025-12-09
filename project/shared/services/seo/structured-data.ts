@@ -1,3 +1,5 @@
+import { APP_NAME, APP_DESCRIPTION, SUPPORT_EMAIL } from "@/shared/constants/app.constants";
+
 export interface BusinessInfo {
   name: string;
   description: string;
@@ -114,7 +116,7 @@ export function generateProductSchema(
   businessUrl: string,
   businessName?: string
 ) {
-  const defaultBusinessName = businessName || "[BUSINESS_NAME]";
+  const defaultBusinessName = businessName || APP_NAME;
 
   return {
     "@context": "https://schema.org",
@@ -146,7 +148,7 @@ export function generateServiceSchema(
   businessUrl: string,
   businessName?: string
 ) {
-  const defaultBusinessName = businessName || "[BUSINESS_NAME]";
+  const defaultBusinessName = businessName || APP_NAME;
 
   return {
     "@context": "https://schema.org",
@@ -191,7 +193,7 @@ export function generateWebsiteSchema(
   businessName: string,
   description?: string
 ) {
-  const defaultDescription = description || "[BUSINESS_DESCRIPTION]";
+  const defaultDescription = description || APP_DESCRIPTION;
 
   return {
     "@context": "https://schema.org",
@@ -233,11 +235,11 @@ export function generateBreadcrumbSchema(
 }
 
 export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
-  name: "[BUSINESS_NAME]",
-  description: "[BUSINESS_DESCRIPTION]",
+  name: APP_NAME,
+  description: APP_DESCRIPTION,
   url: process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
   telephone: "[BUSINESS_PHONE]",
-  email: "[BUSINESS_EMAIL]",
+  email: SUPPORT_EMAIL,
   address: {
     streetAddress: "[STREET_ADDRESS]",
     addressLocality: "[CITY]",

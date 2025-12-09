@@ -206,24 +206,6 @@ export const BASE_URL = getEnvVar(
   "[BASE_URL]",
   process.env.NEXT_PUBLIC_BASE_URL
 );
-export const BUSINESS_NAME = getEnvVar(
-  "NEXT_PUBLIC_BUSINESS_NAME",
-  false,
-  "CalcPro",
-  process.env.NEXT_PUBLIC_BUSINESS_NAME
-);
-export const BUSINESS_DESCRIPTION = getEnvVar(
-  "NEXT_PUBLIC_BUSINESS_DESCRIPTION",
-  false,
-  "Professional calculator suite with subscription-based access",
-  process.env.NEXT_PUBLIC_BUSINESS_DESCRIPTION
-);
-export const BUSINESS_EMAIL = getEnvVar(
-  "NEXT_PUBLIC_BUSINESS_EMAIL",
-  false,
-  "support@calcpro.com",
-  process.env.NEXT_PUBLIC_BUSINESS_EMAIL
-);
 
 // ============================================================================
 // Package Info

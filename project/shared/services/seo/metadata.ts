@@ -5,12 +5,8 @@
  */
 
 import { Metadata } from "next";
-import {
-  BUSINESS_NAME,
-  BUSINESS_DESCRIPTION,
-  BASE_URL,
-  APP_ENV,
-} from "@/shared/utils/config/envUtil";
+import { APP_NAME, APP_DESCRIPTION } from "@/shared/constants/app.constants";
+import { BASE_URL, APP_ENV } from "@/shared/utils/config/envUtil";
 
 export interface SEOConfig {
   title: string;
@@ -23,7 +19,7 @@ export interface SEOConfig {
 }
 
 const DEFAULT_CONFIG = {
-  siteName: BUSINESS_NAME || "CalcPro",
+  siteName: APP_NAME,
   baseUrl: BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
   defaultImage: "/images/og-default.jpg",
   twitterHandle: "@calcpro",
@@ -126,9 +122,7 @@ export function generateBusinessMetadata(
   }
 ): Metadata {
   const _businessName = DEFAULT_CONFIG.siteName;
-  const _businessDescription =
-    BUSINESS_DESCRIPTION ||
-    "Professional calculator suite with subscription-based access";
+  const _businessDescription = APP_DESCRIPTION;
 
   return generateMetadata({
     keywords: [

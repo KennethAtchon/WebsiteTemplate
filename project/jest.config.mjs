@@ -19,6 +19,7 @@ const customJestConfig = {
   },
   testMatch: [
     "**/__tests__/unit/**/*.{test,spec}.{js,ts,tsx}",
+    "**/__tests__/integration/**/*.{test,spec}.{js,ts,tsx}",
     "**/__tests__/setup-verification.{test,spec}.{js,ts,tsx}",
   ],
   collectCoverageFrom: [

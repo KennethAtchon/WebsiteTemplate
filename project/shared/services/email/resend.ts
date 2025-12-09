@@ -15,10 +15,11 @@ import {
   RESEND_API_KEY,
   DEBUG_ENABLED,
 } from "@/shared/utils/config/envUtil";
+import { APP_NAME } from "@/shared/constants/app.constants";
 
 const SENDING_EMAIL = RESEND_FROM_EMAIL;
 const REPLY_TO_EMAIL = RESEND_REPLY_TO_EMAIL;
-const BUSINESS_NAME = "[BUSINESS_NAME]";
+const BUSINESS_NAME = APP_NAME;
 const RESEND_API_URL = "https://api.resend.com/emails";
 const ORDER_ID_DISPLAY_LENGTH = 8;
 const TEMPLATE_PATH = "public/templates/order-confirmation.html";
@@ -220,7 +221,7 @@ export async function sendTestEmail(testEmail: string) {
         <p>If you received this email, the Resend integration is working properly.</p>
         <hr style="margin: 20px 0; border: 1px solid #e5e7eb;">
         <p style="font-size: 12px; color: #6b7280;">
-          [BUSINESS_NAME]<br>
+          ${BUSINESS_NAME}<br>
           This is an automated test message.
         </p>
       </div>
@@ -419,7 +420,7 @@ function generateFallbackTemplate(): string {
         </div>
         
         <div class="footer">
-            <p class="brand">[BUSINESS_NAME]</p>
+            <p class="brand">${BUSINESS_NAME}</p>
             <p>This confirmation was sent to {{CUSTOMER_EMAIL}}</p>
             <p>If you received this email in error, please contact our support team.</p>
         </div>
@@ -740,7 +741,7 @@ function generateFallbackAppointmentTemplate(): string {
 
     <p>If you have any questions, please contact us at [SUPPORT_EMAIL] or [SUPPORT_PHONE].</p>
 
-    <p>Thank you,<br>[BUSINESS_NAME] Team</p>
+    <p>Thank you,<br>${BUSINESS_NAME} Team</p>
 </body>
 </html>`;
 }
