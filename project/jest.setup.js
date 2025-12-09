@@ -149,6 +149,20 @@ jest.mock("next/image", () => ({
   },
 }));
 
+// Mock firebase-admin to prevent ES module import issues with jose
+jest.mock("firebase-admin", () => ({
+  initializeApp: jest.fn(),
+  getApps: jest.fn(() => []),
+  credential: {
+    cert: jest.fn(),
+  },
+  auth: jest.fn(() => ({
+    verifyIdToken: jest.fn(),
+    getUser: jest.fn(),
+    setCustomUserClaims: jest.fn(),
+  })),
+}));
+
 // Mock environment variables
 process.env.APP_ENV = "test";
 process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "test-api-key";

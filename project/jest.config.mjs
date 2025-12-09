@@ -46,6 +46,11 @@ const customJestConfig = {
   },
   testTimeout: 10000,
   moduleDirectories: ["node_modules", "<rootDir>"],
+  transformIgnorePatterns: [
+    // Transform ES modules in jose and jwks-rsa (used by firebase-admin)
+    // Pattern works with both npm/yarn and pnpm structures
+    "node_modules/(?!(jose|jwks-rsa))",
+  ],
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async

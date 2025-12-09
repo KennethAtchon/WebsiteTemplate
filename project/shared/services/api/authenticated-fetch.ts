@@ -121,7 +121,7 @@ export async function authenticatedFetch(
   // Add CSRF token for state-changing requests
   const method = options.method || "GET";
   const needsToken = needsCSRFToken(method);
-
+  
   if (needsToken) {
     try {
       const csrfToken = await getCSRFToken(sessionId);

@@ -10,6 +10,20 @@
  * These tests use actual route handlers with mocked external services (Firebase, Redis)
  */
 
+// Mock firebase-admin BEFORE any other imports to prevent ES module issues
+jest.mock("firebase-admin/app", () => ({
+  initializeApp: jest.fn(),
+  getApps: jest.fn(() => []),
+  cert: jest.fn(),
+}));
+jest.mock("firebase-admin/auth", () => ({
+  getAuth: jest.fn(() => ({
+    verifyIdToken: jest.fn(),
+    getUser: jest.fn(),
+    setCustomUserClaims: jest.fn(),
+  })),
+}));
+
 import { NextRequest } from "next/server";
 import { GET as AdminCustomersGET } from "@/app/api/admin/customers/route";
 import {
@@ -34,8 +48,8 @@ import { prisma } from "@/shared/services/db/prisma";
 jest.mock("@/shared/services/firebase/admin");
 jest.mock("@/shared/services/rate-limit/rate-limit-redis");
 jest.mock("@/shared/services/session/session-manager");
-jest.mock("@/shared/services/db/prisma", () => ({
-  prisma: {
+jest.mock("@/shared/services/db/prisma", () => {
+  const mockPrisma = {
     user: {
       findUnique: jest.fn(),
       findMany: jest.fn(),
@@ -43,8 +57,13 @@ jest.mock("@/shared/services/db/prisma", () => ({
       update: jest.fn(),
       create: jest.fn(),
     },
-  },
-}));
+  };
+  return {
+    __esModule: true,
+    default: mockPrisma,
+    prisma: mockPrisma,
+  };
+});
 jest.mock("@/shared/utils/debug", () => ({
   debugLog: {
     info: jest.fn(),
@@ -116,21 +135,44 @@ describe("API Security Integration Tests", () => {
         providerData: [{ providerId: "password" }],
       } as any);
 
-      // Mock Prisma user
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "test-user-id",
-        firebaseUid: "test-user-uid",
-        email: "test@example.com",
-        name: "Test User",
-        phone: null,
-        address: null,
-        role: "user",
-        timezone: "UTC",
-        isActive: true,
-        isDeleted: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
+      // Mock Prisma user - need to handle both findUnique calls:
+      // 1. getOrCreateDbUser calls findUnique with firebaseUid
+      // 2. getHandler calls findUnique with id
+      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
+        if (args?.where?.firebaseUid === "test-user-uid") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        if (args?.where?.id === "test-user-id") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        return Promise.resolve(null);
+      });
 
       const request = new NextRequest(
         "http://localhost:3000/api/customer/profile",
@@ -146,7 +188,7 @@ describe("API Security Integration Tests", () => {
       const data = await response.json();
 
       expect(response.status).toBe(200);
-      expect(data.success).toBe(true);
+      expect(data.data).toBeDefined();
       expect(data.data).toHaveProperty("profile");
     });
   });
@@ -206,27 +248,33 @@ describe("API Security Integration Tests", () => {
       mockAdminAuth.verifyIdToken = jest
         .fn()
         .mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.setCustomUserClaims = jest.fn().mockResolvedValue(undefined);
 
-      // Mock Prisma user with admin role
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "admin-id",
-        firebaseUid: "admin-uid",
-        email: "admin@example.com",
-        name: "Admin User",
-        role: "admin",
-        isActive: true,
-        isDeleted: false,
-        timezone: "UTC",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
+      // Mock Prisma user with admin role - need to handle both findUnique calls
+      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
+        if (args?.where?.firebaseUid === "admin-uid") {
+          return Promise.resolve({
+            id: "admin-id",
+            firebaseUid: "admin-uid",
+            email: "admin@example.com",
+            name: "Admin User",
+            role: "admin",
+            isActive: true,
+            isDeleted: false,
+            timezone: "UTC",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        return Promise.resolve(null);
+      });
 
       // Mock Prisma count for customers list
       mockPrisma.user.count = jest.fn().mockResolvedValue(0);
       mockPrisma.user.findMany = jest.fn().mockResolvedValue([]);
 
       const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers",
+        "http://localhost:3000/api/admin/customers?page=1&limit=20",
         {
           method: "GET",
           headers: {
@@ -239,7 +287,9 @@ describe("API Security Integration Tests", () => {
       const data = await response.json();
 
       expect(response.status).toBe(200);
-      expect(data.success).toBe(true);
+      expect(data.data).toBeDefined();
+      expect(data.data).toHaveProperty("customers");
+      expect(data.data).toHaveProperty("pagination");
     });
   });
 
@@ -260,18 +310,42 @@ describe("API Security Integration Tests", () => {
         providerData: [{ providerId: "password" }],
       } as any);
 
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "test-user-id",
-        firebaseUid: "test-user-uid",
-        email: "test@example.com",
-        name: "Test User",
-        role: "user",
-        isActive: true,
-        isDeleted: false,
-        timezone: "UTC",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
+      // Mock Prisma user - need to handle both findUnique calls
+      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
+        if (args?.where?.firebaseUid === "test-user-uid") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        if (args?.where?.id === "test-user-id") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        return Promise.resolve(null);
+      });
 
       // Request without CSRF token
       const request = new NextRequest(
@@ -310,18 +384,42 @@ describe("API Security Integration Tests", () => {
         providerData: [{ providerId: "password" }],
       } as any);
 
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "test-user-id",
-        firebaseUid: "test-user-uid",
-        email: "test@example.com",
-        name: "Test User",
-        role: "user",
-        isActive: true,
-        isDeleted: false,
-        timezone: "UTC",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
+      // Mock Prisma user - need to handle both findUnique calls
+      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
+        if (args?.where?.firebaseUid === "test-user-uid") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        if (args?.where?.id === "test-user-id") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        return Promise.resolve(null);
+      });
       mockPrisma.user.update = jest.fn().mockResolvedValue({
         id: "test-user-id",
         firebaseUid: "test-user-uid",
@@ -354,7 +452,6 @@ describe("API Security Integration Tests", () => {
       );
 
       const response = await CustomerProfilePUT(request);
-      const data = await response.json();
 
       // Should pass CSRF check and proceed (may fail on validation, but not CSRF)
       expect([200, 400]).toContain(response.status);
@@ -378,18 +475,42 @@ describe("API Security Integration Tests", () => {
         providerData: [{ providerId: "password" }],
       } as any);
 
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "test-user-id",
-        firebaseUid: "test-user-uid",
-        email: "test@example.com",
-        name: "Test User",
-        role: "user",
-        isActive: true,
-        isDeleted: false,
-        timezone: "UTC",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
+      // Mock Prisma user - need to handle both findUnique calls
+      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
+        if (args?.where?.firebaseUid === "test-user-uid") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        if (args?.where?.id === "test-user-id") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        return Promise.resolve(null);
+      });
 
       // GET request without CSRF token should work
       const request = new NextRequest(
@@ -406,7 +527,8 @@ describe("API Security Integration Tests", () => {
       const data = await response.json();
 
       expect(response.status).toBe(200);
-      expect(data.success).toBe(true);
+      expect(data.data).toBeDefined();
+      expect(data.data).toHaveProperty("profile");
     });
   });
 
@@ -492,18 +614,42 @@ describe("API Security Integration Tests", () => {
         providerData: [{ providerId: "password" }],
       } as any);
 
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "test-user-id",
-        firebaseUid: "test-user-uid",
-        email: "test@example.com",
-        name: "Test User",
-        role: "user",
-        isActive: true,
-        isDeleted: false,
-        timezone: "UTC",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
+      // Mock Prisma user - need to handle both findUnique calls
+      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
+        if (args?.where?.firebaseUid === "test-user-uid") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        if (args?.where?.id === "test-user-id") {
+          return Promise.resolve({
+            id: "test-user-id",
+            firebaseUid: "test-user-uid",
+            email: "test@example.com",
+            name: "Test User",
+            phone: null,
+            address: null,
+            role: "user",
+            timezone: "UTC",
+            isActive: true,
+            isDeleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
+        return Promise.resolve(null);
+      });
 
       const request = new NextRequest(
         "http://localhost:3000/api/customer/profile",
