@@ -3,67 +3,12 @@ import { checkRateLimit } from "./rate-limit-redis";
 import { debugLog } from "@/shared/utils/debug";
 import { systemLogger } from "@/shared/utils/system/system-logger";
 import { getSessionId } from "@/shared/services/session/session-manager";
-
-// Rate limit configurations for different endpoint types
-export const RATE_LIMIT_CONFIGS = {
-  // Authentication endpoints - stricter limits
-  auth: {
-    window: 60, // 1 minute
-    maxRequests: 5,
-    keyPrefix: "auth_rate_limit",
-  },
-
-  // Payment/booking endpoints - very strict limits
-  payment: {
-    window: 3600, // 1 hour
-    maxRequests: 30,
-    keyPrefix: "payment_rate_limit",
-  },
-
-  // File upload endpoints - moderate limits
-  upload: {
-    window: 60, // 1 minute
-    maxRequests: 25,
-    keyPrefix: "upload_rate_limit",
-  },
-
-  // Admin endpoints - moderate limits
-  admin: {
-    window: 60, // 1 minute
-    maxRequests: 30,
-    keyPrefix: "admin_rate_limit",
-  },
-
-  // Customer endpoints - standard limits
-  customer: {
-    window: 60, // 1 minute
-    maxRequests: 60,
-    keyPrefix: "customer_rate_limit",
-  },
-
-  // Public endpoints - more generous limits (increased for development)
-  public: {
-    window: 60, // 1 minute
-    maxRequests: 500, // Increased from 100 to 500 for development
-    keyPrefix: "public_rate_limit",
-  },
-
-  // Health/system endpoints - minimal limits for monitoring
-  health: {
-    window: 60, // 1 minute
-    maxRequests: 200,
-    keyPrefix: "health_rate_limit",
-  },
-
-  // Default fallback for unclassified endpoints
-  default: {
-    window: 60, // 1 minute
-    maxRequests: 30,
-    keyPrefix: "default_rate_limit",
-  },
-} as const;
-
-export type RateLimitType = keyof typeof RATE_LIMIT_CONFIGS;
+import {
+  RATE_LIMIT_CONFIGS,
+  getRateLimitConfig,
+  shouldAlertOnExceed,
+  type RateLimitType,
+} from "@/shared/constants/rate-limit.config";
 
 /**
  * Check if an IP should be blocked (for security middleware)
@@ -453,7 +398,12 @@ export async function applyRateLimit(
 
     // Determine rate limit type
     const limitType = customType || determineRateLimitType(pathname);
-    const config = customConfig || RATE_LIMIT_CONFIGS[limitType];
+    const baseConfig = getRateLimitConfig(limitType);
+    const config = customConfig || {
+      window: baseConfig.window,
+      maxRequests: baseConfig.maxRequests,
+      keyPrefix: baseConfig.keyPrefix,
+    };
 
     // Log the rate limit check with both rate limiting key AND real IP
     systemLogger.info(
@@ -482,15 +432,32 @@ export async function applyRateLimit(
     });
 
     if (!allowed) {
-      systemLogger.rateLimit("Rate limit exceeded", "applyRateLimit", {
+      const baseConfig = getRateLimitConfig(limitType);
+      const shouldAlert = shouldAlertOnExceed(limitType);
+      
+      // Log rate limit violation
+      const logData = {
         rateLimitKey,
         securityIp: securityIp.ip,
         securitySource: securityIp.source,
         isLocalhost: securityIp.isLocalhost,
         pathname,
         limitType,
-        config,
-      });
+        config: {
+          window: config.window,
+          maxRequests: config.maxRequests,
+          tps: baseConfig.tps,
+        },
+        description: baseConfig.description,
+      };
+
+      if (shouldAlert) {
+        // Use error level for alertable rate limits
+        systemLogger.rateLimit("Rate limit exceeded (ALERT)", "applyRateLimit", logData);
+      } else {
+        // Use warn level for non-alertable rate limits
+        systemLogger.rateLimit("Rate limit exceeded", "applyRateLimit", logData);
+      }
 
       return NextResponse.json(
         {
@@ -610,12 +577,13 @@ export function getRateLimitHeaders(
   limitType: RateLimitType,
   remaining?: number
 ): Record<string, string> {
-  const config = RATE_LIMIT_CONFIGS[limitType];
+  const config = getRateLimitConfig(limitType);
 
   return {
-    "X-RateLimit-Limit": (config.maxRequests ?? 30).toString(),
-    "X-RateLimit-Window": (config.window ?? 60).toString(),
+    "X-RateLimit-Limit": config.maxRequests.toString(),
+    "X-RateLimit-Window": config.window.toString(),
     "X-RateLimit-Type": limitType,
+    "X-RateLimit-TPS": config.tps.toFixed(2),
     ...(remaining !== undefined && {
       "X-RateLimit-Remaining": remaining.toString(),
     }),

@@ -65,13 +65,29 @@ const notesSchema = z
 
 const nameSchema = z
   .string()
+  .trim()
   .min(1, "Name is required")
   .max(100, "Name cannot exceed 100 characters")
   .regex(
     /^[a-zA-Z\s\-'\.]+$/,
     "Name can only contain letters, spaces, hyphens, apostrophes, and periods"
   )
-  .trim();
+  .refine(
+    (val) => {
+      // Reject SQL injection patterns
+      const sqlPatterns = [
+        /;\s*(DROP|DELETE|UPDATE|INSERT|SELECT|ALTER|CREATE|EXEC|EXECUTE)/i,
+        /'\s*(OR|AND)\s*'/i,
+        /--/,
+        /\/\*/,
+        /\*\//,
+        /xp_/i,
+        /sp_/i,
+      ];
+      return !sqlPatterns.some((pattern) => pattern.test(val));
+    },
+    "Name contains invalid characters"
+  );
 
 // Status enums
 const orderStatusSchema = z.enum(
@@ -258,7 +274,18 @@ export const fileUploadSchema = z.object({
       .string()
       .min(1, "Filename is required")
       .max(255, "Filename cannot exceed 255 characters")
-      .regex(/^[^<>:"/\\|?*]+$/, "Filename contains invalid characters"),
+      .refine(
+        (val) => {
+          // Reject dangerous characters and patterns
+          if (/[<>:"/\\|?*\x00-\x1f]/.test(val)) return false;
+          // Reject directory traversal attempts
+          if (val.includes("..")) return false;
+          // Reject absolute paths
+          if (/^[\/\\]/.test(val)) return false;
+          return true;
+        },
+        "Filename contains invalid characters or dangerous patterns"
+      ),
     size: z
       .number()
       .int("File size must be an integer")
@@ -291,9 +318,9 @@ export const contactMessageSchema = z.object({
     .trim(),
   message: z
     .string()
+    .trim()
     .min(10, "Message must be at least 10 characters")
-    .max(5000, "Message cannot exceed 5000 characters")
-    .trim(),
+    .max(5000, "Message cannot exceed 5000 characters"),
   category: z
     .enum(["general", "support", "booking", "billing"], {
       message: "Invalid message category",

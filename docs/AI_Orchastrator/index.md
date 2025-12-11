@@ -86,6 +86,8 @@ AI_Orchastrator/
 - [API Data Caching (SWR & React Query)](./consider/api-data-caching-swr-react-query.md) - Caching strategies for API data
 - [GraphQL Architecture](./consider/graphql-architecture.md) - GraphQL integration options
 - [Automatic Translation System](./consider/automatic-translation-system.md) - i18n and multi-language support
+- [Testing Implementation Plan](./consider/testing-implementation-plan.md) - Comprehensive plan for adding unit and integration tests
+- [Production Readiness Checklist](./consider/production-readiness.md) - Pre-launch checklist and requirements
 
 ### [Translation Workflow](./translation-workflow.md)
 **Manual translation workflow for adding i18n to source files:**

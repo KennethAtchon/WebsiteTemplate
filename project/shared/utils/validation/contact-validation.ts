@@ -8,13 +8,29 @@ import { z } from "zod";
 // Base schemas that match server-side validation
 const nameSchema = z
   .string()
+  .trim()
   .min(1, "Name is required")
   .max(100, "Name cannot exceed 100 characters")
   .regex(
     /^[a-zA-ZÀ-ÿ\u00C0-\u017F\s\-'\.]+$/,
     "Name can only contain letters, spaces, hyphens, apostrophes, and periods"
   )
-  .trim();
+  .refine(
+    (val) => {
+      // Reject SQL injection patterns
+      const sqlPatterns = [
+        /;\s*(DROP|DELETE|UPDATE|INSERT|SELECT|ALTER|CREATE|EXEC|EXECUTE)/i,
+        /'\s*(OR|AND)\s*'/i,
+        /--/,
+        /\/\*/,
+        /\*\//,
+        /xp_/i,
+        /sp_/i,
+      ];
+      return !sqlPatterns.some((pattern) => pattern.test(val));
+    },
+    "Name contains invalid characters"
+  );
 
 const emailSchema = z
   .string()
@@ -47,9 +63,9 @@ const subjectSchema = z
 
 const messageSchema = z
   .string()
+  .trim()
   .min(10, "Message must be at least 10 characters")
-  .max(5000, "Message cannot exceed 5000 characters")
-  .trim();
+  .max(5000, "Message cannot exceed 5000 characters");
 
 // Contact form validation schema
 export const contactFormValidationSchema = z.object({
