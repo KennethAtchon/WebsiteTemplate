@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import { createPortalLinkAction } from "@/app/(customer)/(main)/account/actions";
 
 interface ManageSubscriptionButtonProps {
   className?: string;
@@ -41,29 +42,15 @@ export function ManageSubscriptionButton({
         throw new Error("User not authenticated");
       }
 
-      const response = await fetch("/api/subscriptions/portal-link", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      // Call server action with Firebase ID token
+      const result = await createPortalLinkAction(token);
 
-      if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ error: "Failed to create portal link" }));
-        throw new Error(errorData.error || "Failed to create portal link");
-      }
-
-      const { url } = await response.json();
-
-      if (!url) {
-        throw new Error("No portal URL received");
+      if (!result.success || !result.url) {
+        throw new Error(result.error || "Failed to create portal link");
       }
 
       // Redirect to Stripe Customer Portal
-      window.location.href = url;
+      window.location.href = result.url;
     } catch (error) {
       debugLog.error(
         "Error opening customer portal",

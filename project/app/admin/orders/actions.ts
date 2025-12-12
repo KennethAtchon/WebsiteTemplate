@@ -210,3 +210,123 @@ async function _deleteOrderAction(
 export const deleteOrderAction = withAdminActionProtection(_deleteOrderAction, {
   actionName: "deleteOrder",
 });
+
+export interface GetOrderByIdResult {
+  success: boolean;
+  error?: string;
+  order?: {
+    id: string;
+    totalAmount: number;
+    customer: {
+      id: string;
+      name: string;
+      email: string;
+    };
+    status: string;
+    createdAt: Date;
+  };
+}
+
+/**
+ * Get order by ID (Admin only)
+ */
+async function _getOrderByIdAction(
+  orderId: string
+): Promise<GetOrderByIdResult> {
+  try {
+    await requireServerAdmin();
+
+    if (!orderId) {
+      return {
+        success: false,
+        error: "Order ID is required",
+      };
+    }
+
+    debugLog.info(
+      "Fetching order details",
+      {
+        service: "server-actions",
+        operation: "getOrderById",
+      },
+      { orderId }
+    );
+
+    const order = await getOrderById(orderId);
+
+    if (!order || order.isDeleted) {
+      debugLog.warn(
+        "Order not found or deleted",
+        {
+          service: "server-actions",
+          operation: "getOrderById",
+        },
+        { orderId }
+      );
+      return {
+        success: false,
+        error: "Order not found",
+      };
+    }
+
+    // Fetch user data
+    const { getUserById } = await import("@/shared/services/db/services");
+    const user = await getUserById(order.userId);
+
+    if (!user) {
+      return {
+        success: false,
+        error: "Customer not found",
+      };
+    }
+
+    const formattedOrder = {
+      id: order.id,
+      totalAmount:
+        typeof order.totalAmount === "object" && "toNumber" in order.totalAmount
+          ? order.totalAmount.toNumber()
+          : Number(order.totalAmount),
+      customer: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      },
+      status: order.status || "PENDING",
+      createdAt: order.createdAt,
+    };
+
+    debugLog.info(
+      "Successfully fetched order details",
+      {
+        service: "server-actions",
+        operation: "getOrderById",
+      },
+      { orderId }
+    );
+
+    return {
+      success: true,
+      order: formattedOrder,
+    };
+  } catch (error: unknown) {
+    debugLog.error(
+      "Failed to fetch order details in Server Action",
+      {
+        service: "server-actions",
+        operation: "getOrderById",
+      },
+      error
+    );
+    return {
+      success: false,
+      error: "Failed to fetch order",
+    };
+  }
+}
+
+export const getOrderByIdAction = withAdminActionProtection(
+  _getOrderByIdAction,
+  {
+    actionName: "getOrderById",
+  }
+);

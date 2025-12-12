@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { useApp } from "@/shared/contexts/app-context";
+import { getOrderByIdAction } from "@/app/(customer)/(main)/orders/actions";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -70,7 +70,6 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
   const [error, setError] = useState<string | null>(null);
   const { user, authLoading } = useApp();
   const router = useRouter();
-  const { authenticatedFetch } = useAuthenticatedFetch();
 
   // Redirect if not authenticated (like account page does)
   useEffect(() => {
@@ -90,29 +89,18 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
           orderId,
         });
 
-        const response = await authenticatedFetch(
-          `/api/customer/orders/${orderId}`
-        );
+        const result = await getOrderByIdAction(orderId);
 
-        if (!response.ok) {
-          if (response.status === 404) {
-            throw new Error("Order not found");
-          }
-          throw new Error(`Failed to fetch order details (${response.status})`);
-        }
-
-        const data = await response.json();
-
-        if (!data.order) {
-          throw new Error("Invalid order data received");
+        if (!result.success || !result.order) {
+          throw new Error(result.error || "Order not found");
         }
 
         debugLog.info("OrderConfirmation: Order details fetched successfully", {
           component: "OrderConfirmation",
-          orderId: data.order.id,
+          orderId: result.order.id,
         });
 
-        setOrderDetails(data.order);
+        setOrderDetails(result.order);
       } catch (err) {
         debugLog.error(
           "OrderConfirmation: Failed to fetch order details",
@@ -134,8 +122,7 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
     if (user) {
       fetchOrderDetails();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderId, user]);
+  }, [user, orderId]);
 
   const handleScheduleAppointment = () => {
     // Redirect to booking page with order ID

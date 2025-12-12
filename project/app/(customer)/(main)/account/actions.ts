@@ -17,6 +17,7 @@ import {
   validateInput,
 } from "@/shared/utils/validation/api-validation";
 import { withUserActionProtection } from "@/shared/middleware/server-action-protection";
+import { BASE_URL, FIREBASE_PROJECT_ID } from "@/shared/utils/config/envUtil";
 
 export interface UpdateProfileInput {
   name?: string;
@@ -265,6 +266,283 @@ export const updateProfileAction = withUserActionProtection(
   _updateProfileAction,
   {
     actionName: "updateProfile",
+    rateLimitType: "customer",
+  }
+);
+
+export interface DeleteAccountResult {
+  success: boolean;
+  error?: string;
+  message?: string;
+}
+
+/**
+ * Delete user account
+ *
+ * Soft deletes the user account with GDPR-compliant anonymization.
+ * Also deletes the user from Firebase Auth.
+ */
+async function _deleteAccountAction(): Promise<DeleteAccountResult> {
+  try {
+    const authResult = await requireServerAuth();
+
+    debugLog.info(
+      "Starting account deletion process",
+      {
+        service: "server-actions",
+        operation: "deleteAccount",
+      },
+      {
+        userId: authResult.user.id,
+        firebaseUid: authResult.firebaseUser.uid,
+      }
+    );
+
+    // Soft delete with anonymization
+    const { prisma } = await import("@/shared/services/db/prisma");
+    const updatedUser = await prisma.user.update({
+      where: { id: authResult.user.id },
+      data: {
+        isDeleted: true,
+        deletedAt: new Date(),
+        // Anonymize personal data for GDPR compliance
+        name: "Deleted User",
+        email: `deleted-${authResult.user.id}@example.com`,
+        phone: null,
+        address: null,
+        firebaseUid: null, // Unlink Firebase account
+        isActive: false,
+      },
+    });
+
+    debugLog.info(
+      "Database soft delete completed",
+      {
+        service: "server-actions",
+        operation: "deleteAccount",
+      },
+      {
+        userId: authResult.user.id,
+        isDeleted: updatedUser.isDeleted,
+        deletedAt: updatedUser.deletedAt?.toISOString(),
+        isActive: updatedUser.isActive,
+        anonymizedEmail: updatedUser.email,
+      }
+    );
+
+    // Delete from Firebase Auth
+    try {
+      await adminAuth.deleteUser(authResult.firebaseUser.uid);
+      debugLog.info(
+        "Firebase user deleted successfully",
+        {
+          service: "server-actions",
+          operation: "deleteAccount",
+        },
+        {
+          firebaseUid: authResult.firebaseUser.uid,
+        }
+      );
+    } catch (firebaseError) {
+      debugLog.error(
+        "Failed to delete Firebase user",
+        {
+          service: "server-actions",
+          operation: "deleteAccount",
+          step: "firebase_deletion",
+        },
+        firebaseError
+      );
+      // Continue - database deletion succeeded
+    }
+
+    return {
+      success: true,
+      message: "Account deleted successfully",
+    };
+  } catch (error: unknown) {
+    debugLog.error(
+      "Error deleting account in Server Action",
+      {
+        service: "server-actions",
+        operation: "deleteAccount",
+      },
+      error
+    );
+
+    return {
+      success: false,
+      error: "Failed to delete account",
+    };
+  }
+}
+
+export const deleteAccountAction = withUserActionProtection(
+  _deleteAccountAction,
+  {
+    actionName: "deleteAccount",
+    rateLimitType: "auth",
+  }
+);
+
+export interface CreatePortalLinkResult {
+  success: boolean;
+  error?: string;
+  url?: string;
+}
+
+/**
+ * Create Stripe Customer Portal link
+ *
+ * Creates a portal link using Firebase Extension's createPortalLink function.
+ * Requires the user's Firebase ID token to authenticate with the Extension.
+ */
+async function _createPortalLinkAction(
+  firebaseIdToken: string
+): Promise<CreatePortalLinkResult> {
+  try {
+    const authResult = await requireServerAuth();
+
+    // Verify the token belongs to the authenticated user
+    try {
+      const decodedToken = await adminAuth.verifyIdToken(firebaseIdToken);
+      if (decodedToken.uid !== authResult.firebaseUser.uid) {
+        return {
+          success: false,
+          error: "Token does not match authenticated user",
+        };
+      }
+    } catch {
+      return {
+        success: false,
+        error: "Invalid Firebase ID token",
+      };
+    }
+
+    const baseUrl =
+      BASE_URL !== "[BASE_URL]" ? BASE_URL : "http://localhost:3000";
+    const projectId = FIREBASE_PROJECT_ID || "gamma-didiservices";
+    const region = "us-central1"; // Default region for Firebase Extension
+
+    // Firebase Extension callable function URL
+    const functionUrl = `https://${region}-${projectId}.cloudfunctions.net/ext-firestore-stripe-payments-createPortalLink`;
+
+    // Firebase callable functions expect data in a specific format
+    const callableData = {
+      data: {
+        returnUrl: `${baseUrl}/account/subscription`,
+        locale: "auto",
+      },
+    };
+
+    // Call Firebase Extension function via HTTP
+    const response = await fetch(functionUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${firebaseIdToken}`,
+      },
+      body: JSON.stringify(callableData),
+    });
+
+    if (!response.ok) {
+      const errorData = await response
+        .json()
+        .catch(() => ({ error: "Unknown error" }));
+      debugLog.error("Firebase Extension returned error", {
+        service: "server-actions",
+        operation: "createPortalLink",
+        status: response.status,
+        errorData,
+      });
+      return {
+        success: false,
+        error:
+          errorData.error?.message ||
+          errorData.error ||
+          `HTTP ${response.status}`,
+      };
+    }
+
+    const result = await response.json();
+
+    // Log the full response structure for debugging
+    debugLog.info("Firebase Extension response received", {
+      service: "server-actions",
+      operation: "createPortalLink",
+      userId: authResult.user.id,
+      responseKeys: Object.keys(result),
+      hasData: !!result.data,
+      hasUrl: !!result.url,
+      hasResult: !!result.result,
+      dataKeys: result.data ? Object.keys(result.data) : [],
+    });
+
+    // Firebase callable functions can return data in different formats
+    if (result.error) {
+      debugLog.error("Firebase Extension returned error in response", {
+        service: "server-actions",
+        operation: "createPortalLink",
+        error: result.error,
+      });
+      return {
+        success: false,
+        error:
+          result.error.message || result.error || "Firebase Extension error",
+      };
+    }
+
+    const portalUrl =
+      result.data?.url ||
+      result.url ||
+      result.result?.url ||
+      result.result?.data?.url ||
+      (typeof result.data === "string" ? result.data : null) ||
+      (typeof result === "string" ? result : null);
+
+    if (!portalUrl) {
+      debugLog.error("No portal URL found in response", {
+        service: "server-actions",
+        operation: "createPortalLink",
+        responseStructure: JSON.stringify(result, null, 2),
+      });
+      return {
+        success: false,
+        error: `No portal URL in response. Response structure: ${JSON.stringify(result).substring(0, 200)}`,
+      };
+    }
+
+    debugLog.info("Portal link created successfully", {
+      service: "server-actions",
+      operation: "createPortalLink",
+      userId: authResult.user.id,
+    });
+
+    return {
+      success: true,
+      url: portalUrl,
+    };
+  } catch (error: unknown) {
+    debugLog.error(
+      "Error creating portal link in Server Action",
+      {
+        service: "server-actions",
+        operation: "createPortalLink",
+      },
+      error
+    );
+
+    return {
+      success: false,
+      error: "Failed to create portal link",
+    };
+  }
+}
+
+export const createPortalLinkAction = withUserActionProtection(
+  _createPortalLinkAction,
+  {
+    actionName: "createPortalLink",
     rateLimitType: "customer",
   }
 );
