@@ -143,7 +143,9 @@ export function SubscriptionsList() {
           <div className="flex items-center justify-center">
             <div className="text-center space-y-4">
               <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-              <p className="text-muted-foreground">Loading subscriptions...</p>
+              <p className="text-muted-foreground">
+                {t("admin_subscriptions_loading")}
+              </p>
             </div>
           </div>
         </CardContent>
@@ -180,28 +182,44 @@ export function SubscriptionsList() {
         {/* Filters */}
         <div className="flex flex-wrap gap-4">
           <div className="space-y-2 min-w-[150px]">
-            <label className="text-sm font-medium">Status</label>
+            <label className="text-sm font-medium">
+              {t("admin_subscriptions_filter_status")}
+            </label>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="trialing">Trialing</SelectItem>
-                <SelectItem value="past_due">Past Due</SelectItem>
-                <SelectItem value="canceled">Canceled</SelectItem>
+                <SelectItem value="all">
+                  {t("admin_subscriptions_filter_status_all")}
+                </SelectItem>
+                <SelectItem value="active">
+                  {t("admin_subscriptions_filter_status_active")}
+                </SelectItem>
+                <SelectItem value="trialing">
+                  {t("admin_subscriptions_filter_status_trialing")}
+                </SelectItem>
+                <SelectItem value="past_due">
+                  {t("admin_subscriptions_filter_status_past_due")}
+                </SelectItem>
+                <SelectItem value="canceled">
+                  {t("admin_subscriptions_filter_status_canceled")}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2 min-w-[150px]">
-            <label className="text-sm font-medium">Tier</label>
+            <label className="text-sm font-medium">
+              {t("admin_subscriptions_filter_tier")}
+            </label>
             <Select value={tierFilter} onValueChange={setTierFilter}>
               <SelectTrigger className="h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Tiers</SelectItem>
+                <SelectItem value="all">
+                  {t("admin_subscriptions_filter_tier_all")}
+                </SelectItem>
                 <SelectItem value="basic">Basic</SelectItem>
                 <SelectItem value="pro">Pro</SelectItem>
                 <SelectItem value="enterprise">Enterprise</SelectItem>
@@ -225,12 +243,24 @@ export function SubscriptionsList() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
-                  <TableHead className="font-semibold">User ID</TableHead>
-                  <TableHead className="font-semibold">Tier</TableHead>
-                  <TableHead className="font-semibold">Status</TableHead>
-                  <TableHead className="font-semibold">Usage</TableHead>
-                  <TableHead className="font-semibold">Period</TableHead>
-                  <TableHead className="font-semibold">Actions</TableHead>
+                  <TableHead className="font-semibold">
+                    {t("admin_subscriptions_table_user_id")}
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    {t("admin_subscriptions_table_tier")}
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    {t("admin_subscriptions_table_status")}
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    {t("admin_subscriptions_table_usage")}
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    {t("admin_subscriptions_table_period")}
+                  </TableHead>
+                  <TableHead className="font-semibold">
+                    {t("admin_subscriptions_table_actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -257,7 +287,9 @@ export function SubscriptionsList() {
                     </TableCell>
                     <TableCell className="text-sm">
                       {sub.usageLimit === null ? (
-                        <span className="text-muted-foreground">Unlimited</span>
+                        <span className="text-muted-foreground">
+                          {t("admin_subscriptions_usage_unlimited")}
+                        </span>
                       ) : (
                         `${sub.usageCount} / ${sub.usageLimit}`
                       )}
@@ -265,12 +297,12 @@ export function SubscriptionsList() {
                     <TableCell className="text-sm text-muted-foreground">
                       {sub.currentPeriodStart && sub.currentPeriodEnd
                         ? `${new Date(sub.currentPeriodStart).toLocaleDateString()} - ${new Date(sub.currentPeriodEnd).toLocaleDateString()}`
-                        : "N/A"}
+                        : t("admin_subscriptions_usage_na")}
                     </TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" asChild>
                         <Link href={`/admin/customers?userId=${sub.userId}`}>
-                          View Customer
+                          {t("admin_subscriptions_view_customer")}
                         </Link>
                       </Button>
                     </TableCell>
@@ -285,8 +317,12 @@ export function SubscriptionsList() {
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between pt-4 border-t">
             <div className="text-sm text-muted-foreground">
-              Showing page {pagination.page} of {pagination.totalPages} (
-              {pagination.total} total)
+              {t("common_pagination_showing", {
+                page: pagination.page,
+                totalPages: pagination.totalPages,
+                total: pagination.total,
+                item: t("common_pagination_subscriptions"),
+              })}
             </div>
             <div className="flex gap-2">
               <Button
@@ -295,7 +331,7 @@ export function SubscriptionsList() {
                 onClick={() => fetchPage(pagination.page - 1)}
                 disabled={pagination.page <= 1}
               >
-                Previous
+                {t("common_pagination_previous")}
               </Button>
               <Button
                 variant="outline"
@@ -303,7 +339,7 @@ export function SubscriptionsList() {
                 onClick={() => fetchPage(pagination.page + 1)}
                 disabled={!pagination.hasMore}
               >
-                Next
+                {t("common_pagination_next")}
               </Button>
             </div>
           </div>

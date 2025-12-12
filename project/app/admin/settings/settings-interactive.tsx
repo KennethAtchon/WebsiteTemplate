@@ -1,7 +1,8 @@
 /**
  * Settings Interactive Component - Client Component
  *
- * Handles interactive parts of settings page: form state, API calls, and user data fetching
+ * Handles interactive parts of settings page: form state and server actions.
+ * Uses server actions for profile and password updates.
  */
 
 "use client";
@@ -18,12 +19,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { useApp } from "@/shared/contexts/app-context";
-import { debugLog } from "@/shared/utils/debug";
+import { updateAdminProfileAction, updateAdminPasswordAction } from "./actions";
 import { User, Lock, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
-export function SettingsInteractive() {
+interface SettingsInteractiveProps {
+  /**
+   * Initial profile data fetched in Server Component.
+   */
+  initialProfile?: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    address: string | null;
+    role: string | null;
+    timezone: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  } | null;
+}
+
+export function SettingsInteractive({
+  initialProfile,
+}: SettingsInteractiveProps) {
   const t = useTranslations();
   const [form, setForm] = useState({
     name: "",
@@ -38,12 +57,7 @@ export function SettingsInteractive() {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
-  const {
-    profile,
-    profileLoading: fetching,
-    profileError,
-    updateProfile,
-  } = useApp();
+  const [profile, setProfile] = useState(initialProfile);
 
   // Initialize form from profile when it loads
   useEffect(() => {
@@ -59,10 +73,7 @@ export function SettingsInteractive() {
         confirmPassword: "",
       });
     }
-    if (profileError) {
-      setMessage(profileError);
-    }
-  }, [profile, profileError]);
+  }, [profile]);
 
   // Memoize change handler
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,7 +89,7 @@ export function SettingsInteractive() {
     return !!profile?.id;
   }, [form.newPassword, form.confirmPassword, profile]);
 
-  // Memoize submit handler
+  // Submit handler using server actions
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -97,34 +108,44 @@ export function SettingsInteractive() {
       setLoading(true);
 
       try {
-        // Update profile fields using app-context
-        await updateProfile({
+        // Update profile fields using server action
+        const profileResult = await updateAdminProfileAction({
           name: form.name,
           phone: form.phone || null,
           address: form.address || null,
         });
 
-        // Handle password update separately if provided
-        // Note: Password updates may need a separate endpoint
-        // For now, this is a placeholder - you may need to implement
-        // a separate password update endpoint or add it to profile endpoint
-        if (form.newPassword) {
-          // TODO: Implement password update endpoint or add to profile endpoint
-          debugLog.warn(
-            "Password update not yet implemented via profile endpoint",
-            {
-              service: "admin-settings",
-              operation: "handleSubmit",
-            }
-          );
+        if (!profileResult.success) {
+          setMessage(profileResult.error || "Failed to update profile");
+          setLoading(false);
+          return;
         }
 
-        debugLog.info("Settings updated successfully", {
-          service: "admin-settings",
-          operation: "handleSubmit",
-          userId: profile.id,
-          hasPasswordUpdate: !!form.newPassword,
-        });
+        // Update local profile state (preserve role from current profile)
+        if (profileResult.profile) {
+          setProfile({
+            ...profileResult.profile,
+            role: profile?.role || null,
+          });
+        }
+
+        // Handle password update separately if provided
+        if (form.newPassword) {
+          const passwordResult = await updateAdminPasswordAction({
+            currentPassword: form.currentPassword,
+            newPassword: form.newPassword,
+          });
+
+          if (!passwordResult.success) {
+            setMessage(
+              passwordResult.error ||
+                "Profile updated but password update failed"
+            );
+            setLoading(false);
+            return;
+          }
+        }
+
         setMessage("Settings updated successfully.");
         setForm((prev) => ({
           ...prev,
@@ -133,22 +154,14 @@ export function SettingsInteractive() {
           confirmPassword: "",
         }));
       } catch (error) {
-        const errorMessage = (error as Error).message;
-        debugLog.error(
-          "Failed to update settings",
-          {
-            service: "admin-settings",
-            operation: "handleSubmit",
-            userId: profile.id,
-          },
-          error
-        );
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to update settings";
         setMessage(errorMessage);
       } finally {
         setLoading(false);
       }
     },
-    [form, profile, updateProfile]
+    [form, profile]
   );
 
   // Memoize user info display
@@ -163,7 +176,7 @@ export function SettingsInteractive() {
     [form, t]
   );
 
-  if (fetching) {
+  if (!profile) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center space-y-4">

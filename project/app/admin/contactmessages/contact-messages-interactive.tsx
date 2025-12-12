@@ -6,13 +6,21 @@
 
 "use client";
 
-import React, { useEffect, useState, useMemo, startTransition } from "react";
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  startTransition,
+  useCallback,
+} from "react";
 import {
   MoreHorizontal,
   Mail,
   Loader2,
   AlertCircle,
   MessageSquare,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { TimeService } from "@/shared/services/timezone/TimeService";
 import { debugLog } from "@/shared/utils/debug";
@@ -43,6 +51,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import type { PaginatedContactMessages } from "@/shared/services/db/services/contact-service";
+import { fetchContactMessagesAction } from "./actions";
 
 const DEFAULT_TIMEZONE = "UTC";
 const DATE_FORMAT = "MMM d, yyyy h:mm a zzz";
@@ -56,8 +65,11 @@ export function ContactMessagesInteractive({
 }: ContactMessagesInteractiveProps = {}) {
   const t = useTranslations();
   const [adminTimezone, setAdminTimezone] = useState<string>(DEFAULT_TIMEZONE);
-  // Use the latest initialMessages directly instead of state
-  const messagesData = initialMessages || null;
+  const [messagesData, setMessagesData] =
+    useState<PaginatedContactMessages | null>(initialMessages || null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const pageSize = 50;
 
   // Memoize timezone detection
   useEffect(() => {
@@ -73,20 +85,75 @@ export function ContactMessagesInteractive({
     });
   }, []);
 
+  // Fetch messages for a specific page
+  const fetchPage = useCallback(
+    async (page: number) => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const result = await fetchContactMessagesAction({
+          page,
+          limit: pageSize,
+        });
+
+        if (!result.success) {
+          setError(result.error || "Failed to fetch messages");
+          return;
+        }
+
+        if (result.data) {
+          setMessagesData(result.data);
+        }
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to fetch messages";
+        setError(errorMessage);
+        debugLog.error(
+          "Failed to fetch contact messages",
+          {
+            service: "admin-contact-messages",
+            operation: "fetchPage",
+          },
+          err
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [pageSize]
+  );
+
   // Log when messages are loaded
   useEffect(() => {
-    if (initialMessages) {
+    if (messagesData) {
       debugLog.info("Contact messages loaded successfully", {
         service: "admin-contact-messages",
         operation: "fetchMessages",
-        count: initialMessages.messages.length,
+        count: messagesData.messages.length,
+        page: messagesData.page,
       });
     }
-  }, [initialMessages]);
+  }, [messagesData]);
 
   // Extract messages from data - memoize to avoid dependency issues
   const messages = useMemo(() => messagesData?.messages || [], [messagesData]);
-  const error = null; // No error state needed - Server Component handles errors
+  const pagination = useMemo(
+    () =>
+      messagesData
+        ? {
+            page: messagesData.page,
+            totalPages: messagesData.totalPages,
+            total: messagesData.total,
+            hasMore: messagesData.hasMore,
+            hasPrevious: messagesData.hasPrevious,
+            showing: messagesData.showing,
+            from: messagesData.from,
+            to: messagesData.to,
+          }
+        : null,
+    [messagesData]
+  );
 
   // Memoize formatted messages with timezone conversion
   const formattedMessages = useMemo(() => {
@@ -146,18 +213,26 @@ export function ContactMessagesInteractive({
               {t("admin_contact_messages_all_messages")}
             </CardTitle>
             <CardDescription className="mt-1">
-              {t("admin_contact_messages_count", {
-                count: messages.length,
-                message:
-                  messages.length === 1
-                    ? t("admin_contact_messages_message_singular")
-                    : t("admin_contact_messages_message_plural"),
-              })}
+              {pagination
+                ? t("common_pagination_showing", {
+                    page: pagination.page,
+                    totalPages: pagination.totalPages,
+                    total: pagination.total,
+                    item: t("admin_contact_messages_message_plural"),
+                  })
+                : t("admin_contact_messages_count", {
+                    count: messages.length,
+                    message:
+                      messages.length === 1
+                        ? t("admin_contact_messages_message_singular")
+                        : t("admin_contact_messages_message_plural"),
+                  })}
             </CardDescription>
           </div>
           <Badge variant="secondary" className="text-sm">
             <Mail className="h-3 w-3 mr-1" />
-            {messages.length} {t("admin_contact_messages_total")}
+            {pagination?.total || messages.length}{" "}
+            {t("admin_contact_messages_total")}
           </Badge>
         </div>
       </CardHeader>
@@ -207,6 +282,58 @@ export function ContactMessagesInteractive({
             </TableBody>
           </Table>
         </div>
+
+        {/* Pagination */}
+        {pagination && pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between border-t p-4">
+            <div className="text-sm text-muted-foreground">
+              {t("common_pagination_showing", {
+                page: pagination.page,
+                totalPages: pagination.totalPages,
+                total: pagination.total,
+                item: t("admin_contact_messages_message_plural"),
+              })}
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchPage(pagination.page - 1)}
+                disabled={!pagination.hasPrevious || loading}
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" />
+                {t("common_pagination_previous")}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchPage(pagination.page + 1)}
+                disabled={!pagination.hasMore || loading}
+              >
+                {t("common_pagination_next")}
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {loading && (
+          <div className="flex items-center justify-center py-4 border-t">
+            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            <span className="text-sm text-muted-foreground">
+              {t("admin_contact_messages_loading")}
+            </span>
+          </div>
+        )}
+
+        {error && (
+          <div className="p-4 border-t">
+            <div className="flex items-center gap-2 text-destructive">
+              <AlertCircle className="h-4 w-4" />
+              <span className="text-sm font-medium">{error}</span>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

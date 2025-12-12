@@ -23,6 +23,7 @@ import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permi
 
 // Shared (reusable code)
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { getCalculatorUsageAction } from "@/app/(customer)/(main)/calculator/actions";
 import { debugLog } from "@/shared/utils/debug";
 
 interface UseCalculatorResult {
@@ -73,29 +74,26 @@ export function useCalculator(): UseCalculatorResult {
     }
 
     try {
-      // Get usage stats from API
-      const statsResponse = await authenticatedFetchJson<{
-        currentUsage: number;
-        usageLimit: number | null;
-        percentageUsed: number;
-      }>("/api/calculator/usage");
+      // Get usage stats from server action
+      const result = await getCalculatorUsageAction();
 
-      if (statsResponse) {
-        setUsageStats({
-          currentUsage: statsResponse.currentUsage,
-          usageLimit: statsResponse.usageLimit,
-          percentageUsed: statsResponse.percentageUsed,
-        });
-
-        const limitReached = statsResponse.percentageUsed >= 100;
+      if (!result.success || !result.data) {
         setCanUseCalculator(true);
-        setUsageLimitReached(limitReached);
-        return { canUse: true, limitReached };
+        setUsageLimitReached(false);
+        return { canUse: true, limitReached: false };
       }
 
+      const statsResponse = result.data;
+      setUsageStats({
+        currentUsage: statsResponse.currentUsage,
+        usageLimit: statsResponse.usageLimit,
+        percentageUsed: statsResponse.percentageUsed,
+      });
+
+      const limitReached = statsResponse.percentageUsed >= 100;
       setCanUseCalculator(true);
-      setUsageLimitReached(false);
-      return { canUse: true, limitReached: false };
+      setUsageLimitReached(limitReached);
+      return { canUse: true, limitReached };
     } catch (err) {
       debugLog.error(
         "Error checking calculator access",

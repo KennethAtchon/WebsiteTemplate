@@ -1,4 +1,5 @@
 import debugLog from "@/shared/utils/debug/debug";
+import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 
 export interface TableConfig {
   name: string;
@@ -14,59 +15,45 @@ export interface FieldInfo {
   hasDefaultValue: boolean;
 }
 
-// Cache for schema data
-let schemaCache: { models: any[] } | null = null;
-let schemaPromise: Promise<{ models: any[] } | null> | null = null;
-
-// Export a function to clear cache for testing
-export function __clearCache() {
-  schemaCache = null;
-  schemaPromise = null;
-}
-
-// Fetch schema from API endpoint
-async function fetchSchema(): Promise<{ models: any[] } | null> {
-  if (schemaCache) {
-    return schemaCache;
-  }
-
-  if (schemaPromise) {
-    return schemaPromise;
-  }
-
-  schemaPromise = (async () => {
-    try {
-      // Use dynamic import to avoid issues in server-side contexts
-      const { authenticatedFetch } =
-        await import("@/shared/services/api/authenticated-fetch");
-      const response = await authenticatedFetch("/api/admin/schema");
-      if (!response.ok) {
-        throw new Error("Failed to fetch schema");
-      }
-      const data = await response.json();
-      schemaCache = data;
-      return data;
-    } catch (error) {
-      debugLog.error(
-        "Error fetching schema",
-        { service: "prisma-introspection", operation: "fetchSchema" },
-        error
-      );
-      return null;
-    } finally {
-      schemaPromise = null;
-    }
-  })();
-
-  return schemaPromise;
-}
-
-// Extract field information from fetched schema
-async function getPrismaFieldInfo(
-  modelName: string
-): Promise<{ fields: string[]; fieldsInfo: Record<string, FieldInfo> }> {
+// Get schema directly from Prisma DMMF (no API call needed)
+function getSchema(): { models: any[] } | null {
   try {
-    const schema = await fetchSchema();
+    const dmmf = Prisma.dmmf;
+    if (!dmmf || !dmmf.datamodel) {
+      return null;
+    }
+
+    // Transform DMMF models to the expected format
+    const models = dmmf.datamodel.models.map((model) => ({
+      name: model.name,
+      fields: model.fields.map((field) => ({
+        name: field.name,
+        type: field.type,
+        isRequired: field.isRequired,
+        isId: field.isId,
+        hasDefaultValue: field.hasDefaultValue,
+        isList: field.isList,
+      })),
+    }));
+
+    return { models };
+  } catch (error) {
+    debugLog.error(
+      "Error getting schema from Prisma DMMF",
+      { service: "prisma-introspection", operation: "getSchema" },
+      error
+    );
+    return null;
+  }
+}
+
+// Extract field information from Prisma DMMF schema
+function getPrismaFieldInfo(modelName: string): {
+  fields: string[];
+  fieldsInfo: Record<string, FieldInfo>;
+} {
+  try {
+    const schema = getSchema();
 
     if (!schema || !schema.models) {
       debugLog.warn(
@@ -121,32 +108,30 @@ async function getPrismaFieldInfo(
   }
 }
 
-export async function getTableConfigs(): Promise<TableConfig[]> {
+export function getTableConfigs(): TableConfig[] {
   const modelConfigs = [
     { name: "User", apiEndpoint: "/api/users" },
     { name: "Order", apiEndpoint: "/api/admin/orders" },
     { name: "ContactMessage", apiEndpoint: "/api/shared/contact-messages" },
   ];
 
-  const configs = await Promise.all(
-    modelConfigs.map(async (config) => {
-      const { fields, fieldsInfo } = await getPrismaFieldInfo(config.name);
-      return {
-        name: config.name,
-        keyFields: fields,
-        apiEndpoint: config.apiEndpoint,
-        fieldsInfo,
-      };
-    })
-  );
+  const configs = modelConfigs.map((config) => {
+    const { fields, fieldsInfo } = getPrismaFieldInfo(config.name);
+    return {
+      name: config.name,
+      keyFields: fields,
+      apiEndpoint: config.apiEndpoint,
+      fieldsInfo,
+    };
+  });
 
   return configs;
 }
 
-export async function generateExpectedParams(
+export function generateExpectedParams(
   modelName: string
-): Promise<Record<string, string>> {
-  const { fieldsInfo } = await getPrismaFieldInfo(modelName);
+): Record<string, string> {
+  const { fieldsInfo } = getPrismaFieldInfo(modelName);
   const params: Record<string, string> = {};
 
   Object.entries(fieldsInfo).forEach(([fieldName, info]) => {

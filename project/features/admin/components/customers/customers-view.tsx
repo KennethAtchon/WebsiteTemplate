@@ -7,7 +7,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Users } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -31,30 +31,18 @@ interface CustomersViewProps {
 
 export function CustomersView({ initialUsers }: CustomersViewProps = {}) {
   const t = useTranslations();
-  const [listKey, setListKey] = useState(0);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "active" | "inactive"
+  >("all");
 
   const handleSearch = (): void => {
     setSearch(searchInput);
-    setListKey((previousKey) => previousKey + 1);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Users className="h-6 w-6 text-primary" />
-          </div>
-          {t("admin_customers_title")}
-        </h1>
-        <p className="text-muted-foreground text-lg">
-          {t("admin_customers_manage_track")}
-        </p>
-      </div>
-
+    <>
       {/* Search */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className={`relative flex-1 ${MAX_SEARCH_WIDTH}`}>
@@ -78,7 +66,13 @@ export function CustomersView({ initialUsers }: CustomersViewProps = {}) {
       </div>
 
       {/* Status Tabs */}
-      <Tabs defaultValue="all" className="space-y-6">
+      <Tabs
+        value={statusFilter}
+        onValueChange={(value) =>
+          setStatusFilter(value as "all" | "active" | "inactive")
+        }
+        className="space-y-6"
+      >
         <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-muted/50">
           <TabsTrigger
             value="all"
@@ -102,26 +96,26 @@ export function CustomersView({ initialUsers }: CustomersViewProps = {}) {
 
         <TabsContent value="all" className="space-y-4 mt-6">
           <CustomersList
-            key={listKey}
             search={search}
+            status="all"
             initialUsers={initialUsers}
           />
         </TabsContent>
         <TabsContent value="active" className="space-y-4 mt-6">
           <CustomersList
-            key={listKey}
             search={search}
+            status="active"
             initialUsers={initialUsers}
           />
         </TabsContent>
         <TabsContent value="inactive" className="space-y-4 mt-6">
           <CustomersList
-            key={listKey}
             search={search}
+            status="inactive"
             initialUsers={initialUsers}
           />
         </TabsContent>
       </Tabs>
-    </div>
+    </>
   );
 }

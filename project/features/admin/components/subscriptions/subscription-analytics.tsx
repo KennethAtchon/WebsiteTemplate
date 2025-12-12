@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { useTranslations } from "next-intl";
 import type { SubscriptionAnalytics as SubscriptionAnalyticsType } from "@/shared/services/db/services/subscription-service";
 import {
   BarChart,
@@ -40,6 +41,7 @@ interface SubscriptionAnalyticsProps {
 export function SubscriptionAnalytics({
   initialAnalytics,
 }: SubscriptionAnalyticsProps = {}) {
+  const t = useTranslations();
   // Use data directly from Server Component props
   const analytics = initialAnalytics;
 
@@ -60,7 +62,7 @@ export function SubscriptionAnalytics({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Monthly Recurring Revenue
+              {t("admin_subscriptions_analytics_mrr")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -76,7 +78,7 @@ export function SubscriptionAnalytics({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Annual Recurring Revenue
+              {t("admin_subscriptions_analytics_arr")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -92,7 +94,7 @@ export function SubscriptionAnalytics({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Churn Rate
+              {t("admin_subscriptions_analytics_churn_rate")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -105,7 +107,7 @@ export function SubscriptionAnalytics({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              ARPU
+              {t("admin_subscriptions_analytics_arpu")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -116,7 +118,7 @@ export function SubscriptionAnalytics({
               })}
             </div>
             <p className="text-xs text-muted-foreground">
-              Average Revenue Per User
+              {t("admin_subscriptions_analytics_arpu_description")}
             </p>
           </CardContent>
         </Card>
@@ -126,9 +128,11 @@ export function SubscriptionAnalytics({
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Revenue by Tier</CardTitle>
+            <CardTitle>
+              {t("admin_subscriptions_analytics_revenue_by_tier")}
+            </CardTitle>
             <CardDescription>
-              Monthly revenue breakdown by subscription tier
+              {t("admin_subscriptions_analytics_revenue_by_tier_description")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -150,8 +154,12 @@ export function SubscriptionAnalytics({
 
         <Card>
           <CardHeader>
-            <CardTitle>Tier Distribution</CardTitle>
-            <CardDescription>Number of subscriptions by tier</CardDescription>
+            <CardTitle>
+              {t("admin_subscriptions_analytics_tier_distribution")}
+            </CardTitle>
+            <CardDescription>
+              {t("admin_subscriptions_analytics_tier_distribution_description")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>

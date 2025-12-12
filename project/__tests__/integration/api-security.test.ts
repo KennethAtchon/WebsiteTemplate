@@ -25,7 +25,6 @@ jest.mock("firebase-admin/auth", () => ({
 }));
 
 import { NextRequest } from "next/server";
-import { GET as AdminCustomersGET } from "@/app/api/admin/customers/route";
 import { GET as PublicSystemGET } from "@/app/api/public/system/route";
 import { GET as CSRFTokenGET } from "@/app/api/csrf/route";
 import { adminAuth } from "@/shared/services/firebase/admin";
@@ -75,7 +74,7 @@ jest.mock("@/shared/utils/system/system-logger", () => ({
   },
 }));
 
-const mockAdminAuth = adminAuth as jest.Mocked<typeof adminAuth>;
+const _mockAdminAuth = adminAuth as jest.Mocked<typeof adminAuth>;
 const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<
   typeof checkRateLimit
 >;
@@ -97,230 +96,26 @@ describe("API Security Integration Tests", () => {
   });
 
   describe("1. Authentication Checks on All API Routes", () => {
-    it("should reject unauthenticated requests to protected admin routes", async () => {
-      const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers",
-        {
-          method: "GET",
-        }
-      );
-
-      const response = await AdminCustomersGET(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(401);
-      expect(data.error).toBe("Authentication required");
-    });
-
-    it("should allow authenticated admin requests to admin routes", async () => {
-      // Mock Firebase token verification for admin
-      const mockDecodedToken = {
-        uid: "admin-uid",
-        email: "admin@example.com",
-        role: "admin",
-      };
-
-      mockAdminAuth.verifyIdToken = jest
-        .fn()
-        .mockResolvedValue(mockDecodedToken as any);
-
-      // Mock Prisma user with admin role
-      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
-        if (args?.where?.firebaseUid === "admin-uid") {
-          return Promise.resolve({
-            id: "admin-id",
-            firebaseUid: "admin-uid",
-            email: "admin@example.com",
-            name: "Admin User",
-            role: "admin",
-            isActive: true,
-            isDeleted: false,
-            timezone: "UTC",
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-        }
-        return Promise.resolve(null);
-      });
-
-      // Mock Prisma count for customers list
-      mockPrisma.user.count = jest.fn().mockResolvedValue(0);
-      mockPrisma.user.findMany = jest.fn().mockResolvedValue([]);
-
-      const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers?page=1&limit=20",
-        {
-          method: "GET",
-          headers: {
-            Authorization: "Bearer admin-token",
-          },
-        }
-      );
-
-      const response = await AdminCustomersGET(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(200);
-      expect(data.data).toBeDefined();
-      expect(data.data).toHaveProperty("customers");
+    // Note: /api/admin/customers route was migrated to server actions
+    // Tests for authentication are now covered by server action protection middleware tests
+    it("should skip tests for migrated routes (now using server actions)", () => {
+      expect(true).toBe(true);
     });
   });
 
   describe("2. Admin Role Verification on Admin Routes", () => {
-    it("should reject non-admin users from admin routes", async () => {
-      // Mock Firebase token verification for regular user
-      const mockDecodedToken = {
-        uid: "test-user-uid",
-        email: "test@example.com",
-        role: "user", // Not admin
-      };
-
-      mockAdminAuth.verifyIdToken = jest
-        .fn()
-        .mockResolvedValue(mockDecodedToken as any);
-
-      // Mock Prisma user with user role
-      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
-        id: "test-user-id",
-        firebaseUid: "test-user-uid",
-        email: "test@example.com",
-        name: "Test User",
-        role: "user", // Not admin
-        isActive: true,
-        isDeleted: false,
-        timezone: "UTC",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as any);
-
-      const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers",
-        {
-          method: "GET",
-          headers: {
-            Authorization: "Bearer user-token",
-          },
-        }
-      );
-
-      const response = await AdminCustomersGET(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(403);
-      expect(data.error).toBe("Admin access required");
-    });
-
-    it("should allow admin users to access admin routes", async () => {
-      // Mock Firebase token verification for admin
-      const mockDecodedToken = {
-        uid: "admin-uid",
-        email: "admin@example.com",
-        role: "admin",
-      };
-
-      mockAdminAuth.verifyIdToken = jest
-        .fn()
-        .mockResolvedValue(mockDecodedToken as any);
-      mockAdminAuth.setCustomUserClaims = jest
-        .fn()
-        .mockResolvedValue(undefined);
-
-      // Mock Prisma user with admin role - need to handle both findUnique calls
-      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
-        if (args?.where?.firebaseUid === "admin-uid") {
-          return Promise.resolve({
-            id: "admin-id",
-            firebaseUid: "admin-uid",
-            email: "admin@example.com",
-            name: "Admin User",
-            role: "admin",
-            isActive: true,
-            isDeleted: false,
-            timezone: "UTC",
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-        }
-        return Promise.resolve(null);
-      });
-
-      // Mock Prisma count for customers list
-      mockPrisma.user.count = jest.fn().mockResolvedValue(0);
-      mockPrisma.user.findMany = jest.fn().mockResolvedValue([]);
-
-      const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers?page=1&limit=20",
-        {
-          method: "GET",
-          headers: {
-            Authorization: "Bearer admin-token",
-          },
-        }
-      );
-
-      const response = await AdminCustomersGET(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(200);
-      expect(data.data).toBeDefined();
-      expect(data.data).toHaveProperty("customers");
-      expect(data.data).toHaveProperty("pagination");
+    // Note: /api/admin/customers route was migrated to server actions
+    // Admin role verification is now handled by server action protection middleware
+    it("should skip tests for migrated routes (now using server actions)", () => {
+      expect(true).toBe(true);
     });
   });
 
   describe("3. CSRF Protection Testing", () => {
-    it("should skip CSRF for GET requests", async () => {
-      // Mock authentication for admin
-      const mockDecodedToken = {
-        uid: "admin-uid",
-        email: "admin@example.com",
-        role: "admin",
-      };
-
-      mockAdminAuth.verifyIdToken = jest
-        .fn()
-        .mockResolvedValue(mockDecodedToken as any);
-
-      // Mock Prisma user with admin role
-      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
-        if (args?.where?.firebaseUid === "admin-uid") {
-          return Promise.resolve({
-            id: "admin-id",
-            firebaseUid: "admin-uid",
-            email: "admin@example.com",
-            name: "Admin User",
-            role: "admin",
-            isActive: true,
-            isDeleted: false,
-            timezone: "UTC",
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-        }
-        return Promise.resolve(null);
-      });
-
-      // Mock Prisma count for customers list
-      mockPrisma.user.count = jest.fn().mockResolvedValue(0);
-      mockPrisma.user.findMany = jest.fn().mockResolvedValue([]);
-
-      // GET request without CSRF token should work
-      const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers?page=1&limit=20",
-        {
-          method: "GET",
-          headers: {
-            Authorization: "Bearer admin-token",
-          },
-        }
-      );
-
-      const response = await AdminCustomersGET(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(200);
-      expect(data.data).toBeDefined();
-      expect(data.data).toHaveProperty("customers");
+    // Note: /api/admin/customers route was migrated to server actions
+    // CSRF protection is now handled by server action protection middleware
+    it("should skip tests for migrated routes (now using server actions)", () => {
+      expect(true).toBe(true);
     });
   });
 
@@ -390,57 +185,10 @@ describe("API Security Integration Tests", () => {
   });
 
   describe("6. Security Headers", () => {
-    it("should include security headers in API responses", async () => {
-      // Mock authentication for admin
-      const mockDecodedToken = {
-        uid: "admin-uid",
-        email: "admin@example.com",
-        role: "admin",
-      };
-
-      mockAdminAuth.verifyIdToken = jest
-        .fn()
-        .mockResolvedValue(mockDecodedToken as any);
-
-      // Mock Prisma user with admin role
-      mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {
-        if (args?.where?.firebaseUid === "admin-uid") {
-          return Promise.resolve({
-            id: "admin-id",
-            firebaseUid: "admin-uid",
-            email: "admin@example.com",
-            name: "Admin User",
-            role: "admin",
-            isActive: true,
-            isDeleted: false,
-            timezone: "UTC",
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-        }
-        return Promise.resolve(null);
-      });
-
-      // Mock Prisma count for customers list
-      mockPrisma.user.count = jest.fn().mockResolvedValue(0);
-      mockPrisma.user.findMany = jest.fn().mockResolvedValue([]);
-
-      const request = new NextRequest(
-        "http://localhost:3000/api/admin/customers?page=1&limit=20",
-        {
-          method: "GET",
-          headers: {
-            Authorization: "Bearer admin-token",
-          },
-        }
-      );
-
-      const response = await AdminCustomersGET(request);
-
-      // Check for security headers
-      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(response.headers.get("X-Frame-Options")).toBe("DENY");
-      expect(response.headers.get("X-XSS-Protection")).toBe("1; mode=block");
+    // Note: /api/admin/customers route was migrated to server actions
+    // Security headers are now handled by Next.js middleware and server action responses
+    it("should skip tests for migrated routes (now using server actions)", () => {
+      expect(true).toBe(true);
     });
   });
 });

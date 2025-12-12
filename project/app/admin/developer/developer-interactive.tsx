@@ -1,20 +1,16 @@
 /**
  * Developer Interactive Component - Client Component
  *
- * Handles interactive parts of developer page: database tools, JSON editing, and table visualization
+ * Handles interactive parts of developer page: database tools, JSON editing, and table visualization.
+ * Uses server actions for data fetching and mutations.
  */
 
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
-import {
-  getTableConfigs,
-  generateExpectedParams,
-  type TableConfig,
-} from "@/shared/utils/system/prisma-introspection";
-import { debugLog } from "@/shared/utils/debug";
+import type { TableConfig } from "@/shared/utils/system/prisma-introspection";
+import { fetchTableDataAction, createTableRecordAction } from "./actions";
 import {
   Card,
   CardContent,
@@ -42,10 +38,26 @@ import {
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 
-export function DeveloperInteractive() {
+interface DeveloperInteractiveProps {
+  /**
+   * Initial table configs loaded in Server Component.
+   */
+  initialTables: TableConfig[];
+  /**
+   * Initial expected params map loaded in Server Component.
+   */
+  initialExpectedParamsMap: Record<string, Record<string, string>>;
+}
+
+export function DeveloperInteractive({
+  initialTables,
+  initialExpectedParamsMap,
+}: DeveloperInteractiveProps) {
   const t = useTranslations();
-  const { authenticatedFetch } = useAuthenticatedFetch();
-  const [tables, setTables] = useState<TableConfig[]>([]);
+  const [tables] = useState<TableConfig[]>(initialTables);
+  const [expectedParamsMap] = useState<Record<string, Record<string, string>>>(
+    initialExpectedParamsMap
+  );
   const [selectedTable, setSelectedTable] = useState<TableConfig | null>(null);
   const [jsonInput, setJsonInput] = useState<string>("");
   const [message, setMessage] = useState<string | null>(null);
@@ -54,41 +66,13 @@ export function DeveloperInteractive() {
     Record<string, unknown>
   > | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [expectedParamsMap, setExpectedParamsMap] = useState<
-    Record<string, object>
-  >({});
-  const [schemaLoading, setSchemaLoading] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [pageSize] = useState<number>(50);
   const [includeDeleted, setIncludeDeleted] = useState<boolean>(true);
 
-  // Memoize schema loading
-  useEffect(() => {
-    async function loadSchema() {
-      try {
-        setSchemaLoading(true);
-        const tableConfigs = await getTableConfigs();
-        setTables(tableConfigs);
-
-        const paramsMap: Record<string, object> = {};
-        for (const table of tableConfigs) {
-          paramsMap[table.name] = await generateExpectedParams(table.name);
-        }
-        setExpectedParamsMap(paramsMap);
-      } catch (err) {
-        debugLog.error(`Failed to load schema: ${err}`);
-        setError(t("admin_developer_error_load_schema"));
-      } finally {
-        setSchemaLoading(false);
-      }
-    }
-
-    loadSchema();
-  }, [t]);
-
-  // Memoize fetch function with useCallback
+  // Fetch table data using server action
   const fetchTableData = useCallback(
     async (page: number = 1) => {
       if (!selectedTable) {
@@ -98,66 +82,41 @@ export function DeveloperInteractive() {
       setLoading(true);
       setError(null);
 
-      let fetchUrl = selectedTable.apiEndpoint;
-
-      if (
-        selectedTable.apiEndpoint.includes("/api/users") ||
-        selectedTable.apiEndpoint.includes("/api/admin/") ||
-        selectedTable.apiEndpoint.includes("/api/customer/") ||
-        selectedTable.apiEndpoint.includes("/api/public/")
-      ) {
-        const separator = selectedTable.apiEndpoint.includes("?") ? "&" : "?";
-        fetchUrl = `${selectedTable.apiEndpoint}${separator}page=${page}&limit=${pageSize}`;
-
-        if (includeDeleted) {
-          fetchUrl += "&includeDeleted=true";
-        }
-      }
-
       try {
-        const res = await authenticatedFetch(fetchUrl);
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}));
-          throw new Error(errorData.message || res.statusText);
-        }
-        const data = await res.json();
+        const result = await fetchTableDataAction({
+          tableName: selectedTable.name,
+          page,
+          limit: pageSize,
+          includeDeleted,
+        });
 
-        if (data.pagination) {
-          setCurrentPage(data.pagination.currentPage);
-          setTotalPages(data.pagination.totalPages);
-          setTotalCount(data.pagination.totalCount);
-          const arr = Object.values(data).find((val) => Array.isArray(val));
-          setTableData(Array.isArray(arr) ? arr : []);
+        if (!result.success) {
+          throw new Error(result.error || t("admin_developer_error_unknown"));
+        }
+
+        if (result.data && result.pagination) {
+          setTableData(result.data);
+          setCurrentPage(result.pagination.currentPage);
+          setTotalPages(result.pagination.totalPages);
+          setTotalCount(result.pagination.totalCount);
         } else {
-          const arr = Array.isArray(data)
-            ? data
-            : Object.values(data).find(Array.isArray);
-          setTableData(Array.isArray(arr) ? arr : []);
+          setTableData(result.data || []);
           setCurrentPage(1);
           setTotalPages(1);
-          setTotalCount(Array.isArray(arr) ? arr.length : 0);
+          setTotalCount(result.data?.length || 0);
         }
       } catch (err: unknown) {
         let message = t("admin_developer_error_unknown");
         if (err && typeof err === "object" && "message" in err) {
           message = (err as Error).message;
         }
-        debugLog.error(
-          "Failed to fetch table data",
-          {
-            service: "admin-developer",
-            operation: "fetchTableData",
-            table: selectedTable.name,
-          },
-          err
-        );
         setError(`${t("admin_developer_error_fetch_table")}: ${message}`);
         setTableData([]);
       } finally {
         setLoading(false);
       }
     },
-    [selectedTable, pageSize, includeDeleted, authenticatedFetch, t]
+    [selectedTable, pageSize, includeDeleted, t]
   );
 
   useEffect(() => {
@@ -211,7 +170,7 @@ export function DeveloperInteractive() {
     [tables]
   );
 
-  // Memoize submit handler
+  // Submit handler using server action
   const handleSubmit = useCallback(async () => {
     setMessage(null);
     setError(null);
@@ -222,54 +181,39 @@ export function DeveloperInteractive() {
     let parsed;
     try {
       parsed = JSON.parse(jsonInput);
-    } catch (parseError) {
-      debugLog.error(
-        "Invalid JSON input",
-        {
-          service: "admin-developer",
-          operation: "handleSubmit",
-          input: jsonInput,
-        },
-        parseError
-      );
+    } catch {
       setError(t("admin_developer_error_invalid_json"));
       return;
     }
     try {
-      const response = await authenticatedFetch(selectedTable.apiEndpoint, {
-        method: "POST",
-        body: JSON.stringify(parsed),
+      const result = await createTableRecordAction({
+        tableName: selectedTable.name,
+        data: parsed,
       });
-      if (!response.ok) {
-        const errorData = await response.json();
-        setError("API error: " + (errorData.message || response.statusText));
+
+      if (!result.success) {
+        setError(result.error || "Failed to create record");
       } else {
         setMessage(
           t("admin_developer_success_added", { tableName: selectedTable.name })
         );
         setJsonInput("");
+        // Refetch current page to show new record
         fetchTableData(currentPage);
       }
     } catch (e: unknown) {
       if (e instanceof Error) {
-        setError("Network error: " + e.message);
+        setError("Error: " + e.message);
       } else {
-        setError("Network error: Unknown error");
+        setError("Unknown error occurred");
       }
     }
-  }, [
-    selectedTable,
-    jsonInput,
-    authenticatedFetch,
-    fetchTableData,
-    currentPage,
-    t,
-  ]);
+  }, [selectedTable, jsonInput, fetchTableData, currentPage, t]);
 
-  // Memoize expected params display
+  // Expected params display
   const expectedParams = useMemo(() => {
     if (!selectedTable) return null;
-    return expectedParamsMap[selectedTable.name];
+    return expectedParamsMap[selectedTable.name] || {};
   }, [selectedTable, expectedParamsMap]);
 
   // Memoize pagination buttons
@@ -318,33 +262,26 @@ export function DeveloperInteractive() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {schemaLoading ? (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading database schema...
-            </div>
-          ) : (
-            <Select
-              value={selectedTable?.name || ""}
-              onValueChange={handleTableChange}
-            >
-              <SelectTrigger className="w-full max-w-md">
-                <SelectValue
-                  placeholder={t("admin_developer_select_table_placeholder")}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {tables.map((table) => (
-                  <SelectItem key={table.name} value={table.name}>
-                    <div className="flex items-center gap-2">
-                      <Database className="h-4 w-4" />
-                      {table.name}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          <Select
+            value={selectedTable?.name || ""}
+            onValueChange={handleTableChange}
+          >
+            <SelectTrigger className="w-full max-w-md">
+              <SelectValue
+                placeholder={t("admin_developer_select_table_placeholder")}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {tables.map((table) => (
+                <SelectItem key={table.name} value={table.name}>
+                  <div className="flex items-center gap-2">
+                    <Database className="h-4 w-4" />
+                    {table.name}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {selectedTable && (
             <div className="flex items-center gap-2 pt-2 border-t">

@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { exportCalculatorDataAction } from "@/app/(customer)/(main)/calculator/actions";
 import { Download, Package } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
@@ -77,16 +77,20 @@ export function UsageDashboard({
     if (!user) return;
 
     try {
-      const response = await authenticatedFetchJson<{ url: string }>(
-        "/api/calculator/export",
-        {
-          method: "POST",
-          body: JSON.stringify({ format: "csv" }),
-        }
-      );
+      const result = await exportCalculatorDataAction({ format: "csv" });
 
-      if (response.url) {
-        window.open(response.url, "_blank");
+      if (!result.success) {
+        setExportError(result.error || "Failed to export usage data");
+        return;
+      }
+
+      if (result.url) {
+        window.open(result.url, "_blank");
+      } else {
+        // TODO: When export is implemented, this will return a URL
+        setExportError(
+          result.message || "Export functionality will be available soon"
+        );
       }
     } catch (err) {
       setExportError(

@@ -13,6 +13,7 @@ import {
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
 import { CreditCard } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SubscriptionsList } from "./subscriptions-list";
 import { SubscriptionAnalytics } from "./subscription-analytics";
 import type { SubscriptionAnalytics as SubscriptionAnalyticsType } from "@/shared/services/db/services/subscription-service";
@@ -27,6 +28,8 @@ interface SubscriptionsViewProps {
 export function SubscriptionsView({
   initialAnalytics,
 }: SubscriptionsViewProps = {}) {
+  const t = useTranslations();
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -35,10 +38,10 @@ export function SubscriptionsView({
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <CreditCard className="h-6 w-6 text-primary" />
           </div>
-          Subscriptions
+          {t("admin_subscriptions_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          Manage subscriptions and view subscription analytics
+          {t("admin_subscriptions_manage_analytics")}
         </p>
       </div>
 
@@ -49,13 +52,13 @@ export function SubscriptionsView({
             value="list"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            Subscription List
+            {t("admin_subscriptions_tab_list")}
           </TabsTrigger>
           <TabsTrigger
             value="analytics"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            Analytics
+            {t("admin_subscriptions_tab_analytics")}
           </TabsTrigger>
         </TabsList>
 

@@ -41,6 +41,7 @@ import {
 } from "@/shared/components/ui/table";
 
 import { EditCustomerModal } from "./edit-customer-modal";
+import { fetchCustomersAction } from "@/app/admin/customers/actions";
 
 // Constants
 const COMPONENT_NAME = "CustomersList";
@@ -68,6 +69,7 @@ type CustomerFormData = Omit<Customer, "id" | "role">;
 interface CustomersListProps {
   limit?: number;
   search?: string;
+  status?: "all" | "active" | "inactive";
   initialUsers?: PaginatedUsers;
   initialError?: string | null;
 }
@@ -128,8 +130,9 @@ function StatusBadge({
  * with search and filtering capabilities
  */
 export function CustomersList({
-  limit = 20,
+  limit = 50,
   search,
+  status = "all",
   initialUsers,
   initialError,
 }: CustomersListProps) {
@@ -147,11 +150,12 @@ export function CustomersList({
     status: "",
   });
 
-  // Pagination state
-  const [_currentPage, setCurrentPage] = useState(1);
-  // Use the latest initialUsers directly instead of state
-  const usersData = initialUsers || null;
-  const error = initialError || null;
+  // Data state
+  const [usersData, setUsersData] = useState<PaginatedUsers | null>(
+    initialUsers || null
+  );
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(initialError || null);
 
   // Transform users to customers format (add status field)
   const customers = useMemo(() => {
@@ -180,26 +184,83 @@ export function CustomersList({
         hasMore: false,
       };
 
-  // Reset to page 1 when search changes
+  // Fetch customers when search or status changes
   useEffect(() => {
-    const DEBOUNCE_DELAY = 1000; // 1 second debounce
-    const handler = setTimeout(() => {
-      setCurrentPage(1); // Reset to first page when search changes
-    }, DEBOUNCE_DELAY);
+    const fetchData = async () => {
+      setLoading(true);
+      setError(null);
 
-    return () => clearTimeout(handler);
-  }, [search]);
+      try {
+        const result = await fetchCustomersAction({
+          page: 1,
+          limit,
+          search: search || undefined,
+          status,
+        });
 
-  // Display customers as-is from the API response
+        if (!result.success) {
+          setError(result.error || "Failed to fetch customers");
+          return;
+        }
+
+        if (result.data) {
+          setUsersData(result.data);
+        }
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to fetch customers";
+        setError(errorMessage);
+        debugLog.error(
+          "Failed to fetch customers",
+          { component: COMPONENT_NAME },
+          err
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [search, status, limit]);
+
+  // Display customers as-is from the data
   const displayCustomers = customers;
 
   /**
    * Handle page navigation
    */
-  const handlePageChange = (page: number): void => {
-    setCurrentPage(page);
-    router.refresh();
-    setCurrentPage(page);
+  const handlePageChange = async (page: number): Promise<void> => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await fetchCustomersAction({
+        page,
+        limit,
+        search: search || undefined,
+        status,
+      });
+
+      if (!result.success) {
+        setError(result.error || "Failed to fetch customers");
+        return;
+      }
+
+      if (result.data) {
+        setUsersData(result.data);
+      }
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to fetch customers";
+      setError(errorMessage);
+      debugLog.error(
+        "Failed to fetch customers",
+        { component: COMPONENT_NAME },
+        err
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   /**
@@ -262,8 +323,12 @@ export function CustomersList({
         address: editForm.address || undefined,
       });
 
-      // Refresh to get updated data
-      router.refresh();
+      // Refetch current page to get updated data
+      if (usersData) {
+        await handlePageChange(usersData.page);
+      } else {
+        router.refresh();
+      }
 
       setEditOpen(false);
 
@@ -308,7 +373,7 @@ export function CustomersList({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {!usersData && displayCustomers.length === 0 ? (
+              {loading && (!usersData || displayCustomers.length === 0) ? (
                 <TableRow>
                   <TableCell
                     colSpan={LOADING_COLUMN_COUNT}
@@ -316,7 +381,7 @@ export function CustomersList({
                   >
                     <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
                       <Users className="h-6 w-6" />
-                      <span>Loading customers...</span>
+                      <span>{t("common_loading")}</span>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -448,7 +513,7 @@ export function CustomersList({
                 variant="outline"
                 size="sm"
                 onClick={() => handlePageChange(pagination.page - 1)}
-                disabled={pagination.page <= 1}
+                disabled={pagination.page <= 1 || loading}
               >
                 <ChevronLeft className="h-4 w-4" />
                 {t("common_pagination_previous")}
@@ -468,6 +533,7 @@ export function CustomersList({
                           }
                           size="sm"
                           onClick={() => handlePageChange(page)}
+                          disabled={loading}
                           className="w-8 h-8 p-0"
                         >
                           {page}
@@ -482,7 +548,7 @@ export function CustomersList({
                 variant="outline"
                 size="sm"
                 onClick={() => handlePageChange(pagination.page + 1)}
-                disabled={!pagination.hasMore}
+                disabled={!pagination.hasMore || loading}
               >
                 {t("common_pagination_next")}
                 <ChevronRight className="h-4 w-4" />

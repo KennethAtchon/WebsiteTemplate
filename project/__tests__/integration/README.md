@@ -76,10 +76,11 @@ pnpm test:coverage
 ## Example: Testing API Route
 
 ```typescript
-import { GET } from "@/app/api/admin/customers/route";
+// Note: /api/admin/customers route was migrated to server actions
+// See app/admin/customers/actions.ts for the new implementation
 import { NextRequest } from "next/server";
 
-describe("GET /api/admin/customers", () => {
+describe("GET /api/admin/customers (migrated to server actions)", () => {
   it("should return customers list when authenticated as admin", async () => {
     const request = new NextRequest(
       "http://localhost:3000/api/admin/customers",
