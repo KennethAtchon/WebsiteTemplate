@@ -22,6 +22,8 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
 import { getTranslations } from "next-intl/server";
+import { getServerUser } from "@/shared/services/auth/server-auth";
+import { getCurrentSubscription } from "@/shared/services/db/services";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,6 +39,19 @@ export const revalidate = 3600;
 
 export default async function PricingPage() {
   const t = await getTranslations();
+
+  // Try to get current subscription if user is authenticated
+  let currentSubscription = null;
+  try {
+    const authResult = await getServerUser();
+    if (authResult?.firebaseUser?.uid) {
+      currentSubscription = await getCurrentSubscription(
+        authResult.firebaseUser.uid
+      );
+    }
+  } catch {
+    // User not authenticated or error - that's fine for public page
+  }
 
   const pricingFAQs = [
     {
@@ -88,7 +103,9 @@ export default async function PricingPage() {
       />
 
       {/* Interactive Pricing Section - Full Width */}
-      <PricingInteractive />
+      <PricingInteractive
+        currentSubscription={currentSubscription}
+      />
 
       {/* FAQ Section */}
       <Section maxWidth="3xl">

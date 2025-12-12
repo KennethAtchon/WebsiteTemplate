@@ -8,7 +8,9 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/shared/contexts/app-context";
+import { updateProfileAction } from "@/app/(customer)/(main)/account/actions";
 import {
   Card,
   CardContent,
@@ -38,28 +40,42 @@ import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 
 const COMPONENT_NAME = "ProfileEditor";
 
-export function ProfileEditor() {
-  const t = useTranslations();
-  const {
-    profile,
-    profileLoading,
-    profileError,
-    isOAuthUser,
-    updateProfile,
-    refreshProfile,
-  } = useApp();
+interface ProfileEditorProps {
+  /**
+   * Initial profile data fetched in Server Component.
+   * Used to initialize form immediately, eliminating loading state.
+   */
+  initialProfile?: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    address: string | null;
+    role: string;
+    timezone: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  } | null;
+}
 
+export function ProfileEditor({ initialProfile }: ProfileEditorProps = {}) {
+  const t = useTranslations();
+  const router = useRouter();
+  const { profile, profileLoading, profileError, isOAuthUser, refreshProfile } =
+    useApp();
+
+  // Initialize form data with initialProfile if available, otherwise use empty values
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
+    name: initialProfile?.name || "",
+    email: initialProfile?.email || "",
+    phone: initialProfile?.phone || "",
+    address: initialProfile?.address || "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  // Update form data when profile loads
+  // Update form data when profile loads from app context (overrides initialProfile if different)
   useEffect(() => {
     if (profile) {
       setFormData({
@@ -87,14 +103,19 @@ export function ProfileEditor() {
   };
 
   const handleSave = async () => {
-    if (!profile) return;
+    if (!displayProfile) return;
 
     setSaving(true);
     setError("");
     setSuccess(false);
 
     try {
-      const updates: Partial<typeof profile> = {
+      const updates: {
+        name?: string;
+        email?: string;
+        phone?: string | null;
+        address?: string | null;
+      } = {
         name: formData.name,
         phone: formData.phone || null,
         address: formData.address || null,
@@ -105,7 +126,20 @@ export function ProfileEditor() {
         updates.email = formData.email;
       }
 
-      await updateProfile(updates);
+      // Use Server Action instead of app-context updateProfile
+      const result = await updateProfileAction(updates);
+
+      if (!result.success) {
+        throw new Error(result.error || t("errors_generic"));
+      }
+
+      // Refresh the Server Component to get updated data
+      router.refresh();
+
+      // Also refresh app-context profile if it exists (for backward compatibility)
+      if (refreshProfile) {
+        await refreshProfile();
+      }
 
       setSuccess(true);
       toast.success(t("account_profile_updated_successfully"));
@@ -127,16 +161,34 @@ export function ProfileEditor() {
   };
 
   const hasChanges = () => {
-    if (!profile) return false;
+    if (!displayProfile) return false;
     return (
-      formData.name !== (profile.name || "") ||
-      (!isOAuthUser && formData.email !== (profile.email || "")) ||
-      formData.phone !== (profile.phone || "") ||
-      formData.address !== (profile.address || "")
+      formData.name !== (displayProfile.name || "") ||
+      (!isOAuthUser && formData.email !== (displayProfile.email || "")) ||
+      formData.phone !== (displayProfile.phone || "") ||
+      formData.address !== (displayProfile.address || "")
     );
   };
 
-  if (profileLoading) {
+  // Use initialProfile if available, otherwise wait for profile from app context
+  const displayProfile =
+    profile ||
+    (initialProfile
+      ? {
+          id: initialProfile.id,
+          name: initialProfile.name,
+          email: initialProfile.email,
+          phone: initialProfile.phone,
+          address: initialProfile.address,
+          role: initialProfile.role,
+          timezone: initialProfile.timezone,
+          createdAt: initialProfile.createdAt.toString(),
+          updatedAt: initialProfile.updatedAt.toString(),
+        }
+      : null);
+
+  // Only show loading if we don't have initialProfile and profile is still loading
+  if (profileLoading && !initialProfile) {
     return (
       <Card className="border-2">
         <CardContent className="py-16 text-center">
@@ -149,7 +201,7 @@ export function ProfileEditor() {
     );
   }
 
-  if (error && !profile) {
+  if (error && !displayProfile) {
     return (
       <Card className="border-2">
         <CardContent className="py-12 text-center">
@@ -303,11 +355,11 @@ export function ProfileEditor() {
           {/* Action Bar */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t pt-6">
             <div className="text-sm text-muted-foreground">
-              {profile && (
+              {displayProfile && (
                 <span>
                   {t("account_profile_last_updated")}{" "}
-                  {profile.updatedAt
-                    ? new Date(profile.updatedAt).toLocaleDateString()
+                  {displayProfile.updatedAt
+                    ? new Date(displayProfile.updatedAt).toLocaleDateString()
                     : "N/A"}
                 </span>
               )}

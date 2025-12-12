@@ -42,38 +42,22 @@ import {
 } from "@/shared/components/ui/table";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
-import { useApp } from "@/shared/contexts/app-context";
-
-interface ContactMessage {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  subject: string;
-  message: string;
-  createdAt: string;
-}
-
-interface ContactMessagesResponse {
-  messages: ContactMessage[];
-  pagination: {
-    page: number;
-    limit: number;
-    totalCount: number;
-    totalPages: number;
-  };
-}
+import type { PaginatedContactMessages } from "@/shared/services/db/services/contact-service";
 
 const DEFAULT_TIMEZONE = "UTC";
 const DATE_FORMAT = "MMM d, yyyy h:mm a zzz";
 
-export function ContactMessagesInteractive() {
+interface ContactMessagesInteractiveProps {
+  initialMessages?: PaginatedContactMessages;
+}
+
+export function ContactMessagesInteractive({
+  initialMessages,
+}: ContactMessagesInteractiveProps = {}) {
   const t = useTranslations();
-  const { user } = useApp();
-  const fetcher = useSWRFetcher<ContactMessagesResponse>();
   const [adminTimezone, setAdminTimezone] = useState<string>(DEFAULT_TIMEZONE);
+  // Use the latest initialMessages directly instead of state
+  const messagesData = initialMessages || null;
 
   // Memoize timezone detection
   useEffect(() => {
@@ -89,59 +73,43 @@ export function ContactMessagesInteractive() {
     });
   }, []);
 
-  // Use SWR for contact messages - automatic caching and deduplication
-  const {
-    data: messagesResponse,
-    error: messagesError,
-    isLoading: loading,
-  } = useSWR<ContactMessagesResponse>(
-    user ? "/api/shared/contact-messages" : null,
-    fetcher,
-    {
-      onSuccess: (data) => {
-        debugLog.info("Contact messages loaded successfully", {
-          service: "admin-contact-messages",
-          operation: "fetchMessages",
-          count: data.messages.length,
-        });
-      },
-      onError: (err) => {
-        debugLog.error(
-          "Failed to fetch contact messages",
-          {
-            service: "admin-contact-messages",
-            operation: "fetchMessages",
-          },
-          err
-        );
-      },
+  // Log when messages are loaded
+  useEffect(() => {
+    if (initialMessages) {
+      debugLog.info("Contact messages loaded successfully", {
+        service: "admin-contact-messages",
+        operation: "fetchMessages",
+        count: initialMessages.messages.length,
+      });
     }
-  );
+  }, [initialMessages]);
 
-  // Memoize messages array to prevent unnecessary re-renders
-  const messages = useMemo(
-    () => messagesResponse?.messages || [],
-    [messagesResponse?.messages]
-  );
-  const error = messagesError
-    ? messagesError instanceof Error
-      ? messagesError.message
-      : "Failed to fetch contact messages"
-    : null;
+  // Extract messages from data - memoize to avoid dependency issues
+  const messages = useMemo(() => messagesData?.messages || [], [messagesData]);
+  const error = null; // No error state needed - Server Component handles errors
 
   // Memoize formatted messages with timezone conversion
   const formattedMessages = useMemo(() => {
-    return messages.map((msg) => ({
-      ...msg,
-      formattedDate: TimeService.formatWithLabel(
-        TimeService.fromUTC(msg.createdAt, adminTimezone),
-        adminTimezone,
-        DATE_FORMAT
-      ),
-    }));
+    const messagesArray = messages || [];
+    return messagesArray.map((msg) => {
+      const createdAtStr =
+        msg.createdAt instanceof Date
+          ? msg.createdAt.toISOString()
+          : msg.createdAt;
+      return {
+        ...msg,
+        phone: msg.phone || undefined,
+        createdAt: createdAtStr,
+        formattedDate: TimeService.formatWithLabel(
+          TimeService.fromUTC(createdAtStr, adminTimezone),
+          adminTimezone,
+          DATE_FORMAT
+        ),
+      };
+    });
   }, [messages, adminTimezone]);
 
-  if (loading) {
+  if (!messagesData) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center space-y-4">
@@ -248,7 +216,16 @@ export function ContactMessagesInteractive() {
 const ContactMessageRow = React.memo(function ContactMessageRow({
   message,
 }: {
-  message: ContactMessage & { formattedDate: string };
+  message: {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string | null;
+    subject: string;
+    message: string;
+    createdAt: string;
+    formattedDate: string;
+  };
 }) {
   const t = useTranslations();
 

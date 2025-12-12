@@ -30,8 +30,7 @@ import { auth } from "@/shared/services/firebase/config";
 import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useRouter } from "next/navigation";
 
 /**
  * User profile data from the API
@@ -149,22 +148,29 @@ export function useApp(): AppContextType {
 interface AppProviderProps {
   /** Child components that will have access to app context */
   children: ReactNode;
+  /** Initial profile data from Server Component (optional) */
+  initialProfile?: UserProfile | null;
 }
 
 /**
  * App provider component.
- * Provides Firebase authentication and user profile data from API.
+ * Provides Firebase authentication and user profile data.
+ * Profile data should be passed from Server Components when available.
  */
-export function AppProvider({ children }: AppProviderProps) {
+export function AppProvider({
+  children,
+  initialProfile = null,
+}: AppProviderProps) {
+  const router = useRouter();
   // Firebase auth state
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
-  // User profile state - now using SWR
-  const fetcher = useSWRFetcher<{
-    profile: UserProfile;
-    isOAuthUser: boolean;
-  }>();
+  // User profile state - use initial profile from Server Component
+  const [profile, setProfile] = useState<UserProfile | null>(initialProfile);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [isOAuthUser, setIsOAuthUser] = useState(false);
 
   // Initialize Firebase auth state listener
   useEffect(() => {
@@ -280,76 +286,25 @@ export function AppProvider({ children }: AppProviderProps) {
     [user]
   );
 
-  // Use SWR for profile fetching with 5-minute cache
-  const {
-    data: profileResponse,
-    error: profileError,
-    isLoading: profileLoading,
-    mutate: mutateProfile,
-  } = useSWR<{
-    profile: UserProfile;
-    isOAuthUser: boolean;
-  }>(user && !authLoading ? "/api/customer/profile" : null, fetcher, {
-    // 5-minute cache configuration
-    revalidateIfStale: false, // Don't automatically revalidate stale data
-    revalidateOnFocus: false, // Don't revalidate on window focus (respect 5 min cache)
-    revalidateOnReconnect: false, // Don't revalidate on reconnect (respect 5 min cache)
-    refreshInterval: 300000, // Refresh every 5 minutes (300000ms)
-    dedupingInterval: 2000, // Dedupe requests within 2 seconds
-    onSuccess: (data) => {
-      if (data?.profile) {
-        debugLog.info("User profile loaded successfully", {
-          service: "app-context",
-          operation: "fetchProfile",
-          userId: data.profile.id,
-        });
-      }
-    },
-    onError: (error) => {
-      debugLog.error(
-        "Failed to fetch user profile",
-        {
-          service: "app-context",
-          operation: "fetchProfile",
-          userId: user?.uid,
-        },
-        error
-      );
-    },
-  });
-
-  // Extract profile from SWR response
-  const profile = useMemo(
-    () => profileResponse?.profile || null,
-    [profileResponse]
-  );
-
-  // Extract isOAuthUser from SWR response
-  const isOAuthUser = useMemo(
-    () => profileResponse?.isOAuthUser || false,
-    [profileResponse]
-  );
-
-  // Extract profile error
-  const profileErrorState = useMemo(
-    () =>
-      profileError
-        ? profileError instanceof Error
-          ? profileError.message
-          : "Failed to fetch user profile"
-        : null,
-    [profileError]
-  );
+  // Update profile when initialProfile changes (from Server Component)
+  useEffect(() => {
+    if (initialProfile) {
+      setProfile(initialProfile);
+      setProfileError(null);
+    }
+  }, [initialProfile]);
 
   /**
-   * Refreshes user profile data
+   * Refreshes user profile data by refreshing the page
    */
   const refreshProfile = useCallback(async () => {
-    await mutateProfile();
-  }, [mutateProfile]);
+    router.refresh();
+  }, [router]);
 
   /**
    * Updates user profile data
+   * Note: This should use Server Actions instead. This is kept for backward compatibility.
+   * Components should use updateProfileAction from Server Actions.
    */
   const updateProfile = useCallback(
     async (updates: Partial<UserProfile>) => {
@@ -371,15 +326,11 @@ export function AppProvider({ children }: AppProviderProps) {
           throw new Error("Profile data not found in response");
         }
 
-        // Update SWR cache with new profile data, preserving isOAuthUser
-        const currentIsOAuthUser = profileResponse?.isOAuthUser || false;
-        await mutateProfile(
-          {
-            profile: response.profile,
-            isOAuthUser: currentIsOAuthUser,
-          },
-          false // Don't revalidate immediately
-        );
+        // Update local state with new profile data
+        setProfile(response.profile);
+
+        // Refresh the page to get updated data from Server Component
+        router.refresh();
 
         debugLog.info("User profile updated successfully", {
           service: "app-context",
@@ -399,7 +350,7 @@ export function AppProvider({ children }: AppProviderProps) {
         throw error;
       }
     },
-    [user, profile, authenticatedFetchJson, profileResponse, mutateProfile]
+    [user, profile, authenticatedFetchJson, router]
   );
 
   // SWR automatically handles fetching when user changes via the key dependency
@@ -418,7 +369,7 @@ export function AppProvider({ children }: AppProviderProps) {
       authLoading,
       profileLoading,
       profile,
-      profileError: profileErrorState,
+      profileError,
       isOAuthUser,
 
       // Auth methods
@@ -440,7 +391,7 @@ export function AppProvider({ children }: AppProviderProps) {
       authLoading,
       profileLoading,
       profile,
-      profileErrorState,
+      profileError,
       isOAuthUser,
       signIn,
       signUp,

@@ -20,11 +20,16 @@ import {
 
 import { CustomersList } from "@/features/admin/components/customers/customers-list";
 import { useTranslations } from "next-intl";
+import type { PaginatedUsers } from "@/shared/services/db/services/user-service";
 
 const MAX_SEARCH_WIDTH = "max-w-sm";
 const ENTER_KEY = "Enter";
 
-export function CustomersView() {
+interface CustomersViewProps {
+  initialUsers?: PaginatedUsers;
+}
+
+export function CustomersView({ initialUsers }: CustomersViewProps = {}) {
   const t = useTranslations();
   const [listKey, setListKey] = useState(0);
   const [search, setSearch] = useState("");
@@ -96,13 +101,25 @@ export function CustomersView() {
         </TabsList>
 
         <TabsContent value="all" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} />
+          <CustomersList
+            key={listKey}
+            search={search}
+            initialUsers={initialUsers}
+          />
         </TabsContent>
         <TabsContent value="active" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} />
+          <CustomersList
+            key={listKey}
+            search={search}
+            initialUsers={initialUsers}
+          />
         </TabsContent>
         <TabsContent value="inactive" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} />
+          <CustomersList
+            key={listKey}
+            search={search}
+            initialUsers={initialUsers}
+          />
         </TabsContent>
       </Tabs>
     </div>

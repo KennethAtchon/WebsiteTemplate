@@ -8,7 +8,6 @@
 "use client";
 
 import { useState } from "react";
-import useSWR from "swr";
 import {
   Card,
   CardContent,
@@ -16,10 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
-import { Loader2, Download, Package } from "lucide-react";
+import { Download, Package } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
@@ -44,45 +41,35 @@ interface UsageStats {
   resetDate?: string;
 }
 
-interface CalculationHistory {
+interface CalculationHistoryItem {
   id: string;
-  type: CalculationType;
+  calculationType: string;
   createdAt: Date;
   calculationTime: number;
 }
 
-export function UsageDashboard() {
+interface UsageDashboardProps {
+  /**
+   * Initial usage stats fetched in Server Component.
+   */
+  initialUsageStats?: UsageStats | null;
+
+  /**
+   * Initial calculation history fetched in Server Component.
+   */
+  initialHistory?: CalculationHistoryItem[] | null;
+}
+
+export function UsageDashboard({
+  initialUsageStats,
+  initialHistory,
+}: UsageDashboardProps = {}) {
   const t = useTranslations();
-  const { user } = useApp();
-  const fetcher = useSWRFetcher();
-
-  // Fetch usage stats and history in parallel with SWR
-  // SWR automatically handles caching, deduplication, and background revalidation
-  const {
-    data: usageStats,
-    error: statsError,
-    isLoading: statsLoading,
-  } = useSWR<UsageStats>(
-    user ? "/api/calculator/usage" : null,
-    fetcher as (url: string) => Promise<UsageStats>
-  );
-
-  const {
-    data: history,
-    error: historyError,
-    isLoading: historyLoading,
-  } = useSWR<CalculationHistory[]>(
-    user ? "/api/calculator/history?limit=10" : null,
-    fetcher as (url: string) => Promise<CalculationHistory[]>,
-    {
-      // Don't throw on error for history - just return empty array
-      onError: () => {},
-    }
-  );
-
-  const loading = statsLoading || historyLoading;
-  const error = statsError || historyError;
   const [exportError, setExportError] = useState<string | null>(null);
+
+  // Use data directly from Server Component props
+  const usageStats = initialUsageStats || null;
+  const history = initialHistory || null;
 
   const handleExportUsage = async () => {
     if (!user) return;
@@ -107,48 +94,9 @@ export function UsageDashboard() {
   };
 
   // Get calculator labels from centralized config
-  const getCalculationTypeLabel = (type: CalculationType): string => {
-    return getCalculatorShortName(type);
+  const getCalculationTypeLabel = (type: string): string => {
+    return getCalculatorShortName(type as CalculationType);
   };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <EmptyState
-        icon={Package}
-        title={t("account_usage_authentication_required")}
-        description={t("account_usage_sign_in_to_view")}
-      />
-    );
-  }
-
-  if (error) {
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : t("account_usage_unable_to_load");
-    return (
-      <div className="space-y-6">
-        <ErrorAlert error={errorMessage} />
-        <EmptyState
-          icon={Package}
-          title={t("account_usage_unable_to_load")}
-          description={errorMessage}
-          action={{
-            label: t("account_profile_try_again"),
-            onClick: () => window.location.reload(),
-          }}
-        />
-      </div>
-    );
-  }
 
   if (!usageStats) {
     return (
@@ -165,7 +113,6 @@ export function UsageDashboard() {
 
   return (
     <div className="space-y-6">
-      <ErrorAlert error={error} />
 
       {/* Usage Overview */}
       <div className="grid gap-4 md:grid-cols-3">
@@ -280,7 +227,7 @@ export function UsageDashboard() {
                 {(history || []).map((calc) => (
                   <TableRow key={calc.id}>
                     <TableCell className="font-medium">
-                      {getCalculationTypeLabel(calc.type)}
+                      {getCalculationTypeLabel(calc.calculationType)}
                     </TableCell>
                     <TableCell>
                       {new Date(calc.createdAt).toLocaleDateString("en-US", {

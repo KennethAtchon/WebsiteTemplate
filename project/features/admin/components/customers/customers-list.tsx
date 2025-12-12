@@ -2,14 +2,12 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
-import useSWR from "swr";
 
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
-import { useApp } from "@/shared/contexts/app-context";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import type { PaginatedUsers } from "@/shared/services/db/services/user-service";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 
 import {
@@ -52,7 +50,6 @@ const STATUS_INACTIVE = "inactive";
 const MAX_INITIALS_LENGTH = 2;
 const TABLE_COLUMN_COUNT = 7;
 const LOADING_COLUMN_COUNT = 5;
-const ERROR_COLUMN_COUNT = 8;
 
 type CustomerStatus = "active" | "inactive" | string;
 
@@ -71,23 +68,8 @@ type CustomerFormData = Omit<Customer, "id" | "role">;
 interface CustomersListProps {
   limit?: number;
   search?: string;
-}
-
-interface PaginationMetadata {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  hasMore: boolean;
-  hasPrevious: boolean;
-  showing: number;
-  from: number;
-  to: number;
-}
-
-interface ApiResponse {
-  users: Customer[];
-  pagination: PaginationMetadata;
+  initialUsers?: PaginatedUsers;
+  initialError?: string | null;
 }
 
 /**
@@ -145,10 +127,14 @@ function StatusBadge({
  * Customers list component that displays customer data in a table format
  * with search and filtering capabilities
  */
-export function CustomersList({ limit, search }: CustomersListProps) {
+export function CustomersList({
+  limit = 20,
+  search,
+  initialUsers,
+  initialError,
+}: CustomersListProps) {
   const t = useTranslations();
-  const { user } = useApp();
-  const fetcher = useSWRFetcher();
+  const router = useRouter();
 
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false);
@@ -162,59 +148,39 @@ export function CustomersList({ limit, search }: CustomersListProps) {
   });
 
   // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageLimit = limit || 20;
+  const [_currentPage, setCurrentPage] = useState(1);
+  // Use the latest initialUsers directly instead of state
+  const usersData = initialUsers || null;
+  const error = initialError || null;
 
-  // Build SWR key with page and search - SWR will cache each unique combination
-  const swrKey = useMemo(() => {
-    if (!user) return null;
+  // Transform users to customers format (add status field)
+  const customers = useMemo(() => {
+    return (usersData?.users || []).map(
+      (user) =>
+        ({
+          ...user,
+          phone: user.phone || undefined,
+          status: user.isActive ? STATUS_ACTIVE : STATUS_INACTIVE,
+        }) as Customer
+    );
+  }, [usersData]);
+  const pagination = usersData
+    ? {
+        page: usersData.page,
+        limit: usersData.limit,
+        total: usersData.total,
+        totalPages: usersData.totalPages,
+        hasMore: usersData.hasMore || false,
+      }
+    : {
+        page: 1,
+        limit: limit,
+        total: 0,
+        totalPages: 0,
+        hasMore: false,
+      };
 
-    const params = new URLSearchParams({
-      page: currentPage.toString(),
-      limit: pageLimit.toString(),
-    });
-
-    if (search && search.trim()) {
-      params.append("search", search.trim());
-    }
-
-    return `/api/users?${params.toString()}`;
-  }, [user, currentPage, pageLimit, search]);
-
-  // Fetch customers with SWR
-  const {
-    data: apiResponse,
-    error,
-    isLoading: loading,
-    mutate: refetch,
-  } = useSWR<ApiResponse>(
-    swrKey,
-    fetcher as (url: string) => Promise<ApiResponse>
-  );
-
-  // Extract customers and pagination from response
-  const customers = apiResponse?.users || [];
-  const paginationData = apiResponse?.pagination || {
-    total: customers.length,
-    page: currentPage,
-    limit: pageLimit,
-    totalPages: Math.ceil(customers.length / pageLimit),
-    hasMore: false,
-    hasPrevious: currentPage > 1,
-    showing: customers.length,
-    from: (currentPage - 1) * pageLimit + 1,
-    to: (currentPage - 1) * pageLimit + customers.length,
-  };
-
-  const pagination = {
-    page: paginationData.page,
-    limit: paginationData.limit,
-    total: paginationData.total,
-    totalPages: paginationData.totalPages,
-    hasMore: paginationData.hasMore || false,
-  };
-
-  // Reset to page 1 when search changes (with debounce)
+  // Reset to page 1 when search changes
   useEffect(() => {
     const DEBOUNCE_DELAY = 1000; // 1 second debounce
     const handler = setTimeout(() => {
@@ -231,6 +197,8 @@ export function CustomersList({ limit, search }: CustomersListProps) {
    * Handle page navigation
    */
   const handlePageChange = (page: number): void => {
+    setCurrentPage(page);
+    router.refresh();
     setCurrentPage(page);
   };
 
@@ -286,20 +254,16 @@ export function CustomersList({ limit, search }: CustomersListProps) {
         { customerId: editCustomer.id }
       );
 
-      await authenticatedFetchJson("/api/users", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          id: editCustomer.id,
-          phone: editForm.phone,
-          address: editForm.address,
-        }),
+      // Use Server Action for user updates
+      const { updateUserAction } = await import("@/app/admin/users/actions");
+      await updateUserAction({
+        id: editCustomer.id,
+        phone: editForm.phone || undefined,
+        address: editForm.address || undefined,
       });
 
-      // Refetch to get updated data
-      await refetch();
+      // Refresh to get updated data
+      router.refresh();
 
       setEditOpen(false);
 
@@ -344,7 +308,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading && displayCustomers.length === 0 ? (
+              {!usersData && displayCustomers.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={LOADING_COLUMN_COUNT}
@@ -359,7 +323,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
               ) : error ? (
                 <TableRow>
                   <TableCell
-                    colSpan={ERROR_COLUMN_COUNT}
+                    colSpan={LOADING_COLUMN_COUNT}
                     className="h-24 text-center"
                   >
                     <ErrorAlert error={error} />

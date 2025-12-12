@@ -23,6 +23,7 @@ import { SubscriptionManagement } from "@/features/account/components/subscripti
 import { UsageDashboard } from "@/features/account/components/usage-dashboard";
 import { CalculatorInterface } from "@/features/account/components/calculator-interface";
 import { ProfileEditor } from "@/features/account/components/profile-editor";
+import { OrdersView } from "@/features/account/components/orders-view";
 import {
   Card,
   CardContent,
@@ -32,7 +33,48 @@ import {
 } from "@/shared/components/ui/card";
 import { useTranslations } from "next-intl";
 
-export function AccountInteractive() {
+interface AccountInteractiveProps {
+  /**
+   * Initial profile data fetched in Server Component.
+   */
+  initialProfile?: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    address: string | null;
+    role: string;
+    timezone: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  } | null;
+
+  /**
+   * Initial usage stats fetched in Server Component.
+   */
+  initialUsageStats?: {
+    currentUsage: number;
+    usageLimit: number | null;
+    percentageUsed: number;
+    resetDate?: string;
+  } | null;
+
+  /**
+   * Initial calculation history fetched in Server Component.
+   */
+  initialHistory?: Array<{
+    id: string;
+    calculationType: string;
+    createdAt: Date;
+    calculationTime: number;
+  }> | null;
+}
+
+export function AccountInteractive({
+  initialProfile,
+  initialUsageStats,
+  initialHistory,
+}: AccountInteractiveProps = {}) {
   const t = useTranslations();
   return (
     <Tabs defaultValue="calculator" className="space-y-6">
@@ -90,37 +132,22 @@ export function AccountInteractive() {
       </TabsContent>
 
       <TabsContent value="subscription" className="space-y-6 mt-6">
-        <SubscriptionManagement />
+        <SubscriptionManagement initialUsageStats={initialUsageStats} />
       </TabsContent>
 
       <TabsContent value="usage" className="space-y-6 mt-6">
-        <UsageDashboard />
+        <UsageDashboard
+          initialUsageStats={initialUsageStats}
+          initialHistory={initialHistory}
+        />
       </TabsContent>
 
       <TabsContent value="orders" className="space-y-6 mt-6">
-        <Card className="border-2">
-          <CardHeader>
-            <CardTitle className="text-2xl">
-              {t("account_orders_history")}
-            </CardTitle>
-            <CardDescription>{t("account_orders_view_past")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <Package className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-lg font-medium text-foreground mb-2">
-                {t("account_orders_no_orders")}
-              </p>
-              <p className="text-muted-foreground">
-                {t("account_orders_will_appear")}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <OrdersView initialOrders={null} />
       </TabsContent>
 
       <TabsContent value="profile" className="space-y-6 mt-6">
-        <ProfileEditor />
+        <ProfileEditor initialProfile={initialProfile} />
       </TabsContent>
     </Tabs>
   );

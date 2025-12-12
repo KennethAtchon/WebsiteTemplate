@@ -1,5 +1,11 @@
 import { NextRequest } from "next/server";
-import { prisma } from "@/shared/services/db/prisma";
+import {
+  getOrders,
+  createOrder,
+  updateOrder,
+  deleteOrder,
+  getOrderById,
+} from "@/shared/services/db/services";
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import {
@@ -103,54 +109,34 @@ async function getHandler(request: NextRequest) {
 
     const validatedData = validationResult.data;
     const { page, limit, search, customerId } = validatedData;
-    const skip = (page - 1) * limit;
 
-    // Build where clause
-    const whereClause: Prisma.OrderWhereInput = {};
-
-    if (customerId) {
-      whereClause.userId = customerId;
-    }
-
-    if (search && search.trim()) {
-      whereClause.OR = [
-        { id: { contains: search, mode: "insensitive" } },
-        { user: { name: { contains: search, mode: "insensitive" } } },
-        { user: { email: { contains: search, mode: "insensitive" } } },
-      ];
-    }
-
-    const totalCount = await prisma.order.count({ where: whereClause });
-
-    const orders = await prisma.order.findMany({
-      where: whereClause,
-      include: {
-        user: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: limit,
-      skip: skip,
-    });
-
-    const formattedOrders = orders.map(formatOrderResponse);
-
-    const paginationMeta = {
-      total: totalCount,
+    // Use order service to fetch orders
+    const result = await getOrders({
       page,
       limit,
-      totalPages: Math.ceil(totalCount / limit),
-      hasMore: page < Math.ceil(totalCount / limit),
-      hasPrevious: page > 1,
-      showing: orders.length,
-      from: skip + 1,
-      to: skip + orders.length,
-    };
+      search,
+      customerId,
+    });
+
+    // Format orders for API response
+    const formattedOrders = result.orders.map((order) => {
+      const orderWithUser = order as unknown as OrderWithInclude;
+      return formatOrderResponse(orderWithUser);
+    });
 
     return createSuccessResponse({
       orders: formattedOrders,
-      pagination: paginationMeta,
+      pagination: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        hasMore: result.hasMore,
+        hasPrevious: result.hasPrevious,
+        showing: result.showing,
+        from: result.from,
+        to: result.to,
+      },
     });
   } catch (error) {
     debugLog.error(
@@ -179,18 +165,15 @@ async function postHandler(request: NextRequest) {
       return createBadRequestResponse(ERROR_MESSAGES.INVALID_INPUT);
     }
 
-    const order = await prisma.order.create({
-      data: {
-        userId,
-        totalAmount,
-        status: status || "pending",
-      },
-      include: {
-        user: true,
-      },
+    const order = await createOrder({
+      user: { connect: { id: userId } },
+      totalAmount,
+      status: status || "pending",
     });
 
-    const formattedOrder = formatOrderResponse(order);
+    const formattedOrder = formatOrderResponse(
+      order as unknown as OrderWithInclude
+    );
 
     return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
@@ -228,15 +211,11 @@ async function putHandler(request: NextRequest) {
     if (totalAmount !== undefined) updateData.totalAmount = totalAmount;
     if (status !== undefined) updateData.status = status;
 
-    const order = await prisma.order.update({
-      where: { id },
-      data: updateData,
-      include: {
-        user: true,
-      },
-    });
+    const order = await updateOrder(id, updateData);
 
-    const formattedOrder = formatOrderResponse(order);
+    const formattedOrder = formatOrderResponse(
+      order as unknown as OrderWithInclude
+    );
 
     return createSuccessResponse({ order: formattedOrder });
   } catch (error) {
@@ -262,27 +241,17 @@ async function deleteHandler(request: NextRequest) {
       return createBadRequestResponse(ERROR_MESSAGES.ORDER_ID_REQUIRED_DELETE);
     }
 
-    const existingOrder = await prisma.order.findUnique({
-      where: { id },
-    });
+    const existingOrder = await getOrderById(id);
 
     if (!existingOrder) {
       return createNotFoundResponse(ERROR_MESSAGES.ORDER_NOT_FOUND);
     }
 
-    const order = await prisma.order.update({
-      where: { id },
-      data: {
-        isDeleted: true,
-        deletedAt: new Date(),
-        deletedBy: deletedBy || "admin",
-      },
-      include: {
-        user: true,
-      },
-    });
+    const order = await deleteOrder(id, deletedBy);
 
-    const formattedOrder = formatOrderResponse(order);
+    const formattedOrder = formatOrderResponse(
+      order as unknown as OrderWithInclude
+    );
 
     return createSuccessResponse({ order: formattedOrder, deleted: true });
   } catch (error) {

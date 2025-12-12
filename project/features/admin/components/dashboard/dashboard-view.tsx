@@ -15,7 +15,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import Link from "next/link";
-import useSWR from "swr";
 
 import { RecentOrdersList } from "@/features/admin/components/orders/recent-orders-list";
 import { Button } from "@/shared/components/ui/button";
@@ -25,31 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { useApp } from "@/shared/contexts/app-context";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { useTranslations } from "next-intl";
-
-interface CustomersCountResponse {
-  totalCustomers: number;
-  percentChange: number | null;
-}
-
-interface ConversionResponse {
-  conversionRate: number;
-  percentChange: number | null;
-}
-
-interface RevenueResponse {
-  totalRevenue: number;
-  percentChange: number | null;
-}
-
-interface SubscriptionsResponse {
-  activeSubscriptions: number;
-  mrr: number;
-  churnRate: number;
-  arpu: number;
-}
 
 const CURRENCY_FORMAT_OPTIONS = {
   style: "currency" as const,
@@ -153,10 +128,50 @@ function TabSection({
   );
 }
 
-export function DashboardView() {
+interface DashboardViewProps {
+  /**
+   * Analytics data fetched in Server Component.
+   */
+  initialAnalytics?: {
+    conversionRate: number;
+    lastMonthConversionRate: number;
+    thisMonthConversionRate: number;
+    percentChange: number;
+    totalCompleted: number;
+    appointmentPercentChange: number | null;
+  } | null;
+
+  /**
+   * Customers count fetched in Server Component.
+   */
+  initialCustomersCount?: number | null;
+
+  /**
+   * Revenue data fetched in Server Component.
+   */
+  initialRevenue?: {
+    totalRevenue: number;
+    percentChange: number | null;
+  } | null;
+
+  /**
+   * Subscriptions analytics data fetched in Server Component.
+   */
+  initialSubscriptions?: {
+    activeSubscriptions: number;
+    mrr: number;
+    churnRate: number;
+    arpu: number;
+  } | null;
+}
+
+export function DashboardView({
+  initialAnalytics,
+  initialCustomersCount,
+  initialRevenue,
+  initialSubscriptions,
+}: DashboardViewProps = {}) {
   const t = useTranslations();
-  const { user, authLoading } = useApp();
-  const fetcher = useSWRFetcher();
 
   const formatPercentageChange = (percentChange: number | null): string => {
     if (percentChange === null) {
@@ -170,42 +185,20 @@ export function DashboardView() {
     });
   };
 
-  // Use SWR for all metric data - automatic caching and deduplication
-  const {
-    data: customersData,
-    error: customersError,
-    isLoading: customersLoading,
-  } = useSWR<CustomersCountResponse>(
-    !authLoading && user ? "/api/users/customers-count" : null,
-    fetcher as (url: string) => Promise<CustomersCountResponse>
-  );
+  // Use data directly from Server Component props
+  const customersData = initialCustomersCount
+    ? { totalCustomers: initialCustomersCount, percentChange: null }
+    : null;
 
-  const {
-    data: conversionData,
-    error: conversionError,
-    isLoading: conversionLoading,
-  } = useSWR<ConversionResponse>(
-    !authLoading && user ? "/api/admin/analytics" : null,
-    fetcher as (url: string) => Promise<ConversionResponse>
-  );
+  const conversionData = initialAnalytics
+    ? {
+        conversionRate: initialAnalytics.conversionRate,
+        percentChange: initialAnalytics.percentChange,
+      }
+    : null;
 
-  const {
-    data: revenueData,
-    error: revenueError,
-    isLoading: revenueLoading,
-  } = useSWR<RevenueResponse>(
-    !authLoading && user ? "/api/customer/orders/total-revenue" : null,
-    fetcher as (url: string) => Promise<RevenueResponse>
-  );
-
-  const {
-    data: subscriptionsData,
-    error: subscriptionsError,
-    isLoading: subscriptionsLoading,
-  } = useSWR<SubscriptionsResponse>(
-    !authLoading && user ? "/api/admin/subscriptions/analytics" : null,
-    fetcher as (url: string) => Promise<SubscriptionsResponse>
-  );
+  const revenueData = initialRevenue || null;
+  const subscriptionsData = initialSubscriptions || null;
 
   return (
     <div className="space-y-6">
@@ -226,14 +219,8 @@ export function DashboardView() {
           icon={DollarSign}
           value={subscriptionsData?.mrr ?? 0}
           change={t("admin_dashboard_subscription_revenue")}
-          loading={subscriptionsLoading}
-          error={
-            subscriptionsError instanceof Error
-              ? subscriptionsError.message
-              : subscriptionsError
-                ? String(subscriptionsError)
-                : null
-          }
+          loading={false}
+          error={null}
           loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
@@ -245,14 +232,8 @@ export function DashboardView() {
           icon={CreditCard}
           value={subscriptionsData?.activeSubscriptions ?? 0}
           change={t("admin_dashboard_currently_active")}
-          loading={subscriptionsLoading}
-          error={
-            subscriptionsError instanceof Error
-              ? subscriptionsError.message
-              : subscriptionsError
-                ? String(subscriptionsError)
-                : null
-          }
+          loading={false}
+          error={null}
           loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
@@ -264,14 +245,8 @@ export function DashboardView() {
           change={t("admin_dashboard_churn", {
             rate: subscriptionsData?.churnRate?.toFixed(2) ?? 0,
           })}
-          loading={subscriptionsLoading}
-          error={
-            subscriptionsError instanceof Error
-              ? subscriptionsError.message
-              : subscriptionsError
-                ? String(subscriptionsError)
-                : null
-          }
+          loading={false}
+          error={null}
           loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
@@ -283,14 +258,8 @@ export function DashboardView() {
           icon={Users}
           value={customersData?.totalCustomers ?? 0}
           change={formatPercentageChange(customersData?.percentChange ?? null)}
-          loading={customersLoading}
-          error={
-            customersError instanceof Error
-              ? customersError.message
-              : customersError
-                ? String(customersError)
-                : null
-          }
+          loading={false}
+          error={null}
           loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
@@ -303,14 +272,8 @@ export function DashboardView() {
           icon={TrendingUp}
           value={`${conversionData?.conversionRate ?? 0}%`}
           change={formatPercentageChange(conversionData?.percentChange ?? null)}
-          loading={conversionLoading}
-          error={
-            conversionError instanceof Error
-              ? conversionError.message
-              : conversionError
-                ? String(conversionError)
-                : null
-          }
+          loading={false}
+          error={null}
           loadingText={t("admin_dashboard_loading")}
         />
 
@@ -319,14 +282,8 @@ export function DashboardView() {
           icon={DollarSign}
           value={revenueData?.totalRevenue ?? 0}
           change={formatPercentageChange(revenueData?.percentChange ?? null)}
-          loading={revenueLoading}
-          error={
-            revenueError instanceof Error
-              ? revenueError.message
-              : revenueError
-                ? String(revenueError)
-                : null
-          }
+          loading={false}
+          error={null}
           loadingText={t("admin_dashboard_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
@@ -360,25 +317,14 @@ export function DashboardView() {
           <Card className="border-2">
             <CardContent className="pt-6">
               <div className="space-y-4">
-                {subscriptionsLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                  </div>
-                ) : subscriptionsError ? (
-                  <div className="flex items-center gap-2 text-sm text-destructive py-8">
-                    <AlertCircle className="h-4 w-4" />
-                    {subscriptionsError instanceof Error
-                      ? subscriptionsError.message
-                      : String(subscriptionsError)}
-                  </div>
-                ) : (
+                {subscriptionsData ? (
                   <>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">
                         {t("admin_dashboard_active_subscriptions_label")}
                       </span>
                       <span className="text-2xl font-bold">
-                        {subscriptionsData?.activeSubscriptions ?? 0}
+                        {subscriptionsData.activeSubscriptions}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -386,10 +332,10 @@ export function DashboardView() {
                         {t("admin_dashboard_monthly_recurring_revenue_label")}
                       </span>
                       <span className="text-lg font-semibold">
-                        {subscriptionsData?.mrr?.toLocaleString(
+                        {subscriptionsData.mrr.toLocaleString(
                           "en-US",
                           CURRENCY_FORMAT_OPTIONS
-                        ) ?? "$0"}
+                        )}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -397,10 +343,16 @@ export function DashboardView() {
                         {t("admin_dashboard_churn_rate")}
                       </span>
                       <span className="text-lg font-semibold">
-                        {subscriptionsData?.churnRate?.toFixed(2) ?? 0}%
+                        {subscriptionsData.churnRate.toFixed(2)}%
                       </span>
                     </div>
                   </>
+                ) : (
+                  <div className="flex items-center justify-center py-8">
+                    <p className="text-sm text-muted-foreground">
+                      {t("admin_dashboard_no_subscription_data")}
+                    </p>
+                  </div>
                 )}
               </div>
             </CardContent>

@@ -16,7 +16,11 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/shared/services/db/prisma";
+import {
+  getCustomerOrders,
+  getOrderById,
+  createOrder,
+} from "@/shared/services/db/services";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
@@ -42,18 +46,8 @@ async function getHandler(request: NextRequest) {
     const includeDeleted = url.searchParams.get("includeDeleted") === "true";
 
     if (orderId) {
-      // Fetch the specific order
-      const order = await prisma.order.findUnique({
-        where: {
-          id: orderId,
-          userId: authResult.user.id,
-          // Only show active orders to customers unless includeDeleted is true
-          ...(includeDeleted ? {} : { isDeleted: false }),
-        },
-        include: {
-          user: true,
-        },
-      });
+      // Fetch the specific order using service
+      const order = await getOrderById(orderId, authResult.user.id);
 
       if (!order) {
         return createNotFoundResponse("Order not found");
@@ -90,10 +84,10 @@ async function getHandler(request: NextRequest) {
       const { searchParams } = new URL(request.url);
 
       // Import pagination utilities
-      const { parsePaginationParams, createDateRangeConditions } =
+      const { parsePaginationParams } =
         await import("@/shared/utils/helpers/pagination");
 
-      const { page, limit, skip } = parsePaginationParams(
+      const { page, limit } = parsePaginationParams(
         {
           page: searchParams.get("page"),
           limit: searchParams.get("limit"),
@@ -109,41 +103,22 @@ async function getHandler(request: NextRequest) {
       const dateFrom = searchParams.get("dateFrom");
       const dateTo = searchParams.get("dateTo");
 
-      // Build filter conditions
-      const dateConditions = createDateRangeConditions(
-        dateFrom,
-        dateTo,
-        "createdAt"
-      );
-      const whereConditions = {
-        userId: authResult.user.id,
-        // Only show active orders to customers unless includeDeleted is true
-        ...(includeDeleted ? {} : { isDeleted: false }),
-        ...dateConditions,
-        ...(status && { status }),
-      };
-
-      // Get total count for pagination metadata
-      const totalCount = await prisma.order.count({
-        where: whereConditions,
-      });
-
-      // Fetch paginated orders for the authenticated user
-      const orders = await prisma.order.findMany({
-        where: whereConditions,
-        include: {
-          user: true,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-        take: limit,
-        skip: skip,
+      // Use order service to fetch customer orders
+      const result = await getCustomerOrders(authResult.user.id, {
+        page,
+        limit,
+        status: status || undefined,
+        dateFrom: dateFrom || undefined,
+        dateTo: dateTo || undefined,
+        includeDeleted,
       });
 
       // Format orders for the response
-      const formattedOrders = orders.map((order) => {
-        const customer = order.user;
+      const formattedOrders = result.orders.map((order) => {
+        const orderWithUser = order as unknown as {
+          user: { name: string; email: string };
+        };
+        const customer = orderWithUser.user;
         const initials = customer.name
           ? customer.name
               .split(" ")
@@ -173,11 +148,11 @@ async function getHandler(request: NextRequest) {
       return createSuccessResponse({
         orders: formattedOrders,
         pagination: {
-          page,
-          limit,
-          total: totalCount,
-          totalPages: Math.ceil(totalCount / limit),
-          hasMore: skip + formattedOrders.length < totalCount,
+          page: result.page,
+          limit: result.limit,
+          total: result.total,
+          totalPages: result.totalPages,
+          hasMore: result.hasMore,
         },
       });
     }
@@ -208,16 +183,11 @@ async function postHandler(request: Request) {
       return createBadRequestResponse("userId and totalAmount are required");
     }
 
-    const order = await prisma.order.create({
-      data: {
-        userId,
-        totalAmount,
-        status,
-        stripeSessionId,
-      },
-      include: {
-        user: true,
-      },
+    const order = await createOrder({
+      user: { connect: { id: userId } },
+      totalAmount,
+      status,
+      stripeSessionId,
     });
 
     const customer = order.user;

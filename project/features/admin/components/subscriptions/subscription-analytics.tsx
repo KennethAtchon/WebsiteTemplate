@@ -13,11 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { useApp } from "@/shared/contexts/app-context";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
-import { Loader2 } from "lucide-react";
-import useSWR from "swr";
+import type { SubscriptionAnalytics as SubscriptionAnalyticsType } from "@/shared/services/db/services/subscription-service";
 import {
   BarChart,
   Bar,
@@ -32,46 +29,20 @@ import {
   Legend,
 } from "recharts";
 
-interface AnalyticsData {
-  mrr: number;
-  arr: number;
-  churnRate: number;
-  arpu: number;
-  tierDistribution: {
-    basic: number;
-    pro: number;
-    enterprise: number;
-  };
-  revenueByTier: {
-    tier: string;
-    revenue: number;
-  }[];
-  growthRate: number;
-}
-
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
-export function SubscriptionAnalytics() {
-  const { user } = useApp();
-  const fetcher = useSWRFetcher();
+interface SubscriptionAnalyticsProps {
+  /**
+   * Initial subscription analytics data fetched in Server Component.
+   */
+  initialAnalytics?: SubscriptionAnalyticsType | null;
+}
 
-  // Fetch analytics with SWR - automatically handles caching, deduplication, and background revalidation
-  const {
-    data: analytics,
-    error,
-    isLoading: loading,
-  } = useSWR<AnalyticsData>(
-    user ? "/api/admin/subscriptions/analytics" : null,
-    fetcher as (url: string) => Promise<AnalyticsData>
-  );
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
+export function SubscriptionAnalytics({
+  initialAnalytics,
+}: SubscriptionAnalyticsProps = {}) {
+  // Use data directly from Server Component props
+  const analytics = initialAnalytics;
 
   if (!analytics) {
     return null;
@@ -85,7 +56,6 @@ export function SubscriptionAnalytics() {
 
   return (
     <div className="space-y-6">
-      <ErrorAlert error={error} />
 
       {/* Key Metrics */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

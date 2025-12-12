@@ -12,57 +12,22 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
-import { useApp } from "@/shared/contexts/app-context";
-import { Loader2, CreditCard, AlertCircle } from "lucide-react";
+import { CreditCard, AlertCircle } from "lucide-react";
 import { SubscriptionsList } from "./subscriptions-list";
 import { SubscriptionAnalytics } from "./subscription-analytics";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import type { SubscriptionAnalytics as SubscriptionAnalyticsType } from "@/shared/services/db/services/subscription-service";
 
-interface SubscriptionStats {
-  total: number;
-  active: number;
-  trialing: number;
-  canceled: number;
-  pastDue: number;
-  byTier: {
-    basic: number;
-    pro: number;
-    enterprise: number;
-  };
+interface SubscriptionsViewProps {
+  /**
+   * Initial subscription analytics data fetched in Server Component.
+   */
+  initialAnalytics?: SubscriptionAnalyticsType | null;
 }
 
-export function SubscriptionsView() {
-  const { user, authLoading } = useApp();
-  const fetcher = useSWRFetcher<SubscriptionStats>();
-
-  // Use SWR for subscription analytics - automatic caching and deduplication
-  const {
-    data: _stats,
-    error: profileError,
-    isLoading: loading,
-  } = useSWR<SubscriptionStats>(
-    !authLoading && user ? "/api/admin/subscriptions/analytics" : null,
-    fetcher
-  );
-
-  const error = profileError
-    ? profileError instanceof Error
-      ? profileError.message
-      : "Failed to load subscription statistics"
-    : null;
-
-  if (authLoading || loading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-          <p className="text-muted-foreground">Loading subscription data...</p>
-        </div>
-      </div>
-    );
-  }
+export function SubscriptionsView({
+  initialAnalytics,
+}: SubscriptionsViewProps = {}) {
 
   return (
     <div className="space-y-6">
@@ -78,13 +43,6 @@ export function SubscriptionsView() {
           Manage subscriptions and view subscription analytics
         </p>
       </div>
-
-      {error && (
-        <Alert variant="destructive" className="border-2">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription className="font-medium">{error}</AlertDescription>
-        </Alert>
-      )}
 
       {/* Tabs */}
       <Tabs defaultValue="list" className="space-y-6">
@@ -108,7 +66,7 @@ export function SubscriptionsView() {
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-6 mt-6">
-          <SubscriptionAnalytics />
+          <SubscriptionAnalytics initialAnalytics={initialAnalytics} />
         </TabsContent>
       </Tabs>
     </div>

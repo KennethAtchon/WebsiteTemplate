@@ -18,11 +18,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Progress } from "@/shared/components/ui/progress";
-import { useApp } from "@/shared/contexts/app-context";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 import Link from "next/link";
@@ -38,23 +35,23 @@ interface UsageStats {
   resetDate?: string;
 }
 
-export function SubscriptionManagement() {
+interface SubscriptionManagementProps {
+  /**
+   * Initial usage stats fetched in Server Component.
+   */
+  initialUsageStats?: UsageStats | null;
+}
+
+export function SubscriptionManagement({
+  initialUsageStats,
+}: SubscriptionManagementProps = {}) {
   const t = useTranslations();
-  const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
-  const fetcher = useSWRFetcher();
 
-  // Fetch usage stats with SWR
-  const {
-    data: usageStats,
-    error,
-    isLoading: loading,
-  } = useSWR<UsageStats>(
-    user ? "/api/calculator/usage" : null,
-    fetcher as (url: string) => Promise<UsageStats>
-  );
+  // Use data directly from Server Component props
+  const usageStats = initialUsageStats || null;
 
-  if (loading || subscriptionLoading) {
+  if (subscriptionLoading) {
     return (
       <div className="flex items-center justify-center py-8">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -84,7 +81,6 @@ export function SubscriptionManagement() {
 
   return (
     <div className="space-y-6">
-      <ErrorAlert error={error} />
 
       {/* Current Subscription */}
       <Card>

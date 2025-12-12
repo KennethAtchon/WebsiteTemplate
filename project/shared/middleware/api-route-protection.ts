@@ -3,8 +3,8 @@ import {
   applyRateLimit,
   determineRateLimitType,
   getRateLimitHeaders,
-  type RateLimitType,
 } from "@/shared/services/rate-limit/comprehensive-rate-limiter";
+import type { RateLimitType } from "@/shared/constants/rate-limit.config";
 import { requireCSRFToken } from "@/shared/services/csrf/csrf-protection";
 import {
   requireAuth,

@@ -22,13 +22,18 @@ import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 import { OrdersList } from "@/features/admin/components/orders/orders-list";
 import { OrderForm } from "@/features/admin/components/orders/order-form";
 import { useTranslations } from "next-intl";
+import type { PaginatedOrders } from "@/shared/services/db/services/order-service";
 
 const SEARCH_MAX_WIDTH = "max-w-sm";
 const MODAL_MAX_WIDTH = "sm:max-w-[600px]";
 
 type OrderStatusFilter = "all" | "pending" | "paid" | "cancelled";
 
-export function OrdersView() {
+interface OrdersViewProps {
+  initialOrders?: PaginatedOrders;
+}
+
+export function OrdersView({ initialOrders }: OrdersViewProps = {}) {
   const t = useTranslations();
 
   const STATUS_TABS = [
@@ -115,6 +120,7 @@ export function OrdersView() {
             searchQuery={searchQuery}
             statusFilter={statusFilter === "all" ? undefined : statusFilter}
             refreshKey={ordersRefreshKey}
+            initialOrders={initialOrders}
           />
         </TabsContent>
       </Tabs>

@@ -20,7 +20,7 @@ import {
   isCalculatorFree,
   CALCULATOR_TIER_REQUIREMENTS,
 } from "@/shared/utils/permissions/calculator-permissions";
-import { prisma } from "@/shared/services/db/prisma";
+import { getUsageStats } from "@/shared/services/db/services";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
 import {
@@ -54,10 +54,6 @@ async function getHandler(request: NextRequest) {
         ? null
         : tierConfig.features.maxCalculationsPerMonth;
 
-    // Count calculations for current month
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
     // Count only gated calculators (exclude free ones)
     const freeCalculators = (
       Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<
@@ -65,32 +61,13 @@ async function getHandler(request: NextRequest) {
       >
     ).filter((calc) => isCalculatorFree(calc));
 
-    const currentUsage = await prisma.calculatorUsage.count({
-      where: {
-        userId: authResult.user.id,
-        calculationType: { notIn: freeCalculators },
-        createdAt: {
-          gte: startOfMonth,
-        },
-      },
-    });
-
-    const percentageUsed =
-      usageLimit === null
-        ? 0
-        : Math.min(100, (currentUsage / usageLimit) * 100);
-    const limitReached = usageLimit !== null && currentUsage >= usageLimit;
-
-    // Calculate reset date (end of current month)
-    const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-
-    return createSuccessResponse({
-      currentUsage,
+    // Use calculator service to fetch usage stats
+    const usageStats = await getUsageStats(authResult.user.id, {
       usageLimit,
-      percentageUsed: Math.round(percentageUsed * 100) / 100,
-      limitReached,
-      resetDate: resetDate.toISOString(),
+      freeCalculatorTypes: freeCalculators,
     });
+
+    return createSuccessResponse(usageStats);
   } catch (error) {
     debugLog.error(
       "Error fetching usage stats",

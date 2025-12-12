@@ -6,9 +6,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { useRouter } from "next/navigation";
 import { debugLog } from "@/shared/utils/debug";
-import { mutate } from "swr";
+import {
+  createOrderAction,
+  updateOrderAction,
+  type CreateOrderInput,
+  type UpdateOrderInput,
+} from "@/app/admin/orders/actions";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -41,7 +46,6 @@ import { Order } from "./orders-list";
 const COMPONENT_NAME = "OrderForm";
 const API_ENDPOINTS = {
   USERS: "/api/users",
-  ORDERS: "/api/admin/orders",
 } as const;
 
 const ORDER_STATUS = {
@@ -65,6 +69,9 @@ const createOrderFormSchema = (t: (key: string) => string) =>
       .string()
       .min(1, { message: t("admin_order_form_error_customer_required") }),
     status: z.string(),
+    totalAmount: z
+      .number()
+      .min(0, { message: t("admin_order_form_error_amount_required") }),
   });
 
 type OrderFormValues = z.infer<ReturnType<typeof createOrderFormSchema>> & {
@@ -101,7 +108,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const [customerSearchTerm, setCustomerSearchTerm] = useState("");
   const [customerSearchOpen, setCustomerSearchOpen] = useState(false);
 
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
+  const router = useRouter();
 
   // Status options configuration
   const statusOptions: StatusOption[] = [
@@ -177,6 +184,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const getDefaultValues = (): Partial<OrderFormValues> => ({
     userId: order?.userId || "",
     status: order?.status || ORDER_STATUS.PENDING,
+    totalAmount: order?.totalAmount ? Number(order.totalAmount) : 0,
   });
 
   const defaultValues = getDefaultValues();
@@ -190,7 +198,6 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
    * Handle form submission for creating or updating orders
    */
   const handleSubmit = async (data: OrderFormValues): Promise<void> => {
-    const payload: OrderFormValues & { id?: string } = { ...data };
     const isUpdate = Boolean(order?.id);
     const operation = isUpdate ? "update" : "create";
 
@@ -201,30 +208,36 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
         { orderId: order?.id, userId: data.userId }
       );
 
+      let result;
       if (isUpdate && order?.id) {
-        payload.id = order.id;
-        await authenticatedFetchJson(API_ENDPOINTS.ORDERS, {
-          method: "PUT",
-          body: JSON.stringify(payload),
-        });
+        const updateData: UpdateOrderInput = {
+          id: order.id,
+          userId: data.userId,
+          status: data.status,
+          totalAmount: data.totalAmount,
+        };
+        result = await updateOrderAction(updateData);
       } else {
-        await authenticatedFetchJson(API_ENDPOINTS.ORDERS, {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
+        const createData: CreateOrderInput = {
+          userId: data.userId,
+          status: data.status,
+          totalAmount: data.totalAmount,
+        };
+        result = await createOrderAction(createData);
+      }
+
+      if (!result.success) {
+        throw new Error(result.error || `Failed to ${operation} order`);
       }
 
       debugLog.info(
         `Order ${operation} successful`,
         { component: COMPONENT_NAME },
-        { orderId: order?.id }
+        { orderId: result.order?.id }
       );
 
-      // Invalidate SWR cache for orders list to refresh data
-      // This will trigger a refetch of any orders list that's currently displayed
-      mutate(
-        (key) => typeof key === "string" && key.includes("/api/admin/orders")
-      );
+      // Refresh the page to get updated data from Server Component
+      router.refresh();
 
       // Trigger parent callback if provided
       if (onSubmit) {
@@ -380,6 +393,32 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField<OrderFormValues>
+              control={form.control}
+              name="totalAmount"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("admin_order_form_total_amount")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder={t("admin_order_form_placeholder_amount")}
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value ? parseFloat(e.target.value) : 0
+                        )
+                      }
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

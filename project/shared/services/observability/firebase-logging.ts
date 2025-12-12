@@ -1,8 +1,8 @@
 /**
  * Firebase Cloud Logging Integration for Observability
- * 
+ *
  * ⚠️ CURRENTLY COMMENTED OUT - USING RAILWAY LOGS ⚠️
- * 
+ *
  * We are currently using Railway's built-in observability for logging:
  * - Railway automatically captures stdout/stderr (console.log, console.error, etc.)
  * - Provides dashboard with CPU, memory, network, disk metrics
@@ -10,19 +10,19 @@
  * - Can set up monitors/alerts for thresholds
  * - Accessible via Railway dashboard "Observability" tab
  * - Also available via CLI: `railway logs`
- * 
+ *
  * This Firebase logging implementation is preserved below (commented out) for when we need:
  * - Long-term log retention (beyond Railway's retention)
  * - Complex queries across Firebase services
  * - Integration with Firebase Performance Monitoring
  * - Cross-service log correlation
- * 
+ *
  * For now, all logging goes through:
  * - SystemLogger (project/shared/utils/system/system-logger.ts)
  * - DebugLogger (project/shared/utils/debug/debug.ts)
- * 
+ *
  * These log to console, which Railway automatically captures.
- * 
+ *
  * To enable Firebase logging:
  * 1. Uncomment the implementation below
  * 2. Enable Cloud Logging API in your Firebase project
@@ -90,7 +90,12 @@ function initializeFirebaseLogging(): Logging | null {
 /**
  * Log levels for Firebase Cloud Logging
  */
-export type FirebaseLogLevel = "DEBUG" | "INFO" | "WARNING" | "ERROR" | "CRITICAL";
+export type FirebaseLogLevel =
+  | "DEBUG"
+  | "INFO"
+  | "WARNING"
+  | "ERROR"
+  | "CRITICAL";
 
 /**
  * Log entry metadata
@@ -175,7 +180,11 @@ export async function writeFirebaseLog(
   */
 
   // Current implementation: Fallback to system logger - Railway will capture this
-  const systemLevel = level.toLowerCase() as "info" | "warn" | "error" | "critical";
+  const systemLevel = level.toLowerCase() as
+    | "info"
+    | "warn"
+    | "error"
+    | "critical";
   systemLogger[systemLevel](
     message,
     {
@@ -256,8 +265,9 @@ export async function logApiRequest(
   duration: number,
   metadata: FirebaseLogMetadata = {}
 ): Promise<void> {
-  const level: FirebaseLogLevel = statusCode >= 500 ? "ERROR" : statusCode >= 400 ? "WARNING" : "INFO";
-  
+  const level: FirebaseLogLevel =
+    statusCode >= 500 ? "ERROR" : statusCode >= 400 ? "WARNING" : "INFO";
+
   return writeFirebaseLog(
     level,
     `API ${method} ${endpoint} - ${statusCode} (${duration}ms)`,
@@ -301,15 +311,11 @@ export async function logSecurityEvent(
   message: string,
   metadata: FirebaseLogMetadata = {}
 ): Promise<void> {
-  return writeFirebaseLog(
-    "WARNING",
-    `Security event: ${message}`,
-    {
-      ...metadata,
-      eventType: "security",
-      securityEventType: eventType,
-    }
-  );
+  return writeFirebaseLog("WARNING", `Security event: ${message}`, {
+    ...metadata,
+    eventType: "security",
+    securityEventType: eventType,
+  });
 }
 
 /**
@@ -321,6 +327,6 @@ export function isFirebaseLoggingAvailable(): boolean {
   // FIREBASE IMPLEMENTATION (COMMENTED OUT)
   // ============================================================================
   // return initializeFirebaseLogging() !== null;
-  
+
   return false;
 }

@@ -13,12 +13,9 @@ import {
   getTierConfig,
   SUBSCRIPTION_TIERS,
 } from "@/shared/constants/subscription.constants";
-import { useApp } from "@/shared/contexts/app-context";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 // Dynamically import FeatureComparison to reduce initial bundle size
 const FeatureComparison = dynamic(
@@ -42,6 +39,13 @@ interface PricingInteractiveProps {
   initialBillingCycle?: "monthly" | "annual";
   initialTier?: string | null;
   initialCurrentBillingCycle?: "monthly" | "annual" | null;
+  /**
+   * Current subscription data fetched in Server Component.
+   */
+  currentSubscription?: {
+    tier: string | null;
+    billingCycle: "monthly" | "annual" | null;
+  } | null;
 }
 
 // Calculate savings for annual billing
@@ -191,8 +195,8 @@ export function PricingInteractive({
   initialBillingCycle = "monthly",
   initialTier = null,
   initialCurrentBillingCycle = null,
+  currentSubscription,
 }: PricingInteractiveProps) {
-  const { user } = useApp();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
     initialBillingCycle
   );
@@ -201,46 +205,27 @@ export function PricingInteractive({
     "monthly" | "annual" | null
   >(initialCurrentBillingCycle);
 
-  const fetcher = useSWRFetcher<{
-    tier: string | null;
-    billingCycle: "monthly" | "annual" | null;
-  }>();
-
-  // Use SWR for current subscription - automatic caching and deduplication
-  const { data: subscriptionData } = useSWR<{
-    tier: string | null;
-    billingCycle: "monthly" | "annual" | null;
-  }>(
-    initialTier === undefined && user ? "/api/subscriptions/current" : null,
-    fetcher,
-    {
-      // Don't throw on error - user might not have a subscription
-      onError: (error) => {
-        console.debug(
-          "No subscription found or error fetching subscription:",
-          error
-        );
-      },
-    }
-  );
-
-  // Update state when subscription data loads
+  // Update state when subscription data is available from Server Component
   useEffect(() => {
-    if (initialTier !== undefined || !subscriptionData) {
-      return;
-    }
+    if (currentSubscription) {
+      startTransition(() => {
+        setCurrentTier(currentSubscription.tier);
+        setCurrentBillingCycle(currentSubscription.billingCycle);
 
-    // Use startTransition to batch state updates and avoid cascading renders
-    startTransition(() => {
-      setCurrentTier(subscriptionData.tier);
-      setCurrentBillingCycle(subscriptionData.billingCycle);
-
-      // Set billing cycle toggle to match current subscription if available
-      if (subscriptionData.billingCycle) {
-        setBillingCycle(subscriptionData.billingCycle);
+        // Set billing cycle toggle to match current subscription if available
+        if (currentSubscription.billingCycle) {
+          setBillingCycle(currentSubscription.billingCycle);
+        }
+      });
+    } else if (initialTier !== undefined) {
+      // Use initial props if provided
+      setCurrentTier(initialTier);
+      setCurrentBillingCycle(initialCurrentBillingCycle);
+      if (initialCurrentBillingCycle) {
+        setBillingCycle(initialCurrentBillingCycle);
       }
-    });
-  }, [subscriptionData, initialTier]);
+    }
+  }, [currentSubscription, initialTier, initialCurrentBillingCycle]);
 
   return (
     <>

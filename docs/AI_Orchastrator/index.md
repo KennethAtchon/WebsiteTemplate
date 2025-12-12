@@ -88,6 +88,7 @@ AI_Orchastrator/
 - [Automatic Translation System](./consider/automatic-translation-system.md) - i18n and multi-language support
 - [Testing Implementation Plan](./consider/testing-implementation-plan.md) - Comprehensive plan for adding unit and integration tests
 - [Production Readiness Checklist](./consider/production-readiness.md) - Pre-launch checklist and requirements
+- [Server Components Migration Plan](./consider/server-components-migration-plan.md) - Migrate to Server Components and shared data access layer
 
 ### [Translation Workflow](./translation-workflow.md)
 **Manual translation workflow for adding i18n to source files:**

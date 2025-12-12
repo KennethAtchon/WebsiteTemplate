@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/shared/services/db/prisma";
+import {
+  getUserProfile,
+  updateUserProfile,
+} from "@/shared/services/db/services";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { safeLogError } from "@/shared/utils/security/pii-sanitization";
 import {
@@ -23,23 +26,8 @@ async function getHandler(request: NextRequest) {
   }
 
   try {
-    const user = await prisma.user.findUnique({
-      where: {
-        id: authResult.user.id,
-        isDeleted: false, // Only allow active users to access profile
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        address: true,
-        role: true,
-        timezone: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    // Use user service to fetch profile
+    const user = await getUserProfile(authResult.user.id);
 
     if (!user) {
       return createNotFoundResponse("User not found");
@@ -256,21 +244,20 @@ async function putHandler(request: NextRequest) {
       });
     }
 
-    // Update user profile in database
-    const updatedUser = await prisma.user.update({
-      where: { id: authResult.user.id },
-      data: updateData,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        address: true,
-        timezone: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    // Update user profile in database using service
+    const updatedUser = await updateUserProfile(authResult.user.id, updateData);
+
+    // Select only the fields we want to return
+    const profileResponse = {
+      id: updatedUser.id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      phone: updatedUser.phone,
+      address: updatedUser.address,
+      timezone: updatedUser.timezone,
+      createdAt: updatedUser.createdAt,
+      updatedAt: updatedUser.updatedAt,
+    };
 
     debugLog.info(
       "Profile updated successfully",
@@ -287,7 +274,7 @@ async function putHandler(request: NextRequest) {
     return createSuccessResponse(
       {
         message: "Profile updated successfully",
-        profile: updatedUser,
+        profile: profileResponse,
       },
       undefined,
       200

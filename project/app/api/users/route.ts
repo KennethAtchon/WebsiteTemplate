@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/shared/services/db/prisma";
+import {
+  getUsers,
+  createUser,
+  updateUserProfile,
+} from "@/shared/services/db/services";
 import { FirebaseUserSync } from "@/shared/services/firebase/sync";
 import { debugLog } from "@/shared/utils/debug";
-import {
-  createPaginatedResponse,
-  createSearchConditions,
-} from "@/shared/utils/helpers/pagination";
 import {
   userSearchSchema,
   validateSearchInput,
@@ -60,7 +60,6 @@ async function getHandler(request: NextRequest) {
 
     const validatedData = validationResult.data;
     const { page, limit, search } = validatedData;
-    const skip = (page - 1) * limit;
 
     debugLog.info(
       "Fetching paginated users",
@@ -68,34 +67,16 @@ async function getHandler(request: NextRequest) {
         service: "users",
         operation: "GET",
       },
-      { page, limit, skip, search, includeDeleted }
+      { page, limit, search, includeDeleted }
     );
 
-    // Build search filter conditions
-    const searchConditions = createSearchConditions(search, ["name", "email"]);
-    const whereConditions = {
-      ...searchConditions,
-      // Only include active users by default (unless includeDeleted is true)
-      ...(includeDeleted ? {} : { isDeleted: false }),
-    };
-
-    // Get total count for pagination metadata
-    const totalCount = await prisma.user.count({
-      where: whereConditions,
+    // Use user service to fetch paginated users
+    const result = await getUsers({
+      page,
+      limit,
+      search,
+      includeDeleted,
     });
-
-    // Get paginated users with all fields
-    const users = await prisma.user.findMany({
-      where: whereConditions,
-      orderBy: [
-        { isActive: "desc" }, // Active users first
-        { createdAt: "desc" },
-      ],
-      take: limit,
-      skip: skip,
-    });
-
-    const response = createPaginatedResponse(users, totalCount, page, limit);
 
     debugLog.info(
       "Successfully fetched paginated users",
@@ -103,12 +84,22 @@ async function getHandler(request: NextRequest) {
         service: "users",
         operation: "GET",
       },
-      { ...response.pagination }
+      { ...result }
     );
 
     return NextResponse.json({
-      users: response.data,
-      pagination: response.pagination,
+      users: result.users,
+      pagination: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        hasMore: result.hasMore,
+        hasPrevious: result.hasPrevious,
+        showing: result.showing,
+        from: result.from,
+        to: result.to,
+      },
     });
   } catch (error) {
     debugLog.error(
@@ -150,15 +141,13 @@ async function postHandler(request: NextRequest) {
       firebaseUid = syncResult.firebaseUid;
     }
 
-    const newUser = await prisma.user.create({
-      data: {
-        name,
-        email,
-        firebaseUid,
-        role: "user",
-        isActive: true,
-        timezone: timezone || "UTC",
-      },
+    const newUser = await createUser({
+      name,
+      email,
+      firebaseUid,
+      role: "user",
+      isActive: true,
+      timezone: timezone || "UTC",
     });
     return NextResponse.json(newUser, { status: 201 });
   } catch (error) {
@@ -197,26 +186,22 @@ async function patchHandler(request: NextRequest) {
     }
 
     // Find the user first to get Firebase UID
-    const existingUser = await prisma.user.findUnique({
-      where: { id },
-    });
+    const { getUserById } = await import("@/shared/services/db/services");
+    const existingUser = await getUserById(id);
 
     if (!existingUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id },
-      data: {
-        ...(phone !== undefined && { phone }),
-        ...(address !== undefined && { address }),
-        ...(role !== undefined && { role }),
-        ...(name !== undefined && { name }),
-        ...(password !== undefined && { password }),
-        ...(email !== undefined && { email }),
-        ...(isActive !== undefined && { isActive }),
-        ...(timezone !== undefined && { timezone }),
-      },
+    const updatedUser = await updateUserProfile(id, {
+      ...(phone !== undefined && { phone }),
+      ...(address !== undefined && { address }),
+      ...(role !== undefined && { role }),
+      ...(name !== undefined && { name }),
+      ...(password !== undefined && { password }),
+      ...(email !== undefined && { email }),
+      ...(isActive !== undefined && { isActive }),
+      ...(timezone !== undefined && { timezone }),
     });
 
     // Sync changes to Firebase if user has Firebase UID
@@ -269,9 +254,8 @@ async function deleteHandler(request: NextRequest) {
     }
 
     // Find the user first to get Firebase UID
-    const existingUser = await prisma.user.findUnique({
-      where: { id },
-    });
+    const { getUserById } = await import("@/shared/services/db/services");
+    const existingUser = await getUserById(id);
 
     if (!existingUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -279,15 +263,13 @@ async function deleteHandler(request: NextRequest) {
 
     if (hardDelete) {
       // Hard delete from database
+      const { prisma } = await import("@/shared/services/db/prisma");
       await prisma.user.delete({
         where: { id },
       });
     } else {
-      // Soft delete (deactivate)
-      await prisma.user.update({
-        where: { id },
-        data: { isActive: false },
-      });
+      // Soft delete (deactivate) - use updateUserProfile for consistency
+      await updateUserProfile(id, { isActive: false });
     }
 
     // Sync deletion to Firebase if user has Firebase UID

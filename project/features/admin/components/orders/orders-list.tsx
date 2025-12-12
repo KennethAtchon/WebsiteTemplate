@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import {
   MoreHorizontal,
   Package,
@@ -11,9 +12,8 @@ import {
 
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { OrderWithDetails } from "@/shared/types";
-import { usePaginatedData } from "@/shared/hooks/use-paginated-data";
 import { debugLog } from "@/shared/utils/debug";
-import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
+import type { PaginatedOrders } from "@/shared/services/db/services/order-service";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 
 import {
@@ -51,7 +51,6 @@ import { OrderProductsModal } from "./helper/order-products-modal";
 
 // Constants
 const COMPONENT_NAME = "OrdersList";
-const API_ENDPOINT = "/api/admin/orders";
 const DEFAULT_AVATAR_IMAGE = "/green.png";
 const MAX_INITIALS_LENGTH = 2;
 const TABLE_COLUMN_COUNT = 6;
@@ -90,23 +89,7 @@ interface OrdersListProps {
   searchQuery?: string;
   statusFilter?: string;
   refreshKey?: number;
-}
-
-interface PaginationMetadata {
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  hasMore: boolean;
-  hasPrevious: boolean;
-  showing: number;
-  from: number;
-  to: number;
-}
-
-interface OrdersApiResponse {
-  orders: Order[];
-  pagination: PaginationMetadata;
+  initialOrders?: PaginatedOrders;
 }
 
 /**
@@ -158,12 +141,15 @@ function StatusBadge({ status }: { status: OrderStatus | string }) {
  * with search, filtering, and management capabilities
  */
 export function OrdersList({
-  limit,
+  limit = 20,
   searchQuery,
   statusFilter,
   refreshKey,
+  initialOrders,
 }: OrdersListProps) {
   const t = useTranslations();
+  const router = useRouter();
+
   // Edit state
   const [editOrder, setEditOrder] = useState<Order | null>(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -174,80 +160,87 @@ export function OrdersList({
   );
   const [viewProductsOpen, setViewProductsOpen] = useState(false);
 
-  // Build URL with filters - SWR will cache each unique combination
-  const urlBuilder = useMemo(
-    () => (page: number, pageLimit: number) => {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: pageLimit.toString(),
-      });
+  // Use initial data from Server Component, refresh when filters change
+  const [currentPage, setCurrentPage] = useState(1);
+  // Use the latest initialOrders directly instead of state
+  const ordersData = initialOrders || null;
 
-      // Add search and status filters if provided
-      if (searchQuery && searchQuery.trim()) {
-        params.append("search", searchQuery.trim());
-      }
-      if (statusFilter && statusFilter.trim()) {
-        params.append("status", statusFilter.trim());
-      }
-
-      return `${API_ENDPOINT}?${params.toString()}`;
-    },
-    [searchQuery, statusFilter]
-  );
-
-  // Fetch orders with pagination using SWR
-  const {
-    data: orders,
-    loading,
-    error,
-    pagination,
-    fetchPage,
-    refetch,
-  } = usePaginatedData<Order>(urlBuilder, {
-    initialLimit: limit || 20,
-    serviceName: "orders-list",
-    transformResponse: (response: unknown) => {
-      const apiResponse = response as OrdersApiResponse;
-      // Handle both new format { data, pagination } and old format { orders }
-      const orderList = apiResponse.orders || [];
-      const paginationData = apiResponse.pagination || {
-        total: orderList.length,
-        page: 1,
-        limit: limit || 20,
-        totalPages: Math.ceil(orderList.length / (limit || 20)),
-        hasMore: false,
-        hasPrevious: false,
-        showing: orderList.length,
-        from: 1,
-        to: orderList.length,
-      };
-
-      return {
-        data: orderList,
-        pagination: {
-          page: paginationData.page,
-          limit: paginationData.limit,
-          total: paginationData.total,
-          totalPages: paginationData.totalPages,
-          hasMore: paginationData.hasMore || false,
-        },
-      };
-    },
-  });
-
-  // Refetch when filters change (with debounce)
+  // Update URL params and refresh when filters change
   useEffect(() => {
-    const DEBOUNCE_DELAY = 1000; // 1 second debounce
+    const updateUrlAndRefresh = () => {
+      const params = new URLSearchParams(window.location.search);
+
+      // Update params
+      params.set("page", currentPage.toString());
+      params.set("limit", limit.toString());
+
+      if (searchQuery?.trim()) {
+        params.set("search", searchQuery.trim());
+      } else {
+        params.delete("search");
+      }
+
+      if (statusFilter?.trim()) {
+        params.set("status", statusFilter.trim());
+      } else {
+        params.delete("status");
+      }
+
+      // Update URL without navigation (shallow routing)
+      const newUrl = `${window.location.pathname}?${params.toString()}`;
+      window.history.pushState({}, "", newUrl);
+
+      // Refresh the Server Component to get new data with updated params
+      router.refresh();
+    };
+
+    const DEBOUNCE_DELAY = 1000;
     const handler = setTimeout(() => {
-      fetchPage(1); // Reset to first page when search/filter changes
+      updateUrlAndRefresh();
     }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(handler);
-  }, [searchQuery, statusFilter, refreshKey, limit, fetchPage]);
+  }, [searchQuery, statusFilter, refreshKey, currentPage, limit, router]);
 
-  // Since we now handle filtering and pagination server-side,
-  // we display orders as-is from the API response
-  const displayOrders = orders || [];
+  const pagination = ordersData
+    ? {
+        page: ordersData.page,
+        limit: ordersData.limit,
+        total: ordersData.total,
+        totalPages: ordersData.totalPages,
+        hasMore: ordersData.hasMore || false,
+      }
+    : null;
+
+  // Transform orders to match component's expected format (user -> customer)
+  const displayOrders = useMemo(() => {
+    if (!ordersData?.orders) return [];
+
+    return ordersData.orders.map((order) => {
+      const orderWithUser = order as typeof order & {
+        user?: { id: string; name: string; email: string };
+      };
+      const user = orderWithUser.user;
+      const customerName = user?.name || "Unknown";
+      const customerEmail = user?.email || "";
+
+      return {
+        ...order,
+        customer: {
+          id: user?.id || "",
+          name: customerName,
+          email: customerEmail,
+          avatar: DEFAULT_AVATAR_IMAGE,
+          initials: getCustomerInitials(customerName),
+        },
+        totalAmount:
+          typeof order.totalAmount === "object" &&
+          "toString" in order.totalAmount
+            ? order.totalAmount.toString()
+            : String(order.totalAmount || 0),
+      } as Order;
+    });
+  }, [ordersData]);
 
   /**
    * Handle viewing order products
@@ -302,7 +295,8 @@ export function OrdersList({
    * Handle page navigation
    */
   const handlePageChange = (page: number): void => {
-    fetchPage(page);
+    setCurrentPage(page);
+    router.refresh();
   };
 
   return (
@@ -325,7 +319,7 @@ export function OrdersList({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading && displayOrders.length === 0 ? (
+              {!ordersData && displayOrders.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={TABLE_COLUMN_COUNT}
@@ -335,15 +329,6 @@ export function OrdersList({
                       <Package className="h-6 w-6 animate-pulse" />
                       <span>Loading orders...</span>
                     </div>
-                  </TableCell>
-                </TableRow>
-              ) : error ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={TABLE_COLUMN_COUNT}
-                    className="h-24 text-center"
-                  >
-                    <ErrorAlert error={error} />
                   </TableCell>
                 </TableRow>
               ) : displayOrders.length > 0 ? (
@@ -513,7 +498,7 @@ export function OrdersList({
           {editOrder && (
             <OrderForm
               order={editOrder}
-              onSubmit={() => refetch()}
+              onSubmit={() => router.refresh()}
               onClose={handleEditModalClose}
             />
           )}

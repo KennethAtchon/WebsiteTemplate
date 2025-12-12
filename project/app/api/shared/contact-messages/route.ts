@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@/infrastructure/database/lib/generated/prisma";
-import { debugLog } from "@/shared/utils/debug";
 import {
-  parsePaginationParams,
-  createPaginatedResponse,
-  createSearchConditions,
-  createDateRangeConditions,
-} from "@/shared/utils/helpers/pagination";
+  getContactMessages,
+  createContactMessage,
+} from "@/shared/services/db/services";
+import { debugLog } from "@/shared/utils/debug";
 import {
   contactMessageSchema,
   validateInput,
@@ -21,8 +18,6 @@ import {
   createBadRequestResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
-
-const prisma = new PrismaClient();
 
 /**
  * GET /api/shared/contact-messages
@@ -42,20 +37,11 @@ async function getHandler(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const { page, limit, skip, search } = parsePaginationParams(
-      {
-        page: searchParams.get("page"),
-        limit: searchParams.get("limit"),
-        search: searchParams.get("search"),
-      },
-      {
-        defaultLimit: 50,
-        maxLimit: 100,
-      }
-    );
-
-    const dateFrom = searchParams.get("dateFrom");
-    const dateTo = searchParams.get("dateTo");
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "50");
+    const search = searchParams.get("search") || undefined;
+    const dateFrom = searchParams.get("dateFrom") || undefined;
+    const dateTo = searchParams.get("dateTo") || undefined;
 
     debugLog.info(
       "Fetching paginated contact messages",
@@ -63,51 +49,17 @@ async function getHandler(request: NextRequest) {
         service: "contact-messages",
         operation: "GET",
       },
-      { page, limit, skip, search, dateFrom, dateTo }
+      { page, limit, search, dateFrom, dateTo }
     );
 
-    // Build search and filter conditions
-    const searchConditions = createSearchConditions(search, [
-      "name",
-      "email",
-      "subject",
-    ]);
-    const dateConditions = createDateRangeConditions(
+    // Use contact service to fetch messages
+    const result = await getContactMessages({
+      page,
+      limit,
+      search,
       dateFrom,
       dateTo,
-      "createdAt"
-    );
-
-    const whereConditions = {
-      ...searchConditions,
-      ...dateConditions,
-    };
-
-    // Get total count for pagination metadata
-    const totalCount = await prisma.contactMessage.count({
-      where: whereConditions,
     });
-
-    // Get paginated contact messages
-    const messages = await prisma.contactMessage.findMany({
-      where: whereConditions,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        subject: true,
-        message: true,
-        createdAt: true,
-      },
-      orderBy: {
-        createdAt: "desc", // Most recent first
-      },
-      take: limit,
-      skip: skip,
-    });
-
-    const response = createPaginatedResponse(messages, totalCount, page, limit);
 
     debugLog.info(
       "Successfully fetched paginated contact messages",
@@ -115,12 +67,22 @@ async function getHandler(request: NextRequest) {
         service: "contact-messages",
         operation: "GET",
       },
-      { ...response.pagination }
+      { ...result }
     );
 
     return createSuccessResponse({
-      messages: response.data,
-      pagination: response.pagination,
+      messages: result.messages,
+      pagination: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        hasMore: result.hasMore,
+        hasPrevious: result.hasPrevious,
+        showing: result.showing,
+        from: result.from,
+        to: result.to,
+      },
     });
   } catch (error) {
     debugLog.error(
@@ -222,25 +184,13 @@ async function postHandler(request: NextRequest) {
       );
     }
 
-    // Create contact message
-    const newMessage = await prisma.contactMessage.create({
-      data: {
-        name,
-        email,
-        phone: phone || null,
-        subject,
-        message,
-        // Note: category field might need to be added to the database schema
-        // For now, we'll store it in the message or create a separate field
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        subject: true,
-        createdAt: true,
-        // Don't return the full message content for security
-      },
+    // Create contact message using service
+    const newMessage = await createContactMessage({
+      name,
+      email,
+      phone: phone || null,
+      subject,
+      message,
     });
 
     debugLog.info(
