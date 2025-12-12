@@ -20,7 +20,6 @@ import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Progress } from "@/shared/components/ui/progress";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
-import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 import Link from "next/link";
 import { TrendingUp, CheckCircle2 } from "lucide-react";
@@ -81,7 +80,6 @@ export function SubscriptionManagement({
 
   return (
     <div className="space-y-6">
-
       {/* Current Subscription */}
       <Card>
         <CardHeader>

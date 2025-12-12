@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }).metadata;
 }
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic"; // Required because getServerUser() uses headers()
 
 export default async function PricingPage() {
   const t = await getTranslations();
@@ -103,9 +103,7 @@ export default async function PricingPage() {
       />
 
       {/* Interactive Pricing Section - Full Width */}
-      <PricingInteractive
-        currentSubscription={currentSubscription}
-      />
+      <PricingInteractive currentSubscription={currentSubscription} />
 
       {/* FAQ Section */}
       <Section maxWidth="3xl">

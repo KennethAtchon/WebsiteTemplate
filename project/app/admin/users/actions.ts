@@ -12,6 +12,7 @@ import {
   createUser,
   updateUserProfile,
   getUserById,
+  getUsers,
 } from "@/shared/services/db/services";
 import { FirebaseUserSync } from "@/shared/services/firebase/sync";
 import { debugLog } from "@/shared/utils/debug";
@@ -288,4 +289,77 @@ async function _deleteUserAction(
 
 export const deleteUserAction = withAdminActionProtection(_deleteUserAction, {
   actionName: "deleteUser",
+});
+
+export interface SearchUsersInput {
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
+export interface SearchUsersResult {
+  success: boolean;
+  error?: string;
+  users?: Array<{
+    id: string;
+    name: string;
+    email: string;
+  }>;
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasMore: boolean;
+    hasPrevious: boolean;
+  };
+}
+
+/**
+ * Search users (Admin only)
+ * Used for dynamic user search in forms like order creation
+ */
+async function _searchUsersAction(
+  data: SearchUsersInput
+): Promise<SearchUsersResult> {
+  try {
+    await requireServerAdmin();
+
+    const result = await getUsers({
+      page: data.page || 1,
+      limit: data.limit || 50,
+      search: data.search,
+    });
+
+    return {
+      success: true,
+      users: result.users.map((user) => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      })),
+      pagination: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        hasMore: result.hasMore,
+        hasPrevious: result.hasPrevious,
+      },
+    };
+  } catch (error: unknown) {
+    debugLog.error(
+      "Failed to search users in Server Action",
+      { service: "server-actions", operation: "searchUsers" },
+      error
+    );
+    return {
+      success: false,
+      error: "Failed to search users",
+    };
+  }
+}
+
+export const searchUsersAction = withAdminActionProtection(_searchUsersAction, {
+  actionName: "searchUsers",
 });

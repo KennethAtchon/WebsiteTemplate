@@ -14,6 +14,7 @@ import {
   type CreateOrderInput,
   type UpdateOrderInput,
 } from "@/app/admin/orders/actions";
+import { searchUsersAction } from "@/app/admin/users/actions";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -40,13 +41,10 @@ import {
 } from "@/shared/components/ui/popover";
 import { Check, ChevronDown, Search } from "lucide-react";
 
-import { Order } from "./orders-list";
+import type { Order } from "./order.types";
 
 // Constants
 const COMPONENT_NAME = "OrderForm";
-const API_ENDPOINTS = {
-  USERS: "/api/users",
-} as const;
 
 const ORDER_STATUS = {
   PAID: "paid",
@@ -118,50 +116,42 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   ];
 
   /**
-   * Fetch users from API with pagination and search support
+   * Fetch users from Server Action with pagination and search support
    */
-  const fetchUsers = useCallback(
-    async (searchTerm = "") => {
-      setUsersLoading(true);
-      try {
-        debugLog.info("Fetching users for order form", {
-          component: COMPONENT_NAME,
-        });
+  const fetchUsers = useCallback(async (searchTerm = "") => {
+    setUsersLoading(true);
+    try {
+      debugLog.info("Fetching users for order form", {
+        component: COMPONENT_NAME,
+      });
 
-        const searchQuery = searchTerm
-          ? `search=${encodeURIComponent(searchTerm)}&`
-          : "";
-        const data = await authenticatedFetchJson<{
-          users: User[];
-          pagination?: any;
-        }>(`${API_ENDPOINTS.USERS}?${searchQuery}page=1&limit=50`);
+      const result = await searchUsersAction({
+        page: 1,
+        limit: 50,
+        search: searchTerm || undefined,
+      });
 
-        if (Array.isArray(data.users)) {
-          setUsers(data.users);
-          debugLog.info(
-            "Users fetched successfully",
-            { component: COMPONENT_NAME },
-            { count: data.users.length }
-          );
-        } else {
-          debugLog.warn("Invalid users data structure", {
-            component: COMPONENT_NAME,
-          });
-          setUsers([]);
-        }
-      } catch (error) {
-        debugLog.error(
-          "Failed to fetch users",
-          { component: COMPONENT_NAME },
-          error
-        );
-        setUsers([]);
-      } finally {
-        setUsersLoading(false);
+      if (!result.success || !result.users) {
+        throw new Error(result.error || "Failed to fetch users");
       }
-    },
-    [authenticatedFetchJson]
-  );
+
+      setUsers(result.users);
+      debugLog.info(
+        "Users fetched successfully",
+        { component: COMPONENT_NAME },
+        { count: result.users.length }
+      );
+    } catch (error) {
+      debugLog.error(
+        "Failed to fetch users",
+        { component: COMPONENT_NAME },
+        error
+      );
+      setUsers([]);
+    } finally {
+      setUsersLoading(false);
+    }
+  }, []);
 
   // Debounced user search effect
   useEffect(() => {

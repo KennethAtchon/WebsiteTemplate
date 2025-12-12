@@ -15,7 +15,7 @@ import { getCustomerOrders } from "@/shared/services/db/services";
 import type { Metadata } from "next";
 
 // Force dynamic rendering since we use headers() for auth
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -46,11 +46,25 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   // Fetch customer orders server-side
   let initialOrders = null;
   try {
-    initialOrders = await getCustomerOrders(authResult.user.id, {
+    const ordersResult = await getCustomerOrders(authResult.user.id, {
       page,
       limit,
       status,
     });
+    // Transform Prisma Order (with Decimal) to client-friendly format
+    initialOrders = {
+      ...ordersResult,
+      orders: ordersResult.orders.map((order) => ({
+        id: order.id,
+        createdAt: order.createdAt,
+        totalAmount:
+          typeof order.totalAmount === "object" &&
+          "toNumber" in order.totalAmount
+            ? order.totalAmount.toNumber()
+            : Number(order.totalAmount),
+        status: order.status || "pending",
+      })),
+    };
   } catch {
     // Gracefully fall back - orders may be unavailable
   }
@@ -74,4 +88,3 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     </PageLayout>
   );
 }
-

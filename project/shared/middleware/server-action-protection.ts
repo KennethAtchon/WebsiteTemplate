@@ -10,14 +10,19 @@
  * This wrapper adapts the API route protection logic for Server Actions,
  * which don't have access to NextRequest but can use headers() and cookies()
  * from next/headers.
+ *
+ * NOTE: This file does NOT have "use server" because it exports higher-order
+ * functions (wrappers), not Server Actions themselves. The actual Server Actions
+ * that use these wrappers are in files with "use server" directives.
  */
-
-"use server";
 
 import { headers, cookies } from "next/headers";
 import { checkRateLimit } from "@/shared/services/rate-limit/rate-limit-redis";
 import { validateCSRFToken } from "@/shared/services/csrf/csrf-protection";
-import { getRateLimitConfig, type RateLimitType } from "@/shared/constants/rate-limit.config";
+import {
+  getRateLimitConfig,
+  type RateLimitType,
+} from "@/shared/constants/rate-limit.config";
 import { debugLog } from "@/shared/utils/debug";
 import { getAllowedCorsOrigins } from "@/shared/utils/config/envUtil";
 
@@ -46,9 +51,12 @@ export interface ServerActionResult<T = unknown> {
  */
 async function getClientIpFromHeaders(): Promise<string> {
   const headersList = await headers();
-  
+
   // Check proxy headers in priority order
-  const forwardedFor = headersList.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwardedFor = headersList
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
   if (forwardedFor && forwardedFor !== "unknown") {
     return forwardedFor;
   }
@@ -128,10 +136,10 @@ async function applyServerActionRateLimit(
 ): Promise<{ allowed: boolean; error?: string }> {
   try {
     const config = getRateLimitConfig(rateLimitType);
-    const keyPrefix = actionName 
-      ? `${config.keyPrefix}:${actionName}` 
+    const keyPrefix = actionName
+      ? `${config.keyPrefix}:${actionName}`
       : config.keyPrefix;
-    
+
     const allowed = await checkRateLimit(ip, {
       window: config.window,
       maxRequests: config.maxRequests,
@@ -185,7 +193,7 @@ async function validateServerActionCSRF(
 ): Promise<{ valid: boolean; error?: string }> {
   try {
     const token = await getCSRFTokenFromHeaders();
-    
+
     if (!token) {
       // Next.js Server Actions have built-in CSRF protection via origin checking
       // If no token is provided, we can still allow (Next.js handles it)
@@ -195,7 +203,7 @@ async function validateServerActionCSRF(
     }
 
     const isValid = validateCSRFToken(token, sessionId || undefined);
-    
+
     if (!isValid) {
       debugLog.warn(
         "CSRF token validation failed in Server Action",
@@ -236,13 +244,16 @@ async function validateServerActionCSRF(
 /**
  * Higher-order function that wraps Server Actions with comprehensive protection
  */
-export function withServerActionProtection<T extends any[], R extends ServerActionResult>(
+export function withServerActionProtection<
+  T extends any[],
+  R extends ServerActionResult,
+>(
   action: (...args: T) => Promise<R>,
   options: ServerActionProtectionOptions = {}
 ) {
   return async function protectedAction(...args: T): Promise<R> {
     const actionName = options.actionName || action.name || "unknown";
-    
+
     try {
       // 1. CORS Validation (if needed for external calls)
       const corsValid = await validateCORSOrigin();
@@ -258,7 +269,7 @@ export function withServerActionProtection<T extends any[], R extends ServerActi
       if (!options.skipRateLimit) {
         const ip = await getClientIpFromHeaders();
         const rateLimitType = options.rateLimitType || "default";
-        
+
         const rateLimitResult = await applyServerActionRateLimit(
           ip,
           rateLimitType,
@@ -293,9 +304,8 @@ export function withServerActionProtection<T extends any[], R extends ServerActi
       // This is optional and can be used for additional validation
       if (options.requireAuth) {
         // Import auth functions dynamically to avoid circular dependencies
-        const { requireServerAuth, requireServerAdmin } = await import(
-          "@/shared/services/auth/server-auth"
-        );
+        const { requireServerAuth, requireServerAdmin } =
+          await import("@/shared/services/auth/server-auth");
 
         try {
           if (options.requireAuth === "admin") {
@@ -303,7 +313,7 @@ export function withServerActionProtection<T extends any[], R extends ServerActi
           } else {
             await requireServerAuth();
           }
-        } catch (error) {
+        } catch {
           // requireServerAuth/requireServerAdmin redirect on failure
           // If we get here, it means auth failed
           return {
@@ -349,9 +359,15 @@ export function withServerActionProtection<T extends any[], R extends ServerActi
 /**
  * Convenience wrapper for admin Server Actions
  */
-export function withAdminActionProtection<T extends any[], R extends ServerActionResult>(
+export function withAdminActionProtection<
+  T extends any[],
+  R extends ServerActionResult,
+>(
   action: (...args: T) => Promise<R>,
-  options: Omit<ServerActionProtectionOptions, "requireAuth" | "rateLimitType"> = {}
+  options: Omit<
+    ServerActionProtectionOptions,
+    "requireAuth" | "rateLimitType"
+  > = {}
 ) {
   return withServerActionProtection(action, {
     ...options,
@@ -363,7 +379,10 @@ export function withAdminActionProtection<T extends any[], R extends ServerActio
 /**
  * Convenience wrapper for user-authenticated Server Actions
  */
-export function withUserActionProtection<T extends any[], R extends ServerActionResult>(
+export function withUserActionProtection<
+  T extends any[],
+  R extends ServerActionResult,
+>(
   action: (...args: T) => Promise<R>,
   options: Omit<ServerActionProtectionOptions, "requireAuth"> = {}
 ) {
@@ -377,9 +396,12 @@ export function withUserActionProtection<T extends any[], R extends ServerAction
 /**
  * Convenience wrapper for public Server Actions (contact forms, etc.)
  */
-export function withPublicActionProtection<T extends any[], R extends ServerActionResult>(
+export function withPublicActionProtection<
+  T extends any[],
+  R extends ServerActionResult,
+>(
   action: (...args: T) => Promise<R>,
-  options: Omit<ServerActionProtectionOptions, "skipCSRF" | "rateLimitType"> = {}
+  options: Omit<ServerActionProtectionOptions, "skipCSRF"> = {}
 ) {
   return withServerActionProtection(action, {
     ...options,
@@ -391,7 +413,10 @@ export function withPublicActionProtection<T extends any[], R extends ServerActi
 /**
  * Convenience wrapper for contact form Server Actions
  */
-export function withContactActionProtection<T extends any[], R extends ServerActionResult>(
+export function withContactActionProtection<
+  T extends any[],
+  R extends ServerActionResult,
+>(
   action: (...args: T) => Promise<R>,
   options: Omit<ServerActionProtectionOptions, "rateLimitType"> = {}
 ) {
@@ -401,4 +426,3 @@ export function withContactActionProtection<T extends any[], R extends ServerAct
     rateLimitType: "contact",
   });
 }
-

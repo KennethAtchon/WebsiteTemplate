@@ -19,7 +19,7 @@ import {
 import type { Metadata } from "next";
 
 // Force dynamic rendering since we use headers() for auth
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -40,23 +40,24 @@ export default async function DashboardPage() {
   let initialSubscriptions = null;
 
   try {
-    const [analytics, customersCount, revenue, subscriptions] = await Promise.all([
-      getAnalyticsData(),
-      getCustomersCount(),
-      getRevenueData().catch(() => null),
-      getSubscriptionAnalytics().catch(() => null),
-    ]);
+    const [analytics, customersCount, revenue, subscriptions] =
+      await Promise.all([
+        getAnalyticsData(),
+        getCustomersCount(),
+        getRevenueData().catch(() => null),
+        getSubscriptionAnalytics().catch(() => null),
+      ]);
 
     initialAnalytics = analytics;
     initialCustomersCount = customersCount;
-    
+
     if (revenue) {
       initialRevenue = {
         totalRevenue: revenue.totalRevenue,
         percentChange: revenue.revenueChange,
       };
     }
-    
+
     if (subscriptions) {
       initialSubscriptions = {
         activeSubscriptions: subscriptions.activeSubscriptions,

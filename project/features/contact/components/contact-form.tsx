@@ -21,6 +21,7 @@ import {
   formatContactPhoneNumber,
   validateContactForm,
 } from "@/shared/utils/validation/contact-validation";
+import { createContactMessageAction } from "@/app/shared/contact/actions";
 
 const CONTACT_SUBJECTS = {
   GENERAL: "general",
@@ -167,21 +168,16 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
     }
 
     try {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const response = await fetch("/api/shared/contact-messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-timezone": timezone,
-        },
-        body: JSON.stringify(formData),
+      const result = await createContactMessageAction({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone || null,
+        subject: formData.subject,
+        message: formData.message,
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.error || `Failed to submit form: ${response.status}`
-        );
+      if (!result.success) {
+        throw new Error(result.error || "Failed to submit form");
       }
 
       debugLog.info("Contact form submitted successfully", {

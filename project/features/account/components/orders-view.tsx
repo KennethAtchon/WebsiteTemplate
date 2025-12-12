@@ -15,7 +15,13 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { Package } from "lucide-react";
-import type { Order } from "@/shared/services/db/services";
+
+interface Order {
+  id: string;
+  createdAt: Date;
+  totalAmount: string | number;
+  status: string;
+}
 
 interface OrdersViewProps {
   /**
@@ -62,7 +68,9 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
   return (
     <Card className="border-2">
       <CardHeader>
-        <CardTitle className="text-2xl">{t("account_orders_history")}</CardTitle>
+        <CardTitle className="text-2xl">
+          {t("account_orders_history")}
+        </CardTitle>
         <CardDescription>
           {t("account_orders_view_past")} ({initialOrders.total}{" "}
           {t("account_orders_total")})
@@ -112,4 +120,3 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
     </Card>
   );
 }
-

@@ -12,10 +12,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/shared/components/ui/tabs";
-import { CreditCard, AlertCircle } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { SubscriptionsList } from "./subscriptions-list";
 import { SubscriptionAnalytics } from "./subscription-analytics";
-import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import type { SubscriptionAnalytics as SubscriptionAnalyticsType } from "@/shared/services/db/services/subscription-service";
 
 interface SubscriptionsViewProps {
@@ -28,7 +27,6 @@ interface SubscriptionsViewProps {
 export function SubscriptionsView({
   initialAnalytics,
 }: SubscriptionsViewProps = {}) {
-
   return (
     <div className="space-y-6">
       {/* Header */}

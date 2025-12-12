@@ -24,13 +24,6 @@ import { UsageDashboard } from "@/features/account/components/usage-dashboard";
 import { CalculatorInterface } from "@/features/account/components/calculator-interface";
 import { ProfileEditor } from "@/features/account/components/profile-editor";
 import { OrdersView } from "@/features/account/components/orders-view";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
 import { useTranslations } from "next-intl";
 
 interface AccountInteractiveProps {
@@ -68,12 +61,31 @@ interface AccountInteractiveProps {
     createdAt: Date;
     calculationTime: number;
   }> | null;
+
+  /**
+   * Initial orders data fetched in Server Component.
+   */
+  initialOrders?: {
+    orders: Array<{
+      id: string;
+      createdAt: Date;
+      totalAmount: string | number;
+      status: string;
+    }>;
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasMore: boolean;
+    hasPrevious: boolean;
+  } | null;
 }
 
 export function AccountInteractive({
   initialProfile,
   initialUsageStats,
   initialHistory,
+  initialOrders,
 }: AccountInteractiveProps = {}) {
   const t = useTranslations();
   return (
@@ -143,7 +155,7 @@ export function AccountInteractive({
       </TabsContent>
 
       <TabsContent value="orders" className="space-y-6 mt-6">
-        <OrdersView initialOrders={null} />
+        <OrdersView initialOrders={initialOrders} />
       </TabsContent>
 
       <TabsContent value="profile" className="space-y-6 mt-6">

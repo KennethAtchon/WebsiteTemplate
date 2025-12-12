@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // Shared (reusable code)
-import { toSubscriptionTier } from "@/shared/constants/subscription.constants";
+import { toSubscriptionTier } from "@/shared/utils/type-guards/subscription-type-guards";
 import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permissions";
 import { getAllCalculatorConfigs } from "@/features/calculator/constants/calculator.constants";
 import { debugLog } from "@/shared/utils/debug";

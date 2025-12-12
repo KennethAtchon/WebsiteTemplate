@@ -17,6 +17,7 @@ import {
   getUserProfile,
   getUsageStats,
   getCalculationHistory,
+  getCustomerOrders,
 } from "@/shared/services/db/services";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
 import {
@@ -27,7 +28,7 @@ import { toSubscriptionTier } from "@/shared/utils/type-guards/subscription-type
 import type { Metadata } from "next";
 
 // Force dynamic rendering since we use headers() for auth
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -46,11 +47,12 @@ export default async function AccountPage() {
   let initialProfile = null;
   let initialUsageStats = null;
   let initialHistory = null;
+  let initialOrders = null;
 
   try {
     const authResult = await getServerUser();
     if (authResult) {
-      const [profile, usageData] = await Promise.all([
+      const [profile, usageData, orders] = await Promise.all([
         getUserProfile(authResult.user.id),
         (async () => {
           try {
@@ -98,11 +100,36 @@ export default async function AccountPage() {
             return { usageStats: null, history: null };
           }
         })(),
+        (async () => {
+          try {
+            const ordersResult = await getCustomerOrders(authResult.user.id, {
+              page: 1,
+              limit: 20,
+            });
+            // Transform Prisma Order (with Decimal) to client-friendly format
+            return {
+              ...ordersResult,
+              orders: ordersResult.orders.map((order) => ({
+                id: order.id,
+                createdAt: order.createdAt,
+                totalAmount:
+                  typeof order.totalAmount === "object" &&
+                  "toNumber" in order.totalAmount
+                    ? order.totalAmount.toNumber()
+                    : Number(order.totalAmount),
+                status: order.status || "pending",
+              })),
+            };
+          } catch {
+            return null;
+          }
+        })(),
       ]);
 
       initialProfile = profile;
       initialUsageStats = usageData.usageStats;
       initialHistory = usageData.history;
+      initialOrders = orders;
     }
   } catch {
     // Gracefully fall back to client-side fetching
@@ -127,6 +154,7 @@ export default async function AccountPage() {
           initialProfile={initialProfile}
           initialUsageStats={initialUsageStats}
           initialHistory={initialHistory}
+          initialOrders={initialOrders}
         />
       </Section>
     </PageLayout>

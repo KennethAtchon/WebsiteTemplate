@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
-import { OrderWithDetails } from "@/shared/types";
 import { debugLog } from "@/shared/utils/debug";
 import type { PaginatedOrders } from "@/shared/services/db/services/order-service";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
@@ -48,6 +47,7 @@ import { Dialog, DialogContent } from "@/shared/components/ui/dialog";
 
 import { OrderForm } from "./order-form";
 import { OrderProductsModal } from "./helper/order-products-modal";
+import type { Order, OrderStatus } from "./order.types";
 
 // Constants
 const COMPONENT_NAME = "OrdersList";
@@ -60,29 +60,6 @@ const ORDER_STATUS = {
   PENDING: "pending",
   CANCELLED: "cancelled",
 } as const;
-
-type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
-
-// Extend centralized types with component-specific fields
-interface OrderAppointment {
-  id: string;
-  appointmentTime?: string;
-  status?: string;
-}
-
-// Extended order type for orders list with component-specific fields
-export interface Order extends Omit<OrderWithDetails, "totalAmount"> {
-  userId: string;
-  products?: OrderProduct[];
-  totalAmount: string | number; // API returns various formats
-  appointments?: OrderAppointment[];
-}
-
-interface OrderProduct {
-  name: string;
-  quantity: number;
-  price: number;
-}
 
 interface OrdersListProps {
   limit?: number;

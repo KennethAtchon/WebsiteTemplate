@@ -12,10 +12,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // Shared (reusable code)
-import {
-  getTierConfig,
-  toSubscriptionTier,
-} from "@/shared/constants/subscription.constants";
+import { getTierConfig } from "@/shared/constants/subscription.constants";
+import { toSubscriptionTier } from "@/shared/utils/type-guards/subscription-type-guards";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";

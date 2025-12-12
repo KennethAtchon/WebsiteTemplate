@@ -168,9 +168,9 @@ export function AppProvider({
 
   // User profile state - use initial profile from Server Component
   const [profile, setProfile] = useState<UserProfile | null>(initialProfile);
-  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [isOAuthUser, setIsOAuthUser] = useState(false);
+  const [isOAuthUser] = useState(false);
 
   // Initialize Firebase auth state listener
   useEffect(() => {

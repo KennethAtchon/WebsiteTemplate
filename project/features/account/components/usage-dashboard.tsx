@@ -23,6 +23,7 @@ import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 import { useTranslations } from "next-intl";
+import { useApp } from "@/shared/contexts/app-context";
 import {
   Table,
   TableBody,
@@ -65,6 +66,7 @@ export function UsageDashboard({
   initialHistory,
 }: UsageDashboardProps = {}) {
   const t = useTranslations();
+  const { user } = useApp();
   const [exportError, setExportError] = useState<string | null>(null);
 
   // Use data directly from Server Component props
@@ -113,7 +115,6 @@ export function UsageDashboard({
 
   return (
     <div className="space-y-6">
-
       {/* Usage Overview */}
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

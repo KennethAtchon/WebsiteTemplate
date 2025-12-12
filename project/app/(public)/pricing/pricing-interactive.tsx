@@ -217,15 +217,8 @@ export function PricingInteractive({
           setBillingCycle(currentSubscription.billingCycle);
         }
       });
-    } else if (initialTier !== undefined) {
-      // Use initial props if provided
-      setCurrentTier(initialTier);
-      setCurrentBillingCycle(initialCurrentBillingCycle);
-      if (initialCurrentBillingCycle) {
-        setBillingCycle(initialCurrentBillingCycle);
-      }
     }
-  }, [currentSubscription, initialTier, initialCurrentBillingCycle]);
+  }, [currentSubscription]);
 
   return (
     <>

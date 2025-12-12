@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import { requireServerAdmin } from "@/shared/services/auth/server-auth";
 
 // Force dynamic rendering since we use headers() for auth
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 import { getUsers } from "@/shared/services/db/services";
 
 export async function generateMetadata(): Promise<Metadata> {

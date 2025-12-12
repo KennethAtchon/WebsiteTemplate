@@ -26,9 +26,9 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/shared/contexts/app-context";
-import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { debugLog } from "@/shared/utils/debug";
+import { createOrderAction } from "@/app/(customer)/(main)/orders/actions";
 
 interface OrderCreatorProps {
   sessionId: string;
@@ -41,7 +41,6 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
   const [_isCreating, setIsCreating] = useState(true);
   const [showError, setShowError] = useState(false);
   const orderCreationAttempted = useRef(false);
-  const { authenticatedFetch } = useAuthenticatedFetch();
 
   // Redirect if not authenticated (like account page does)
   useEffect(() => {
@@ -72,31 +71,21 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
           throw new Error("User not authenticated");
         }
 
-        // Create order - SaaS model, no products
-        const orderRes = await authenticatedFetch(
-          "/api/customer/orders/create",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              status: "completed",
-              stripeSessionId: sessionId,
-            }),
-          }
-        );
+        // Create order using Server Action
+        // Note: totalAmount should ideally come from Stripe session details
+        // For now, we'll use 0 as a placeholder - this should be updated to fetch from Stripe session
+        const result = await createOrderAction({
+          userId: user.uid,
+          totalAmount: 0, // TODO: Fetch actual amount from Stripe session
+          status: "completed",
+          stripeSessionId: sessionId,
+        });
 
-        if (!orderRes.ok) {
-          throw new Error(
-            `Order creation failed with status ${orderRes.status}`
-          );
+        if (!result.success || !result.order) {
+          throw new Error(result.error || "Failed to create order");
         }
 
-        const orderResult = await orderRes.json();
-        const orderId =
-          orderResult.order?.id || orderResult.id || orderResult.data?.id;
-
-        if (!orderId) {
-          throw new Error("No order ID returned from API");
-        }
+        const orderId = result.order.id;
 
         debugLog.info("OrderCreator: Order created successfully", {
           component: "OrderCreator",
@@ -127,7 +116,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
     };
 
     createOrder();
-  }, [sessionId, user, router, authenticatedFetch]);
+  }, [sessionId, user, router]);
 
   const handleRetry = () => {
     setError(null);

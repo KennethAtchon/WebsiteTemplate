@@ -28,10 +28,8 @@ import {
 } from "@/features/calculator/types/calculator-validation";
 
 // Shared (reusable code)
-import {
-  getTierConfig,
-  toSubscriptionTier,
-} from "@/shared/constants/subscription.constants";
+import { getTierConfig } from "@/shared/constants/subscription.constants";
+import { toSubscriptionTier } from "@/shared/utils/type-guards/subscription-type-guards";
 import {
   hasCalculatorAccess,
   CALCULATOR_TIER_REQUIREMENTS,

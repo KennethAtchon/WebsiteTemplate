@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import type { SubscriptionAnalytics as SubscriptionAnalyticsType } from "@/shared/services/db/services/subscription-service";
 import {
   BarChart,
@@ -56,7 +55,6 @@ export function SubscriptionAnalytics({
 
   return (
     <div className="space-y-6">
-
       {/* Key Metrics */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
