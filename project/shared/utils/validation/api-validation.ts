@@ -205,12 +205,20 @@ export const updateOrderSchema = z
 export const updateProfileSchema = z.object({
   name: nameSchema.optional(),
   email: emailSchema.optional(),
-  phone: phoneNumberSchema.optional(),
+  phone: z
+    .union([phoneNumberSchema, z.null()])
+    .optional(),
   address: z
-    .string()
-    .max(500, "Address cannot exceed 500 characters")
+    .union([
+      z.string().max(500, "Address cannot exceed 500 characters"),
+      z.null(),
+    ])
     .optional()
-    .transform((val) => val?.trim() || undefined),
+    .transform((val) => {
+      if (val === null) return null;
+      if (val === undefined) return undefined;
+      return val.trim() || undefined;
+    }),
   timezone: timezoneSchema.optional(),
 });
 
