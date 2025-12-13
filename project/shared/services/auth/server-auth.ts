@@ -21,11 +21,12 @@
  * ```
  */
 
-import { headers } from "next/headers";
+import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
+import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie";
 import type {
   DatabaseUser,
   AuthResult,
@@ -40,6 +41,14 @@ async function getTokenFromHeaders(): Promise<string | null> {
   const headersList = await headers();
   const authHeader = headersList.get("authorization");
   return authHeader?.replace("Bearer ", "") || null;
+}
+
+/**
+ * Extracts Firebase session cookie from Next.js cookies()
+ */
+async function getSessionCookieFromRequest(): Promise<string | null> {
+  const cookiesList = await cookies();
+  return cookiesList.get(FIREBASE_SESSION_COOKIE_NAME)?.value || null;
 }
 
 /**
@@ -101,14 +110,17 @@ async function getOrCreateDbUser(
  */
 export async function getServerUser(): Promise<AuthResult | null> {
   try {
-    const token = await getTokenFromHeaders();
+    const bearerToken = await getTokenFromHeaders();
+    const sessionCookie = await getSessionCookieFromRequest();
 
-    if (!token) {
+    if (!bearerToken && !sessionCookie) {
       return null;
     }
 
-    // Verify the Firebase ID token
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // Verify either ID token (Bearer) or session cookie (SSR)
+    const decodedToken = bearerToken
+      ? await adminAuth.verifyIdToken(bearerToken)
+      : await adminAuth.verifySessionCookie(sessionCookie as string, true);
 
     // Get or create database user
     const dbUser = await getOrCreateDbUser(decodedToken.uid, decodedToken);

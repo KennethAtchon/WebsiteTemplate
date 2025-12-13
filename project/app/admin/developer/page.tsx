@@ -30,20 +30,15 @@ export default async function DeveloperPage() {
   try {
     const dmmf = Prisma.dmmf;
     if (dmmf && dmmf.datamodel) {
-      // Map of table names to API endpoints
-      const tableConfigs: Array<{ name: string; apiEndpoint: string }> = [
-        { name: "User", apiEndpoint: "/api/users" },
-        { name: "Order", apiEndpoint: "/api/admin/orders" },
-        { name: "ContactMessage", apiEndpoint: "/api/shared/contact-messages" },
-      ];
+      // Table names (data fetching uses Server Actions, not API routes)
+      const tableNames = ["User", "Order", "ContactMessage"];
 
-      initialTables = tableConfigs.map((config) => {
-        const model = dmmf.datamodel.models.find((m) => m.name === config.name);
+      initialTables = tableNames.map((tableName) => {
+        const model = dmmf.datamodel.models.find((m) => m.name === tableName);
         if (!model) {
           return {
-            name: config.name,
+            name: tableName,
             keyFields: [],
-            apiEndpoint: config.apiEndpoint,
             fieldsInfo: {},
           };
         }
@@ -60,9 +55,8 @@ export default async function DeveloperPage() {
         });
 
         return {
-          name: config.name,
+          name: tableName,
           keyFields: fields,
-          apiEndpoint: config.apiEndpoint,
           fieldsInfo,
         };
       });

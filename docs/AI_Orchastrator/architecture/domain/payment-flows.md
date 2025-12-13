@@ -528,14 +528,11 @@ await customerRef.update({
 });
 ```
 
-**Error Handling:** `features/payments/services/stripe-checkout.ts`
+**Error Handling:** `app/(customer)/(main)/checkout/components/subscription-checkout.tsx`
 
 ```typescript
-if (errorMessage.includes("No such customer") || errorMessage.includes("customer")) {
-  // Automatically attempt to fix the customer ID
-  const fixResponse = await fetch("/api/customer/fix-stripe-customer", {
-    method: "POST",
-  });
+if (errorMessage.includes("No such customer")) {
+  await fetch("/api/customer/fix-stripe-customer", { method: "POST" });
   // Retry checkout after fix
 }
 ```

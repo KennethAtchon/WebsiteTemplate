@@ -172,6 +172,22 @@ export function AppProvider({
   const [profileError, setProfileError] = useState<string | null>(null);
   const [isOAuthUser] = useState(false);
 
+  const ensureServerSession = useCallback(async () => {
+    const current = auth.currentUser;
+    if (!current) return;
+
+    try {
+      const idToken = await current.getIdToken();
+      await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+    } catch {
+      // Best-effort: session cookie is for SSR convenience; app can still function with client auth
+    }
+  }, []);
+
   // Initialize Firebase auth state listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -182,14 +198,20 @@ export function AppProvider({
       );
       setUser(user);
       setAuthLoading(false);
+
+      // Establish/refresh SSR session cookie when auth changes (sign-in, token refresh, etc.)
+      if (user) {
+        void ensureServerSession();
+      }
     });
     return unsubscribe;
-  }, []);
+  }, [ensureServerSession]);
 
   // Firebase auth methods
   const signIn = useCallback(async (email: string, password: string) => {
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      await ensureServerSession();
       debugLog.info(
         "User signed in successfully",
         { service: "app-context", operation: "signIn" },
@@ -203,7 +225,7 @@ export function AppProvider({
       );
       throw error;
     }
-  }, []);
+  }, [ensureServerSession]);
 
   const signUp = useCallback(
     async (email: string, password: string, name?: string) => {
@@ -218,6 +240,7 @@ export function AppProvider({
             displayName: name,
           });
         }
+        await ensureServerSession();
         debugLog.info(
           "User signed up successfully",
           { service: "app-context", operation: "signUp" },
@@ -232,13 +255,14 @@ export function AppProvider({
         throw error;
       }
     },
-    []
+    [ensureServerSession]
   );
 
   const signInWithGoogle = useCallback(async () => {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
+      await ensureServerSession();
       debugLog.info("Google sign in successful", {
         service: "app-context",
         operation: "signInWithGoogle",
@@ -251,10 +275,16 @@ export function AppProvider({
       );
       throw error;
     }
-  }, []);
+  }, [ensureServerSession]);
 
   const logout = useCallback(async () => {
     try {
+      // Clear server-side session cookie first (SSR auth)
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch {
+        // Best-effort; client signOut still runs
+      }
       await signOut(auth);
       debugLog.info("User logged out successfully", {
         service: "app-context",
@@ -269,6 +299,7 @@ export function AppProvider({
       throw error;
     }
   }, []);
+
 
   // Helper function to fetch JSON with timezone header
   // Uses base service directly to avoid circular dependency with useAuthenticatedFetch hook

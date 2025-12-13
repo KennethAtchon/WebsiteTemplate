@@ -32,6 +32,7 @@ import {
   SubscriptionTier,
 } from "@/shared/constants/subscription.constants";
 import { createSubscriptionCheckout } from "@/features/payments/services/stripe-checkout";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 
 interface SubscriptionCheckoutProps {
   tier: SubscriptionTier;
@@ -103,17 +104,12 @@ export function SubscriptionCheckout({
         ) {
           // Try to fix the customer ID automatically
           try {
-            const fixResponse = await fetch(
+            await authenticatedFetchJson<{ success: boolean }>(
               "/api/customer/fix-stripe-customer",
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              }
+              { method: "POST" }
             );
-
-            if (fixResponse.ok) {
+            // If the call didn't throw, treat it as success and retry.
+            {
               // Retry checkout after fixing
               setError(t("checkout_error_fixed_account"));
               setIsProcessing(false);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
+import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie";
 import type {
   DatabaseUser,
   AuthResult,
@@ -13,7 +14,13 @@ import type {
  */
 function getTokenFromRequest(request: NextRequest): string | null {
   const authHeader = request.headers.get("authorization");
-  return authHeader?.replace("Bearer ", "") || null;
+  if (authHeader) {
+    return authHeader.replace("Bearer ", "") || null;
+  }
+
+  // Fallback: allow Firebase session cookie for API routes
+  const cookieToken = request.cookies.get(FIREBASE_SESSION_COOKIE_NAME)?.value;
+  return cookieToken || null;
 }
 
 /**
@@ -112,8 +119,12 @@ export async function requireAuth(
       );
     }
 
-    // Verify the Firebase ID token
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // Verify either:
+    // - Firebase ID token (Authorization: Bearer ...)
+    // - Firebase session cookie (HttpOnly cookie set via /api/auth/session)
+    const decodedToken = request.headers.get("authorization")
+      ? await adminAuth.verifyIdToken(token)
+      : await adminAuth.verifySessionCookie(token, true);
 
     // Detect user's timezone from headers
     const detectedTimezone = request.headers.get("x-timezone");

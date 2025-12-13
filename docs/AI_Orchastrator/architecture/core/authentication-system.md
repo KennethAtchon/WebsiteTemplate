@@ -71,6 +71,20 @@ Comprehensive Firebase Authentication implementation with server-side token veri
 └───────────────────────────────────────────────────────────────┘
 ```
 
+### SSR Authentication (Session Cookie Bridge)
+
+**Problem:** Server Components and Server Actions do not receive an `Authorization` header on normal browser navigations, so relying only on `Authorization: Bearer <idToken>` can cause SSR to behave like the user is logged out.
+
+**Solution:** Create an **HTTP-only Firebase session cookie** after client login, then verify that cookie on the server.
+
+- **Create cookie**: `POST /api/auth/session` with `{ idToken }` (client-side, after sign-in)
+- **Clear cookie**: `POST /api/auth/logout` (client-side, before Firebase `signOut`)
+- **Server verification**:
+  - Server Components/Actions: `getServerUser()` accepts either Bearer token (when present) or `firebase-session` cookie
+  - API routes: `requireAuth()` accepts either Bearer token or `firebase-session` cookie
+
+This enables SSR personalization (e.g., `/pricing` “Current plan”, `/orders` requiring auth) without needing client fallbacks everywhere.
+
 ---
 
 ## Client-Side Authentication

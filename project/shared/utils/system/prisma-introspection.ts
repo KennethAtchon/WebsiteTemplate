@@ -4,7 +4,6 @@ import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 export interface TableConfig {
   name: string;
   keyFields: string[];
-  apiEndpoint: string;
   fieldsInfo: Record<string, FieldInfo>;
 }
 
@@ -109,18 +108,13 @@ function getPrismaFieldInfo(modelName: string): {
 }
 
 export function getTableConfigs(): TableConfig[] {
-  const modelConfigs = [
-    { name: "User", apiEndpoint: "/api/users" },
-    { name: "Order", apiEndpoint: "/api/admin/orders" },
-    { name: "ContactMessage", apiEndpoint: "/api/shared/contact-messages" },
-  ];
+  const modelNames = ["User", "Order", "ContactMessage"];
 
-  const configs = modelConfigs.map((config) => {
-    const { fields, fieldsInfo } = getPrismaFieldInfo(config.name);
+  const configs = modelNames.map((modelName) => {
+    const { fields, fieldsInfo } = getPrismaFieldInfo(modelName);
     return {
-      name: config.name,
+      name: modelName,
       keyFields: fields,
-      apiEndpoint: config.apiEndpoint,
       fieldsInfo,
     };
   });

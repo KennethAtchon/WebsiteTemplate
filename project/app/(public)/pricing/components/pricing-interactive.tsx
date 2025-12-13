@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect, startTransition } from "react";
+import { useState, useEffect, startTransition, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import { PricingCard } from "@/shared/components/saas/PricingCard";
 import {
@@ -16,6 +16,8 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { getAuth } from "firebase/auth";
 
 // Dynamically import FeatureComparison to reduce initial bundle size
 const FeatureComparison = dynamic(
@@ -219,6 +221,62 @@ export function PricingInteractive({
       });
     }
   }, [currentSubscription]);
+
+  /**
+   * Public pages (like /pricing) won't have an Authorization header on first render,
+   * so Server Components can't reliably detect the logged-in user.
+   *
+   * As a fallback, fetch the current subscription client-side once Firebase Auth is ready.
+   */
+  const fetchSubscriptionFromApi = useCallback(async () => {
+    // Only attempt when the user is authenticated client-side
+    const auth = getAuth();
+    if (!auth.currentUser) return;
+
+    const data = await authenticatedFetchJson<{
+      tier: string | null;
+      billingCycle: "monthly" | "annual" | null;
+    }>("/api/subscriptions/current");
+
+    startTransition(() => {
+      setCurrentTier(data.tier);
+      setCurrentBillingCycle(data.billingCycle);
+      if (data.billingCycle) {
+        setBillingCycle(data.billingCycle);
+      }
+    });
+  }, []);
+
+  const isClientFetchInFlight = useRef(false);
+
+  useEffect(() => {
+    // If the server already provided subscription context, no need for client fallback.
+    if (currentSubscription) return;
+
+    const auth = getAuth();
+
+    const attempt = async () => {
+      if (isClientFetchInFlight.current) return;
+      isClientFetchInFlight.current = true;
+      try {
+        await fetchSubscriptionFromApi();
+      } catch {
+        // If the user is not authenticated (or API fails), keep the pricing page usable.
+      } finally {
+        isClientFetchInFlight.current = false;
+      }
+    };
+
+    // Attempt immediately (covers cases where auth.currentUser is already set)
+    void attempt();
+
+    // Also attempt when auth state changes (covers sign-in while on /pricing)
+    const unsubscribe = auth.onAuthStateChanged(() => {
+      void attempt();
+    });
+
+    return () => unsubscribe();
+  }, [currentSubscription, fetchSubscriptionFromApi]);
 
   return (
     <>
