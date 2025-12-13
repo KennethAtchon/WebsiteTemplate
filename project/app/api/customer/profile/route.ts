@@ -21,6 +21,7 @@ import {
   updateUserProfile,
 } from "@/shared/services/db/services";
 import { debugLog } from "@/shared/utils/debug";
+import { updateProfileSchema } from "@/shared/utils/validation/api-validation";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -50,26 +51,34 @@ async function putHandler(request: NextRequest) {
   }
 
   try {
-    const body = (await request.json()) as Partial<{
-      name: string;
-      phone: string | null;
-      address: string | null;
-      timezone: string | null;
-    }>;
+    const body = await request.json();
 
     if (!body || typeof body !== "object") {
       return createBadRequestResponse("Invalid request body");
     }
 
-    // Whitelist fields that are safe for a customer to update
-    const data: Record<string, unknown> = {};
-    if (typeof body.name === "string") data.name = body.name;
-    if (body.phone === null || typeof body.phone === "string")
-      data.phone = body.phone;
-    if (body.address === null || typeof body.address === "string")
-      data.address = body.address;
-    if (body.timezone === null || typeof body.timezone === "string")
-      data.timezone = body.timezone;
+    // Validate input using Zod schema for consistency and security
+    const validationResult = updateProfileSchema.safeParse(body);
+    if (!validationResult.success) {
+      debugLog.warn(
+        "Invalid profile update request",
+        {
+          service: "customer-profile-api",
+          operation: "PUT",
+        },
+        {
+          userId: authResult.user.id,
+          errors: validationResult.error.issues,
+        }
+      );
+      return createBadRequestResponse(
+        "Validation failed",
+        validationResult.error.issues
+      );
+    }
+
+    // Extract validated data (schema handles optional fields and transformations)
+    const data = validationResult.data;
 
     const updated = await updateUserProfile(authResult.user.id, data);
     const profile = await getUserProfile(updated.id);

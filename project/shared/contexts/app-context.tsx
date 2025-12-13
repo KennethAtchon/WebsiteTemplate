@@ -192,9 +192,14 @@ export function AppProvider({
 
     try {
       const idToken = await current.getIdToken();
-      // Use authenticatedFetch for consistency, but still pass idToken in body as required by endpoint
-      await authenticatedFetch("/api/auth/session", {
+      // Use plain fetch since /api/auth/session is public and skipCSRF: true
+      // This avoids unnecessary CSRF token acquisition that could fail and prevent session creation
+      await fetch("/api/auth/session", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
         body: JSON.stringify({ idToken }),
       });
     } catch {

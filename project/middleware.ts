@@ -31,7 +31,12 @@ const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
   const response = new NextResponse(null, { status: 200 });
 
   // Set CORS headers for preflight
-  response.headers.set("Access-Control-Allow-Origin", origin || "*");
+  // Defense in depth: origin should never be null here due to isOriginAllowed check above,
+  // but fail secure if it somehow is
+  if (!origin) {
+    return new NextResponse(null, { status: 403 });
+  }
+  response.headers.set("Access-Control-Allow-Origin", origin);
   response.headers.set(
     "Access-Control-Allow-Methods",
     "GET, POST, PUT, DELETE, PATCH, OPTIONS"
@@ -56,8 +61,12 @@ const applyCorsHeaders = (
   const origin = request.headers.get("origin");
 
   if (isOriginAllowed(origin)) {
-    response.headers.set("Access-Control-Allow-Origin", origin || "*");
-    response.headers.set("Access-Control-Allow-Credentials", "true");
+    // Defense in depth: origin should never be null here due to isOriginAllowed check,
+    // but fail secure if it somehow is
+    if (origin) {
+      response.headers.set("Access-Control-Allow-Origin", origin);
+      response.headers.set("Access-Control-Allow-Credentials", "true");
+    }
   }
 
   response.headers.set(
@@ -129,6 +138,13 @@ function applySecurityHeaders(
   request: NextRequest
 ): void {
   // Content Security Policy - Strict policy to prevent XSS
+  // SECURITY NOTE: 'unsafe-inline' and 'unsafe-eval' are required for:
+  // 1. Google Tag Manager (GTM) - requires inline scripts for initialization
+  // 2. Google Analytics - uses inline scripts for tracking
+  // 3. Stripe.js - requires eval() for dynamic script loading
+  // 4. Next.js development mode - uses eval() for hot module replacement
+  // TODO: Consider implementing nonce-based CSP in the future for better XSS protection
+  // This would require generating nonces server-side and passing them to client components
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.stripe.com https://apis.google.com",

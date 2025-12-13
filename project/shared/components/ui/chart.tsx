@@ -76,6 +76,14 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     return null;
   }
 
+  // SECURITY NOTE: dangerouslySetInnerHTML is used here to inject CSS custom properties.
+  // This is SAFE because:
+  // 1. The content is generated from a controlled config object (ChartConfig type)
+  // 2. No user input reaches this component - colors come from component props or hardcoded themes
+  // 3. The CSS is generated from template literals with no user-controlled data
+  // 4. The chartId is generated via React.useId() and sanitized (colons removed)
+  // 5. All values are CSS custom property declarations (--color-*) which are safe
+  // If user input is ever added to ChartConfig, this must be reviewed and sanitized.
   return (
     <style
       dangerouslySetInnerHTML={{

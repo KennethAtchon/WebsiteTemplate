@@ -66,6 +66,12 @@ async function optionsHandler() {
 }
 
 // API Route Protection
+// SECURITY NOTE: CSRF protection is skipped for this analytics endpoint because:
+// 1. This endpoint only logs metrics (read-only operation from security perspective)
+// 2. It's called via sendBeacon() from client-side, which doesn't support custom headers
+// 3. No state-changing operations are performed (no database writes, no user data modification)
+// 4. Rate limiting provides protection against abuse
+// If this endpoint is modified to write data to the database, CSRF protection should be added.
 export const POST = withPublicProtection(postHandler, {
   rateLimitType: "public",
 });
