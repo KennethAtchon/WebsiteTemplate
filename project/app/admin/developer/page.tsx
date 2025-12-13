@@ -6,7 +6,7 @@
  */
 
 import { Code } from "lucide-react";
-import { DeveloperInteractive } from "./developer-interactive";
+import { DeveloperInteractive } from "./components/developer-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { Prisma } from "@/infrastructure/database/lib/generated/prisma";

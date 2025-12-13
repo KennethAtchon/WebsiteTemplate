@@ -24,7 +24,7 @@ import {
   HelpCircle,
   ArrowRight,
 } from "lucide-react";
-import ContactPageClient from "@/features/contact/components/contact-page-client";
+import ContactPageClient from "./components/contact-page-client";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 

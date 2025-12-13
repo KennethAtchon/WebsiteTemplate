@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/shared/components/ui/button";
 import Image from "next/image";
-import UserButton from "@/features/auth/components/user-button";
+import UserButton from "@/app/_components/auth/user-button";
 import { useApp } from "@/shared/contexts/app-context";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/shared/utils/helpers/utils";

@@ -7,7 +7,8 @@
  * Fetches initial analytics data in Server Component for faster initial load.
  */
 
-import { DashboardView } from "@/features/admin/components/dashboard/dashboard-view";
+import { Suspense } from "react";
+import { DashboardView } from "./components/dashboard-view";
 import { getTranslations } from "next-intl/server";
 import { requireServerAdmin } from "@/shared/services/auth/server-auth";
 import {
@@ -21,6 +22,25 @@ import type { Metadata } from "next";
 // Force dynamic rendering since we use headers() for auth
 export const dynamic = "force-dynamic";
 
+/**
+ * Loading placeholder for dashboard data
+ */
+function DashboardLoadingPlaceholder() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-32 animate-pulse rounded-lg bg-muted" />
+        ))}
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="h-96 animate-pulse rounded-lg bg-muted" />
+        <div className="h-96 animate-pulse rounded-lg bg-muted" />
+      </div>
+    </div>
+  );
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
@@ -29,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function DashboardPage() {
+async function DashboardDataLoader() {
   // Require admin authentication
   await requireServerAdmin();
 
@@ -78,5 +98,13 @@ export default async function DashboardPage() {
       initialRevenue={initialRevenue}
       initialSubscriptions={initialSubscriptions}
     />
+  );
+}
+
+export default async function DashboardPage() {
+  return (
+    <Suspense fallback={<DashboardLoadingPlaceholder />}>
+      <DashboardDataLoader />
+    </Suspense>
   );
 }

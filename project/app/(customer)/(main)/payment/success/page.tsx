@@ -22,7 +22,7 @@
  *   - One-time Orders → Prisma (uses OrderCreator component)
  */
 
-import { PaymentSuccessInteractive } from "./payment-success-interactive";
+import { PaymentSuccessInteractive } from "./components/payment-success-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { getTranslations } from "next-intl/server";

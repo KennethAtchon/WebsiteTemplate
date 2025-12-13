@@ -6,7 +6,7 @@
  */
 
 import { MessageSquare } from "lucide-react";
-import { ContactMessagesInteractive } from "./contact-messages-interactive";
+import { ContactMessagesInteractive } from "./components/contact-messages-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { requireServerAdmin } from "@/shared/services/auth/server-auth";

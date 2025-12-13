@@ -5,7 +5,7 @@
  * Optimized: Server component with initial data fetching.
  */
 
-import { OrdersView } from "@/features/account/components/orders-view";
+import { OrdersView } from "./components/orders-view";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";

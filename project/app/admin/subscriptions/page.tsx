@@ -6,7 +6,7 @@
  * Optimized: Server component with client view component.
  */
 
-import { SubscriptionsView } from "@/features/admin/components/subscriptions/subscriptions-view";
+import { SubscriptionsView } from "./components/subscriptions-view";
 import { getTranslations } from "next-intl/server";
 import { requireServerAdmin } from "@/shared/services/auth/server-auth";
 import { getSubscriptionAnalytics } from "@/shared/services/db/services";

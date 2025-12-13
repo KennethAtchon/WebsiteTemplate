@@ -5,7 +5,7 @@
  * Optimized: Server component with client components for interactivity.
  */
 
-import { PricingInteractive } from "./pricing-interactive";
+import { PricingInteractive } from "./components/pricing-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";

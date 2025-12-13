@@ -5,7 +5,7 @@
  * Optimized: Server component with initial data fetching.
  */
 
-import { OrdersView } from "@/features/admin/components/orders/orders-view";
+import { OrdersView } from "./components/orders-view";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { requireServerAdmin } from "@/shared/services/auth/server-auth";

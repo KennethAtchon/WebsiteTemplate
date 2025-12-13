@@ -6,7 +6,7 @@
  */
 
 import { Settings } from "lucide-react";
-import { SettingsInteractive } from "./settings-interactive";
+import { SettingsInteractive } from "./components/settings-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { getServerUser } from "@/shared/services/auth/server-auth";
