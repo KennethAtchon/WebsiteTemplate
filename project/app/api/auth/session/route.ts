@@ -5,7 +5,7 @@
  * This enables SSR + Server Actions to authenticate without relying on Authorization headers.
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { withPublicProtection } from "@/shared/middleware/api-route-protection";
 import {
@@ -60,5 +60,3 @@ export const POST = withPublicProtection(postHandler, {
   rateLimitType: "auth",
   skipCSRF: true,
 });
-
-

@@ -20,7 +20,7 @@ import {
 } from "@/shared/components/ui/card";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Eye,
   EyeOff,
@@ -49,7 +49,6 @@ export default function SignUpPage() {
   const [error, setError] = useState<string>("");
 
   const { signUp, signInWithGoogle, user, authLoading } = useApp();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams.get("redirect_url");
 
@@ -57,12 +56,13 @@ export default function SignUpPage() {
   useEffect(() => {
     if (!authLoading && user) {
       // User is already authenticated, redirect them
+      // Use window.location.href to ensure session cookie is available
       const destination = redirectUrl
         ? decodeURIComponent(redirectUrl)
         : REDIRECT_PATH;
-      router.push(destination);
+      window.location.href = destination;
     }
-  }, [user, authLoading, redirectUrl, router]);
+  }, [user, authLoading, redirectUrl]);
 
   const validatePassword = (
     password: string,
@@ -93,7 +93,10 @@ export default function SignUpPage() {
 
     try {
       await signUp(email, password, name);
-      router.push(redirectUrl || REDIRECT_PATH);
+      // Use window.location.href instead of router.push to ensure session cookie
+      // is available when the server renders the next page
+      const destination = redirectUrl || REDIRECT_PATH;
+      window.location.href = destination;
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error
@@ -108,7 +111,6 @@ export default function SignUpPage() {
         error
       );
       setError(errorMessage);
-    } finally {
       setLoading(false);
     }
   };
@@ -119,7 +121,10 @@ export default function SignUpPage() {
 
     try {
       await signInWithGoogle();
-      router.push(redirectUrl || REDIRECT_PATH);
+      // Use window.location.href instead of router.push to ensure session cookie
+      // is available when the server renders the next page
+      const destination = redirectUrl || REDIRECT_PATH;
+      window.location.href = destination;
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error
@@ -134,7 +139,6 @@ export default function SignUpPage() {
         error
       );
       setError(errorMessage);
-    } finally {
       setLoading(false);
     }
   };

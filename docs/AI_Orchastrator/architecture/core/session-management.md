@@ -4,6 +4,14 @@
 
 Robust session management system using cookies, localStorage, and headers for tracking user sessions across requests. Sessions are used for CSRF protection, rate limiting, and maintaining state.
 
+**⚠️ Important Distinction:**
+- **`session-id`** (this document): Used for CSRF protection and rate limiting (non-authenticated tracking)
+- **`firebase-session`** (see [Authentication System](./authentication-system.md)): Used for Firebase authentication in Server Components/Actions
+
+These are **two separate systems**:
+- `session-id` = Anonymous session tracking (CSRF, rate limiting)
+- `firebase-session` = Authenticated user sessions (SSR authentication)
+
 **Key Features:**
 - Dual session storage (server cookies + client localStorage)
 - CSRF token binding to sessions
@@ -82,7 +90,7 @@ Robust session management system using cookies, localStorage, and headers for tr
 import { NextRequest } from 'next/server';
 import { randomBytes } from 'crypto';
 
-const SESSION_COOKIE_NAME = 'session-id';
+const SESSION_COOKIE_NAME = 'session-id';  // NOT the same as 'firebase-session'!
 const SESSION_HEADER_NAME = 'X-Session-ID';
 
 /**

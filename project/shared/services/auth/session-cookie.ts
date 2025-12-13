@@ -11,5 +11,3 @@ export function getSessionCookieOptions(maxAgeSeconds: number) {
     maxAge: maxAgeSeconds,
   };
 }
-
-

@@ -20,7 +20,7 @@ import {
 } from "@/shared/components/ui/card";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
@@ -39,18 +39,18 @@ export default function SignInPage() {
   const redirectUrl = searchParams.get("redirect_url");
 
   const { signIn, signInWithGoogle, user, authLoading } = useApp();
-  const router = useRouter();
 
   // Redirect authenticated users away from sign-in page
   useEffect(() => {
     if (!authLoading && user) {
       // User is already authenticated, redirect them
+      // Use window.location.href to ensure session cookie is available
       const destination = redirectUrl
         ? decodeURIComponent(redirectUrl)
         : REDIRECT_PATH;
-      router.push(destination);
+      window.location.href = destination;
     }
-  }, [user, authLoading, redirectUrl, router]);
+  }, [user, authLoading, redirectUrl]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,7 +59,10 @@ export default function SignInPage() {
 
     try {
       await signIn(email, password);
-      router.push(redirectUrl || REDIRECT_PATH);
+      // Use window.location.href instead of router.push to ensure session cookie
+      // is available when the server renders the next page
+      const destination = redirectUrl || REDIRECT_PATH;
+      window.location.href = destination;
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : t("auth_sign_in_failed");
@@ -72,7 +75,6 @@ export default function SignInPage() {
         error
       );
       setError(errorMessage);
-    } finally {
       setLoading(false);
     }
   };
@@ -83,7 +85,10 @@ export default function SignInPage() {
 
     try {
       await signInWithGoogle();
-      router.push(redirectUrl || REDIRECT_PATH);
+      // Use window.location.href instead of router.push to ensure session cookie
+      // is available when the server renders the next page
+      const destination = redirectUrl || REDIRECT_PATH;
+      window.location.href = destination;
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error
@@ -98,7 +103,6 @@ export default function SignInPage() {
         error
       );
       setError(errorMessage);
-    } finally {
       setLoading(false);
     }
   };

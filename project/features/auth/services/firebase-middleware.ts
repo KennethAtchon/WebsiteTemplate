@@ -11,14 +11,19 @@ import type {
 
 /**
  * Extracts and verifies the Firebase ID token from the request headers
+ *
+ * API routes should use Authorization headers (via authenticatedFetch).
+ * Cookie fallback is available for backward compatibility but headers are preferred.
  */
 function getTokenFromRequest(request: NextRequest): string | null {
+  // Primary: Use Authorization header (from authenticatedFetch)
   const authHeader = request.headers.get("authorization");
   if (authHeader) {
     return authHeader.replace("Bearer ", "") || null;
   }
 
-  // Fallback: allow Firebase session cookie for API routes
+  // Fallback: Allow Firebase session cookie (for backward compatibility)
+  // Note: Server Components/Actions should use getServerUser() which uses cookies only
   const cookieToken = request.cookies.get(FIREBASE_SESSION_COOKIE_NAME)?.value;
   return cookieToken || null;
 }
@@ -119,9 +124,9 @@ export async function requireAuth(
       );
     }
 
-    // Verify either:
-    // - Firebase ID token (Authorization: Bearer ...)
-    // - Firebase session cookie (HttpOnly cookie set via /api/auth/session)
+    // Verify token:
+    // - If from Authorization header: verify as ID token (preferred for API routes)
+    // - If from cookie: verify as session cookie (fallback for backward compatibility)
     const decodedToken = request.headers.get("authorization")
       ? await adminAuth.verifyIdToken(token)
       : await adminAuth.verifySessionCookie(token, true);

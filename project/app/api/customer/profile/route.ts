@@ -16,7 +16,10 @@ import {
   createInternalErrorResponse,
   createSuccessResponse,
 } from "@/shared/utils/api/response-helpers";
-import { getUserProfile, updateUserProfile } from "@/shared/services/db/services";
+import {
+  getUserProfile,
+  updateUserProfile,
+} from "@/shared/services/db/services";
 import { debugLog } from "@/shared/utils/debug";
 
 async function getHandler(request: NextRequest) {
@@ -85,7 +88,9 @@ async function putHandler(request: NextRequest) {
   }
 }
 
-export const GET = withUserProtection(getHandler, { rateLimitType: "customer" });
-export const PUT = withUserProtection(putHandler, { rateLimitType: "customer" });
-
-
+export const GET = withUserProtection(getHandler, {
+  rateLimitType: "customer",
+});
+export const PUT = withUserProtection(putHandler, {
+  rateLimitType: "customer",
+});

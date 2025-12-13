@@ -28,5 +28,3 @@ export const POST = withPublicProtection(postHandler, {
   rateLimitType: "auth",
   skipCSRF: true,
 });
-
-

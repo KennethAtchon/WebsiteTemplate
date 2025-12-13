@@ -22,8 +22,6 @@ import { CheckCircle2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
 import { getTranslations } from "next-intl/server";
-import { getServerUser } from "@/shared/services/auth/server-auth";
-import { getCurrentSubscription } from "@/shared/services/db/services";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,23 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }).metadata;
 }
 
-export const dynamic = "force-dynamic"; // Required because getServerUser() uses headers()
-
 export default async function PricingPage() {
   const t = await getTranslations();
-
-  // Try to get current subscription if user is authenticated
-  let currentSubscription = null;
-  try {
-    const authResult = await getServerUser();
-    if (authResult?.firebaseUser?.uid) {
-      currentSubscription = await getCurrentSubscription(
-        authResult.firebaseUser.uid
-      );
-    }
-  } catch {
-    // User not authenticated or error - that's fine for public page
-  }
 
   const pricingFAQs = [
     {
@@ -103,7 +86,7 @@ export default async function PricingPage() {
       />
 
       {/* Interactive Pricing Section - Full Width */}
-      <PricingInteractive currentSubscription={currentSubscription} />
+      <PricingInteractive />
 
       {/* FAQ Section */}
       <Section maxWidth="3xl">

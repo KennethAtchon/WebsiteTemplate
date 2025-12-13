@@ -189,39 +189,57 @@ function addSecurityHeaders(response: NextResponse, request: NextRequest) {
 ### Public Route (No Auth)
 
 ```typescript
+import { withPublicProtection } from '@/shared/middleware/api-route-protection';
+
 export const GET = withPublicProtection(async (request) => {
   // No authentication required
   // Has rate limiting
   // No CSRF required
   return NextResponse.json({ data: 'public' });
+}, {
+  rateLimitType: 'public', // Optional: override rate limit type
 });
 ```
 
 ### User-Authenticated Route
 
 ```typescript
+import { withUserProtection } from '@/shared/middleware/api-route-protection';
+import { requireAuth } from '@/features/auth/services/firebase-middleware';
+
 export const GET = withUserProtection(async (request) => {
-  // User must be authenticated
+  // User must be authenticated (checked by wrapper)
   // Has rate limiting
-  // Has CSRF for mutations
+  // CSRF skipped for GET requests
   
+  // Still need to call requireAuth to get user data
   const authResult = await requireAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  
   const { user } = authResult;
   
   return NextResponse.json({ data: '...' });
 });
 ```
 
+**Note:** The protection wrapper validates authentication, but you still need to call `requireAuth()` or `requireAdmin()` inside the handler to get the user data. The wrapper ensures the user is authenticated before your handler runs.
+
 ### Admin Route
 
 ```typescript
+import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+import { requireAdmin } from '@/features/auth/services/firebase-middleware';
+
 export const POST = withAdminProtection(async (request) => {
-  // User must be admin
+  // User must be admin (checked by wrapper)
   // Has rate limiting
   // Has CSRF protection
   
+  // Still need to call requireAdmin to get admin user data
   const authResult = await requireAdmin(request);
-  const { user } = authResult;
+  if (authResult instanceof NextResponse) return authResult;
+  
+  const { user, dbUserId, staffId } = authResult;
   
   return NextResponse.json({ data: '...' });
 });
@@ -305,12 +323,12 @@ export function withPublicProtection(handler, options) {
 ### 1. Always Use Protection Wrappers
 
 ```typescript
-// ✅ CORRECT
+// ? CORRECT
 export const POST = withUserProtection(async (request) => {
   // Protected
 });
 
-// ❌ WRONG
+// ? WRONG
 export async function POST(request: NextRequest) {
   // No protection
 }
@@ -319,18 +337,18 @@ export async function POST(request: NextRequest) {
 ### 2. Choose Appropriate Wrapper
 
 ```typescript
-// ✅ CORRECT: Public data
+// ? CORRECT: Public data
 export const GET = withPublicProtection(async (request) => {
   return NextResponse.json({ data: publicData });
 });
 
-// ✅ CORRECT: User data
+// ? CORRECT: User data
 export const GET = withUserProtection(async (request) => {
   const authResult = await requireAuth(request);
   return NextResponse.json({ data: userData });
 });
 
-// ✅ CORRECT: Admin operation
+// ? CORRECT: Admin operation
 export const DELETE = withAdminProtection(async (request) => {
   const authResult = await requireAdmin(request);
   // Delete operation

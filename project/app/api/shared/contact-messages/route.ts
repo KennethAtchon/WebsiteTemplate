@@ -28,7 +28,13 @@ async function getHandler(request: NextRequest) {
       return createBadRequestResponse("Invalid pagination parameters");
     }
 
-    const data = await getContactMessages({ page, limit, search, dateFrom, dateTo });
+    const data = await getContactMessages({
+      page,
+      limit,
+      search,
+      dateFrom,
+      dateTo,
+    });
     return createSuccessResponse(data);
   } catch (error) {
     debugLog.error(
@@ -36,10 +42,11 @@ async function getHandler(request: NextRequest) {
       { service: "contact-messages-api", operation: "GET" },
       error
     );
-    return createInternalErrorResponse("Failed to fetch contact messages", error);
+    return createInternalErrorResponse(
+      "Failed to fetch contact messages",
+      error
+    );
   }
 }
 
 export const GET = withAdminProtection(getHandler, { rateLimitType: "admin" });
-
-

@@ -39,5 +39,3 @@ export const GET = withPublicProtection(getHandler, {
   rateLimitType: "public",
   skipCSRF: true,
 });
-
-

@@ -105,8 +105,8 @@ export function PricingCard({
         isCurrentPlan
           ? "border-2 border-muted bg-muted/30 opacity-70 shadow-none"
           : isPopular
-          ? "border-2 border-primary shadow-xl scale-105 bg-gradient-to-br from-primary/5 to-purple-500/5"
-          : "border-2 hover:border-primary/50 hover:shadow-lg"
+            ? "border-2 border-primary shadow-xl scale-105 bg-gradient-to-br from-primary/5 to-purple-500/5"
+            : "border-2 hover:border-primary/50 hover:shadow-lg"
       )}
     >
       {isPopular && (

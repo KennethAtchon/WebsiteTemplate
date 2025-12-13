@@ -1,9 +1,11 @@
-This will be a folder on how to make sweeping changes to the entire project.
+This folder tracks sweeping architectural changes.
 
-1. UI hierachy (lets first list out all the UI roots)
+## Recent changes
 
-2. Specific business routes (this will be were all the calculator service/topic specific aligned routes are and what they do in the boarder scheme, and how to go about changing this to be able something else)
+- **/pricing redesign (public page)**: Removed server-side auth/subscription lookup from `project/app/(public)/pricing/page.tsx` to avoid Prisma/Firestore work on every visit.
+  - The page now renders purely marketing content server-side.
+  - Logged-in personalization (current tier + billing cycle) is fetched client-side by `PricingInteractive` via the authenticated API (`/api/subscriptions/current` using `authenticatedFetchJson`).
 
-3. Corresponding documentation to update
-
-4. etc - whatever else may be needed
+- **Auth split policy**:
+  - **Server Components / Server Actions**: session-cookie based (no reliance on `Authorization` headers).
+  - **API routes**: `Authorization: Bearer <idToken>` via `authenticatedFetch`/`authenticatedFetchJson` (cookie fallback may still exist where needed for compatibility).

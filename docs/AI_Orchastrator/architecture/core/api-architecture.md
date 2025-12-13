@@ -143,6 +143,8 @@ Accept-Language: en-US
 
 #### Standardized Success Response (Backend)
 
+**Location:** `shared/utils/api/response-helpers.ts`
+
 All business API routes should use `createSuccessResponse` helper:
 
 ```typescript
@@ -164,20 +166,34 @@ return createSuccessResponse(
 //   data: { users: [...] }, 
 //   meta: { timestamp: '2024-01-01', version: '1.0' }
 // }
+
+// Error responses
+return createBadRequestResponse('Invalid input');
+return createUnauthorizedResponse('Authentication required');
+return createNotFoundResponse('User not found');
+return createInternalErrorResponse('Server error', errorDetails);
 ```
 
 #### Auto-Unwrapping (Frontend)
 
+**Location:** `shared/services/api/authenticated-fetch.ts`
+
 The `authenticatedFetchJson` helper **automatically unwraps** standardized responses:
 
 ```typescript
+import { authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+
 // Backend API returns: { data: { id: '123', name: 'John' } }
 const user = await authenticatedFetchJson<User>('/api/users/123');
-// Frontend receives: { id: '123', name: 'John' }
+// Frontend receives: { id: '123', name: 'John' } (unwrapped)
 
 // Backend API returns: { data: [...], meta: {...} }
 const users = await authenticatedFetchJson<User[]>('/api/users');
-// Frontend receives: [...]
+// Frontend receives: [...] (unwrapped)
+
+// System APIs (health, csrf) return unwrapped data and pass through unchanged
+const health = await authenticatedFetchJson('/api/health');
+// Receives: { status: 'ok' } (not wrapped, so no unwrapping)
 ```
 
 **Key Points:**
@@ -185,6 +201,8 @@ const users = await authenticatedFetchJson<User[]>('/api/users');
 - ✅ Frontend unwraps automatically via `authenticatedFetchJson`
 - ✅ System APIs (health, csrf) that return special formats pass through unchanged
 - ✅ Type-safe: Use `authenticatedFetchJson<T>` where T is the unwrapped data type
+- ✅ Automatically includes Firebase auth token and CSRF token
+- ✅ Handles errors and retries automatically
 
 #### Response Structures
 
@@ -477,15 +495,18 @@ export async function GET(request: NextRequest) {
 }
 ```
 
-**Available Response Helpers:**
-- `createSuccessResponse(data, meta?, status?)` - Standard success response
-- `createPaginatedResponse(data, page, limit, total)` - Paginated list
-- `createErrorResponse(message, status, code?, details?)` - Generic error
+**Available Response Helpers (from `shared/utils/api/response-helpers.ts`):**
+- `createSuccessResponse(data, meta?, status?)` - Standard success response (wraps in `{ data: T }`)
+- `createPaginatedResponse(data, page, limit, total)` - Paginated list response
+- `createErrorResponse(message, status, code?, details?)` - Generic error response
 - `createBadRequestResponse(message, details?)` - 400 Bad Request
 - `createUnauthorizedResponse(message?)` - 401 Unauthorized
 - `createForbiddenResponse(message?)` - 403 Forbidden
 - `createNotFoundResponse(message?)` - 404 Not Found
 - `createInternalErrorResponse(message?, details?)` - 500 Internal Error
+
+**Frontend Helper:**
+- `authenticatedFetchJson<T>(url, options?)` - Auto-unwraps `{ data: T }` responses, includes auth tokens
 
 ---
 

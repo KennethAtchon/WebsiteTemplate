@@ -27,7 +27,10 @@ import {
   GoogleAuthProvider,
 } from "firebase/auth";
 import { auth } from "@/shared/services/firebase/config";
-import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import {
+  authenticatedFetch,
+  authenticatedFetchJson as baseAuthenticatedFetchJson,
+} from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
 import { useRouter } from "next/navigation";
@@ -170,7 +173,18 @@ export function AppProvider({
   const [profile, setProfile] = useState<UserProfile | null>(initialProfile);
   const [profileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [isOAuthUser] = useState(false);
+
+  // Calculate isOAuthUser based on Firebase user's provider data
+  // A user is OAuth if they have any provider that is not "password" (e.g., "google.com", "facebook.com")
+  const isOAuthUser = useMemo(() => {
+    if (!user || !user.providerData || user.providerData.length === 0) {
+      return false;
+    }
+    // Check if any provider is not password-based (OAuth providers)
+    return user.providerData.some(
+      (provider) => provider.providerId !== "password"
+    );
+  }, [user]);
 
   const ensureServerSession = useCallback(async () => {
     const current = auth.currentUser;
@@ -178,9 +192,9 @@ export function AppProvider({
 
     try {
       const idToken = await current.getIdToken();
-      await fetch("/api/auth/session", {
+      // Use authenticatedFetch for consistency, but still pass idToken in body as required by endpoint
+      await authenticatedFetch("/api/auth/session", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ idToken }),
       });
     } catch {
@@ -208,24 +222,27 @@ export function AppProvider({
   }, [ensureServerSession]);
 
   // Firebase auth methods
-  const signIn = useCallback(async (email: string, password: string) => {
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      await ensureServerSession();
-      debugLog.info(
-        "User signed in successfully",
-        { service: "app-context", operation: "signIn" },
-        { email }
-      );
-    } catch (error) {
-      debugLog.error(
-        "Sign in failed",
-        { service: "app-context", operation: "signIn" },
-        error
-      );
-      throw error;
-    }
-  }, [ensureServerSession]);
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        await ensureServerSession();
+        debugLog.info(
+          "User signed in successfully",
+          { service: "app-context", operation: "signIn" },
+          { email }
+        );
+      } catch (error) {
+        debugLog.error(
+          "Sign in failed",
+          { service: "app-context", operation: "signIn" },
+          error
+        );
+        throw error;
+      }
+    },
+    [ensureServerSession]
+  );
 
   const signUp = useCallback(
     async (email: string, password: string, name?: string) => {
@@ -281,7 +298,7 @@ export function AppProvider({
     try {
       // Clear server-side session cookie first (SSR auth)
       try {
-        await fetch("/api/auth/logout", { method: "POST" });
+        await authenticatedFetch("/api/auth/logout", { method: "POST" });
       } catch {
         // Best-effort; client signOut still runs
       }
@@ -299,7 +316,6 @@ export function AppProvider({
       throw error;
     }
   }, []);
-
 
   // Helper function to fetch JSON with timezone header
   // Uses base service directly to avoid circular dependency with useAuthenticatedFetch hook

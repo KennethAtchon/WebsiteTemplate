@@ -109,16 +109,14 @@ export function SubscriptionCheckout({
               { method: "POST" }
             );
             // If the call didn't throw, treat it as success and retry.
-            {
-              // Retry checkout after fixing
-              setError(t("checkout_error_fixed_account"));
-              setIsProcessing(false);
-              // Optionally auto-retry after a short delay
-              setTimeout(() => {
-                handleCheckout();
-              }, 2000);
-              return;
-            }
+            // Retry checkout after fixing
+            setError(t("checkout_error_fixed_account"));
+            setIsProcessing(false);
+            // Optionally auto-retry after a short delay
+            setTimeout(() => {
+              handleCheckout();
+            }, 2000);
+            return;
           } catch (fixError) {
             // If fix fails, show the original error
             console.error("Failed to fix customer ID:", fixError);

@@ -80,8 +80,12 @@ Comprehensive Firebase Authentication implementation with server-side token veri
 - **Create cookie**: `POST /api/auth/session` with `{ idToken }` (client-side, after sign-in)
 - **Clear cookie**: `POST /api/auth/logout` (client-side, before Firebase `signOut`)
 - **Server verification**:
-  - Server Components/Actions: `getServerUser()` accepts either Bearer token (when present) or `firebase-session` cookie
-  - API routes: `requireAuth()` accepts either Bearer token or `firebase-session` cookie
+  - **Server Components/Actions**: `getServerUser()` from `server-auth.ts` uses **cookies only** (no headers)
+  - **API Routes**: `requireAuth()` from `firebase-middleware.ts` prefers **Authorization headers**, falls back to cookies
+
+**Key Separation:**
+- **Server Components/Actions** → Use `getServerUser()` / `requireServerAuth()` (cookies only)
+- **API Routes** → Use `requireAuth()` / `requireAdmin()` (headers preferred, cookies fallback)
 
 This enables SSR personalization (e.g., `/pricing` “Current plan”, `/orders` requiring auth) without needing client fallbacks everywhere.
 
@@ -263,20 +267,33 @@ initializeFirebaseAdmin();
 export const adminAuth = getAuth();
 ```
 
-### Authentication Middleware
+### Authentication Middleware (API Routes)
+
+**Location:** `features/auth/services/firebase-middleware.ts`
+
+Used for **API routes only**. Prefers Authorization headers, falls back to session cookies.
 
 ```typescript
 // features/auth/services/firebase-middleware.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { adminAuth } from "@/shared/services/firebase/admin"
 import { prisma } from '@/shared/services/db/prisma'
+import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie"
 
 /**
- * Extract token from Authorization header
+ * Extract token from request (API routes)
+ * Priority: Authorization header > Firebase session cookie
  */
 function getTokenFromRequest(request: NextRequest): string | null {
+  // Primary: Use Authorization header (from authenticatedFetch)
   const authHeader = request.headers.get('authorization')
-  return authHeader?.replace('Bearer ', '') || null
+  if (authHeader) {
+    return authHeader.replace('Bearer ', '') || null
+  }
+
+  // Fallback: Allow Firebase session cookie (for backward compatibility)
+  const cookieToken = request.cookies.get(FIREBASE_SESSION_COOKIE_NAME)?.value
+  return cookieToken || null
 }
 
 /**
@@ -325,7 +342,8 @@ async function getOrCreateDbUser(
 }
 
 /**
- * Require any authenticated user
+ * Require any authenticated user (API routes)
+ * Verifies ID token from header or session cookie from cookie
  */
 export async function requireAuth(request: NextRequest) {
   try {
@@ -338,8 +356,12 @@ export async function requireAuth(request: NextRequest) {
       )
     }
 
-    // Verify Firebase ID token
-    const decodedToken = await adminAuth.verifyIdToken(token)
+    // Verify token based on source:
+    // - If from Authorization header: verify as ID token (preferred)
+    // - If from cookie: verify as session cookie (fallback)
+    const decodedToken = request.headers.get('authorization')
+      ? await adminAuth.verifyIdToken(token)
+      : await adminAuth.verifySessionCookie(token, true)
     
     // Detect timezone from headers
     const detectedTimezone = request.headers.get('x-timezone')
@@ -399,6 +421,81 @@ export async function requireAdmin(request: NextRequest) {
   } catch (error) {
     return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
   }
+}
+```
+
+### Server-Side Authentication (Server Components/Actions)
+
+**Location:** `shared/services/auth/server-auth.ts`
+
+Used for **Server Components and Server Actions only**. Uses cookies exclusively (no headers).
+
+```typescript
+// shared/services/auth/server-auth.ts
+import { cookies } from "next/headers";
+import { adminAuth } from "@/shared/services/firebase/admin";
+import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie";
+
+/**
+ * Gets authenticated user from session cookie (Server Component/Action)
+ * Returns null if not authenticated
+ */
+export async function getServerUser(): Promise<AuthResult | null> {
+  try {
+    const cookiesList = await cookies();
+    const sessionCookie = cookiesList.get(FIREBASE_SESSION_COOKIE_NAME)?.value;
+
+    if (!sessionCookie) {
+      return null;
+    }
+
+    // Verify session cookie
+    const decodedToken = await adminAuth.verifySessionCookie(
+      sessionCookie,
+      true
+    );
+
+    // Get or create database user
+    const dbUser = await getOrCreateDbUser(decodedToken.uid, decodedToken);
+
+    return {
+      firebaseUser: decodedToken,
+      userId: decodedToken.uid,
+      user: dbUser,
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
+ * Requires authentication for Server Components
+ * Redirects to sign-in if not authenticated
+ */
+export async function requireServerAuth(): Promise<AuthResult> {
+  const authResult = await getServerUser();
+  if (!authResult) {
+    redirect("/sign-in");
+  }
+  return authResult;
+}
+```
+
+**Usage in Server Components:**
+
+```typescript
+// app/(customer)/account/page.tsx
+import { getServerUser } from '@/shared/services/auth/server-auth'
+import { redirect } from 'next/navigation'
+
+export default async function AccountPage() {
+  const authResult = await getServerUser();
+  if (!authResult) {
+    redirect('/sign-in');
+  }
+
+  const { user } = authResult;
+  return <AccountView user={user} />;
 }
 ```
 
@@ -729,14 +826,33 @@ export async function GET(request: NextRequest) {
 
 ### 2. Use Database as Source of Truth for Roles
 
+**Role Determination Strategy:**
+- **Database** is the SINGLE SOURCE OF TRUTH for role writes
+- **Firebase custom claims** are used for READS (performance optimization)
+- Flow: Database (write) → Firebase (sync) → Firebase (read)
+
 ```typescript
-// ✅ CORRECT: Check database role
+// ✅ CORRECT: Check database role (source of truth)
 const dbUser = await prisma.user.findUnique({ where: { firebaseUid } });
 if (dbUser.role !== 'admin') {
   return error403;
 }
 
-// ❌ WRONG: Trust token claims only
+// ✅ ALSO CORRECT: Read from Firebase claims (fast), sync if missing
+const firebaseRole = decodedToken.role;
+const dbUser = await prisma.user.findUnique({ where: { firebaseUid } });
+let userRole = firebaseRole || dbUser.role;
+
+// Sync database role to Firebase if missing or different
+if (!firebaseRole && dbUser.role) {
+  await adminAuth.setCustomUserClaims(decodedToken.uid, { role: dbUser.role });
+} else if (firebaseRole !== dbUser.role) {
+  // Database wins - sync to Firebase
+  await adminAuth.setCustomUserClaims(decodedToken.uid, { role: dbUser.role });
+  userRole = dbUser.role;
+}
+
+// ❌ WRONG: Trust token claims only (no database check)
 if (decodedToken.role !== 'admin') {
   return error403;
 }
@@ -870,11 +986,74 @@ await requireAuth(request); // Will auto-create
 
 ---
 
+## Session Cookie Implementation
+
+### Creating Session Cookies
+
+**Location:** `app/api/auth/session/route.ts`
+
+```typescript
+// Client-side: After Firebase sign-in
+const idToken = await user.getIdToken();
+await fetch('/api/auth/session', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ idToken }),
+});
+
+// Server-side: Creates HTTP-only session cookie
+const sessionCookie = await adminAuth.createSessionCookie(idToken, {
+  expiresIn: 14 * 24 * 60 * 60 * 1000, // 14 days
+});
+
+response.cookies.set('firebase-session', sessionCookie, {
+  httpOnly: true,
+  secure: IS_PRODUCTION,
+  sameSite: 'strict',
+  path: '/',
+  maxAge: 14 * 24 * 60 * 60, // 14 days
+});
+```
+
+### Clearing Session Cookies
+
+**Location:** `app/api/auth/logout/route.ts`
+
+```typescript
+// Client-side: Before Firebase signOut
+await fetch('/api/auth/logout', { method: 'POST' });
+await signOut(auth);
+
+// Server-side: Clears cookie
+response.cookies.set('firebase-session', '', {
+  ...getSessionCookieOptions(0),
+  maxAge: 0,
+});
+```
+
+### Cookie Configuration
+
+**Location:** `shared/services/auth/session-cookie.ts`
+
+```typescript
+export const FIREBASE_SESSION_COOKIE_NAME = 'firebase-session';
+
+export function getSessionCookieOptions(maxAgeSeconds: number) {
+  return {
+    httpOnly: true,              // Prevents JavaScript access (XSS protection)
+    secure: shouldUseSecureCookies(), // HTTPS only in production
+    sameSite: 'strict' as const, // CSRF protection
+    path: '/',
+    maxAge: maxAgeSeconds,
+  };
+}
+```
+
 ## Related Documentation
 
 - [Authorization & Roles](./authorization-roles.md) - Detailed RBAC implementation
 - [API Route Protection](./api-route-protection.md) - Multi-layer API security
-- [Session Management](./session-management.md) - Session handling patterns
+- [Session Management](./session-management.md) - Session handling patterns (CSRF/rate limiting)
 - [Security Implementation](./security.md) - Comprehensive security layers
 
 ---

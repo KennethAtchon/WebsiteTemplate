@@ -1,8 +1,11 @@
 /**
  * Server-Side Authentication Helpers
  *
- * Provides authentication utilities for Server Components.
- * Extracts and verifies Firebase ID tokens from request headers.
+ * Provides authentication utilities for Server Components and Server Actions.
+ * Uses session cookies only (not headers) since Server Components don't receive
+ * Authorization headers on normal browser navigations.
+ *
+ * For API routes, use requireAuth() from firebase-middleware which uses headers.
  *
  * @example
  * ```typescript
@@ -21,7 +24,7 @@
  * ```
  */
 
-import { headers, cookies } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { prisma } from "@/shared/services/db/prisma";
@@ -33,18 +36,8 @@ import type {
 } from "@/features/auth/types/auth.types";
 
 /**
- * Extracts Firebase ID token from request headers
- *
- * @returns ID token or null if not found
- */
-async function getTokenFromHeaders(): Promise<string | null> {
-  const headersList = await headers();
-  const authHeader = headersList.get("authorization");
-  return authHeader?.replace("Bearer ", "") || null;
-}
-
-/**
  * Extracts Firebase session cookie from Next.js cookies()
+ * Server Components/Actions use cookies only (not headers)
  */
 async function getSessionCookieFromRequest(): Promise<string | null> {
   const cookiesList = await cookies();
@@ -102,7 +95,10 @@ async function getOrCreateDbUser(
 }
 
 /**
- * Gets the authenticated user from request headers (Server Component)
+ * Gets the authenticated user from session cookie (Server Component/Action)
+ *
+ * Uses cookies only (not headers) since Server Components don't receive
+ * Authorization headers on normal browser navigations.
  *
  * Returns null if not authenticated. Use redirect() to handle unauthenticated users.
  *
@@ -110,17 +106,17 @@ async function getOrCreateDbUser(
  */
 export async function getServerUser(): Promise<AuthResult | null> {
   try {
-    const bearerToken = await getTokenFromHeaders();
     const sessionCookie = await getSessionCookieFromRequest();
 
-    if (!bearerToken && !sessionCookie) {
+    if (!sessionCookie) {
       return null;
     }
 
-    // Verify either ID token (Bearer) or session cookie (SSR)
-    const decodedToken = bearerToken
-      ? await adminAuth.verifyIdToken(bearerToken)
-      : await adminAuth.verifySessionCookie(sessionCookie as string, true);
+    // Verify session cookie
+    const decodedToken = await adminAuth.verifySessionCookie(
+      sessionCookie,
+      true
+    );
 
     // Get or create database user
     const dbUser = await getOrCreateDbUser(decodedToken.uid, decodedToken);

@@ -6,7 +6,13 @@
 
 "use client";
 
-import { useState, useEffect, startTransition, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  startTransition,
+  useCallback,
+  useRef,
+} from "react";
 import dynamic from "next/dynamic";
 import { PricingCard } from "@/shared/components/saas/PricingCard";
 import {

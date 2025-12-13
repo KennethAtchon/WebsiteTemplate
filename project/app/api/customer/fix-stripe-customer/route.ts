@@ -24,7 +24,9 @@ async function postHandler(request: NextRequest) {
 
   try {
     const db = getFirestore();
-    const customerRef = db.collection("customers").doc(authResult.user.firebaseUid);
+    const customerRef = db
+      .collection("customers")
+      .doc(authResult.user.firebaseUid);
 
     await customerRef.update({
       stripeId: FieldValue.delete(),
@@ -41,6 +43,6 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-export const POST = withUserProtection(postHandler, { rateLimitType: "customer" });
-
-
+export const POST = withUserProtection(postHandler, {
+  rateLimitType: "customer",
+});

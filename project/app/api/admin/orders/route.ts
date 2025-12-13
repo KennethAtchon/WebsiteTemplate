@@ -28,7 +28,13 @@ async function getHandler(request: NextRequest) {
       return createBadRequestResponse("Invalid pagination parameters");
     }
 
-    const data = await getOrders({ page, limit, search, status, includeDeleted });
+    const data = await getOrders({
+      page,
+      limit,
+      search,
+      status,
+      includeDeleted,
+    });
     return createSuccessResponse(data);
   } catch (error) {
     debugLog.error(
@@ -41,5 +47,3 @@ async function getHandler(request: NextRequest) {
 }
 
 export const GET = withAdminProtection(getHandler, { rateLimitType: "admin" });
-
-
