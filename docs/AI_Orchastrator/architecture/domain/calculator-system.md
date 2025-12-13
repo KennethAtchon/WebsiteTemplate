@@ -935,41 +935,157 @@ model CalculatorUsage {
 
 ---
 
-## Data Flow
+## Architecture Diagrams
 
-### Calculation Request Flow
+### Calculator Calculation Flow
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant UI (useCalculator Hook)
-    participant CalculatorService
-    participant API (/api/calculator/calculate)
-    participant Firebase
-    participant Prisma
+    participant CalculatorUI as Calculator Component<br/>(Client)
+    participant useCalculator as useCalculator Hook<br/>(Client)
+    participant ServerAction as performCalculationAction<br/>(Server Action)
+    participant Auth as getServerUser<br/>(Server Auth)
+    participant Permission as Permission Check
+    participant CalculatorService as CalculatorService<br/>(Pure Logic)
+    participant DB as PostgreSQL
+    participant UsageService as Usage Tracking Service
+
+    User->>CalculatorUI: Enter calculation inputs
+    User->>CalculatorUI: Click "Calculate"
+    CalculatorUI->>useCalculator: calculate(type, inputs)
     
-    User->>UI: Input calculation data
-    UI->>UI: Check if user logged in
-    UI->>UI: Check subscription tier (stripeRole)
-    UI->>UI: Verify tier has access to calc type
-    UI->>API: GET /api/calculator/usage (check limit)
-    API->>Prisma: Count usage for current month
-    Prisma-->>API: Usage count
-    API-->>UI: { limitReached: false }
-    
-    UI->>CalculatorService: performCalculation(type, inputs)
-    CalculatorService-->>UI: Calculation results (instant)
-    UI->>User: Display results
-    
-    UI->>API: POST /api/calculator/calculate (track usage)
-    API->>Firebase: Verify token, check stripeRole
-    Firebase-->>API: Verified, stripeRole: 'pro'
-    API->>CalculatorService: performCalculation() (server-side verification)
-    CalculatorService-->>API: Results
-    API->>Prisma: Create CalculatorUsage record
-    Prisma-->>API: Created
-    API-->>UI: Success
+    useCalculator->>useCalculator: Check user authentication
+    alt Not logged in
+        useCalculator-->>CalculatorUI: Error: "You must be logged in"
+        CalculatorUI-->>User: Show error message
+    else Logged in
+        useCalculator->>useCalculator: Check subscription tier (role)
+        useCalculator->>useCalculator: hasCalculatorAccess(role, type)
+        alt No access
+            useCalculator-->>CalculatorUI: Error: "Not available in your plan"
+            CalculatorUI-->>User: Show upgrade message
+        else Has access
+            useCalculator->>useCalculator: checkAccess() - Check usage limits
+            useCalculator->>DB: Query usage stats
+            DB-->>useCalculator: Usage data
+            alt Limit reached
+                useCalculator-->>CalculatorUI: Error: "Monthly limit reached"
+                CalculatorUI-->>User: Show limit message
+            else Within limit
+                useCalculator->>ServerAction: performCalculationAction({type, inputs})
+                
+                ServerAction->>Auth: getServerUser()
+                Auth-->>ServerAction: Auth result
+                alt Not authenticated
+                    ServerAction-->>useCalculator: {success: false, error: "Authentication required"}
+                else Authenticated
+                    ServerAction->>ServerAction: Validate calculation type
+                    ServerAction->>ServerAction: Validate inputs (Zod schema)
+                    alt Validation fails
+                        ServerAction-->>useCalculator: {success: false, error: "Invalid inputs"}
+                    else Validation passes
+                        ServerAction->>Permission: Check calculator access
+                        Permission-->>ServerAction: Access granted
+                        ServerAction->>UsageService: Check usage limits
+                        UsageService->>DB: Query current month usage
+                        DB-->>UsageService: Usage count
+                        UsageService-->>ServerAction: Limit check result
+                        alt Limit reached
+                            ServerAction-->>useCalculator: {success: false, error: "Limit reached"}
+                        else Within limit
+                            ServerAction->>CalculatorService: performCalculation(type, inputs)
+                            CalculatorService-->>ServerAction: Calculation results
+                            ServerAction->>DB: Create CalculatorUsage record
+                            DB-->>ServerAction: Usage record created
+                            ServerAction-->>useCalculator: {success: true, data: results}
+                            useCalculator->>useCalculator: Update local usage stats
+                            useCalculator-->>CalculatorUI: Return results
+                            CalculatorUI-->>User: Display calculation results
+                        end
+                    end
+                end
+            end
+        end
+    end
 ```
+
+### Calculator Access Control Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant CalculatorPage as Calculator Page<br/>(Server Component)
+    participant PermissionCheck as Permission System
+    participant Firebase as Firebase Auth
+    participant DB as PostgreSQL
+    participant CalculatorUI as Calculator Interface<br/>(Client)
+
+    User->>CalculatorPage: Navigate to /calculator
+    CalculatorPage->>Firebase: Verify auth token
+    Firebase-->>CalculatorPage: User with stripeRole
+    
+    CalculatorPage->>PermissionCheck: Check calculator permissions
+    PermissionCheck->>PermissionCheck: Get tier requirement from CALCULATOR_CONFIG
+    PermissionCheck->>PermissionCheck: hasCalculatorAccess(role, type)
+    
+    alt Free calculator (mortgage)
+        PermissionCheck-->>CalculatorPage: Access granted
+        CalculatorPage->>CalculatorUI: Render calculator
+        CalculatorUI-->>User: Show calculator interface
+    else Tier-required calculator
+        alt User has required tier
+            PermissionCheck-->>CalculatorPage: Access granted
+            CalculatorPage->>CalculatorUI: Render calculator
+            CalculatorUI-->>User: Show calculator interface
+        else User lacks required tier
+            PermissionCheck-->>CalculatorPage: Access denied
+            CalculatorPage->>CalculatorUI: Render upgrade prompt
+            CalculatorUI-->>User: Show "Upgrade to unlock" message
+        end
+    end
+```
+
+### Usage Tracking Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant CalculatorUI as Calculator Component
+    participant ServerAction as performCalculationAction
+    participant UsageService as Usage Tracking
+    participant DB as PostgreSQL
+    participant TierConfig as Tier Configuration
+
+    User->>CalculatorUI: Perform calculation
+    CalculatorUI->>ServerAction: performCalculationAction()
+    
+    ServerAction->>UsageService: Check usage limits
+    UsageService->>TierConfig: Get tier config for user role
+    TierConfig-->>UsageService: {maxCalculationsPerMonth: 100}
+    
+    UsageService->>DB: Count calculations this month
+    Note over UsageService,DB: Query: userId + createdAt >= startOfMonth
+    DB-->>UsageService: Current usage: 45
+    
+    UsageService->>UsageService: Check if limit reached
+    alt Limit reached (45 >= 100)
+        UsageService-->>ServerAction: {limitReached: true}
+        ServerAction-->>CalculatorUI: Error: "Limit reached"
+        CalculatorUI-->>User: Show limit message
+    else Within limit (45 < 100)
+        UsageService-->>ServerAction: {limitReached: false, canUse: true}
+        ServerAction->>ServerAction: Perform calculation
+        ServerAction->>DB: Create CalculatorUsage record
+        DB-->>ServerAction: Record created (usage: 46)
+        ServerAction-->>CalculatorUI: Success with results
+        CalculatorUI-->>User: Display results
+    end
+```
+
+---
+
+## Data Flow
 
 ---
 
@@ -1139,5 +1255,5 @@ export { SavingsCalculator } from './savings-calculator';
 
 ---
 
-*Last Updated: December 2025*
+*Last Updated: January 2025*
 

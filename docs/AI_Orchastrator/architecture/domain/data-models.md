@@ -445,71 +445,189 @@ async function getUserWithAllData(userId: string) {
 
 ---
 
-## Data Flow Patterns
+## Architecture Diagrams
 
-### User Creation Flow
+### Data Storage Architecture Overview
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant App as Application
+    participant Prisma as Prisma/PostgreSQL
+    participant Firestore as Firestore
+    participant Firebase as Firebase Auth
+
+    Note over Prisma,Firestore: Clear separation of concerns
+    
+    alt User Profile Operations
+        User->>App: Update profile
+        App->>Prisma: UPDATE user
+        Prisma-->>App: Updated user
+        App-->>User: Profile updated
+    else Order Operations
+        User->>App: Create order
+        App->>Prisma: CREATE order
+        Prisma-->>App: Order created
+        App-->>User: Order confirmed
+    else Subscription Operations
+        User->>App: Subscribe
+        App->>Firestore: Query subscription
+        Firestore-->>App: Subscription data
+        App->>Firebase: Check stripeRole claim
+        Firebase-->>App: Role: 'pro'
+        App-->>User: Access granted
+    else Usage Tracking
+        User->>App: Perform calculation
+        App->>Prisma: CREATE calculatorUsage
+        Prisma-->>App: Usage recorded
+        App->>Prisma: Query usage count
+        Prisma-->>App: Current usage: 45/100
+        App-->>User: Display usage stats
+    end
+```
+
+### User Creation and Synchronization Flow
 
 ```mermaid
 sequenceDiagram
     participant Client
     participant Firebase Auth
-    participant API
-    participant Prisma
+    participant API as API Route/Server Action
+    participant Prisma as Prisma/PostgreSQL
+    participant Firestore as Firestore
 
     Client->>Firebase Auth: signUp(email, password)
-    Firebase Auth-->>Client: User created (firebaseUid)
+    Firebase Auth-->>Client: User created (firebaseUid, email)
+    
+    Note over Client,Firebase Auth: User authenticated in Firebase
     
     Client->>API: First API call with ID token
-    API->>Firebase Auth: verifyIdToken()
-    Firebase Auth-->>API: Valid (firebaseUid, email)
+    API->>Firebase Auth: verifyIdToken(token)
+    Firebase Auth-->>API: Valid token (firebaseUid, email)
     
-    API->>Prisma: Check if user exists (firebaseUid)
+    API->>Prisma: findUnique({ firebaseUid })
     Prisma-->>API: Not found
     
-    API->>Prisma: CREATE user { firebaseUid, email, name }
-    Prisma-->>API: User created
+    API->>Prisma: CREATE user { firebaseUid, email, name, role: 'user' }
+    Prisma-->>API: User created in PostgreSQL
+    
+    Note over API,Prisma: User profile now exists in Prisma
+    
     API-->>Client: Response with user data
+    
+    Note over Client,Firestore: Subscription will be created in Firestore<br/>when user subscribes via Stripe
 ```
 
-### Order Creation Flow
+### Order Creation Flow (Prisma Only)
 
 ```mermaid
 sequenceDiagram
+    participant User
     participant Client
-    participant API
-    participant Prisma
-    participant Email
+    participant API as API Route
+    participant Prisma as Prisma/PostgreSQL
+    participant Stripe as Stripe
+    participant Email as Email Service
 
+    User->>Client: Complete checkout
+    Client->>Stripe: Create checkout session
+    Stripe-->>Client: Session ID
+    
     Client->>API: POST /api/customer/orders/create
+    Note over Client,API: { totalAmount, stripeSessionId }
+    
     API->>API: Verify authentication
     API->>API: Validate totalAmount
     
-    API->>Prisma: Check duplicate (stripeSessionId)
-    Prisma-->>API: No duplicate
+    API->>Prisma: findUnique({ stripeSessionId })
+    Prisma-->>API: Not found (no duplicate)
     
     API->>Prisma: CREATE order
+    Note over API,Prisma: { userId, totalAmount, stripeSessionId, status: 'pending' }
     Prisma-->>API: Order created
     
-    API->>Email: Send confirmation (async)
-    API-->>Client: { order: {...} }
+    API->>Email: Send confirmation email (async)
+    
+    API-->>Client: { order: {...}, success: true }
+    Client-->>User: Show order confirmation
 ```
 
-### Subscription Sync Flow
+### Subscription Sync Flow (Firestore Only)
 
 ```mermaid
 sequenceDiagram
-    participant Stripe
-    participant Firebase Extension
-    participant Firestore
-    participant Firebase Auth
+    participant User
+    participant Client
+    participant Stripe as Stripe
+    participant Extension as Firebase Stripe Extension
+    participant Firestore as Firestore
+    participant Firebase Auth as Firebase Auth
+    participant App as Application
 
-    Stripe->>Firebase Extension: Webhook: subscription.created
-    Firebase Extension->>Firestore: Write subscription doc
-    Firebase Extension->>Firebase Auth: Set custom claim: stripeRole='pro'
-    Firebase Extension-->>Stripe: Webhook acknowledged
+    User->>Client: Subscribe to plan
+    Client->>Stripe: Create checkout session
+    Stripe-->>Client: Redirect to Stripe Checkout
     
-    Note over Firestore,Firebase Auth: Subscription now queryable<br/>User has immediate access
+    User->>Stripe: Complete payment
+    Stripe->>Extension: Webhook: checkout.session.completed
+    Stripe->>Extension: Webhook: customer.subscription.created
+    
+    Extension->>Firestore: Write subscription doc
+    Note over Extension,Firestore: customers/{userId}/subscriptions/{subId}
+    Firestore-->>Extension: Document created
+    
+    Extension->>Firebase Auth: Set custom claim
+    Note over Extension,Firebase Auth: stripeRole: 'pro'<br/>subscriptionId: 'sub_xxx'
+    Firebase Auth-->>Extension: Custom claim set
+    
+    Extension-->>Stripe: Webhook acknowledged
+    
+    Note over User,App: User now has immediate access
+    
+    User->>App: Use calculator (requires 'pro')
+    App->>Firebase Auth: Get ID token
+    Firebase Auth-->>App: Token with stripeRole: 'pro'
+    App->>App: Check hasCalculatorAccess('pro', 'investment')
+    App-->>User: Access granted
 ```
+
+### Combined Data Query Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant App as Application
+    participant Prisma as Prisma/PostgreSQL
+    participant Firestore as Firestore
+    participant Firebase Auth as Firebase Auth
+
+    User->>App: View account page
+    
+    par Parallel Queries
+        App->>Prisma: getUserProfile(userId)
+        Prisma-->>App: User profile
+    and
+        App->>Prisma: getCustomerOrders(userId)
+        Prisma-->>App: Orders array
+    and
+        App->>Prisma: getUsageStats(userId)
+        Prisma-->>App: Usage statistics
+    and
+        App->>Firestore: Query subscriptions
+        Firestore-->>App: Active subscription
+    and
+        App->>Firebase Auth: Get ID token
+        Firebase Auth-->>App: Token with stripeRole
+    end
+    
+    App->>App: Combine data from both sources
+    App-->>User: Display complete account info
+    Note over App,User: Profile + Orders (Prisma)<br/>Subscription (Firestore)<br/>Role (Firebase Auth)
+```
+
+---
+
+## Data Flow Patterns
 
 ---
 
@@ -615,5 +733,5 @@ await prisma.calculatorUsage.create({
 
 ---
 
-*Last Updated: December 2025*
+*Last Updated: January 2025*
 
