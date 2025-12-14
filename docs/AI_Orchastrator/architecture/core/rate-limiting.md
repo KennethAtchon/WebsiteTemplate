@@ -41,6 +41,65 @@ Comprehensive rate limiting system with Redis-based distributed limiting, IP blo
 
 ## Comprehensive Rate Limiter
 
+### Rate Limiting Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as API Route
+    participant RateLimiter as Comprehensive Rate Limiter
+    participant IPCheck as IP Security Check
+    participant Redis
+    participant Logger as System Logger
+    participant Response
+    
+    Client->>API: POST /api/auth/session<br/>IP: 192.168.1.1
+    API->>RateLimiter: applyComprehensiveRateLimit(request, { rateLimitType: 'auth' })
+    
+    RateLimiter->>IPCheck: Check if IP is blocked
+    IPCheck->>IPCheck: Check blocked IPs list
+    
+    alt IP is Blocked
+        IPCheck-->>RateLimiter: IP blocked
+        RateLimiter->>Logger: Log security event (IP blocked)
+        RateLimiter-->>API: 403 { error: 'IP address blocked' }
+        API-->>Client: 403 Forbidden
+    else IP Not Blocked
+        IPCheck-->>RateLimiter: IP allowed
+        
+        RateLimiter->>RateLimiter: Determine identifier<br/>(user > session > IP)
+        
+        alt Authenticated User
+            RateLimiter->>RateLimiter: identifier = `user:${tokenPrefix}`
+        else Session ID Present
+            RateLimiter->>RateLimiter: identifier = `session:${sessionId}`
+        else IP Only
+            RateLimiter->>RateLimiter: identifier = `ip:${ip}`
+        end
+        
+        RateLimiter->>RateLimiter: Get config for 'auth'<br/>{ window: 60, maxRequests: 5 }
+        RateLimiter->>Redis: checkRateLimit(identifier, config)
+        
+        Redis->>Redis: Get current count for key
+        Redis->>Redis: Check if count < maxRequests
+        
+        alt Within Limit
+            Redis->>Redis: Increment counter
+            Redis->>Redis: Set expiry (60s)
+            Redis-->>RateLimiter: { allowed: true, remaining: 3 }
+            RateLimiter-->>API: null (allowed)
+            API->>API: Process request
+            API-->>Client: 200 { data: {...} }
+        else Rate Limit Exceeded
+            Redis-->>RateLimiter: { allowed: false, remaining: 0, resetAt: timestamp }
+            RateLimiter->>Logger: Log rate limit violation
+            RateLimiter->>Response: Create 429 response<br/>+ X-RateLimit headers
+            RateLimiter-->>API: 429 Response
+            API-->>Client: 429 { error: 'Rate limit exceeded', retryAfter: 60 }
+        end
+    end
+```
+
 ### Advanced Rate Limiting with IP Blocking
 
 **Location:** `project/shared/services/rate-limit/comprehensive-rate-limiter.ts`

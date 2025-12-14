@@ -128,6 +128,54 @@ const role = tokenResult.claims.role; // 'admin' or undefined
 
 ## Role Verification
 
+### Complete Role Verification Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as API Route
+    participant requireAdmin
+    participant FirebaseAdmin
+    participant Prisma
+    participant Response
+    
+    Client->>API: GET /api/admin/subscriptions<br/>Authorization: Bearer token
+    API->>requireAdmin: requireAdmin(request)
+    requireAdmin->>requireAdmin: Extract token from request
+    requireAdmin->>FirebaseAdmin: verifyIdToken(token)
+    FirebaseAdmin-->>requireAdmin: Decoded token { uid, role?, email }
+    
+    Note over requireAdmin: Check Firebase custom claims first (fast)
+    requireAdmin->>requireAdmin: firebaseRole = decodedToken.role
+    
+    requireAdmin->>Prisma: findUnique({ firebaseUid: uid })
+    Prisma-->>requireAdmin: dbUser { id, role, email, ... }
+    
+    Note over requireAdmin: Determine role: Firebase (primary) or DB (fallback)
+    requireAdmin->>requireAdmin: userRole = firebaseRole || dbUser.role
+    
+    alt Firebase Claim Missing
+        requireAdmin->>FirebaseAdmin: setCustomUserClaims(uid, { role: dbUser.role })
+        FirebaseAdmin-->>requireAdmin: Claims synced
+        Note over requireAdmin: Sync DB → Firebase
+    else Firebase Claim Differs from DB
+        requireAdmin->>requireAdmin: Database is source of truth
+        requireAdmin->>FirebaseAdmin: setCustomUserClaims(uid, { role: dbUser.role })
+        FirebaseAdmin-->>requireAdmin: Claims synced
+        requireAdmin->>requireAdmin: userRole = dbUser.role
+        Note over requireAdmin: Sync DB → Firebase (DB wins)
+    end
+    
+    alt userRole === 'admin'
+        requireAdmin-->>API: { user: dbUser, firebaseUser, userId }
+        API->>API: Process admin request
+        API-->>Client: 200 { data: {...} }
+    else userRole !== 'admin'
+        requireAdmin-->>API: 403 Response
+        API-->>Client: 403 { error: 'Admin access required' }
+    end
+```
+
 ### Server-Side Verification
 
 **Pattern:** Check Firebase claims first (fast), fallback to database if missing, sync if mismatch.

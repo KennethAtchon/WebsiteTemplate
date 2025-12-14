@@ -132,6 +132,79 @@ export { prisma };
 
 ## Query Patterns
 
+### Database Query Flow
+
+```mermaid
+sequenceDiagram
+    participant API as API Route
+    participant Prisma as Prisma Client
+    participant Pool as Connection Pool
+    participant PostgreSQL
+    participant Monitor as Query Monitor
+    
+    API->>Prisma: prisma.user.findUnique({ where: { id } })
+    Prisma->>Pool: Request connection
+    Pool->>Pool: Check available connections
+    
+    alt Connection Available
+        Pool-->>Prisma: Connection acquired
+        Prisma->>Monitor: Start query timer
+        Prisma->>PostgreSQL: SELECT * FROM "user" WHERE id = $1
+        PostgreSQL->>PostgreSQL: Execute query (with indexes)
+        PostgreSQL-->>Prisma: Query result
+        Prisma->>Monitor: Record query duration
+        Prisma->>Pool: Release connection
+        
+        alt Query Duration > 100ms
+            Monitor->>Monitor: Log slow query warning
+        end
+        
+        Prisma-->>API: User data (typed)
+        API->>API: Process response
+    else No Connection Available
+        Pool->>Pool: Wait for available connection<br/>(up to poolTimeout)
+        
+        alt Connection Available Before Timeout
+            Pool-->>Prisma: Connection acquired
+            Note over Prisma,PostgreSQL: Continue with query...
+        else Timeout
+            Pool-->>Prisma: Connection timeout error
+            Prisma-->>API: Database connection error
+            API->>API: Return 503 Service Unavailable
+        end
+    end
+```
+
+### Transaction Flow
+
+```mermaid
+sequenceDiagram
+    participant API as API Route
+    participant Prisma as Prisma Client
+    participant PostgreSQL
+    
+    API->>Prisma: prisma.$transaction([...])
+    Prisma->>PostgreSQL: BEGIN TRANSACTION
+    
+    Note over Prisma,PostgreSQL: Execute multiple operations
+    
+    Prisma->>PostgreSQL: UPDATE user SET ... WHERE id = $1
+    PostgreSQL-->>Prisma: Updated
+    Prisma->>PostgreSQL: INSERT INTO order ... VALUES (...)
+    PostgreSQL-->>Prisma: Inserted
+    
+    alt All Operations Succeed
+        Prisma->>PostgreSQL: COMMIT
+        PostgreSQL-->>Prisma: Transaction committed
+        Prisma-->>API: Transaction result
+    else Any Operation Fails
+        Prisma->>PostgreSQL: ROLLBACK
+        PostgreSQL-->>Prisma: Transaction rolled back
+        Prisma-->>API: Transaction error
+        API->>API: Handle error (no partial updates)
+    end
+```
+
 ### Basic CRUD
 
 ```typescript

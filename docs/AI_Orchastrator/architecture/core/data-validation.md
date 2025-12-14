@@ -56,6 +56,68 @@ type User = z.infer<typeof userSchema>;
 
 ## API Validation
 
+### API Request Validation Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as API Route
+    participant Zod as Zod Schema
+    participant Handler as Route Handler
+    participant Response
+    
+    Client->>API: POST /api/users<br/>{ email, name, role }
+    API->>API: await request.json()
+    API->>Zod: schema.safeParse(body)
+    
+    Zod->>Zod: Validate email format
+    Zod->>Zod: Validate name length
+    Zod->>Zod: Validate role enum
+    
+    alt Validation Success
+        Zod-->>API: { success: true, data: {...} }
+        API->>API: Type-safe data available<br/>(TypeScript inference)
+        API->>Handler: Process with validated data
+        Handler->>Handler: Create user in database
+        Handler-->>API: User created
+        API->>Response: 201 { data: user }
+        Response-->>Client: Success response
+    else Validation Fails
+        Zod-->>API: { success: false, error: {...} }
+        API->>API: Extract error details
+        API->>Response: 422 {<br/>  error: 'Validation failed',<br/>  details: [<br/>    { path: 'email', message: 'Invalid email' },<br/>    { path: 'name', message: 'Required' }<br/>  ]<br/>}
+        Response-->>Client: Validation error response
+    end
+```
+
+### Form Validation Flow (Client-Side)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Form as React Form
+    participant RHF as React Hook Form
+    participant Zod as Zod Schema
+    participant API as API Route
+    
+    User->>Form: Enter email, password
+    Form->>RHF: handleSubmit(onSubmit)
+    RHF->>Zod: Validate form data<br/>(via zodResolver)
+    
+    alt Client Validation Passes
+        Zod-->>RHF: Valid data
+        RHF->>Form: onSubmit(data)
+        Form->>API: POST /api/auth/sign-in<br/>{ email, password }
+        API->>API: Server-side validation
+        API-->>Form: Success/Error response
+    else Client Validation Fails
+        Zod-->>RHF: Validation errors
+        RHF->>Form: Set formState.errors
+        Form->>User: Display field errors<br/>(errors.email.message)
+        Note over User: User sees immediate feedback<br/>No API call made
+    end
+```
+
 ### Validating Request Body
 
 ```typescript

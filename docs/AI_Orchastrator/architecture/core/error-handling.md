@@ -30,6 +30,56 @@ Comprehensive error handling strategies for client-side, server-side, and API ro
 
 ## API Error Wrapper
 
+### Error Handling Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as API Route
+    participant Wrapper as Error Wrapper
+    participant Handler as Route Handler
+    participant Logger as Error Logger
+    participant Monitoring as Error Monitoring
+    participant Response
+    
+    Client->>API: POST /api/customer/profile<br/>{ invalid data }
+    API->>Wrapper: withApiErrorHandler(handler)
+    Wrapper->>Wrapper: Start timeout (30s default)
+    Wrapper->>Handler: Execute handler(request)
+    
+    Handler->>Handler: Process request<br/>(validation, DB query, etc.)
+    
+    alt Handler Throws Error
+        Handler-->>Wrapper: Throw ValidationError
+        Wrapper->>Wrapper: Catch error
+        Wrapper->>Wrapper: Determine error type
+        
+        alt ValidationError
+            Wrapper->>Response: Create 422 response<br/>{ error, message, details }
+            Wrapper->>Logger: Log validation error
+        else UnauthorizedError
+            Wrapper->>Response: Create 401 response<br/>{ error: 'Unauthorized' }
+            Wrapper->>Logger: Log auth error
+        else DatabaseError (Prisma)
+            Wrapper->>Logger: Log database error<br/>(with error code)
+            Wrapper->>Response: Create 500 response<br/>{ error: 'Database error' }
+        else TimeoutError
+            Wrapper->>Response: Create 504 response<br/>{ error: 'Request timeout' }
+            Wrapper->>Logger: Log timeout
+        else Generic Error
+            Wrapper->>Logger: Log unhandled error
+            Wrapper->>Monitoring: reportError(error, context)
+            Wrapper->>Response: Create 500 response<br/>{ error: 'Internal error' }
+        end
+        
+        Response-->>Client: Error response with status code
+    else Handler Succeeds
+        Handler-->>Wrapper: Return NextResponse
+        Wrapper->>Wrapper: Clear timeout
+        Wrapper-->>Client: Success response
+    end
+```
+
 ### Standardized API Route Error Handling
 
 **Location:** `project/shared/utils/error-handling/api-error-wrapper.ts`
@@ -261,6 +311,38 @@ export const GET = withApiErrorHandler(handler, {
 ---
 
 ## Global Error Handler
+
+### Global Error Handling Flow
+
+```mermaid
+sequenceDiagram
+    participant Process as Node.js Process
+    participant Handler as Global Error Handler
+    participant Logger as System Logger
+    participant Monitoring as Error Monitoring
+    participant Metrics as Error Metrics
+    
+    Note over Process: Unhandled Exception/Rejection Occurs
+    
+    alt Uncaught Exception
+        Process->>Handler: uncaughtException event
+        Handler->>Handler: Create error from exception
+        Handler->>Logger: Log critical error<br/>(lifecycle: 'critical')
+        Handler->>Monitoring: reportError(error, {<br/>  category: 'unknown',<br/>  severity: 'critical'<br/>})
+        Handler->>Metrics: Increment error counter
+        Handler->>Process: process.exit(1)
+        Note over Process: Process terminates
+    else Unhandled Rejection
+        Process->>Handler: unhandledRejection event
+        Handler->>Handler: Convert reason to Error
+        Handler->>Logger: Log high severity error<br/>(lifecycle: 'error')
+        Handler->>Monitoring: reportError(error, {<br/>  category: 'unknown',<br/>  severity: 'high'<br/>})
+        Handler->>Metrics: Increment error counter
+        Note over Process: Process continues<br/>(but error logged)
+    end
+    
+    Note over Handler: Errors reported to:<br/>- Console (development)<br/>- Sentry (production)<br/>- System logs
+```
 
 ### Process-Level Error Catching
 

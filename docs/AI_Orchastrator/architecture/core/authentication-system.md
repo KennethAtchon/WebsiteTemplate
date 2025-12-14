@@ -661,31 +661,146 @@ export default function CustomerLayout({ children }) {
 
 ## Authentication Flows
 
-### Sign In Flow
+### Complete Sign In Flow (with Session Cookie)
 
 ```mermaid
 sequenceDiagram
     participant User
     participant SignInPage
     participant FirebaseAuth
-    participant FirebaseProvider
+    participant AppContext
+    participant SessionAPI as /api/auth/session
+    participant FirebaseAdmin
+    participant Cookie as HTTP Cookie
     participant Router
     
     User->>SignInPage: Enter email/password
-    SignInPage->>FirebaseAuth: signInWithEmailAndPassword()
+    SignInPage->>FirebaseAuth: signInWithEmailAndPassword(email, password)
     FirebaseAuth-->>FirebaseAuth: Validate credentials
     
     alt Valid Credentials
-        FirebaseAuth-->>FirebaseProvider: Update auth state
-        FirebaseProvider-->>FirebaseProvider: Set user, loading=false
+        FirebaseAuth-->>SignInPage: User + ID Token
+        SignInPage->>AppContext: onAuthStateChanged(user)
+        AppContext->>AppContext: Set user state
+        
+        Note over AppContext: ensureServerSession() called
+        AppContext->>AppContext: user.getIdToken()
+        AppContext->>SessionAPI: POST /api/auth/session<br/>{ idToken }
+        SessionAPI->>FirebaseAdmin: verifyIdToken(idToken)
+        FirebaseAdmin-->>SessionAPI: Decoded token
+        SessionAPI->>FirebaseAdmin: createSessionCookie(idToken, expiresIn)
+        FirebaseAdmin-->>SessionAPI: Session cookie string
+        SessionAPI->>Cookie: Set httpOnly cookie<br/>(14 days, secure, sameSite: strict)
+        SessionAPI-->>AppContext: { data: { success: true } }
+        
+        AppContext-->>SignInPage: Auth state updated
         SignInPage->>Router: router.push('/dashboard')
     else Invalid Credentials
-        FirebaseAuth-->>SignInPage: Error
+        FirebaseAuth-->>SignInPage: Error (auth/wrong-password)
         SignInPage->>User: Show error toast
     end
 ```
 
-### API Request Flow
+### Sign Up Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant SignUpPage
+    participant FirebaseAuth
+    participant AppContext
+    participant SessionAPI as /api/auth/session
+    participant FirebaseAdmin
+    participant Prisma
+    participant Cookie as HTTP Cookie
+    participant Router
+    
+    User->>SignUpPage: Enter email/password/name
+    SignUpPage->>FirebaseAuth: createUserWithEmailAndPassword(email, password)
+    FirebaseAuth-->>FirebaseAuth: Create Firebase user
+    
+    alt Success
+        FirebaseAuth-->>SignUpPage: UserCredential
+        SignUpPage->>FirebaseAuth: updateProfile(user, { displayName: name })
+        FirebaseAuth-->>SignUpPage: Profile updated
+        
+        SignUpPage->>AppContext: onAuthStateChanged(user)
+        AppContext->>AppContext: Set user state
+        
+        Note over AppContext: ensureServerSession() called
+        AppContext->>AppContext: user.getIdToken()
+        AppContext->>SessionAPI: POST /api/auth/session<br/>{ idToken }
+        SessionAPI->>FirebaseAdmin: verifyIdToken(idToken)
+        FirebaseAdmin-->>SessionAPI: Decoded token
+        SessionAPI->>FirebaseAdmin: createSessionCookie(idToken)
+        FirebaseAdmin-->>SessionAPI: Session cookie
+        SessionAPI->>Cookie: Set httpOnly cookie
+        SessionAPI-->>AppContext: Success
+        
+        Note over AppContext,Prisma: First API call will auto-create DB user
+        AppContext->>Router: router.push('/dashboard')
+    else Error (email exists, weak password, etc.)
+        FirebaseAuth-->>SignUpPage: Error
+        SignUpPage->>User: Show error message
+    end
+```
+
+### Google Sign In Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant SignInPage
+    participant FirebaseAuth
+    participant Google
+    participant AppContext
+    participant SessionAPI as /api/auth/session
+    participant Cookie as HTTP Cookie
+    participant Router
+    
+    User->>SignInPage: Click "Sign in with Google"
+    SignInPage->>FirebaseAuth: signInWithPopup(auth, GoogleAuthProvider)
+    FirebaseAuth->>Google: Open Google OAuth popup
+    Google->>User: Show Google sign-in
+    User->>Google: Enter Google credentials
+    Google-->>FirebaseAuth: OAuth token
+    FirebaseAuth-->>FirebaseAuth: Create/update Firebase user
+    FirebaseAuth-->>SignInPage: User + ID Token
+    
+    SignInPage->>AppContext: onAuthStateChanged(user)
+    AppContext->>AppContext: Set user state
+    AppContext->>AppContext: user.getIdToken()
+    AppContext->>SessionAPI: POST /api/auth/session<br/>{ idToken }
+    SessionAPI->>Cookie: Set httpOnly cookie
+    SessionAPI-->>AppContext: Success
+    AppContext->>Router: router.push('/dashboard')
+```
+
+### Logout Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Component
+    participant LogoutAPI as /api/auth/logout
+    participant Cookie as HTTP Cookie
+    participant FirebaseAuth
+    participant AppContext
+    participant Router
+    
+    User->>Component: Click logout
+    Component->>LogoutAPI: POST /api/auth/logout
+    LogoutAPI->>Cookie: Clear session cookie<br/>(maxAge: 0)
+    LogoutAPI-->>Component: { data: { success: true } }
+    
+    Component->>FirebaseAuth: signOut(auth)
+    FirebaseAuth-->>FirebaseAuth: Clear client-side auth state
+    FirebaseAuth-->>AppContext: onAuthStateChanged(null)
+    AppContext->>AppContext: Set user = null
+    AppContext->>Router: router.push('/sign-in')
+```
+
+### API Request Flow (with Token Extraction)
 
 ```mermaid
 sequenceDiagram
@@ -695,30 +810,131 @@ sequenceDiagram
     participant FirebaseAdmin
     participant Prisma
     
-    Client->>APIRoute: GET /api/profile (Bearer token)
-    APIRoute->>requireAuth: Verify authentication
-    requireAuth->>requireAuth: Extract token from header
-    requireAuth->>FirebaseAdmin: verifyIdToken(token)
+    Client->>APIRoute: GET /api/profile<br/>Authorization: Bearer token<br/>(or Cookie: firebase-session)
+    APIRoute->>requireAuth: requireAuth(request)
+    requireAuth->>requireAuth: getTokenFromRequest(request)
+    
+    alt Authorization Header Present
+        requireAuth->>requireAuth: Extract Bearer token
+        requireAuth->>FirebaseAdmin: verifyIdToken(token)
+    else Cookie Present (Fallback)
+        requireAuth->>requireAuth: Extract session cookie
+        requireAuth->>FirebaseAdmin: verifySessionCookie(cookie)
+    else No Token
+        requireAuth-->>APIRoute: 401 { error: 'Authentication required' }
+        APIRoute-->>Client: 401 Unauthorized
+    end
     
     alt Valid Token
-        FirebaseAdmin-->>requireAuth: Decoded token
-        requireAuth->>Prisma: findUnique({ firebaseUid })
+        FirebaseAdmin-->>requireAuth: Decoded token { uid, email, name }
+        requireAuth->>requireAuth: Detect timezone from X-Timezone header
+        requireAuth->>Prisma: findUnique({ firebaseUid: uid })
         
         alt User Exists
             Prisma-->>requireAuth: User data
-        else User Missing
-            requireAuth->>Prisma: create({ firebaseUid, email, name })
+            alt Timezone Changed
+                requireAuth->>Prisma: update({ timezone: detectedTimezone })
+                Prisma-->>requireAuth: Updated user
+            end
+        else User Missing (Auto-Create)
+            requireAuth->>FirebaseAdmin: getUser(uid) [get displayName]
+            FirebaseAdmin-->>requireAuth: Firebase user data
+            requireAuth->>Prisma: create({<br/>  firebaseUid: uid,<br/>  email,<br/>  name,<br/>  role: 'user',<br/>  timezone<br/>})
             Prisma-->>requireAuth: Created user
         end
         
         requireAuth-->>APIRoute: { user, userId, firebaseUser }
         APIRoute->>APIRoute: Process request
-        APIRoute-->>Client: Response with data
-    else Invalid Token
-        FirebaseAdmin-->>requireAuth: Error
-        requireAuth-->>APIRoute: 401 Response
-        APIRoute-->>Client: { error: 'Invalid token' }
+        APIRoute-->>Client: 200 { data: {...} }
+    else Invalid/Expired Token
+        FirebaseAdmin-->>requireAuth: Error (expired/invalid)
+        requireAuth-->>APIRoute: 401 { error: 'Token expired' }
+        APIRoute-->>Client: 401 Unauthorized
     end
+```
+
+### SSR Authentication Flow (Server Components)
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant ServerComponent
+    participant getServerUser
+    participant Cookie as Cookies API
+    participant FirebaseAdmin
+    participant Prisma
+    
+    Browser->>ServerComponent: Navigate to /account<br/>(No Authorization header)
+    ServerComponent->>getServerUser: getServerUser()
+    getServerUser->>Cookie: cookies().get('firebase-session')
+    
+    alt Session Cookie Exists
+        Cookie-->>getServerUser: Session cookie value
+        getServerUser->>FirebaseAdmin: verifySessionCookie(cookie)
+        
+        alt Valid Cookie
+            FirebaseAdmin-->>getServerUser: Decoded token { uid, email }
+            getServerUser->>Prisma: findUnique({ firebaseUid: uid })
+            
+            alt User Exists
+                Prisma-->>getServerUser: User data
+            else User Missing
+                getServerUser->>Prisma: create({ firebaseUid, email, ... })
+                Prisma-->>getServerUser: Created user
+            end
+            
+            getServerUser-->>ServerComponent: { user, userId, firebaseUser }
+            ServerComponent->>ServerComponent: Render with user data
+            ServerComponent-->>Browser: HTML with personalized content
+        else Invalid Cookie
+            FirebaseAdmin-->>getServerUser: Error
+            getServerUser-->>ServerComponent: null
+            ServerComponent->>Browser: redirect('/sign-in')
+        end
+    else No Cookie
+        Cookie-->>getServerUser: undefined
+        getServerUser-->>ServerComponent: null
+        ServerComponent->>Browser: redirect('/sign-in')
+    end
+```
+
+### Token Refresh Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant AppContext
+    participant FirebaseAuth
+    participant API as API Route
+    participant FirebaseAdmin
+    
+    Note over Client,FirebaseAuth: Token expires after 1 hour
+    
+    Client->>API: API request<br/>Authorization: Bearer token
+    API->>FirebaseAdmin: verifyIdToken(token)
+    
+    alt Token Expired
+        FirebaseAdmin-->>API: Error: auth/id-token-expired
+        API-->>Client: 401 { error: 'Token expired' }
+        
+        Client->>AppContext: Handle 401 error
+        AppContext->>FirebaseAuth: user.getIdToken(true)<br/>(force refresh)
+        FirebaseAuth->>FirebaseAuth: Refresh token
+        FirebaseAuth-->>AppContext: New ID token
+        AppContext->>AppContext: Update token in state
+        
+        Note over AppContext: Retry original request
+        AppContext->>API: Retry API request<br/>Authorization: Bearer newToken
+        API->>FirebaseAdmin: verifyIdToken(newToken)
+        FirebaseAdmin-->>API: Valid token
+        API-->>Client: 200 { data: {...} }
+    else Token Valid
+        FirebaseAdmin-->>API: Valid token
+        API-->>Client: 200 { data: {...} }
+    end
+    
+    Note over AppContext: Automatic refresh every 50 minutes
+    AppContext->>FirebaseAuth: setInterval(() => {<br/>  user.getIdToken(true)<br/>}, 50 * 60 * 1000)
 ```
 
 ### Admin Verification Flow
