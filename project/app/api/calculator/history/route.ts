@@ -82,7 +82,15 @@ async function getHandler(request: NextRequest) {
 }
 
 // API Route Protection
+import { paginationQuerySchema } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
+
+const calculatorHistoryQuerySchema = paginationQuerySchema.extend({
+  type: z.enum(["mortgage", "loan", "investment", "retirement"]).optional(),
+});
+
 export const GET = withGetProtection(getHandler, {
+  querySchema: calculatorHistoryQuerySchema, // Automatic query parameter validation
   requireAuth: "user",
   rateLimitType: "customer",
 });

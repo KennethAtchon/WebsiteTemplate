@@ -14,6 +14,7 @@ import {
   withGetProtection,
   withMutationProtection,
 } from "@/shared/middleware/api-route-protection";
+import { z } from "zod";
 
 /**
  * GET /api/users
@@ -323,13 +324,28 @@ async function deleteHandler(request: NextRequest) {
 }
 
 // API Route Protection
+import { createUserSchema, updateUserSchema, paginationQuerySchema } from "@/shared/utils/validation/api-validation";
+
+// Query schema for GET requests
+const usersQuerySchema = paginationQuerySchema.extend({
+  role: z.enum(["user", "admin"]).optional(),
+  isActive: z
+    .string()
+    .regex(/^(true|false)$/)
+    .transform((val) => val === "true")
+    .optional(),
+});
+
 export const GET = withGetProtection(getHandler, {
+  querySchema: usersQuerySchema, // Automatic query parameter validation
   rateLimitType: "default",
 });
 export const POST = withMutationProtection(postHandler, {
+  bodySchema: createUserSchema, // Automatic validation + XSS protection
   rateLimitType: "default",
 });
 export const PATCH = withMutationProtection(patchHandler, {
+  bodySchema: updateUserSchema, // Automatic validation + XSS protection
   rateLimitType: "default",
 });
 export const DELETE = withMutationProtection(deleteHandler, {

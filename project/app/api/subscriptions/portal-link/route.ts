@@ -14,6 +14,7 @@ import {
   createUnauthorizedResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import { subscriptionPortalLinkSchema } from "@/shared/utils/validation/api-validation";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -149,5 +150,6 @@ async function postHandler(request: NextRequest) {
 
 // API Route Protection
 export const POST = withUserProtection(postHandler, {
+  bodySchema: subscriptionPortalLinkSchema, // Automatic validation + XSS protection
   rateLimitType: "customer",
 });

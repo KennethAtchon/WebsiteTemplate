@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import { fixStripeCustomerSchema } from "@/shared/utils/validation/api-validation";
 import { debugLog } from "@/shared/utils/debug";
 import {
   createSuccessResponse,
@@ -101,6 +102,9 @@ async function postHandler(request: NextRequest) {
   }
 }
 
+import { fixStripeCustomerSchema } from "@/shared/utils/validation/api-validation";
+
 export const POST = withUserProtection(postHandler, {
+  bodySchema: fixStripeCustomerSchema, // Automatic validation + XSS protection
   rateLimitType: "payment",
 });

@@ -36,7 +36,10 @@ async function optionsHandler() {
 }
 
 // API Route Protection
+import { formCompletionSchema } from "@/shared/utils/validation/api-validation";
+
 export const POST = withPublicProtection(postHandler, {
+  bodySchema: formCompletionSchema, // Automatic validation + XSS protection
   rateLimitType: "public",
 });
 

@@ -391,12 +391,66 @@ debugLog.info('User logged in', {
 
 ## Input Validation
 
-**Location:** `shared/utils/validation/`
+**Location:** `shared/utils/validation/`, `shared/middleware/api-route-protection.ts`
 
-### Zod Schema Validation
+### Automatic Validation in API Route Protection
+
+Input validation is now integrated into the API route protection middleware, providing automatic XSS protection by sanitizing and validating all user input before it reaches your handlers.
+
+**Benefits:**
+- ✅ **Automatic validation** - No need to manually validate in each route
+- ✅ **XSS protection** - Zod schemas sanitize and validate input
+- ✅ **Consistent error responses** - Standardized 422 validation errors
+- ✅ **Type safety** - TypeScript types inferred from schemas
+- ✅ **Early rejection** - Invalid requests rejected before handler execution
+
+### Using Validation in API Routes
 
 ```typescript
 import { z } from 'zod';
+import { withUserProtection } from '@/shared/middleware/api-route-protection';
+
+// Define validation schema
+const updateProfileSchema = z.object({
+  name: z.string().min(1).max(100).trim(),
+  email: z.string().email().max(255),
+  phone: z.string().regex(/^[\+]?[\d\s\-\.\(\)]+$/).optional(),
+});
+
+// Query parameter validation
+const paginationSchema = z.object({
+  page: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1)).optional(),
+  limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
+});
+
+async function putHandler(request: NextRequest) {
+  // Body is already validated - safe to use
+  const body = await request.json();
+  // body is type-safe and validated
+  
+  // Your handler logic here...
+}
+
+// Apply validation automatically
+export const PUT = withUserProtection(putHandler, {
+  bodySchema: updateProfileSchema, // Validates request body
+  rateLimitType: "customer",
+});
+
+// GET with query validation
+export const GET = withUserProtection(getHandler, {
+  querySchema: paginationSchema, // Validates query parameters
+  rateLimitType: "customer",
+});
+```
+
+### Manual Validation (Alternative)
+
+If you need more control, you can still validate manually:
+
+```typescript
+import { z } from 'zod';
+import { validateInput } from '@/shared/utils/validation/api-validation';
 
 // Define schema
 const createUserSchema = z.object({
@@ -405,17 +459,18 @@ const createUserSchema = z.object({
   age: z.number().int().min(0).max(150).optional(),
 });
 
-// Validate input
+// Validate input manually
 export async function POST(request: NextRequest) {
   const body = await request.json();
   
-  const result = createUserSchema.safeParse(body);
+  const result = validateInput(createUserSchema, body, 'POST /api/users');
   
   if (!result.success) {
     return NextResponse.json(
       { 
         error: 'Validation failed',
-        details: result.error.errors
+        message: result.error,
+        details: result.details
       },
       { status: 422 }
     );
@@ -433,6 +488,26 @@ Pre-built schemas available:
 - `shared/utils/validation/api-validation.ts` - API inputs
 - `shared/utils/validation/contact-validation.ts` - Contact forms
 - `shared/utils/validation/search-validation.ts` - Search queries
+- `shared/utils/validation/checkout-validation.ts` - Checkout/payment forms
+- `shared/utils/validation/file-validation.ts` - File uploads
+
+### XSS Protection Through Validation
+
+Zod schemas automatically protect against XSS by:
+- **Type coercion** - Converts strings to expected types
+- **Sanitization** - `.trim()`, `.transform()` remove dangerous characters
+- **Length limits** - Prevents buffer overflow attacks
+- **Pattern matching** - Regex validation prevents injection
+- **Structured validation** - Only allows expected data shapes
+
+**Example:**
+```typescript
+const safeStringSchema = z.string()
+  .trim() // Remove whitespace
+  .max(1000) // Prevent large payloads
+  .regex(/^[a-zA-Z0-9\s.,!?]+$/) // Only allow safe characters
+  .transform(val => val.replace(/<script>/gi, '')); // Remove script tags
+```
 
 ---
 

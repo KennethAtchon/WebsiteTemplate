@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { FirebaseUserSync } from "@/shared/services/firebase/sync";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import { adminSyncFirebaseSchema } from "@/shared/utils/validation/api-validation";
 
 // Constants
 const HTTP_STATUS = {
@@ -146,7 +147,10 @@ function calculateSyncPercentage(linked: number, total: number): number {
 }
 
 // API Route Protection
+import { adminSyncFirebaseSchema } from "@/shared/utils/validation/api-validation";
+
 export const POST = withAdminProtection(postHandler, {
+  bodySchema: adminSyncFirebaseSchema, // Automatic validation + XSS protection
   rateLimitType: "admin",
 });
 export const GET = withAdminProtection(getHandler, {

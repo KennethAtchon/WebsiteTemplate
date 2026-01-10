@@ -7,6 +7,8 @@ import {
   validateSearchInput,
 } from "@/shared/utils/validation/search-validation";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import { createAdminOrderSchema, updateAdminOrderSchema, paginationQuerySchema } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -324,13 +326,25 @@ function formatOrderResponse(order: OrderWithInclude): FormattedOrder {
 }
 
 // API Route Protection
+import { createAdminOrderSchema, updateAdminOrderSchema, paginationQuerySchema } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
+
+// Query schema for admin orders GET
+const adminOrdersQuerySchema = paginationQuerySchema.extend({
+  status: z.enum(["pending", "confirmed", "processing", "completed", "cancelled", "refunded"]).optional(),
+  userId: z.string().uuid().optional(),
+});
+
 export const GET = withAdminProtection(getHandler, {
+  querySchema: adminOrdersQuerySchema, // Automatic query parameter validation
   rateLimitType: "admin",
 });
 export const POST = withAdminProtection(postHandler, {
+  bodySchema: createAdminOrderSchema, // Automatic validation + XSS protection
   rateLimitType: "admin",
 });
 export const PUT = withAdminProtection(putHandler, {
+  bodySchema: updateAdminOrderSchema, // Automatic validation + XSS protection
   rateLimitType: "admin",
 });
 export const DELETE = withAdminProtection(deleteHandler, {

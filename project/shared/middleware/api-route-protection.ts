@@ -13,6 +13,8 @@ import {
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { debugLog } from "@/shared/utils/debug";
 import { getAllowedCorsOrigins } from "@/shared/utils/config/envUtil";
+import { z } from "zod";
+import { validateInput } from "@/shared/utils/validation/api-validation";
 
 export interface ProtectionOptions {
   /** Skip rate limiting for this route */
@@ -25,6 +27,10 @@ export interface ProtectionOptions {
   requireAuth?: "user" | "admin" | false;
   /** Custom CORS origins for this route */
   customCorsOrigins?: string[];
+  /** Zod schema for validating request body (POST/PUT/PATCH/DELETE) */
+  bodySchema?: z.ZodSchema<any>;
+  /** Zod schema for validating query parameters (GET requests) */
+  querySchema?: z.ZodSchema<any>;
 }
 
 export interface RouteHandler {
@@ -74,10 +80,21 @@ export function withApiProtection(
         if (authResponse) return authResponse;
       }
 
-      // 5. Execute the actual route handler
+      // 5. Input validation (body and/or query parameters)
+      if (options.bodySchema || options.querySchema) {
+        const validationResponse = await validateInputs(
+          request,
+          options.bodySchema,
+          options.querySchema,
+          pathname
+        );
+        if (validationResponse) return validationResponse;
+      }
+
+      // 6. Execute the actual route handler
       const response = await handler(request, context);
 
-      // 6. Add security headers and rate limit info to response
+      // 7. Add security headers and rate limit info to response
       return addSecurityHeaders(
         response,
         request,
@@ -266,6 +283,163 @@ async function validateAuthentication(
       JSON.stringify({
         error: "Authentication validation failed",
         code: "AUTH_VALIDATION_ERROR",
+      }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
+}
+
+/**
+ * Validates request body and/or query parameters using Zod schemas
+ * This provides XSS protection by sanitizing and validating all user input
+ */
+async function validateInputs(
+  request: NextRequest,
+  bodySchema?: z.ZodSchema<any>,
+  querySchema?: z.ZodSchema<any>,
+  pathname?: string
+): Promise<NextResponse | null> {
+  const method = request.method.toUpperCase();
+  const context = pathname || request.nextUrl.pathname;
+
+  try {
+    // Validate request body for POST/PUT/PATCH/DELETE requests
+    if (bodySchema && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+      let body: unknown;
+
+      // Clone request to avoid consuming the body stream
+      // The original request will still be readable by the handler
+      const clonedRequest = request.clone();
+      const contentType = request.headers.get("content-type");
+
+      if (contentType?.includes("application/json")) {
+        try {
+          // Read from clone - original request body remains intact
+          body = await clonedRequest.json();
+        } catch (error) {
+          debugLog.debug("Failed to parse JSON body", {
+            service: "api-route-protection",
+            context,
+          });
+          return new NextResponse(
+            JSON.stringify({
+              error: "Invalid JSON in request body",
+              code: "INVALID_JSON",
+            }),
+            {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+        }
+      } else if (contentType?.includes("application/x-www-form-urlencoded")) {
+        // Handle form data
+        try {
+          // Read from clone - original request body remains intact
+          const formData = await clonedRequest.formData();
+          body = Object.fromEntries(formData.entries());
+        } catch (error) {
+          debugLog.debug("Failed to parse form data", {
+            service: "api-route-protection",
+            context,
+          });
+          return new NextResponse(
+            JSON.stringify({
+              error: "Invalid form data",
+              code: "INVALID_FORM_DATA",
+            }),
+            {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+        }
+      } else {
+        // No body or unsupported content type - skip body validation
+        // Query params can still be validated
+        body = undefined;
+      }
+
+      // Validate body with schema (only if body was parsed)
+      if (body !== undefined) {
+        const validationResult = validateInput(bodySchema, body, context);
+        if (!validationResult.success) {
+          debugLog.debug("Request body validation failed", {
+            service: "api-route-protection",
+            context,
+            errors: validationResult.details,
+          });
+          return new NextResponse(
+            JSON.stringify({
+              error: "Validation failed",
+              code: "VALIDATION_ERROR",
+              message: validationResult.error,
+              details: validationResult.details,
+            }),
+            {
+              status: 422,
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+        }
+      }
+    }
+
+    // Validate query parameters for any request
+    if (querySchema) {
+      const searchParams = request.nextUrl.searchParams;
+      const query: Record<string, string | string[]> = {};
+
+      // Convert URLSearchParams to object
+      for (const [key, value] of searchParams.entries()) {
+        if (query[key]) {
+          // Multiple values for same key
+          const existing = query[key];
+          query[key] = Array.isArray(existing)
+            ? [...existing, value]
+            : [existing as string, value];
+        } else {
+          query[key] = value;
+        }
+      }
+
+      // Validate query parameters with schema
+      const validationResult = validateInput(querySchema, query, context);
+      if (!validationResult.success) {
+        debugLog.debug("Query parameters validation failed", {
+          service: "api-route-protection",
+          context,
+          errors: validationResult.details,
+        });
+        return new NextResponse(
+          JSON.stringify({
+            error: "Invalid query parameters",
+            code: "VALIDATION_ERROR",
+            message: validationResult.error,
+            details: validationResult.details,
+          }),
+          {
+            status: 422,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
+    }
+
+    return null; // Validation passed
+  } catch (error) {
+    debugLog.error(
+      "Input validation error",
+      { service: "api-route-protection", context },
+      error
+    );
+    return new NextResponse(
+      JSON.stringify({
+        error: "Input validation failed",
+        code: "VALIDATION_ERROR",
       }),
       {
         status: 500,

@@ -151,6 +151,19 @@ async function getHandler(request: NextRequest) {
 }
 
 // API Route Protection
+import { paginationQuerySchema } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
+
+const adminCustomersQuerySchema = paginationQuerySchema.extend({
+  role: z.enum(["user", "admin"]).optional(),
+  isActive: z
+    .string()
+    .regex(/^(true|false)$/)
+    .transform((val) => val === "true")
+    .optional(),
+});
+
 export const GET = withAdminProtection(getHandler, {
+  querySchema: adminCustomersQuerySchema, // Automatic query parameter validation
   rateLimitType: "admin",
 });

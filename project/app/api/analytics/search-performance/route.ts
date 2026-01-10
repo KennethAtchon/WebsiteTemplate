@@ -36,7 +36,10 @@ async function optionsHandler() {
 }
 
 // API Route Protection
+import { searchPerformanceSchema } from "@/shared/utils/validation/api-validation";
+
 export const POST = withPublicProtection(postHandler, {
+  bodySchema: searchPerformanceSchema, // Automatic validation + XSS protection
   rateLimitType: "public",
 });
 

@@ -36,6 +36,7 @@ import {
 import { debugLog } from "@/shared/utils/debug";
 import { getFirestore } from "firebase-admin/firestore";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import { subscriptionCheckoutSchema } from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -221,5 +222,6 @@ async function postHandler(request: NextRequest) {
 
 // API Route Protection
 export const POST = withUserProtection(postHandler, {
+  bodySchema: subscriptionCheckoutSchema, // Automatic validation + XSS protection
   rateLimitType: "customer",
 });

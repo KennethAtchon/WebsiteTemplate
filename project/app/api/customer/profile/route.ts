@@ -2,10 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { safeLogError } from "@/shared/utils/security/pii-sanitization";
-import {
-  updateProfileSchema,
-  validateInput,
-} from "@/shared/utils/validation/api-validation";
+import { updateProfileSchema } from "@/shared/utils/validation/api-validation";
 import { debugLog } from "@/shared/utils/debug";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
@@ -94,34 +91,9 @@ async function putHandler(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validate input data with comprehensive schema
-    const validationResult = validateInput(
-      updateProfileSchema,
-      body,
-      "customer-profile-update"
-    );
-
-    if (!validationResult.success) {
-      debugLog.warn(
-        "Invalid profile update request",
-        {
-          service: "customer-profile",
-          operation: "PUT",
-        },
-        {
-          customerId: authResult.user.id,
-          error: validationResult.error,
-          details: validationResult.details,
-        }
-      );
-
-      return createBadRequestResponse(
-        "Invalid profile data",
-        validationResult.details
-      );
-    }
-
-    const { name, email, phone, address, timezone } = validationResult.data;
+    // Body is already validated by middleware (bodySchema: updateProfileSchema)
+    // No need to validate again - just use the validated data
+    const { name, email, phone, address, timezone } = body;
 
     debugLog.info(
       "Processing profile update",
@@ -325,5 +297,6 @@ export const GET = withUserProtection(getHandler, {
   rateLimitType: "customer",
 });
 export const PUT = withUserProtection(putHandler, {
+  bodySchema: updateProfileSchema, // Automatic validation + XSS protection
   rateLimitType: "customer",
 });

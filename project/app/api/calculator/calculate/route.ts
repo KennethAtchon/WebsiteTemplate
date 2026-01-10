@@ -26,6 +26,7 @@ import {
   retirementInputSchema,
   validateCalculatorInput,
 } from "@/features/calculator/types/calculator-validation";
+import { calculationRequestSchema } from "@/shared/utils/validation/api-validation";
 
 // Shared (reusable code)
 import {
@@ -282,5 +283,6 @@ async function postHandler(request: NextRequest) {
 
 // API Route Protection
 export const POST = withUserProtection(postHandler, {
+  bodySchema: calculationRequestSchema, // Automatic validation + XSS protection
   rateLimitType: "customer",
 });

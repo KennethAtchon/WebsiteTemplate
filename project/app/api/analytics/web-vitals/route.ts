@@ -66,7 +66,10 @@ async function optionsHandler() {
 }
 
 // API Route Protection
+import { webVitalsSchema } from "@/shared/utils/validation/api-validation";
+
 export const POST = withPublicProtection(postHandler, {
+  bodySchema: webVitalsSchema, // Automatic validation + XSS protection
   rateLimitType: "public",
 });
 

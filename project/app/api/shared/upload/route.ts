@@ -103,9 +103,19 @@ async function deleteHandler(request: NextRequest) {
 }
 
 // API Route Protection
+import { fileUploadSchema } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
+
+// Delete file schema
+const deleteFileSchema = z.object({
+  fileId: z.string().min(1, "File ID is required"),
+});
+
 export const POST = withUserProtection(postHandler, {
+  bodySchema: fileUploadSchema, // Automatic validation + XSS protection
   rateLimitType: "upload",
 });
 export const DELETE = withUserProtection(deleteHandler, {
+  bodySchema: deleteFileSchema, // Automatic validation + XSS protection
   rateLimitType: "upload",
 });

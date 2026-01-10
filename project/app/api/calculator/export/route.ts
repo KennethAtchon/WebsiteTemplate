@@ -26,6 +26,7 @@ import {
   createNotFoundResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import { calculatorExportSchema } from "@/shared/utils/validation/api-validation";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -109,7 +110,10 @@ async function postHandler(request: NextRequest) {
   }
 }
 
+import { calculatorExportSchema } from "@/shared/utils/validation/api-validation";
+
 // API Route Protection
 export const POST = withUserProtection(postHandler, {
+  bodySchema: calculatorExportSchema, // Automatic validation + XSS protection
   rateLimitType: "customer",
 });

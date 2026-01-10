@@ -14,6 +14,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import { updateSubscriptionSchema } from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
   createNotFoundResponse,
@@ -145,10 +146,13 @@ async function patchHandler(
 }
 
 // API Route Protection
+import { updateSubscriptionSchema } from "@/shared/utils/validation/api-validation";
+
 export const GET = withAdminProtection(getHandler, {
   rateLimitType: "admin",
 });
 
 export const PATCH = withAdminProtection(patchHandler, {
+  bodySchema: updateSubscriptionSchema, // Automatic validation + XSS protection
   rateLimitType: "admin",
 });

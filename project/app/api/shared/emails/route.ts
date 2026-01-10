@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sendOrderConfirmationEmail } from "@/shared/services/email/resend";
 import debugLog from "@/shared/utils/debug";
 import { withMutationProtection } from "@/shared/middleware/api-route-protection";
+import { sendEmailSchema } from "@/shared/utils/validation/api-validation";
 
 // POST send order confirmation email (PUBLIC - customers get confirmation emails)
 async function postHandler(request: Request) {
@@ -65,5 +66,6 @@ async function postHandler(request: Request) {
 
 // API Route Protection
 export const POST = withMutationProtection(postHandler, {
+  bodySchema: sendEmailSchema, // Automatic validation + XSS protection
   rateLimitType: "public",
 });

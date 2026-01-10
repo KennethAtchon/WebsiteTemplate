@@ -26,6 +26,8 @@ import {
   createNotFoundResponse,
   createBadRequestResponse,
 } from "@/shared/utils/api/response-helpers";
+import { createCustomerOrderSchema } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
 
 // GET customer orders (PROTECTED - only authenticated customers can view their ONE-TIME orders)
 async function getHandler(request: NextRequest) {
@@ -194,19 +196,11 @@ async function getHandler(request: NextRequest) {
 // POST customer order - Creates ONE-TIME ORDER only
 // ARCHITECTURE: This creates Orders in Prisma for one-time purchases.
 // DO NOT use for subscriptions (subscriptions are in Firestore via Firebase Extension)
-async function postHandler(request: Request) {
+async function postHandler(request: NextRequest) {
   try {
-    const body: {
-      userId: string;
-      totalAmount: number;
-      status?: string;
-      stripeSessionId?: string;
-    } = await request.json();
+    // Body is already validated by middleware (bodySchema: createCustomerOrderSchema)
+    const body = await request.json();
     const { userId, totalAmount, status = "pending", stripeSessionId } = body;
-
-    if (!userId || totalAmount === undefined || totalAmount === null) {
-      return createBadRequestResponse("userId and totalAmount are required");
-    }
 
     const order = await prisma.order.create({
       data: {
@@ -255,10 +249,46 @@ async function postHandler(request: Request) {
   }
 }
 
+// Query parameter validation for GET requests
+const ordersQuerySchema = z.object({
+  id: z.string().uuid().optional(),
+  includeDeleted: z
+    .string()
+    .regex(/^(true|false)$/)
+    .transform((val) => val === "true")
+    .optional(),
+  page: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1))
+    .optional(),
+  limit: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(50))
+    .optional(),
+  status: z
+    .enum([
+      "pending",
+      "confirmed",
+      "processing",
+      "completed",
+      "cancelled",
+      "refunded",
+    ])
+    .optional(),
+  dateFrom: z.string().datetime().optional(),
+  dateTo: z.string().datetime().optional(),
+});
+
 // API Route Protection
 export const GET = withUserProtection(getHandler, {
+  querySchema: ordersQuerySchema, // Automatic query parameter validation
   rateLimitType: "customer",
 });
 export const POST = withUserProtection(postHandler, {
+  bodySchema: createCustomerOrderSchema, // Automatic body validation + XSS protection
   rateLimitType: "customer",
 });

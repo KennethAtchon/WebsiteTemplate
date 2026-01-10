@@ -129,7 +129,7 @@ const timezoneSchema = z
     }
   }, "Invalid timezone format. Must be a valid IANA timezone identifier");
 
-// Order Creation Validation
+// Order Creation Validation (for admin/one-time orders)
 export const createOrderSchema = z
   .object({
     therapies: z
@@ -168,6 +168,26 @@ export const createOrderSchema = z
       path: ["therapies"],
     }
   );
+
+// Simple Order Creation Schema (for customer orders - one-time purchases)
+// This is a simplified version for customer-initiated orders
+export const createCustomerOrderSchema = z.object({
+  userId: uuidSchema,
+  totalAmount: z
+    .number()
+    .positive("Total amount must be positive")
+    .multipleOf(0.01, "Amount must have at most 2 decimal places")
+    .max(999999.99, "Amount cannot exceed $999,999.99")
+    .refine(
+      (value) => Number.isFinite(value) && value > 0,
+      "Amount must be a finite positive number"
+    ),
+  status: orderStatusSchema.optional().default("pending"),
+  stripeSessionId: z
+    .string()
+    .regex(/^cs_[a-zA-Z0-9_]+$/, "Invalid Stripe session ID format")
+    .optional(),
+});
 
 // Order Update Validation
 export const updateOrderSchema = z
@@ -441,6 +461,183 @@ export function validateInput<T>(
   }
 }
 
+// Calculator Calculation Request Schema
+import { calculationRequestSchema } from "@/features/calculator/types/calculator-validation";
+export { calculationRequestSchema };
+
+// Calculator Export Schema
+export const calculatorExportSchema = z.object({
+  calculationId: uuidSchema.optional(),
+  type: z.enum(["mortgage", "loan", "investment", "retirement"]),
+  inputs: z.record(z.unknown()), // Flexible inputs object
+  results: z.record(z.unknown()), // Flexible results object
+  format: z.enum(["pdf", "csv", "json"]).optional().default("pdf"),
+});
+
+// User Creation Schema (Admin)
+export const createUserSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password cannot exceed 128 characters")
+    .optional(),
+  createInFirebase: z.boolean().optional().default(false),
+  timezone: timezoneSchema.optional().default("UTC"),
+});
+
+// User Update Schema (Admin)
+export const updateUserSchema = z.object({
+  id: uuidSchema,
+  name: nameSchema.optional(),
+  email: emailSchema.optional(),
+  phone: phoneNumberSchema.optional(),
+  address: z
+    .string()
+    .max(500, "Address cannot exceed 500 characters")
+    .optional()
+    .transform((val) => val?.trim() || undefined),
+  role: z.enum(["user", "admin"]).optional(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password cannot exceed 128 characters")
+    .optional(),
+  isActive: z.boolean().optional(),
+  timezone: timezoneSchema.optional(),
+});
+
+// Subscription Checkout Schema
+export const subscriptionCheckoutSchema = z.object({
+  tier: z.enum(["free", "basic", "pro", "enterprise"], {
+    errorMap: () => ({ message: "Invalid subscription tier" }),
+  }),
+  billingCycle: z.enum(["monthly", "annual"]).default("monthly"),
+});
+
+// Subscription Portal Link Schema
+export const subscriptionPortalLinkSchema = z.object({
+  returnUrl: z
+    .string()
+    .url("Return URL must be a valid URL")
+    .max(500, "Return URL cannot exceed 500 characters")
+    .optional(),
+});
+
+// Admin Order Creation Schema
+export const createAdminOrderSchema = z.object({
+  userId: uuidSchema,
+  totalAmount: z
+    .number()
+    .positive("Total amount must be positive")
+    .multipleOf(0.01, "Amount must have at most 2 decimal places")
+    .max(999999.99, "Amount cannot exceed $999,999.99"),
+  status: orderStatusSchema.optional().default("pending"),
+});
+
+// Admin Order Update Schema
+export const updateAdminOrderSchema = z.object({
+  id: uuidSchema,
+  userId: uuidSchema.optional(),
+  totalAmount: z
+    .number()
+    .positive("Total amount must be positive")
+    .multipleOf(0.01, "Amount must have at most 2 decimal places")
+    .max(999999.99, "Amount cannot exceed $999,999.99")
+    .optional(),
+  status: orderStatusSchema.optional(),
+});
+
+// Admin Subscription Update Schema
+export const updateSubscriptionSchema = z.object({
+  subscriptionId: z.string().min(1, "Subscription ID is required"),
+  status: z
+    .enum(["active", "canceled", "past_due", "trialing", "paused"])
+    .optional(),
+  cancelAtPeriodEnd: z.boolean().optional(),
+});
+
+// Delete Account Schema
+export const deleteAccountSchema = z.object({
+  confirm: z
+    .literal(true, {
+      errorMap: () => ({ message: "Account deletion must be confirmed" }),
+    })
+    .optional(),
+  reason: z.string().max(500).optional(),
+});
+
+// Fix Stripe Customer Schema
+export const fixStripeCustomerSchema = z.object({
+  customerId: z.string().min(1, "Customer ID is required").optional(),
+});
+
+// Admin Verify Schema
+export const adminVerifySchema = z.object({
+  email: emailSchema,
+  code: z.string().min(6).max(6).regex(/^\d+$/, "Code must be 6 digits"),
+});
+
+// Admin Sync Firebase Schema
+export const adminSyncFirebaseSchema = z.object({
+  userId: uuidSchema.optional(),
+  syncAll: z.boolean().optional().default(false),
+});
+
+// Analytics Schemas
+export const webVitalsSchema = z.object({
+  name: z.string().min(1).max(100),
+  value: z.number().finite(),
+  id: z.string().optional(),
+  url: z.string().url().optional(),
+});
+
+export const searchPerformanceSchema = z.object({
+  query: z.string().min(1).max(200),
+  resultsCount: z.number().int().nonnegative(),
+  responseTime: z.number().positive().finite(),
+});
+
+export const formProgressSchema = z.object({
+  formId: z.string().min(1).max(100),
+  step: z.number().int().positive(),
+  completed: z.boolean(),
+});
+
+export const formCompletionSchema = z.object({
+  formId: z.string().min(1).max(100),
+  completed: z.boolean(),
+  timeSpent: z.number().int().nonnegative().optional(),
+});
+
+// Email Schema
+export const emailSchema = z.object({
+  to: emailSchema,
+  subject: z.string().min(1).max(200),
+  body: z.string().min(1).max(10000),
+  from: emailSchema.optional(),
+});
+
+// Pagination Query Schema (reusable)
+export const paginationQuerySchema = z.object({
+  page: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1))
+    .optional(),
+  limit: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(100))
+    .optional(),
+  search: z.string().max(200).optional(),
+  dateFrom: z.string().datetime().optional(),
+  dateTo: z.string().datetime().optional(),
+});
+
 // Type exports for use in API endpoints
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
@@ -450,3 +647,8 @@ export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
 export type FileUploadInput = z.infer<typeof fileUploadSchema>;
 export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
 export type CreateTimeSlotInput = z.infer<typeof createTimeSlotSchema>;
+export type CreateUserInput = z.infer<typeof createUserSchema>;
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type SubscriptionCheckoutInput = z.infer<typeof subscriptionCheckoutSchema>;
+export type AdminOrderCreateInput = z.infer<typeof createAdminOrderSchema>;
+export type AdminOrderUpdateInput = z.infer<typeof updateAdminOrderSchema>;
