@@ -1,11 +1,11 @@
 /**
  * Centralized Rate Limit Configuration with TPS (Transactions Per Second) Calculations
- * 
+ *
  * This configuration provides a single source of truth for all rate limits in the application.
  * TPS calculations help monitor when something is breaking by providing clear metrics.
- * 
+ *
  * TPS = maxRequests / window (in seconds)
- * 
+ *
  * Example: 60 requests per 60 seconds = 1 TPS
  */
 
@@ -33,7 +33,7 @@ function calculateTPS(window: number, maxRequests: number): number {
 
 /**
  * Rate limit configurations for different endpoint types
- * 
+ *
  * All configurations include TPS calculations for monitoring and alerting.
  */
 export const RATE_LIMIT_CONFIGS: Record<string, RateLimitConfig> = {
@@ -160,7 +160,9 @@ export function getRateLimitConfig(type: RateLimitType): RateLimitConfig {
 /**
  * Get all rate limit configurations as an array
  */
-export function getAllRateLimitConfigs(): Array<RateLimitConfig & { type: RateLimitType }> {
+export function getAllRateLimitConfigs(): Array<
+  RateLimitConfig & { type: RateLimitType }
+> {
   return Object.entries(RATE_LIMIT_CONFIGS).map(([type, config]) => ({
     ...config,
     type: type as RateLimitType,
@@ -170,7 +172,9 @@ export function getAllRateLimitConfigs(): Array<RateLimitConfig & { type: RateLi
 /**
  * Get rate limit configurations that should trigger alerts
  */
-export function getAlertableRateLimitConfigs(): Array<RateLimitConfig & { type: RateLimitType }> {
+export function getAlertableRateLimitConfigs(): Array<
+  RateLimitConfig & { type: RateLimitType }
+> {
   return getAllRateLimitConfigs().filter((config) => config.alertOnExceed);
 }
 
@@ -213,10 +217,16 @@ export function getRateLimitSummary(): string {
   return [
     "Rate Limit Configuration Summary",
     "=".repeat(100),
-    "Type".padEnd(15) + " | " + "Limit".padEnd(15) + " | " + "TPS".padEnd(8) + " | " + "Alert".padEnd(8) + " | Description",
+    "Type".padEnd(15) +
+      " | " +
+      "Limit".padEnd(15) +
+      " | " +
+      "TPS".padEnd(8) +
+      " | " +
+      "Alert".padEnd(8) +
+      " | Description",
     "-".repeat(100),
     ...lines,
     "=".repeat(100),
   ].join("\n");
 }
-

@@ -52,7 +52,10 @@ export function useSubscription(): SubscriptionAccess {
         const newRole = (stripeRole as SubscriptionRole) || null;
 
         // If role changed, invalidate subscription-related caches
-        if (previousRoleRef.current !== newRole && previousRoleRef.current !== null) {
+        if (
+          previousRoleRef.current !== newRole &&
+          previousRoleRef.current !== null
+        ) {
           // Invalidate subscription analytics, usage stats, and related caches
           mutate(
             (key) =>

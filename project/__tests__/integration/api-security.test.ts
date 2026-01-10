@@ -248,7 +248,9 @@ describe("API Security Integration Tests", () => {
       mockAdminAuth.verifyIdToken = jest
         .fn()
         .mockResolvedValue(mockDecodedToken as any);
-      mockAdminAuth.setCustomUserClaims = jest.fn().mockResolvedValue(undefined);
+      mockAdminAuth.setCustomUserClaims = jest
+        .fn()
+        .mockResolvedValue(undefined);
 
       // Mock Prisma user with admin role - need to handle both findUnique calls
       mockPrisma.user.findUnique = jest.fn().mockImplementation((args: any) => {

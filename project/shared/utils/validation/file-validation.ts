@@ -58,7 +58,7 @@ function checkFileSignature(buffer: ArrayBuffer, mimeType: string): boolean {
 
     // Check if buffer is large enough for signature
     if (bufferLength < signature.length) return false;
-    
+
     // Check if all bytes match
     return signature.every((byte, index) => fileBytes[index] === byte);
   });
@@ -124,7 +124,7 @@ export async function validateFile(
   if (file.size > 0 && FILE_SIGNATURES[file.type]) {
     try {
       let buffer: ArrayBuffer;
-      
+
       // Try arrayBuffer() first (standard File API)
       if (typeof file.arrayBuffer === "function") {
         buffer = await file.arrayBuffer();
@@ -139,11 +139,12 @@ export async function validateFile(
               reject(new Error("Failed to read file as ArrayBuffer"));
             }
           };
-          reader.onerror = () => reject(reader.error || new Error("FileReader error"));
+          reader.onerror = () =>
+            reject(reader.error || new Error("FileReader error"));
           reader.readAsArrayBuffer(file);
         });
       }
-      
+
       if (!checkFileSignature(buffer, file.type)) {
         errors.push(
           "File content does not match declared MIME type (potential file spoofing)"

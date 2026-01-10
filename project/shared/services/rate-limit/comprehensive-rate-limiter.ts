@@ -10,6 +10,9 @@ import {
   type RateLimitType,
 } from "@/shared/constants/rate-limit.config";
 
+// Re-export RateLimitType for convenience
+export type { RateLimitType };
+
 /**
  * Check if an IP should be blocked (for security middleware)
  */
@@ -434,7 +437,7 @@ export async function applyRateLimit(
     if (!allowed) {
       const baseConfig = getRateLimitConfig(limitType);
       const shouldAlert = shouldAlertOnExceed(limitType);
-      
+
       // Log rate limit violation
       const logData = {
         rateLimitKey,
@@ -453,10 +456,18 @@ export async function applyRateLimit(
 
       if (shouldAlert) {
         // Use error level for alertable rate limits
-        systemLogger.rateLimit("Rate limit exceeded (ALERT)", "applyRateLimit", logData);
+        systemLogger.rateLimit(
+          "Rate limit exceeded (ALERT)",
+          "applyRateLimit",
+          logData
+        );
       } else {
         // Use warn level for non-alertable rate limits
-        systemLogger.rateLimit("Rate limit exceeded", "applyRateLimit", logData);
+        systemLogger.rateLimit(
+          "Rate limit exceeded",
+          "applyRateLimit",
+          logData
+        );
       }
 
       return NextResponse.json(

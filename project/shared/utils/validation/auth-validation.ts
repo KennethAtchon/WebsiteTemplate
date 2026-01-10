@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Authentication form validation schemas
- * 
+ *
  * These schemas provide comprehensive validation for sign-in and sign-up forms,
  * including XSS and SQL injection prevention.
  */
@@ -21,7 +21,9 @@ const emailSchema = z
   }, "Invalid email domain")
   .refine((email) => {
     // Prevent XSS attempts in email
-    return !email.includes("<") && !email.includes(">") && !email.includes("script");
+    return (
+      !email.includes("<") && !email.includes(">") && !email.includes("script")
+    );
   }, "Email contains invalid characters");
 
 // Password validation schema
@@ -58,7 +60,9 @@ const nameSchema = z
   .trim()
   .refine((name) => {
     // Additional XSS prevention
-    return !name.includes("<") && !name.includes(">") && !name.includes("script");
+    return (
+      !name.includes("<") && !name.includes(">") && !name.includes("script")
+    );
   }, "Name contains invalid characters");
 
 // Sign-in form validation schema
@@ -70,15 +74,17 @@ export const signInValidationSchema = z.object({
 export type SignInFormData = z.infer<typeof signInValidationSchema>;
 
 // Sign-up form validation schema
-export const signUpValidationSchema = z.object({
-  name: nameSchema,
-  email: emailSchema,
-  password: passwordSchema,
-  confirmPassword: z.string().min(1, "Please confirm your password"),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
-});
+export const signUpValidationSchema = z
+  .object({
+    name: nameSchema,
+    email: emailSchema,
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 export type SignUpFormData = z.infer<typeof signUpValidationSchema>;
 
@@ -137,7 +143,7 @@ export function validateSignInForm(data: unknown): {
   data?: SignInFormData;
 } {
   const result = signInValidationSchema.safeParse(data);
-  
+
   if (result.success) {
     return { isValid: true, data: result.data };
   }
@@ -160,7 +166,7 @@ export function validateSignUpForm(data: unknown): {
   data?: SignUpFormData;
 } {
   const result = signUpValidationSchema.safeParse(data);
-  
+
   if (result.success) {
     return { isValid: true, data: result.data };
   }
@@ -173,4 +179,3 @@ export function validateSignUpForm(data: unknown): {
 
   return { isValid: false, errors };
 }
-

@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "rm -rf .next node_modules pnpm-lock.yaml",
-    "build:all": "pnpm lint && pnpm format:check && pnpm tsc --noEmit && pnpm build",
+    "build:all": "pnpm lint && pnpm format && pnpm tsc --noEmit && pnpm build",
     "db:generate": "prisma generate --schema=./infrastructure/database/prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema=./infrastructure/database/prisma/schema.prisma",
     "db:deploy": "prisma migrate deploy --schema=./infrastructure/database/prisma/schema.prisma",

@@ -6,7 +6,7 @@
  */
 
 // External packages
-import { useState, useCallback, useEffect, startTransition, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import useSWR from "swr";
 import { mutate } from "swr";
 
@@ -51,8 +51,6 @@ export function useCalculator(): UseCalculatorResult {
   const [error, setError] = useState<string | null>(null);
 
   const { role, isLoading: subscriptionLoading } = useSubscription();
-  const [canUseCalculator, setCanUseCalculator] = useState(false);
-  const [usageLimitReached, setUsageLimitReached] = useState(false);
 
   // Fetch usage stats with SWR - automatic caching and background revalidation
   const {
@@ -88,18 +86,14 @@ export function useCalculator(): UseCalculatorResult {
     };
   }, [usageStatsData]);
 
-  // Update access state based on usage stats
-  useEffect(() => {
+  // Derive access state from usage stats (avoiding setState in effect)
+  const { canUseCalculator, usageLimitReached } = useMemo(() => {
     if (!user || subscriptionLoading) {
-      setCanUseCalculator(false);
-      setUsageLimitReached(false);
-      return;
+      return { canUseCalculator: false, usageLimitReached: false };
     }
 
     if (!role) {
-      setCanUseCalculator(false);
-      setUsageLimitReached(false);
-      return;
+      return { canUseCalculator: false, usageLimitReached: false };
     }
 
     if (usageStatsError) {
@@ -112,16 +106,15 @@ export function useCalculator(): UseCalculatorResult {
         usageStatsError
       );
       // Allow usage if stats check fails
-      setCanUseCalculator(true);
-      setUsageLimitReached(false);
-      return;
+      return { canUseCalculator: true, usageLimitReached: false };
     }
 
     if (usageStatsData) {
       const limitReached = usageStatsData.percentageUsed >= 100;
-      setCanUseCalculator(true);
-      setUsageLimitReached(limitReached);
+      return { canUseCalculator: true, usageLimitReached: limitReached };
     }
+
+    return { canUseCalculator: false, usageLimitReached: false };
   }, [user, role, subscriptionLoading, usageStatsData, usageStatsError]);
 
   // Check access function for programmatic access checks
@@ -243,7 +236,7 @@ export function useCalculator(): UseCalculatorResult {
         return null;
       }
     },
-    [user, role, checkAccess]
+    [user, role, checkAccess, mutateUsageStats]
   );
 
   return {

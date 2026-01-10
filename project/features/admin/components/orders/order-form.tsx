@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -126,7 +126,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const {
     data: usersData,
     error: usersError,
-    isLoading: usersLoading,
+    isLoading: _usersLoading,
   } = useSWR<{ users: User[]; pagination?: any }>(
     usersSwrKey,
     fetcher as (url: string) => Promise<{ users: User[]; pagination?: any }>,
@@ -211,9 +211,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
       mutate(
         (key) => typeof key === "string" && key.includes("/api/admin/orders")
       );
-      mutate(
-        (key) => typeof key === "string" && key.includes("/api/users")
-      );
+      mutate((key) => typeof key === "string" && key.includes("/api/users"));
 
       // Trigger parent callback if provided
       if (onSubmit) {
