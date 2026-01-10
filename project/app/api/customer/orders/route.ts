@@ -24,32 +24,25 @@ import {
   createSuccessResponse,
   createInternalErrorResponse,
   createNotFoundResponse,
-  createBadRequestResponse,
 } from "@/shared/utils/api/response-helpers";
-import { createCustomerOrderSchema } from "@/shared/utils/validation/api-validation";
-import { z } from "zod";
+import { createCustomerOrderSchema, ordersQuerySchema } from "@/shared/utils/validation/api-validation";
 
-// GET customer orders (PROTECTED - only authenticated customers can view their ONE-TIME orders)
 async function getHandler(request: NextRequest) {
   try {
-    // Get authenticated user
     const authResult = await requireAuth(request);
     if (authResult instanceof NextResponse) {
       return authResult;
     }
 
-    // Check if requesting a specific order (via query parameter)
     const url = new URL(request.url);
     const orderId = url.searchParams.get("id");
     const includeDeleted = url.searchParams.get("includeDeleted") === "true";
 
     if (orderId) {
-      // Fetch the specific order
       const order = await prisma.order.findUnique({
         where: {
           id: orderId,
           userId: authResult.user.id,
-          // Only show active orders to customers unless includeDeleted is true
           ...(includeDeleted ? {} : { isDeleted: false }),
         },
         include: {
@@ -61,7 +54,6 @@ async function getHandler(request: NextRequest) {
         return createNotFoundResponse("Order not found");
       }
 
-      // Format order for the response
       const customer = order.user;
       const initials = customer.name
         ? customer.name
@@ -88,10 +80,8 @@ async function getHandler(request: NextRequest) {
 
       return createSuccessResponse({ order: formattedOrder });
     } else {
-      // Fetch paginated orders for the authenticated user
       const { searchParams } = new URL(request.url);
 
-      // Import pagination utilities
       const { parsePaginationParams, createDateRangeConditions } =
         await import("@/shared/utils/helpers/pagination");
 
@@ -111,7 +101,6 @@ async function getHandler(request: NextRequest) {
       const dateFrom = searchParams.get("dateFrom");
       const dateTo = searchParams.get("dateTo");
 
-      // Build filter conditions
       const dateConditions = createDateRangeConditions(
         dateFrom,
         dateTo,
@@ -119,18 +108,15 @@ async function getHandler(request: NextRequest) {
       );
       const whereConditions = {
         userId: authResult.user.id,
-        // Only show active orders to customers unless includeDeleted is true
         ...(includeDeleted ? {} : { isDeleted: false }),
         ...dateConditions,
         ...(status && { status }),
       };
 
-      // Get total count for pagination metadata
       const totalCount = await prisma.order.count({
         where: whereConditions,
       });
 
-      // Fetch paginated orders for the authenticated user
       const orders = await prisma.order.findMany({
         where: whereConditions,
         include: {
@@ -143,7 +129,6 @@ async function getHandler(request: NextRequest) {
         skip: skip,
       });
 
-      // Format orders for the response
       const formattedOrders = orders.map((order) => {
         const customer = order.user;
         const initials = customer.name
@@ -170,8 +155,6 @@ async function getHandler(request: NextRequest) {
         };
       });
 
-      // Return in old format for backward compatibility
-      // TODO: Update components to use new { data, pagination } format
       return createSuccessResponse({
         orders: formattedOrders,
         pagination: {
@@ -193,12 +176,8 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// POST customer order - Creates ONE-TIME ORDER only
-// ARCHITECTURE: This creates Orders in Prisma for one-time purchases.
-// DO NOT use for subscriptions (subscriptions are in Firestore via Firebase Extension)
 async function postHandler(request: NextRequest) {
   try {
-    // Body is already validated by middleware (bodySchema: createCustomerOrderSchema)
     const body = await request.json();
     const { userId, totalAmount, status = "pending", stripeSessionId } = body;
 
@@ -249,46 +228,11 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-// Query parameter validation for GET requests
-const ordersQuerySchema = z.object({
-  id: z.string().uuid().optional(),
-  includeDeleted: z
-    .string()
-    .regex(/^(true|false)$/)
-    .transform((val) => val === "true")
-    .optional(),
-  page: z
-    .string()
-    .regex(/^\d+$/)
-    .transform(Number)
-    .pipe(z.number().int().min(1))
-    .optional(),
-  limit: z
-    .string()
-    .regex(/^\d+$/)
-    .transform(Number)
-    .pipe(z.number().int().min(1).max(50))
-    .optional(),
-  status: z
-    .enum([
-      "pending",
-      "confirmed",
-      "processing",
-      "completed",
-      "cancelled",
-      "refunded",
-    ])
-    .optional(),
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
-});
-
-// API Route Protection
 export const GET = withUserProtection(getHandler, {
-  querySchema: ordersQuerySchema, // Automatic query parameter validation
+  querySchema: ordersQuerySchema,
   rateLimitType: "customer",
 });
 export const POST = withUserProtection(postHandler, {
-  bodySchema: createCustomerOrderSchema, // Automatic body validation + XSS protection
+  bodySchema: createCustomerOrderSchema,
   rateLimitType: "customer",
 });

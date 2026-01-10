@@ -7,8 +7,7 @@ import {
   validateSearchInput,
 } from "@/shared/utils/validation/search-validation";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
-import { createAdminOrderSchema, updateAdminOrderSchema, paginationQuerySchema } from "@/shared/utils/validation/api-validation";
-import { z } from "zod";
+import { createAdminOrderSchema, updateAdminOrderSchema, adminOrdersQuerySchema, deleteOrderSchema } from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -107,7 +106,6 @@ async function getHandler(request: NextRequest) {
     const { page, limit, search, customerId } = validatedData;
     const skip = (page - 1) * limit;
 
-    // Build where clause
     const whereClause: Prisma.OrderWhereInput = {};
 
     if (customerId) {
@@ -325,28 +323,20 @@ function formatOrderResponse(order: OrderWithInclude): FormattedOrder {
   };
 }
 
-// API Route Protection
-import { createAdminOrderSchema, updateAdminOrderSchema, paginationQuerySchema } from "@/shared/utils/validation/api-validation";
-import { z } from "zod";
-
-// Query schema for admin orders GET
-const adminOrdersQuerySchema = paginationQuerySchema.extend({
-  status: z.enum(["pending", "confirmed", "processing", "completed", "cancelled", "refunded"]).optional(),
-  userId: z.string().uuid().optional(),
-});
 
 export const GET = withAdminProtection(getHandler, {
-  querySchema: adminOrdersQuerySchema, // Automatic query parameter validation
+  querySchema: adminOrdersQuerySchema,
   rateLimitType: "admin",
 });
 export const POST = withAdminProtection(postHandler, {
-  bodySchema: createAdminOrderSchema, // Automatic validation + XSS protection
+  bodySchema: createAdminOrderSchema,
   rateLimitType: "admin",
 });
 export const PUT = withAdminProtection(putHandler, {
-  bodySchema: updateAdminOrderSchema, // Automatic validation + XSS protection
+  bodySchema: updateAdminOrderSchema,
   rateLimitType: "admin",
 });
 export const DELETE = withAdminProtection(deleteHandler, {
+  bodySchema: deleteOrderSchema,
   rateLimitType: "admin",
 });

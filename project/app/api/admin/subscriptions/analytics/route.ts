@@ -173,7 +173,6 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const GET = withAdminProtection(getHandler, {
   rateLimitType: "admin",
 });

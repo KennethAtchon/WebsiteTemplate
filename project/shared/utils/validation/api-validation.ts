@@ -4,10 +4,9 @@ import { z } from "zod";
  * Comprehensive API Request Validation Schemas
  *
  * This file contains validation schemas for all API endpoints to ensure
- * data integrity, security, and business rule compliance as required by ticket #18.
+ * data integrity, security, and business rule compliance.
  */
 
-// Base validation schemas
 const _currencyAmountSchema = z
   .number()
   .positive("Amount must be positive")
@@ -24,7 +23,7 @@ const quantitySchema = z
   .min(1, "Quantity must be at least 1")
   .max(100, "Quantity cannot exceed 100");
 
-const uuidSchema = z
+export const uuidSchema = z
   .string()
   .uuid("Must be a valid UUID")
   .refine(
@@ -52,7 +51,6 @@ const emailSchema = z
   .max(255, "Email must be less than 255 characters")
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email must be a valid format")
   .refine((email) => {
-    // Additional business rules for email
     const domain = email.split("@")[1];
     return domain && domain.length > 2 && !domain.includes("..");
   }, "Invalid email domain");
@@ -101,7 +99,6 @@ const appointmentStatusSchema = z.enum(
   }
 );
 
-// Date/time validation with business rules
 const futureDateTimeSchema = z
   .string()
   .datetime("Must be a valid ISO datetime")
@@ -129,7 +126,6 @@ const timezoneSchema = z
     }
   }, "Invalid timezone format. Must be a valid IANA timezone identifier");
 
-// Order Creation Validation (for admin/one-time orders)
 export const createOrderSchema = z
   .object({
     therapies: z
@@ -156,7 +152,6 @@ export const createOrderSchema = z
   })
   .refine(
     (data) => {
-      // Business rule: calculate total quantity
       const totalQuantity = data.therapies.reduce(
         (sum, t) => sum + t.quantity,
         0
@@ -169,8 +164,6 @@ export const createOrderSchema = z
     }
   );
 
-// Simple Order Creation Schema (for customer orders - one-time purchases)
-// This is a simplified version for customer-initiated orders
 export const createCustomerOrderSchema = z.object({
   userId: uuidSchema,
   totalAmount: z
@@ -189,7 +182,6 @@ export const createCustomerOrderSchema = z.object({
     .optional(),
 });
 
-// Order Update Validation
 export const updateOrderSchema = z
   .object({
     id: uuidSchema,
@@ -221,7 +213,6 @@ export const updateOrderSchema = z
     }
   );
 
-// User Profile Update Validation
 export const updateProfileSchema = z.object({
   name: nameSchema.optional(),
   email: emailSchema.optional(),
@@ -234,7 +225,6 @@ export const updateProfileSchema = z.object({
   timezone: timezoneSchema.optional(),
 });
 
-// Appointment Creation Validation (for admin endpoints)
 export const createAppointmentSchema = z.object({
   customerId: uuidSchema,
   staffId: uuidSchema,
@@ -259,7 +249,6 @@ export const createAppointmentSchema = z.object({
   orderId: uuidSchema.optional(),
 });
 
-// Appointment Update Validation
 export const updateAppointmentSchema = z.object({
   id: uuidSchema,
   status: appointmentStatusSchema.optional(),
@@ -284,7 +273,6 @@ export const updateAppointmentSchema = z.object({
     .transform((val) => val?.trim() || undefined),
 });
 
-// File Upload Validation
 export const fileUploadSchema = z.object({
   file: z.object({
     name: z
@@ -292,11 +280,8 @@ export const fileUploadSchema = z.object({
       .min(1, "Filename is required")
       .max(255, "Filename cannot exceed 255 characters")
       .refine((val) => {
-        // Reject dangerous characters and patterns
         if (/[<>:"/\\|?*\x00-\x1f]/.test(val)) return false;
-        // Reject directory traversal attempts
         if (val.includes("..")) return false;
-        // Reject absolute paths
         if (/^[\/\\]/.test(val)) return false;
         return true;
       }, "Filename contains invalid characters or dangerous patterns"),
@@ -304,7 +289,7 @@ export const fileUploadSchema = z.object({
       .number()
       .int("File size must be an integer")
       .min(1, "File cannot be empty")
-      .max(10 * 1024 * 1024, "File cannot exceed 10MB"), // 10MB limit
+      .max(10 * 1024 * 1024, "File cannot exceed 10MB"),
     type: z
       .string()
       .regex(
@@ -343,7 +328,6 @@ export const contactMessageSchema = z.object({
     .default("general"),
 });
 
-// Time Slot Creation Validation
 export const createTimeSlotSchema = z
   .object({
     staffId: uuidSchema,
@@ -374,7 +358,7 @@ export const createTimeSlotSchema = z
       const start = new Date(data.startTime);
       const end = new Date(data.endTime);
       const diffHours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
-      return diffHours <= 8; // Max 8 hour slots
+      return diffHours <= 8;
     },
     {
       message: "Time slot cannot exceed 8 hours",
@@ -382,7 +366,6 @@ export const createTimeSlotSchema = z
     }
   );
 
-// Currency/Financial Validation Helpers
 export const validateCurrencyAmount = (
   amount: number,
   context: string
@@ -432,7 +415,6 @@ export function validateInput<T>(
         code: e.code,
       }));
 
-      // Log validation failure for security monitoring
       console.warn(`[VALIDATION] Failed validation in ${context}:`, {
         context,
         errors: formattedErrors,
@@ -461,20 +443,17 @@ export function validateInput<T>(
   }
 }
 
-// Calculator Calculation Request Schema
 import { calculationRequestSchema } from "@/features/calculator/types/calculator-validation";
 export { calculationRequestSchema };
 
-// Calculator Export Schema
 export const calculatorExportSchema = z.object({
   calculationId: uuidSchema.optional(),
   type: z.enum(["mortgage", "loan", "investment", "retirement"]),
-  inputs: z.record(z.unknown()), // Flexible inputs object
-  results: z.record(z.unknown()), // Flexible results object
+  inputs: z.record(z.string(), z.unknown()), // Flexible inputs object
+  results: z.record(z.string(), z.unknown()), // Flexible results object
   format: z.enum(["pdf", "csv", "json"]).optional().default("pdf"),
 });
 
-// User Creation Schema (Admin)
 export const createUserSchema = z.object({
   name: nameSchema,
   email: emailSchema,
@@ -487,7 +466,6 @@ export const createUserSchema = z.object({
   timezone: timezoneSchema.optional().default("UTC"),
 });
 
-// User Update Schema (Admin)
 export const updateUserSchema = z.object({
   id: uuidSchema,
   name: nameSchema.optional(),
@@ -508,10 +486,9 @@ export const updateUserSchema = z.object({
   timezone: timezoneSchema.optional(),
 });
 
-// Subscription Checkout Schema
 export const subscriptionCheckoutSchema = z.object({
   tier: z.enum(["free", "basic", "pro", "enterprise"], {
-    errorMap: () => ({ message: "Invalid subscription tier" }),
+    message: "Invalid subscription tier",
   }),
   billingCycle: z.enum(["monthly", "annual"]).default("monthly"),
 });
@@ -525,7 +502,6 @@ export const subscriptionPortalLinkSchema = z.object({
     .optional(),
 });
 
-// Admin Order Creation Schema
 export const createAdminOrderSchema = z.object({
   userId: uuidSchema,
   totalAmount: z
@@ -536,7 +512,6 @@ export const createAdminOrderSchema = z.object({
   status: orderStatusSchema.optional().default("pending"),
 });
 
-// Admin Order Update Schema
 export const updateAdminOrderSchema = z.object({
   id: uuidSchema,
   userId: uuidSchema.optional(),
@@ -549,7 +524,6 @@ export const updateAdminOrderSchema = z.object({
   status: orderStatusSchema.optional(),
 });
 
-// Admin Subscription Update Schema
 export const updateSubscriptionSchema = z.object({
   subscriptionId: z.string().min(1, "Subscription ID is required"),
   status: z
@@ -558,34 +532,29 @@ export const updateSubscriptionSchema = z.object({
   cancelAtPeriodEnd: z.boolean().optional(),
 });
 
-// Delete Account Schema
 export const deleteAccountSchema = z.object({
   confirm: z
     .literal(true, {
-      errorMap: () => ({ message: "Account deletion must be confirmed" }),
+      message: "Account deletion must be confirmed",
     })
     .optional(),
   reason: z.string().max(500).optional(),
 });
 
-// Fix Stripe Customer Schema
 export const fixStripeCustomerSchema = z.object({
   customerId: z.string().min(1, "Customer ID is required").optional(),
 });
 
-// Admin Verify Schema
 export const adminVerifySchema = z.object({
   email: emailSchema,
   code: z.string().min(6).max(6).regex(/^\d+$/, "Code must be 6 digits"),
 });
 
-// Admin Sync Firebase Schema
 export const adminSyncFirebaseSchema = z.object({
   userId: uuidSchema.optional(),
   syncAll: z.boolean().optional().default(false),
 });
 
-// Analytics Schemas
 export const webVitalsSchema = z.object({
   name: z.string().min(1).max(100),
   value: z.number().finite(),
@@ -611,15 +580,13 @@ export const formCompletionSchema = z.object({
   timeSpent: z.number().int().nonnegative().optional(),
 });
 
-// Email Schema
-export const emailSchema = z.object({
+export const sendEmailSchema = z.object({
   to: emailSchema,
   subject: z.string().min(1).max(200),
   body: z.string().min(1).max(10000),
   from: emailSchema.optional(),
 });
 
-// Pagination Query Schema (reusable)
 export const paginationQuerySchema = z.object({
   page: z
     .string()
@@ -636,6 +603,118 @@ export const paginationQuerySchema = z.object({
   search: z.string().max(200).optional(),
   dateFrom: z.string().datetime().optional(),
   dateTo: z.string().datetime().optional(),
+});
+
+export const deleteUserSchema = z.object({
+  id: uuidSchema,
+  hardDelete: z.boolean().optional().default(false),
+});
+
+export const deleteOrderSchema = z.object({
+  id: uuidSchema,
+  deletedBy: z.string().max(255).optional(),
+});
+
+export const deleteFileSchema = z.object({
+  fileId: z.string().min(1, "File ID is required"),
+});
+
+export const usersQuerySchema = paginationQuerySchema.extend({
+  role: z.enum(["user", "admin"]).optional(),
+  isActive: z
+    .string()
+    .regex(/^(true|false)$/)
+    .transform((val) => val === "true")
+    .optional(),
+});
+
+export const adminOrdersQuerySchema = paginationQuerySchema.extend({
+  status: z.enum(["pending", "confirmed", "processing", "completed", "cancelled", "refunded"]).optional(),
+  userId: z.string().uuid().optional(),
+});
+
+export const adminCustomersQuerySchema = paginationQuerySchema.extend({
+  role: z.enum(["user", "admin"]).optional(),
+  isActive: z
+    .string()
+    .regex(/^(true|false)$/)
+    .transform((val) => val === "true")
+    .optional(),
+});
+
+export const adminSubscriptionsQuerySchema = paginationQuerySchema.extend({
+  status: z
+    .enum(["active", "canceled", "past_due", "trialing", "paused"])
+    .optional(),
+  tier: z.enum(["free", "basic", "pro", "enterprise"]).optional(),
+});
+
+export const ordersQuerySchema = z.object({
+  id: z.string().uuid().optional(),
+  includeDeleted: z
+    .string()
+    .regex(/^(true|false)$/)
+    .transform((val) => val === "true")
+    .optional(),
+  page: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1))
+    .optional(),
+  limit: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(50))
+    .optional(),
+  status: z
+    .enum([
+      "pending",
+      "confirmed",
+      "processing",
+      "completed",
+      "cancelled",
+      "refunded",
+    ])
+    .optional(),
+  dateFrom: z.string().datetime().optional(),
+  dateTo: z.string().datetime().optional(),
+});
+
+export const orderBySessionQuerySchema = z.object({
+  session_id: z.string().min(1, "Session ID is required"),
+});
+
+export const totalRevenueQuerySchema = z.object({
+  dateFrom: z.string().datetime().optional(),
+  dateTo: z.string().datetime().optional(),
+});
+
+export const contactMessagesQuerySchema = z.object({
+  page: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1))
+    .optional(),
+  limit: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(100))
+    .optional(),
+  search: z.string().max(200).optional(),
+  dateFrom: z.string().datetime().optional(),
+  dateTo: z.string().datetime().optional(),
+});
+
+export const calculatorHistoryQuerySchema = paginationQuerySchema.extend({
+  type: z.enum(["mortgage", "loan", "investment", "retirement"]).optional(),
+});
+
+export const calculatorUsageQuerySchema = paginationQuerySchema.extend({
+  type: z.enum(["mortgage", "loan", "investment", "retirement"]).optional(),
 });
 
 // Type exports for use in API endpoints

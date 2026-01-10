@@ -352,7 +352,6 @@ interface HealthCheckResult {
   error?: string;
 }
 
-// API Route Protection
 export const GET = withPublicProtection(getHandler, {
   rateLimitType: "health",
   skipCSRF: true,

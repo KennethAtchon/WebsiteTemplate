@@ -112,8 +112,7 @@ async function postHandler(request: NextRequest) {
 
 import { calculatorExportSchema } from "@/shared/utils/validation/api-validation";
 
-// API Route Protection
 export const POST = withUserProtection(postHandler, {
-  bodySchema: calculatorExportSchema, // Automatic validation + XSS protection
+  bodySchema: calculatorExportSchema,
   rateLimitType: "customer",
 });

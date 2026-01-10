@@ -107,7 +107,6 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const GET = withUserProtection(getHandler, {
   rateLimitType: "auth",
 });

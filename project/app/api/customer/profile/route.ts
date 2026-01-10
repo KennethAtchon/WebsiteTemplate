@@ -292,11 +292,10 @@ async function putHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const GET = withUserProtection(getHandler, {
   rateLimitType: "customer",
 });
 export const PUT = withUserProtection(putHandler, {
-  bodySchema: updateProfileSchema, // Automatic validation + XSS protection
+  bodySchema: updateProfileSchema,
   rateLimitType: "customer",
 });

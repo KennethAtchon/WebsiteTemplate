@@ -105,6 +105,6 @@ async function postHandler(request: NextRequest) {
 import { fixStripeCustomerSchema } from "@/shared/utils/validation/api-validation";
 
 export const POST = withUserProtection(postHandler, {
-  bodySchema: fixStripeCustomerSchema, // Automatic validation + XSS protection
+  bodySchema: fixStripeCustomerSchema,
   rateLimitType: "payment",
 });

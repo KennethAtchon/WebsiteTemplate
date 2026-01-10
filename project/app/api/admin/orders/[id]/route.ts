@@ -123,7 +123,6 @@ function formatDetailedOrder(order: OrderWithInclude): DetailedOrder {
   };
 }
 
-// API Route Protection
 export const GET = withAdminProtection(getHandler, {
   rateLimitType: "admin",
 });

@@ -154,7 +154,6 @@ function generateRecommendations(
 // Export the wrapped handler
 const getHandler = withStandardErrorHandling(handler);
 
-// API Route Protection
 export const GET = withPublicProtection(getHandler, {
   rateLimitType: "health",
   skipCSRF: true,

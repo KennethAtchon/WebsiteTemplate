@@ -83,7 +83,6 @@ async function getHandler(
   }
 }
 
-// API Route Protection
 export const GET = withUserProtection(getHandler, {
   rateLimitType: "payment",
 });

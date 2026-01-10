@@ -146,11 +146,10 @@ function calculateSyncPercentage(linked: number, total: number): number {
   return total > 0 ? Math.round((linked / total) * PERCENTAGE_MULTIPLIER) : 0;
 }
 
-// API Route Protection
 import { adminSyncFirebaseSchema } from "@/shared/utils/validation/api-validation";
 
 export const POST = withAdminProtection(postHandler, {
-  bodySchema: adminSyncFirebaseSchema, // Automatic validation + XSS protection
+  bodySchema: adminSyncFirebaseSchema,
   rateLimitType: "admin",
 });
 export const GET = withAdminProtection(getHandler, {

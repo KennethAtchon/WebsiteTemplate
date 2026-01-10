@@ -106,10 +106,9 @@ async function deleteHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 import { deleteAccountSchema } from "@/shared/utils/validation/api-validation";
 
 export const DELETE = withUserProtection(deleteHandler, {
-  bodySchema: deleteAccountSchema, // Automatic validation + XSS protection
+  bodySchema: deleteAccountSchema,
   rateLimitType: "auth",
 });

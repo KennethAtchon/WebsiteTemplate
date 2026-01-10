@@ -145,7 +145,6 @@ async function patchHandler(
   );
 }
 
-// API Route Protection
 import { updateSubscriptionSchema } from "@/shared/utils/validation/api-validation";
 
 export const GET = withAdminProtection(getHandler, {
@@ -153,6 +152,6 @@ export const GET = withAdminProtection(getHandler, {
 });
 
 export const PATCH = withAdminProtection(patchHandler, {
-  bodySchema: updateSubscriptionSchema, // Automatic validation + XSS protection
+  bodySchema: updateSubscriptionSchema,
   rateLimitType: "admin",
 });

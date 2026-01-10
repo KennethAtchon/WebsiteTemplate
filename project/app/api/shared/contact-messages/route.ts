@@ -7,8 +7,7 @@ import {
   createSearchConditions,
   createDateRangeConditions,
 } from "@/shared/utils/helpers/pagination";
-import { contactMessageSchema } from "@/shared/utils/validation/api-validation";
-import { z } from "zod";
+import { contactMessageSchema, contactMessagesQuerySchema } from "@/shared/utils/validation/api-validation";
 import {
   withGetProtection,
   withMutationProtection,
@@ -257,31 +256,11 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-// Query parameter validation for GET requests
-const contactMessagesQuerySchema = z.object({
-  page: z
-    .string()
-    .regex(/^\d+$/)
-    .transform(Number)
-    .pipe(z.number().int().min(1))
-    .optional(),
-  limit: z
-    .string()
-    .regex(/^\d+$/)
-    .transform(Number)
-    .pipe(z.number().int().min(1).max(100))
-    .optional(),
-  search: z.string().max(200).optional(),
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
-});
-
-// API Route Protection
 export const GET = withGetProtection(getHandler, {
-  querySchema: contactMessagesQuerySchema, // Automatic query parameter validation
+  querySchema: contactMessagesQuerySchema,
   rateLimitType: "public",
 });
 export const POST = withMutationProtection(postHandler, {
-  bodySchema: contactMessageSchema, // Automatic body validation + XSS protection
+  bodySchema: contactMessageSchema,
   rateLimitType: "public",
 });

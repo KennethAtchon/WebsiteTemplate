@@ -291,7 +291,6 @@ function generateHealthRecommendations(
   return recommendations;
 }
 
-// API Route Protection
 export const GET = withAdminProtection(getHandler, {
   rateLimitType: "admin",
 });

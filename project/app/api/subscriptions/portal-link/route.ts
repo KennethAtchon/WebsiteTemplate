@@ -148,8 +148,7 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const POST = withUserProtection(postHandler, {
-  bodySchema: subscriptionPortalLinkSchema, // Automatic validation + XSS protection
+  bodySchema: subscriptionPortalLinkSchema,
   rateLimitType: "customer",
 });

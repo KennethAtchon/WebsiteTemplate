@@ -165,7 +165,6 @@ function calculatePercentChange(oldValue: number, newValue: number): number {
   return 0;
 }
 
-// API Route Protection
 export const GET = withAdminProtection(getHandler, {
   rateLimitType: "admin",
 });

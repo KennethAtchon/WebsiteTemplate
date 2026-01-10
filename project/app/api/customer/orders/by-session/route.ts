@@ -3,6 +3,7 @@ import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { orderBySessionQuerySchema } from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -10,16 +11,13 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-// GET order by Stripe session ID to prevent replay attacks
 async function getHandler(request: NextRequest) {
   try {
-    // Get authenticated user
     const authResult = await requireAuth(request);
     if (authResult instanceof NextResponse) {
       return authResult;
     }
 
-    // Get session ID from query parameters
     const url = new URL(request.url);
     const sessionId = url.searchParams.get("session_id");
 
@@ -27,12 +25,11 @@ async function getHandler(request: NextRequest) {
       return createBadRequestResponse("Session ID is required");
     }
 
-    // Find order by Stripe session ID and user ID
     const order = await prisma.order.findFirst({
       where: {
         stripeSessionId: sessionId,
         userId: authResult.user.id,
-        isDeleted: false, // Only show active orders to customers
+        isDeleted: false,
       },
       include: {
         user: true,
@@ -43,7 +40,6 @@ async function getHandler(request: NextRequest) {
       return createNotFoundResponse("Order not found");
     }
 
-    // Format order for the response
     const customer = order.user;
     const initials = customer.name
       ? customer.name
@@ -79,7 +75,7 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const GET = withUserProtection(getHandler, {
+  querySchema: orderBySessionQuerySchema,
   rateLimitType: "payment",
 });

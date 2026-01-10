@@ -6,12 +6,10 @@ import {
   createSuccessResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import { totalRevenueQuerySchema } from "@/shared/utils/validation/api-validation";
 
-// Returns total revenue and last month's revenue for dashboard analytics
 async function getHandler(_request: NextRequest) {
-  // Require admin access
   try {
-    // Get total revenue (all time)
     const totalRevenueResult = await prisma.order.aggregate({
       _sum: { totalAmount: true },
       where: {
@@ -20,7 +18,6 @@ async function getHandler(_request: NextRequest) {
     });
     const totalRevenue = Number(totalRevenueResult._sum.totalAmount || 0);
 
-    // Get revenue for last month
     const now = new Date();
     const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -40,7 +37,6 @@ async function getHandler(_request: NextRequest) {
       lastMonthRevenueResult._sum.totalAmount || 0
     );
 
-    // Get revenue for this month (for possible future use)
     const thisMonthRevenueResult = await prisma.order.aggregate({
       _sum: { totalAmount: true },
       where: {
@@ -55,7 +51,6 @@ async function getHandler(_request: NextRequest) {
       thisMonthRevenueResult._sum.totalAmount || 0
     );
 
-    // Calculate percent change from last month to this month
     let percentChange = null;
     if (lastMonthRevenue > 0) {
       percentChange =
@@ -82,7 +77,7 @@ async function getHandler(_request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const GET = withUserProtection(getHandler, {
+  querySchema: totalRevenueQuerySchema,
   rateLimitType: "payment",
 });

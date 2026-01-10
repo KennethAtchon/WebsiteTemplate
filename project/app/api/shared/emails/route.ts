@@ -64,8 +64,7 @@ async function postHandler(request: Request) {
   }
 }
 
-// API Route Protection
 export const POST = withMutationProtection(postHandler, {
-  bodySchema: sendEmailSchema, // Automatic validation + XSS protection
+  bodySchema: sendEmailSchema,
   rateLimitType: "public",
 });

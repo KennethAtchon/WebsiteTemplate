@@ -310,17 +310,9 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
-import { paginationQuerySchema } from "@/shared/utils/validation/api-validation";
-
-const adminSubscriptionsQuerySchema = paginationQuerySchema.extend({
-  status: z
-    .enum(["active", "canceled", "past_due", "trialing", "paused"])
-    .optional(),
-  tier: z.enum(["free", "basic", "pro", "enterprise"]).optional(),
-});
+import { adminSubscriptionsQuerySchema } from "@/shared/utils/validation/api-validation";
 
 export const GET = withAdminProtection(getHandler, {
-  querySchema: adminSubscriptionsQuerySchema, // Automatic query parameter validation
+  querySchema: adminSubscriptionsQuerySchema,
   rateLimitType: "admin",
 });

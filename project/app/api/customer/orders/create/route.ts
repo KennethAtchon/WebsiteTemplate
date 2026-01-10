@@ -8,6 +8,7 @@ import {
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { sendOrderConfirmationEmail } from "@/shared/services/email/resend";
+import { createCustomerOrderSchema } from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -332,7 +333,7 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 export const POST = withUserProtection(postHandler, {
+  bodySchema: createCustomerOrderSchema,
   rateLimitType: "payment",
 });

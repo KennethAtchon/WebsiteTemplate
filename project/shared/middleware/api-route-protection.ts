@@ -52,11 +52,9 @@ export function withApiProtection(
     const pathname = request.nextUrl.pathname;
 
     try {
-      // 1. CORS Validation
       const corsResponse = validateCORS(request, options.customCorsOrigins);
       if (corsResponse) return corsResponse;
 
-      // 2. Rate Limiting
       if (!options.skipRateLimit) {
         const rateLimitResponse = await applyRateLimiting(
           request,
@@ -66,12 +64,11 @@ export function withApiProtection(
         if (rateLimitResponse) return rateLimitResponse;
       }
 
-      // 3. CSRF Protection for sensitive endpoints
       if (!options.skipCSRF) {
         const csrfResponse = await validateCSRF(request, pathname);
         if (csrfResponse) return csrfResponse;
       }
-      // 4. Authentication check (if required)
+
       if (options.requireAuth) {
         const authResponse = await validateAuthentication(
           request,
@@ -80,7 +77,6 @@ export function withApiProtection(
         if (authResponse) return authResponse;
       }
 
-      // 5. Input validation (body and/or query parameters)
       if (options.bodySchema || options.querySchema) {
         const validationResponse = await validateInputs(
           request,
@@ -91,10 +87,8 @@ export function withApiProtection(
         if (validationResponse) return validationResponse;
       }
 
-      // 6. Execute the actual route handler
       const response = await handler(request, context);
 
-      // 7. Add security headers and rate limit info to response
       return addSecurityHeaders(
         response,
         request,
@@ -155,7 +149,6 @@ async function applyRateLimiting(
   pathname: string,
   customRateLimitType?: string
 ): Promise<NextResponse | null> {
-  // Skip rate limiting for health check endpoints
   if (
     pathname === "/api/health" ||
     pathname === "/api/live" ||
@@ -186,7 +179,6 @@ async function validateCSRF(
     pathname.startsWith(endpoint)
   );
   
-  // Skip CSRF for GET requests, non-sensitive endpoints, and CSRF endpoint
   if (
     request.method === "GET" ||
     !isSensitiveEndpoint ||
@@ -195,7 +187,6 @@ async function validateCSRF(
     return null;
   }
   
-  // Extract Firebase UID from Authorization header
   const authHeader = request.headers.get("authorization");
   if (!authHeader?.startsWith("Bearer ")) {
     return new NextResponse(
@@ -215,7 +206,6 @@ async function validateCSRF(
     const decodedToken = await adminAuth.verifyIdToken(token);
     const firebaseUID = decodedToken.uid;
     
-    // Validate CSRF token against Firebase UID
     const isValidCSRF = await requireCSRFToken(request, firebaseUID);
     if (!isValidCSRF) {
       return new NextResponse(
@@ -259,26 +249,21 @@ async function validateAuthentication(
 ): Promise<NextResponse | null> {
   try {
     if (authLevel === "admin") {
-      // Use requireAdmin for admin-only routes
       const authResult = await requireAdmin(request);
       if (authResult instanceof NextResponse) {
-        return authResult; // This is already a proper error response
+        return authResult;
       }
-      // Success - authResult contains admin user data
       return null;
     } else if (authLevel === "user") {
-      // Use requireAuth for general authenticated routes
       const authResult = await requireAuth(request);
       if (authResult instanceof NextResponse) {
-        return authResult; // This is already a proper error response
+        return authResult;
       }
-      // Success - authResult contains user data
       return null;
     }
 
     return null;
   } catch {
-    // Firebase middleware functions handle their own errors, but just in case
     return new NextResponse(
       JSON.stringify({
         error: "Authentication validation failed",
@@ -294,7 +279,6 @@ async function validateAuthentication(
 
 /**
  * Validates request body and/or query parameters using Zod schemas
- * This provides XSS protection by sanitizing and validating all user input
  */
 async function validateInputs(
   request: NextRequest,
@@ -306,20 +290,16 @@ async function validateInputs(
   const context = pathname || request.nextUrl.pathname;
 
   try {
-    // Validate request body for POST/PUT/PATCH/DELETE requests
     if (bodySchema && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
       let body: unknown;
 
-      // Clone request to avoid consuming the body stream
-      // The original request will still be readable by the handler
       const clonedRequest = request.clone();
       const contentType = request.headers.get("content-type");
 
       if (contentType?.includes("application/json")) {
         try {
-          // Read from clone - original request body remains intact
           body = await clonedRequest.json();
-        } catch (error) {
+        } catch (_error) {
           debugLog.debug("Failed to parse JSON body", {
             service: "api-route-protection",
             context,
@@ -336,12 +316,10 @@ async function validateInputs(
           );
         }
       } else if (contentType?.includes("application/x-www-form-urlencoded")) {
-        // Handle form data
         try {
-          // Read from clone - original request body remains intact
           const formData = await clonedRequest.formData();
           body = Object.fromEntries(formData.entries());
-        } catch (error) {
+        } catch (_error) {
           debugLog.debug("Failed to parse form data", {
             service: "api-route-protection",
             context,
@@ -358,12 +336,9 @@ async function validateInputs(
           );
         }
       } else {
-        // No body or unsupported content type - skip body validation
-        // Query params can still be validated
         body = undefined;
       }
 
-      // Validate body with schema (only if body was parsed)
       if (body !== undefined) {
         const validationResult = validateInput(bodySchema, body, context);
         if (!validationResult.success) {
@@ -388,12 +363,10 @@ async function validateInputs(
       }
     }
 
-    // Validate query parameters for any request
     if (querySchema) {
       const searchParams = request.nextUrl.searchParams;
       const query: Record<string, string | string[]> = {};
 
-      // Convert URLSearchParams to object
       for (const [key, value] of searchParams.entries()) {
         if (query[key]) {
           // Multiple values for same key
@@ -406,7 +379,6 @@ async function validateInputs(
         }
       }
 
-      // Validate query parameters with schema
       const validationResult = validateInput(querySchema, query, context);
       if (!validationResult.success) {
         debugLog.debug("Query parameters validation failed", {
@@ -429,7 +401,7 @@ async function validateInputs(
       }
     }
 
-    return null; // Validation passed
+    return null;
   } catch (error) {
     debugLog.error(
       "Input validation error",
@@ -478,7 +450,6 @@ function addSecurityHeaders(
     "X-Total-Count, X-Rate-Limit-Limit, X-Rate-Limit-Remaining, X-Rate-Limit-Reset"
   );
 
-  // Add rate limit headers
   const limitType = rateLimitType || determineRateLimitType(pathname);
   const rateLimitHeaders = getRateLimitHeaders(limitType as RateLimitType);
 
@@ -486,12 +457,10 @@ function addSecurityHeaders(
     response.headers.set(key, value);
   });
 
-  // Add basic security headers
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-XSS-Protection", "1; mode=block");
 
-  // Prevent caching of API responses
   response.headers.set(
     "Cache-Control",
     "no-store, no-cache, must-revalidate, proxy-revalidate"

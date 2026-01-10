@@ -225,11 +225,10 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-// API Route Protection
 import { adminVerifySchema } from "@/shared/utils/validation/api-validation";
 
 export const POST = withUserProtection(postHandler, {
-  bodySchema: adminVerifySchema, // Automatic validation + XSS protection
+  bodySchema: adminVerifySchema,
   rateLimitType: "customer",
 });
 export const GET = withAdminProtection(getHandler, {
