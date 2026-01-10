@@ -1,19 +1,19 @@
-# Security Implementation - Core Architecture
+# Security - Core Architecture
 
 ## Overview
 
 Comprehensive security implementation covering multiple attack vectors and protection mechanisms.
 
 **Security Layers:**
-- Authentication & Authorization
-- CSRF Protection
-- CORS Configuration
-- Rate Limiting
+- Authentication & Authorization (Firebase)
+- CSRF Protection (token-based)
+- CORS Configuration (origin validation)
+- Rate Limiting (Redis-backed)
 - Security Headers (CSP, HSTS, etc.)
-- **PII Sanitization** - GDPR-compliant data protection
-- Input Validation
-- SQL Injection Prevention
-- XSS Protection
+- PII Sanitization (GDPR-compliant)
+- Input Validation (Zod schemas)
+- SQL Injection Prevention (Prisma ORM)
+- XSS Protection (React + CSP)
 
 ---
 
@@ -33,14 +33,15 @@ Comprehensive security implementation covering multiple attack vectors and prote
 
 ## Security Headers
 
-### Comprehensive Header Configuration
+**Location:** `middleware.ts`
+
+### Headers Configuration
 
 ```typescript
-// middleware.ts
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
   
-  // Content Security Policy
+  // Content Security Policy - Prevent XSS
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
@@ -49,7 +50,6 @@ export async function middleware(request: NextRequest) {
     "frame-src 'self' https://js.stripe.com",
     "connect-src 'self' https://api.stripe.com",
   ].join('; ');
-  
   response.headers.set('Content-Security-Policy', csp);
   
   // Prevent clickjacking
@@ -73,14 +73,9 @@ export async function middleware(request: NextRequest) {
   }
   
   // Permissions Policy
-  const permissionsPolicy = [
-    'camera=()',
-    'microphone=()',
-    'geolocation=()',
-    'payment=(self)',
-  ].join(', ');
-  
-  response.headers.set('Permissions-Policy', permissionsPolicy);
+  response.headers.set('Permissions-Policy', 
+    'camera=(), microphone=(), geolocation=(), payment=(self)'
+  );
   
   return response;
 }
@@ -90,38 +85,119 @@ export async function middleware(request: NextRequest) {
 
 ## CSRF Protection
 
-See [CSRF Protection](./csrf-protection.md) for detailed implementation.
+**Location:** `shared/services/csrf/csrf-protection.ts`
 
-**Quick Overview:**
+### How CSRF Works
+
+CSRF attacks trick authenticated users into performing unwanted actions. Example: A malicious site submits a form to your bank while you're logged in, using your session cookie.
+
+### Protection Mechanism
+
+**Hybrid Security Model:**
+1. **Session ID:** httpOnly cookie (XSS-safe, browser auto-sends)
+2. **CSRF Token:** Header only (CSRF-safe, must be explicitly sent)
+
 ```typescript
-// Generate token
+// Generate token (server-side)
+import { generateCSRFToken } from '@/shared/services/csrf/csrf-protection';
 const token = generateCSRFToken(sessionId);
 
-// Validate token
+// Validate token (middleware)
+import { requireCSRFToken } from '@/shared/services/csrf/csrf-protection';
 const isValid = await requireCSRFToken(request, sessionId);
 
-// Required for: POST, PUT, PATCH, DELETE
-// Skipped for: GET, HEAD, OPTIONS
+// Client-side usage
+const response = await fetch('/api/resource', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRF-Token': csrfToken, // Token from /api/csrf
+  },
+  body: JSON.stringify(data),
+});
 ```
+
+### Token Flow
+
+```
+1. Client → GET /api/csrf (same-origin only)
+2. Server → Generates token bound to session, returns token + httpOnly cookie
+3. Client → Stores token in memory (NOT localStorage)
+4. Client → POST /api/resource with X-CSRF-Token header + session cookie
+5. Server → Validates token matches session, processes request
+```
+
+### When CSRF is Required
+
+- ✅ Required: POST, PUT, PATCH, DELETE requests
+- ⏭️ Skipped: GET, HEAD, OPTIONS requests
+- ⏭️ Skipped: Public endpoints (contact forms, etc.)
 
 ---
 
 ## CORS Configuration
 
-See [CORS Configuration](./cors-configuration.md) for detailed implementation.
+**Location:** `shared/middleware/api-route-protection.ts`
 
-**Quick Overview:**
+### Same-Origin Policy
+
+Browsers prevent JavaScript from making requests to different origins (protocol + domain + port).
+
+```
+Same Origin:     https://myapp.com → https://myapp.com/api ✅
+Different Origin: https://myapp.com → https://api.myapp.com ❌
+```
+
+### CORS Headers
+
 ```typescript
-// Allowed origins
+// Allowed origins configuration
 const allowedOrigins = [
   'https://myapp.com',
   'https://www.myapp.com',
   'http://localhost:3000', // Development
 ];
 
-// Validate origin
-if (!allowedOrigins.includes(origin)) {
-  return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+// Validate and set CORS headers
+function validateCORS(request: NextRequest) {
+  const origin = request.headers.get('origin');
+  
+  if (origin && !allowedOrigins.includes(origin)) {
+    return NextResponse.json(
+      { error: 'CORS: Origin not allowed' },
+      { status: 403 }
+    );
+  }
+  
+  const response = NextResponse.next();
+  
+  if (origin) {
+    response.headers.set('Access-Control-Allow-Origin', origin);
+    response.headers.set('Access-Control-Allow-Credentials', 'true');
+    response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
+  }
+  
+  return response;
+}
+```
+
+### Preflight Requests
+
+Browsers send OPTIONS preflight requests before certain requests (POST, PUT, DELETE with custom headers).
+
+```typescript
+// Handle OPTIONS preflight
+if (request.method === 'OPTIONS') {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '86400', // Cache for 24 hours
+    },
+  });
 }
 ```
 
@@ -129,205 +205,130 @@ if (!allowedOrigins.includes(origin)) {
 
 ## Rate Limiting
 
-See [Rate Limiting](./rate-limiting.md) for detailed implementation.
+**Location:** `shared/services/rate-limit/comprehensive-rate-limiter.ts`, `shared/constants/rate-limit.config.ts`
 
-**Quick Overview:**
+### Rate Limit Configurations
+
 ```typescript
-// Rate limit by endpoint type
-const configs = {
-  auth: { window: 60, maxRequests: 5 },
-  payment: { window: 3600, maxRequests: 30 },
-  admin: { window: 60, maxRequests: 30 },
-  customer: { window: 60, maxRequests: 60 },
-  public: { window: 60, maxRequests: 500 },
+export const RATE_LIMIT_CONFIGS = {
+  auth: {
+    window: 60,        // 1 minute
+    maxRequests: 5,    // 5 requests per minute
+    keyPrefix: "auth_rate_limit",
+    description: "Authentication endpoints (login, signup)",
+  },
+  payment: {
+    window: 3600,      // 1 hour
+    maxRequests: 30,   // 30 requests per hour
+    keyPrefix: "payment_rate_limit",
+    description: "Payment and checkout endpoints",
+  },
+  admin: {
+    window: 60,
+    maxRequests: 30,
+    keyPrefix: "admin_rate_limit",
+    description: "Admin operations",
+  },
+  customer: {
+    window: 60,
+    maxRequests: 60,
+    keyPrefix: "customer_rate_limit",
+    description: "Customer endpoints",
+  },
+  public: {
+    window: 60,
+    maxRequests: 500,
+    keyPrefix: "public_rate_limit",
+    description: "Public API endpoints",
+  },
+  contact: {
+    window: 300,       // 5 minutes
+    maxRequests: 5,
+    keyPrefix: "contact_rate_limit",
+    description: "Contact form submissions",
+  },
 };
+```
 
-// Apply rate limiting
-const allowed = await applyRateLimit(request, 'auth');
-if (!allowed) {
-  return NextResponse.json(
-    { error: 'Rate limit exceeded' },
-    { status: 429 }
-  );
+### Usage in API Routes
+
+```typescript
+import { applyRateLimit } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
+
+export async function POST(request: NextRequest) {
+  // Apply rate limiting
+  const rateLimitResult = await applyRateLimit(request, 'auth');
+  
+  if (!rateLimitResult.allowed) {
+    return NextResponse.json(
+      { error: 'Rate limit exceeded' },
+      { 
+        status: 429,
+        headers: rateLimitResult.headers, // Includes X-RateLimit-* headers
+      }
+    );
+  }
+  
+  // Process request...
 }
+```
+
+### IP Blocking
+
+For repeated violations, IPs can be temporarily blocked:
+
+```typescript
+import { blockIP, isIPBlocked } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
+
+// Check if IP is blocked
+if (await isIPBlocked(ip)) {
+  return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+}
+
+// Block IP for repeated violations
+await blockIP(ip, 3600); // Block for 1 hour
 ```
 
 ---
 
 ## PII Sanitization
 
+**Location:** `shared/utils/security/pii-sanitization.ts`
+
 ### GDPR-Compliant Data Protection
 
-**Location:** `project/shared/utils/security/pii-sanitization.ts`
-
-Comprehensive utility for detecting and sanitizing Personally Identifiable Information (PII) in logs, API responses, and error messages to ensure GDPR compliance and data protection.
-
-### Key Features
-
-- **Automatic Detection** - Detects PII patterns (emails, phones, SSNs, credit cards, etc.)
-- **Field-Based Redaction** - Redacts sensitive fields by name
-- **Configurable Sanitization** - Customizable replacement strategies
-- **Object & String Support** - Works with objects, arrays, and strings
-- **GDPR Compliance** - Ensures no PII leaks in logs or responses
+Automatically detects and sanitizes Personally Identifiable Information (PII) in logs, API responses, and error messages.
 
 ### Implementation
 
 ```typescript
-import { IS_PRODUCTION } from "@/shared/utils/config/envUtil";
-
-export interface SanitizationConfig {
-  preserveLength?: boolean; // Keep original length with asterisks
-  showFirst?: number; // Show first N characters
-  showLast?: number; // Show last N characters
-  replacement?: string; // Custom replacement text
-}
-
-// Sensitive field patterns that should be redacted
-const SENSITIVE_FIELD_PATTERNS = [
-  "email", "emailAddress", "userEmail", "customerEmail",
-  "phone", "phoneNumber", "telephone", "mobile", "cellPhone",
-  "password", "passwd", "pwd", "secret", "token", "apiKey",
-  "ssn", "socialSecurityNumber", "nin", "nationalId",
-  "creditCard", "cardNumber", "cvv", "cvc", "securityCode",
-  "address", "streetAddress", "homeAddress", "billingAddress",
-  "firstName", "lastName", "fullName", "name",
-  "dateOfBirth", "dob", "birthDate",
-  // ... more patterns
-];
-
-// PII patterns for regex matching
-const PII_PATTERNS = {
-  email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g,
-  phone: /\b(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g,
-  ssn: /\b\d{3}-\d{2}-\d{4}\b/g,
-  creditCard: /\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/g,
-  ipAddress: /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g,
-};
-
-/**
- * Sanitize an object, redacting sensitive fields and PII
- */
-export function sanitizeObject(obj: any): any {
-  if (!obj || typeof obj !== "object") return obj;
-
-  const sanitized: any = Array.isArray(obj) ? [] : {};
-
-  for (const [key, value] of Object.entries(obj)) {
-    // Check if field name indicates sensitive data
-    const isSensitiveField = SENSITIVE_FIELD_PATTERNS.some((pattern) =>
-      key.toLowerCase().includes(pattern.toLowerCase())
-    );
-
-    if (isSensitiveField) {
-      sanitized[key] = "[REDACTED]";
-    } else if (typeof value === "string") {
-      sanitized[key] = sanitizeString(value);
-    } else if (typeof value === "object" && value !== null) {
-      sanitized[key] = sanitizeObject(value); // Recursive
-    } else {
-      sanitized[key] = value;
-    }
-  }
-
-  return sanitized;
-}
-
-/**
- * Sanitize a string, replacing PII patterns
- */
-export function sanitizeString(str: string): string {
-  if (!str || typeof str !== "string") return str;
-
-  let sanitized = str;
-
-  // Replace PII patterns
-  for (const [name, pattern] of Object.entries(PII_PATTERNS)) {
-    sanitized = sanitized.replace(pattern, `[${name.toUpperCase()}_REDACTED]`);
-  }
-
-  return sanitized;
-}
-
-/**
- * Sanitize with custom configuration
- */
-export function sanitizeWithConfig(
-  value: string,
-  config: SanitizationConfig
-): string {
-  if (!value || typeof value !== "string") return value;
-
-  const { preserveLength, showFirst, showLast, replacement = "[REDACTED]" } = config;
-
-  if (preserveLength) {
-    return replacement.repeat(value.length);
-  }
-
-  if (showFirst && showLast) {
-    const first = value.substring(0, showFirst);
-    const last = value.substring(value.length - showLast);
-    const middle = replacement.repeat(Math.max(0, value.length - showFirst - showLast));
-    return `${first}${middle}${last}`;
-  }
-
-  if (showFirst) {
-    return `${value.substring(0, showFirst)}${replacement}`;
-  }
-
-  if (showLast) {
-    return `${replacement}${value.substring(value.length - showLast)}`;
-  }
-
-  return replacement;
-}
-```
-
-### Usage Examples
-
-```typescript
-import { sanitizeObject, sanitizeString, sanitizeWithConfig } from '@/shared/utils/security/pii-sanitization';
+import { sanitizeObject, sanitizeString } from '@/shared/utils/security/pii-sanitization';
 
 // Sanitize object (automatic field detection)
 const userData = {
   email: "user@example.com",
   phone: "555-123-4567",
-  name: "John Doe",
-  address: "123 Main St",
   password: "secret123",
   creditCard: "4532-1234-5678-9010"
 };
 
 const sanitized = sanitizeObject(userData);
-// Result:
-// {
-//   email: "[REDACTED]",
-//   phone: "[PHONE_REDACTED]",
-//   name: "[REDACTED]",
-//   address: "[REDACTED]",
-//   password: "[REDACTED]",
-//   creditCard: "[CREDITCARD_REDACTED]"
-// }
+// Result: All sensitive fields → "[REDACTED]"
 
 // Sanitize string (pattern matching)
 const logMessage = "User john@example.com called from 555-123-4567";
 const sanitizedMessage = sanitizeString(logMessage);
 // Result: "User [EMAIL_REDACTED] called from [PHONE_REDACTED]"
-
-// Custom sanitization
-const email = sanitizeWithConfig("user@example.com", {
-  showFirst: 2,
-  showLast: 4,
-  replacement: "*"
-});
-// Result: "us****.com"
-
-// Preserve length
-const phone = sanitizeWithConfig("555-123-4567", {
-  preserveLength: true,
-  replacement: "*"
-});
-// Result: "************"
 ```
+
+### Sensitive Field Patterns
+
+Automatically redacts fields containing:
+- Emails, phone numbers, addresses
+- Passwords, tokens, API keys
+- SSN, credit cards, CVV
+- Names, dates of birth
+- IP addresses
 
 ### Integration with Loggers
 
@@ -335,31 +336,19 @@ Both DebugLogger and SystemLogger automatically sanitize PII:
 
 ```typescript
 import debugLog from '@/shared/utils/debug';
-import { systemLogger } from '@/shared/utils/system/system-logger';
 
 // Automatically sanitized
 debugLog.info('User logged in', {
-  email: 'user@example.com', // Will be sanitized
-  phone: '555-123-4567' // Will be sanitized
-});
-
-systemLogger.security('info', 'Authentication attempt', 'login', {
-  email: 'user@example.com', // Will be sanitized
-  ip: '192.168.1.1'
+  email: 'user@example.com', // Will be redacted
+  phone: '555-123-4567'      // Will be redacted
 });
 ```
-
-### Best Practices
-
-1. **Always Sanitize Logs** - Never log raw user data
-2. **Sanitize API Responses** - Remove PII from error messages
-3. **Use Field Names** - Name fields descriptively to enable auto-detection
-4. **Test Sanitization** - Verify PII is properly redacted
-5. **Production Enforcement** - Stricter sanitization in production
 
 ---
 
 ## Input Validation
+
+**Location:** `shared/utils/validation/`
 
 ### Zod Schema Validation
 
@@ -389,23 +378,18 @@ export async function POST(request: NextRequest) {
     );
   }
   
-  const validData = result.data;
-  // Use validData safely
+  const validData = result.data; // Type-safe
+  // Use validData...
 }
 ```
 
-### Sanitization
+### Validation Schemas
 
-```typescript
-import { sanitizeObject } from '@/shared/utils/security/pii-sanitization';
-
-// Sanitize PII before logging
-debugLog.info('User created', {}, sanitizeObject(userData));
-
-// DOMPurify for HTML (client-side)
-import DOMPurify from 'dompurify';
-const clean = DOMPurify.sanitize(dirty);
-```
+Pre-built schemas available:
+- `shared/utils/validation/auth-validation.ts` - Authentication forms
+- `shared/utils/validation/api-validation.ts` - API inputs
+- `shared/utils/validation/contact-validation.ts` - Contact forms
+- `shared/utils/validation/search-validation.ts` - Search queries
 
 ---
 
@@ -414,7 +398,7 @@ const clean = DOMPurify.sanitize(dirty);
 ### Prisma ORM (Parameterized Queries)
 
 ```typescript
-// ✅ CORRECT: Prisma prevents SQL injection
+// ✅ CORRECT: Prisma automatically prevents SQL injection
 const user = await prisma.user.findUnique({
   where: { email: userInput }  // Automatically escaped
 });
@@ -424,21 +408,26 @@ const results = await prisma.$queryRaw`
   SELECT * FROM users WHERE email = ${userInput}
 `;
 
-// ❌ WRONG: String interpolation (DON'T DO THIS)
-const query = `SELECT * FROM users WHERE email = '${userInput}'`;
+// ❌ WRONG: Never use string interpolation
+const query = `SELECT * FROM users WHERE email = '${userInput}'`; // DON'T DO THIS
 ```
+
+**Key Points:**
+- Always use Prisma's query API or parameterized raw queries
+- Never concatenate user input into SQL strings
+- Prisma automatically escapes all parameters
 
 ---
 
 ## XSS Protection
 
-### Server-Side
+### React Auto-Escaping
 
 ```typescript
-// ✅ React automatically escapes
-<div>{userInput}</div>  // Safe
+// ✅ Safe: React automatically escapes
+<div>{userInput}</div>
 
-// ⚠️ Dangerous - only use with trusted content
+// ⚠️ Dangerous: Only use with trusted content
 <div dangerouslySetInnerHTML={{ __html: trustedHtml }} />
 
 // ✅ Sanitize before using dangerouslySetInnerHTML
@@ -447,14 +436,16 @@ const clean = DOMPurify.sanitize(userInput);
 <div dangerouslySetInnerHTML={{ __html: clean }} />
 ```
 
-### Headers
+### Content Security Policy
+
+CSP headers prevent inline scripts:
 
 ```typescript
-// Content Security Policy prevents inline scripts
-"script-src 'self'"  // Only scripts from same origin
+// Only allow scripts from same origin
+"script-src 'self'"
 
-// X-XSS-Protection header
-response.headers.set('X-XSS-Protection', '1; mode=block');
+// No eval() or inline scripts
+"script-src 'self' 'unsafe-eval'"  // ❌ Avoid 'unsafe-eval'
 ```
 
 ---
@@ -462,57 +453,54 @@ response.headers.set('X-XSS-Protection', '1; mode=block');
 ## Security Checklist
 
 ### Authentication & Authorization
-- [ ] Firebase Auth implemented
-- [ ] Server-side token verification on all protected routes
-- [ ] Custom claims for roles
-- [ ] Admin verification enforced
-- [ ] Session management secure
+- [x] Firebase Auth implemented
+- [x] Server-side token verification on all protected routes
+- [x] Custom claims for roles (admin/user)
+- [x] Admin verification enforced
+- [x] Session management secure (httpOnly cookies)
 
 ### API Security
-- [ ] CSRF protection on mutations
-- [ ] Rate limiting on all endpoints
-- [ ] CORS properly configured
-- [ ] Input validation with Zod
-- [ ] Proper error handling (no sensitive data leaked)
+- [x] CSRF protection on mutations (POST/PUT/DELETE)
+- [x] Rate limiting on all endpoints
+- [x] CORS properly configured (allowed origins only)
+- [x] Input validation with Zod schemas
+- [x] Proper error handling (no sensitive data leaked)
 
-### Headers
-- [ ] Content Security Policy configured
-- [ ] X-Frame-Options set to DENY
-- [ ] X-Content-Type-Options set to nosniff
-- [ ] HSTS enabled in production
-- [ ] Permissions Policy configured
+### Security Headers
+- [x] Content Security Policy configured
+- [x] X-Frame-Options set to DENY
+- [x] X-Content-Type-Options set to nosniff
+- [x] HSTS enabled in production
+- [x] Permissions Policy configured
 
 ### Data Protection
-- [ ] Sensitive data encrypted at rest
-- [ ] HTTPS enforced in production
-- [ ] Environment variables secured
-- [ ] No secrets in code
-- [ ] PII sanitization in logs
+- [x] Sensitive data encrypted at rest (Neon)
+- [x] HTTPS enforced in production
+- [x] Environment variables secured (.env.local)
+- [x] No secrets in code
+- [x] PII sanitization in logs (automatic)
 
 ### Database
-- [ ] Prisma ORM used (prevents SQL injection)
-- [ ] Parameterized queries only
-- [ ] Connection pooling configured
-- [ ] Database credentials secured
+- [x] Prisma ORM used (prevents SQL injection)
+- [x] Parameterized queries only
+- [x] Connection pooling configured
+- [x] Database credentials secured
 
 ### Client-Side
-- [ ] React escapes output by default
-- [ ] DOMPurify used for user HTML
-- [ ] No eval() or Function() with user input
-- [ ] localStorage used securely
-- [ ] Sensitive tokens in httpOnly cookies
+- [x] React escapes output by default
+- [x] DOMPurify for user-generated HTML
+- [x] No eval() or Function() with user input
+- [x] localStorage used securely (no sensitive data)
+- [x] Sensitive tokens in httpOnly cookies
 
 ---
 
 ## Related Documentation
 
-- [Authentication System](./authentication-system.md)
-- [Authorization & Roles](./authorization-roles.md)
-- [CSRF Protection](./csrf-protection.md)
-- [CORS Configuration](./cors-configuration.md)
-- [Rate Limiting](./rate-limiting.md)
+- [Authentication System](./authentication.md) - Firebase auth, roles, session management
+- [API Architecture](./api.md) - API routes, protection, rate limiting
+- [Error Handling](./error-handling.md) - Error handling and logging
 
 ---
 
-*Last Updated: December 2025*
-
+*Last Updated: January 2026*

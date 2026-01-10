@@ -1,119 +1,190 @@
 # Core Architecture Documentation
 
-This folder contains **reusable architectural patterns and concepts** that can be applied to other projects. These documents describe general-purpose solutions, best practices, and architectural decisions that are not specific to this project's domain.
+## Overview
+
+Essential architectural patterns and systems that define how the application is built and secured.
+
+**What's in Core:**
+- Fundamental patterns engineers need to understand the system
+- Security, authentication, API design
+- Database, performance, code organization
+- Error handling and logging
+
+**What's NOT in Core:**
+- Specific features (see `/domain`)
+- Deployment guides (see `/consider`)
+- Testing strategies (see `/consider`)
+- SEO implementation (see `/domain`)
 
 ---
 
-## Table of Contents
+## Core Documentation
 
-### 🔐 Authentication & Authorization
-- [Authentication System](./authentication-system.md) - Firebase authentication patterns and flows
-- [Authorization & Roles](./authorization-roles.md) - Role-based access control with custom claims
-- [Session Management](./session-management.md) - Session handling with cookies
+### 🔐 Security & Authentication
+
+**[Security](./security.md)** - *Comprehensive security implementation*
+- CSRF protection (token-based)
+- CORS configuration (origin validation)
+- Rate limiting (Redis-backed)
+- PII sanitization (GDPR-compliant)
+- Input validation (Zod schemas)
+- SQL injection prevention
+- XSS protection
+
+**[Authentication](./authentication.md)** - *Auth system with RBAC*
+- Firebase Auth integration
+- Server-side token verification
+- Role-based access control (admin/user)
+- Session management (cookies + localStorage)
+- Route protection patterns
+- Authentication flows
 
 ### 🌐 API & Backend
-- [API Architecture](./api-architecture.md) - REST API design patterns with Next.js
-- [API Route Protection](./api-route-protection.md) - Multi-layer API security middleware
-- [Error Handling](./error-handling.md) - Comprehensive error handling strategies
-- [Data Validation](./data-validation.md) - Input validation with Zod
 
-### 🗄️ Data Management
-- [Database Patterns](./database-patterns.md) - Prisma ORM patterns and best practices
-- [Caching Strategies](./caching-strategies.md) - Client and server-side caching
+**[API Architecture](./api.md)** - *RESTful API design*
+- Route structure and organization
+- Multi-layer protection (CORS, rate limit, CSRF, auth)
+- Request/response patterns
+- HTTP conventions and status codes
+- Pagination and filtering
 
-### 🔒 Security
-- [Security Implementation](./security.md) - Comprehensive security layers
-- [CSRF Protection](./csrf-protection.md) - Cross-site request forgery prevention
-- [CORS Configuration](./cors-configuration.md) - Cross-origin resource sharing setup
-- [Rate Limiting](./rate-limiting.md) - Redis-based rate limiting
+### 🗄️ Data Layer
 
-### ⚛️ Frontend Architecture
-- [Component Architecture](./component-architecture.md) - React component patterns (Server/Client)
-- [State Management](./state-management.md) - State management with hooks and context
-- [TypeScript Patterns](./typescript-patterns.md) - Type-safe development patterns
-- [SEO Strategy](./seo-strategy.md) - SEO metadata, structured data, and search optimization
+**[Database](./database.md)** - *Database patterns and validation*
+- Prisma ORM (PostgreSQL)
+- Schema design patterns
+- Query patterns and optimization
+- Data validation (Zod)
+- Soft deletes and timestamps
+
+### ⚡ Performance
+
+**[Performance & Caching](./performance.md)** - *Multi-layer caching strategy*
+- Redis caching (server-side)
+- Next.js caching (SSG/ISR)
+- Client-side caching (SWR, React Query)
+- Performance optimization techniques
 
 ### 📁 Code Organization
-- [Code Organization](./code-organization.md) - Feature-based project structure
-- [Directory Structure](./directory-structure.md) - Detailed directory layout
 
-### 🚀 Infrastructure & Deployment
-- [Deployment Strategy](./deployment-strategy.md) - Production deployment patterns
-- [Environment Management](./environment-management.md) - Environment variable configuration
-- [Infrastructure Services](./infrastructure-services.md) - Storage, timezone, safe fetch, SEO services
-- [Logging & Monitoring](./logging-monitoring.md) - Application observability
-- [Performance Optimization](./performance-optimization.md) - Performance best practices
+**[Code Structure](./code-structure.md)** - *Project organization*
+- Directory structure (app, features, shared)
+- Component architecture (server vs client)
+- File naming conventions
+- Import patterns and path aliases
 
-### 🧪 Testing
-- [Testing Strategy](./testing-strategy.md) - Unit, integration, and E2E testing
+### 🚨 Observability
 
-### 🛠️ Development Practices
-- (Development practices documentation)
+**[Error Handling](./error-handling.md)** - *Error handling and recovery*
+- API error patterns
+- Global error handlers
+- Error boundaries (React)
+- Logging strategies
 
----
-
-## Document Status
-
-✅ **Comprehensive Documentation:**
-- Authentication System
-- Authorization & Roles
-- API Architecture
-- API Route Protection
-- Security Implementation
-- CSRF Protection
-- CORS Configuration
-- Rate Limiting
-- Database Patterns
-- Component Architecture
-- Testing Strategy
-- Error Handling
-- Data Validation
-- SEO Strategy
-
-📝 **Skeleton Documentation** (Expandable):
-- State Management
-- Code Organization
-- Directory Structure
-- Environment Management
-- TypeScript Patterns
-- Session Management
-- Logging & Monitoring
-- Performance Optimization
-- Deployment Strategy
-- Caching Strategies
+**[Logging & Monitoring](./logging-monitoring.md)** - *Dual logging system*
+- DebugLogger (development)
+- SystemLogger (production)
+- PII sanitization in logs
+- Structured logging patterns
 
 ---
 
-## Usage Guidelines
+## Quick Reference
 
-These documents are designed to be:
+### File Count: 9 files (down from 26)
 
-- ✨ **Technology-agnostic** where possible
-- 🔄 **Framework-independent** concepts
-- ♻️ **Reusable** across different projects
-- 🎯 **Best practice** oriented
-- 📚 **Educational** and thorough
+**Before consolidation:** 26 files, ~16K lines
+**After consolidation:** 9 files, focused and essential
 
-### How to Use This Documentation
+### What Was Consolidated
 
-1. **Starting a New Project?** Review the comprehensive docs (✅) for proven patterns
-2. **Implementing a Feature?** Check the relevant architecture document
-3. **Security Review?** Read the Security section thoroughly
-4. **Performance Issues?** Consult Performance Optimization
-5. **Need to Expand?** Skeleton docs (📝) provide structure for detailed expansion
+| Old Files (3-4 each) | New File |
+|----------------------|----------|
+| security.md, csrf-protection.md, cors-configuration.md | security.md |
+| authentication-system.md, authorization-roles.md, session-management.md | authentication.md |
+| api-architecture.md, api-route-protection.md, rate-limiting.md | api.md |
+| code-organization.md, directory-structure.md, component-architecture.md | code-structure.md |
+| database-patterns.md, data-validation.md | database.md |
+| performance-optimization.md, caching-strategies.md | performance.md |
+
+### What Was Removed
+
+Non-core files moved or archived:
+- `seo-strategy.md` → Not core architecture
+- `deployment-strategy.md` → Operational guide
+- `testing-strategy.md` → Testing guide
+- `typescript-patterns.md` → Covered in code-structure
+- `state-management.md` → React patterns (covered)
+- `environment-management.md` → Config detail
+- `infrastructure-services.md` → Specific services
 
 ---
 
-## Contributing
+## How to Use This Documentation
 
-When expanding skeleton documents:
-1. Follow the structure of comprehensive documents
-2. Include code examples
-3. Add diagrams where helpful
-4. List best practices
-5. Cross-reference related docs
+### For New Engineers
+
+Start with these in order:
+1. [Code Structure](./code-structure.md) - Understand project organization
+2. [Authentication](./authentication.md) - Auth system and flows
+3. [API Architecture](./api.md) - API patterns and protection
+4. [Database](./database.md) - Data layer and validation
+
+### For Specific Tasks
+
+- **Adding API endpoint:** [API Architecture](./api.md)
+- **User auth/permissions:** [Authentication](./authentication.md)
+- **Security review:** [Security](./security.md)
+- **Performance issue:** [Performance](./performance.md)
+- **Error handling:** [Error Handling](./error-handling.md)
+- **Database query:** [Database](./database.md)
+
+### For System Understanding
+
+Read all core docs to understand:
+- How requests are protected (CORS, CSRF, rate limit, auth)
+- How data flows (client → API → database)
+- How errors are handled and logged
+- How caching works across layers
+- How code is organized and structured
 
 ---
 
-*Last Updated: December 2025*
+## Architecture Principles
 
+### Security First
+- Multi-layer protection on all endpoints
+- Server-side verification of everything
+- PII sanitization automatic
+- Input validation required
+
+### Performance by Default
+- Multi-layer caching strategy
+- Optimized database queries
+- Static generation where possible
+- Client-side optimization
+
+### Developer Experience
+- Clear code organization
+- Type-safe patterns (TypeScript, Prisma, Zod)
+- Standardized conventions
+- Comprehensive error handling
+
+### Maintainability
+- Feature-based organization
+- Clear separation of concerns
+- Documented patterns
+- Consistent naming
+
+---
+
+## Related Documentation
+
+- [Domain Architecture](../domain/) - Feature-specific architecture
+- [Implementation Plans](../../consider/) - Guides and strategies
+- [Project Overview](../../overview.md) - High-level project info
+
+---
+
+*Last Updated: January 2026*
+*Consolidation: Reduced from 26 files to 9 essential documents*
