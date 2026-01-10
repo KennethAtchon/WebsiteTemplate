@@ -7,8 +7,8 @@
 import type React from "react";
 import "@/app/globals.css";
 import type { Metadata } from "next";
-import { DashboardLayout } from "./_components/dashboard/dashboard-layout";
-import { AuthGuard } from "@/app/_components/auth/auth-guard";
+import { DashboardLayout } from "@/features/admin/components/dashboard/dashboard-layout";
+import { AuthGuard } from "@/features/auth/components/auth-guard";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -71,24 +71,6 @@ Comprehensive Firebase Authentication implementation with server-side token veri
 └───────────────────────────────────────────────────────────────┘
 ```
 
-### SSR Authentication (Session Cookie Bridge)
-
-**Problem:** Server Components and Server Actions do not receive an `Authorization` header on normal browser navigations, so relying only on `Authorization: Bearer <idToken>` can cause SSR to behave like the user is logged out.
-
-**Solution:** Create an **HTTP-only Firebase session cookie** after client login, then verify that cookie on the server.
-
-- **Create cookie**: `POST /api/auth/session` with `{ idToken }` (client-side, after sign-in)
-- **Clear cookie**: `POST /api/auth/logout` (client-side, before Firebase `signOut`)
-- **Server verification**:
-  - **Server Components/Actions**: `getServerUser()` from `server-auth.ts` uses **cookies only** (no headers)
-  - **API Routes**: `requireAuth()` from `firebase-middleware.ts` prefers **Authorization headers**, falls back to cookies
-
-**Key Separation:**
-- **Server Components/Actions** → Use `getServerUser()` / `requireServerAuth()` (cookies only)
-- **API Routes** → Use `requireAuth()` / `requireAdmin()` (headers preferred, cookies fallback)
-
-This enables SSR personalization (e.g., `/pricing` “Current plan”, `/orders` requiring auth) without needing client fallbacks everywhere.
-
 ---
 
 ## Client-Side Authentication
@@ -267,33 +249,20 @@ initializeFirebaseAdmin();
 export const adminAuth = getAuth();
 ```
 
-### Authentication Middleware (API Routes)
-
-**Location:** `features/auth/services/firebase-middleware.ts`
-
-Used for **API routes only**. Prefers Authorization headers, falls back to session cookies.
+### Authentication Middleware
 
 ```typescript
 // features/auth/services/firebase-middleware.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { adminAuth } from "@/shared/services/firebase/admin"
 import { prisma } from '@/shared/services/db/prisma'
-import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie"
 
 /**
- * Extract token from request (API routes)
- * Priority: Authorization header > Firebase session cookie
+ * Extract token from Authorization header
  */
 function getTokenFromRequest(request: NextRequest): string | null {
-  // Primary: Use Authorization header (from authenticatedFetch)
   const authHeader = request.headers.get('authorization')
-  if (authHeader) {
-    return authHeader.replace('Bearer ', '') || null
-  }
-
-  // Fallback: Allow Firebase session cookie (for backward compatibility)
-  const cookieToken = request.cookies.get(FIREBASE_SESSION_COOKIE_NAME)?.value
-  return cookieToken || null
+  return authHeader?.replace('Bearer ', '') || null
 }
 
 /**
@@ -342,8 +311,7 @@ async function getOrCreateDbUser(
 }
 
 /**
- * Require any authenticated user (API routes)
- * Verifies ID token from header or session cookie from cookie
+ * Require any authenticated user
  */
 export async function requireAuth(request: NextRequest) {
   try {
@@ -356,12 +324,8 @@ export async function requireAuth(request: NextRequest) {
       )
     }
 
-    // Verify token based on source:
-    // - If from Authorization header: verify as ID token (preferred)
-    // - If from cookie: verify as session cookie (fallback)
-    const decodedToken = request.headers.get('authorization')
-      ? await adminAuth.verifyIdToken(token)
-      : await adminAuth.verifySessionCookie(token, true)
+    // Verify Firebase ID token
+    const decodedToken = await adminAuth.verifyIdToken(token)
     
     // Detect timezone from headers
     const detectedTimezone = request.headers.get('x-timezone')
@@ -421,81 +385,6 @@ export async function requireAdmin(request: NextRequest) {
   } catch (error) {
     return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
   }
-}
-```
-
-### Server-Side Authentication (Server Components/Actions)
-
-**Location:** `shared/services/auth/server-auth.ts`
-
-Used for **Server Components and Server Actions only**. Uses cookies exclusively (no headers).
-
-```typescript
-// shared/services/auth/server-auth.ts
-import { cookies } from "next/headers";
-import { adminAuth } from "@/shared/services/firebase/admin";
-import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie";
-
-/**
- * Gets authenticated user from session cookie (Server Component/Action)
- * Returns null if not authenticated
- */
-export async function getServerUser(): Promise<AuthResult | null> {
-  try {
-    const cookiesList = await cookies();
-    const sessionCookie = cookiesList.get(FIREBASE_SESSION_COOKIE_NAME)?.value;
-
-    if (!sessionCookie) {
-      return null;
-    }
-
-    // Verify session cookie
-    const decodedToken = await adminAuth.verifySessionCookie(
-      sessionCookie,
-      true
-    );
-
-    // Get or create database user
-    const dbUser = await getOrCreateDbUser(decodedToken.uid, decodedToken);
-
-    return {
-      firebaseUser: decodedToken,
-      userId: decodedToken.uid,
-      user: dbUser,
-    };
-  } catch (error) {
-    return null;
-  }
-}
-
-/**
- * Requires authentication for Server Components
- * Redirects to sign-in if not authenticated
- */
-export async function requireServerAuth(): Promise<AuthResult> {
-  const authResult = await getServerUser();
-  if (!authResult) {
-    redirect("/sign-in");
-  }
-  return authResult;
-}
-```
-
-**Usage in Server Components:**
-
-```typescript
-// app/(customer)/account/page.tsx
-import { getServerUser } from '@/shared/services/auth/server-auth'
-import { redirect } from 'next/navigation'
-
-export default async function AccountPage() {
-  const authResult = await getServerUser();
-  if (!authResult) {
-    redirect('/sign-in');
-  }
-
-  const { user } = authResult;
-  return <AccountView user={user} />;
 }
 ```
 
@@ -661,146 +550,31 @@ export default function CustomerLayout({ children }) {
 
 ## Authentication Flows
 
-### Complete Sign In Flow (with Session Cookie)
+### Sign In Flow
 
 ```mermaid
 sequenceDiagram
     participant User
     participant SignInPage
     participant FirebaseAuth
-    participant AppContext
-    participant SessionAPI as /api/auth/session
-    participant FirebaseAdmin
-    participant Cookie as HTTP Cookie
+    participant FirebaseProvider
     participant Router
     
     User->>SignInPage: Enter email/password
-    SignInPage->>FirebaseAuth: signInWithEmailAndPassword(email, password)
+    SignInPage->>FirebaseAuth: signInWithEmailAndPassword()
     FirebaseAuth-->>FirebaseAuth: Validate credentials
     
     alt Valid Credentials
-        FirebaseAuth-->>SignInPage: User + ID Token
-        SignInPage->>AppContext: onAuthStateChanged(user)
-        AppContext->>AppContext: Set user state
-        
-        Note over AppContext: ensureServerSession() called
-        AppContext->>AppContext: user.getIdToken()
-        AppContext->>SessionAPI: POST /api/auth/session<br/>{ idToken }
-        SessionAPI->>FirebaseAdmin: verifyIdToken(idToken)
-        FirebaseAdmin-->>SessionAPI: Decoded token
-        SessionAPI->>FirebaseAdmin: createSessionCookie(idToken, expiresIn)
-        FirebaseAdmin-->>SessionAPI: Session cookie string
-        SessionAPI->>Cookie: Set httpOnly cookie<br/>(14 days, secure, sameSite: strict)
-        SessionAPI-->>AppContext: { data: { success: true } }
-        
-        AppContext-->>SignInPage: Auth state updated
+        FirebaseAuth-->>FirebaseProvider: Update auth state
+        FirebaseProvider-->>FirebaseProvider: Set user, loading=false
         SignInPage->>Router: router.push('/dashboard')
     else Invalid Credentials
-        FirebaseAuth-->>SignInPage: Error (auth/wrong-password)
+        FirebaseAuth-->>SignInPage: Error
         SignInPage->>User: Show error toast
     end
 ```
 
-### Sign Up Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant SignUpPage
-    participant FirebaseAuth
-    participant AppContext
-    participant SessionAPI as /api/auth/session
-    participant FirebaseAdmin
-    participant Prisma
-    participant Cookie as HTTP Cookie
-    participant Router
-    
-    User->>SignUpPage: Enter email/password/name
-    SignUpPage->>FirebaseAuth: createUserWithEmailAndPassword(email, password)
-    FirebaseAuth-->>FirebaseAuth: Create Firebase user
-    
-    alt Success
-        FirebaseAuth-->>SignUpPage: UserCredential
-        SignUpPage->>FirebaseAuth: updateProfile(user, { displayName: name })
-        FirebaseAuth-->>SignUpPage: Profile updated
-        
-        SignUpPage->>AppContext: onAuthStateChanged(user)
-        AppContext->>AppContext: Set user state
-        
-        Note over AppContext: ensureServerSession() called
-        AppContext->>AppContext: user.getIdToken()
-        AppContext->>SessionAPI: POST /api/auth/session<br/>{ idToken }
-        SessionAPI->>FirebaseAdmin: verifyIdToken(idToken)
-        FirebaseAdmin-->>SessionAPI: Decoded token
-        SessionAPI->>FirebaseAdmin: createSessionCookie(idToken)
-        FirebaseAdmin-->>SessionAPI: Session cookie
-        SessionAPI->>Cookie: Set httpOnly cookie
-        SessionAPI-->>AppContext: Success
-        
-        Note over AppContext,Prisma: First API call will auto-create DB user
-        AppContext->>Router: router.push('/dashboard')
-    else Error (email exists, weak password, etc.)
-        FirebaseAuth-->>SignUpPage: Error
-        SignUpPage->>User: Show error message
-    end
-```
-
-### Google Sign In Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant SignInPage
-    participant FirebaseAuth
-    participant Google
-    participant AppContext
-    participant SessionAPI as /api/auth/session
-    participant Cookie as HTTP Cookie
-    participant Router
-    
-    User->>SignInPage: Click "Sign in with Google"
-    SignInPage->>FirebaseAuth: signInWithPopup(auth, GoogleAuthProvider)
-    FirebaseAuth->>Google: Open Google OAuth popup
-    Google->>User: Show Google sign-in
-    User->>Google: Enter Google credentials
-    Google-->>FirebaseAuth: OAuth token
-    FirebaseAuth-->>FirebaseAuth: Create/update Firebase user
-    FirebaseAuth-->>SignInPage: User + ID Token
-    
-    SignInPage->>AppContext: onAuthStateChanged(user)
-    AppContext->>AppContext: Set user state
-    AppContext->>AppContext: user.getIdToken()
-    AppContext->>SessionAPI: POST /api/auth/session<br/>{ idToken }
-    SessionAPI->>Cookie: Set httpOnly cookie
-    SessionAPI-->>AppContext: Success
-    AppContext->>Router: router.push('/dashboard')
-```
-
-### Logout Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant Component
-    participant LogoutAPI as /api/auth/logout
-    participant Cookie as HTTP Cookie
-    participant FirebaseAuth
-    participant AppContext
-    participant Router
-    
-    User->>Component: Click logout
-    Component->>LogoutAPI: POST /api/auth/logout
-    LogoutAPI->>Cookie: Clear session cookie<br/>(maxAge: 0)
-    LogoutAPI-->>Component: { data: { success: true } }
-    
-    Component->>FirebaseAuth: signOut(auth)
-    FirebaseAuth-->>FirebaseAuth: Clear client-side auth state
-    FirebaseAuth-->>AppContext: onAuthStateChanged(null)
-    AppContext->>AppContext: Set user = null
-    AppContext->>Router: router.push('/sign-in')
-```
-
-### API Request Flow (with Token Extraction)
+### API Request Flow
 
 ```mermaid
 sequenceDiagram
@@ -810,131 +584,30 @@ sequenceDiagram
     participant FirebaseAdmin
     participant Prisma
     
-    Client->>APIRoute: GET /api/profile<br/>Authorization: Bearer token<br/>(or Cookie: firebase-session)
-    APIRoute->>requireAuth: requireAuth(request)
-    requireAuth->>requireAuth: getTokenFromRequest(request)
-    
-    alt Authorization Header Present
-        requireAuth->>requireAuth: Extract Bearer token
-        requireAuth->>FirebaseAdmin: verifyIdToken(token)
-    else Cookie Present (Fallback)
-        requireAuth->>requireAuth: Extract session cookie
-        requireAuth->>FirebaseAdmin: verifySessionCookie(cookie)
-    else No Token
-        requireAuth-->>APIRoute: 401 { error: 'Authentication required' }
-        APIRoute-->>Client: 401 Unauthorized
-    end
+    Client->>APIRoute: GET /api/profile (Bearer token)
+    APIRoute->>requireAuth: Verify authentication
+    requireAuth->>requireAuth: Extract token from header
+    requireAuth->>FirebaseAdmin: verifyIdToken(token)
     
     alt Valid Token
-        FirebaseAdmin-->>requireAuth: Decoded token { uid, email, name }
-        requireAuth->>requireAuth: Detect timezone from X-Timezone header
-        requireAuth->>Prisma: findUnique({ firebaseUid: uid })
+        FirebaseAdmin-->>requireAuth: Decoded token
+        requireAuth->>Prisma: findUnique({ firebaseUid })
         
         alt User Exists
             Prisma-->>requireAuth: User data
-            alt Timezone Changed
-                requireAuth->>Prisma: update({ timezone: detectedTimezone })
-                Prisma-->>requireAuth: Updated user
-            end
-        else User Missing (Auto-Create)
-            requireAuth->>FirebaseAdmin: getUser(uid) [get displayName]
-            FirebaseAdmin-->>requireAuth: Firebase user data
-            requireAuth->>Prisma: create({<br/>  firebaseUid: uid,<br/>  email,<br/>  name,<br/>  role: 'user',<br/>  timezone<br/>})
+        else User Missing
+            requireAuth->>Prisma: create({ firebaseUid, email, name })
             Prisma-->>requireAuth: Created user
         end
         
         requireAuth-->>APIRoute: { user, userId, firebaseUser }
         APIRoute->>APIRoute: Process request
-        APIRoute-->>Client: 200 { data: {...} }
-    else Invalid/Expired Token
-        FirebaseAdmin-->>requireAuth: Error (expired/invalid)
-        requireAuth-->>APIRoute: 401 { error: 'Token expired' }
-        APIRoute-->>Client: 401 Unauthorized
+        APIRoute-->>Client: Response with data
+    else Invalid Token
+        FirebaseAdmin-->>requireAuth: Error
+        requireAuth-->>APIRoute: 401 Response
+        APIRoute-->>Client: { error: 'Invalid token' }
     end
-```
-
-### SSR Authentication Flow (Server Components)
-
-```mermaid
-sequenceDiagram
-    participant Browser
-    participant ServerComponent
-    participant getServerUser
-    participant Cookie as Cookies API
-    participant FirebaseAdmin
-    participant Prisma
-    
-    Browser->>ServerComponent: Navigate to /account<br/>(No Authorization header)
-    ServerComponent->>getServerUser: getServerUser()
-    getServerUser->>Cookie: cookies().get('firebase-session')
-    
-    alt Session Cookie Exists
-        Cookie-->>getServerUser: Session cookie value
-        getServerUser->>FirebaseAdmin: verifySessionCookie(cookie)
-        
-        alt Valid Cookie
-            FirebaseAdmin-->>getServerUser: Decoded token { uid, email }
-            getServerUser->>Prisma: findUnique({ firebaseUid: uid })
-            
-            alt User Exists
-                Prisma-->>getServerUser: User data
-            else User Missing
-                getServerUser->>Prisma: create({ firebaseUid, email, ... })
-                Prisma-->>getServerUser: Created user
-            end
-            
-            getServerUser-->>ServerComponent: { user, userId, firebaseUser }
-            ServerComponent->>ServerComponent: Render with user data
-            ServerComponent-->>Browser: HTML with personalized content
-        else Invalid Cookie
-            FirebaseAdmin-->>getServerUser: Error
-            getServerUser-->>ServerComponent: null
-            ServerComponent->>Browser: redirect('/sign-in')
-        end
-    else No Cookie
-        Cookie-->>getServerUser: undefined
-        getServerUser-->>ServerComponent: null
-        ServerComponent->>Browser: redirect('/sign-in')
-    end
-```
-
-### Token Refresh Flow
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant AppContext
-    participant FirebaseAuth
-    participant API as API Route
-    participant FirebaseAdmin
-    
-    Note over Client,FirebaseAuth: Token expires after 1 hour
-    
-    Client->>API: API request<br/>Authorization: Bearer token
-    API->>FirebaseAdmin: verifyIdToken(token)
-    
-    alt Token Expired
-        FirebaseAdmin-->>API: Error: auth/id-token-expired
-        API-->>Client: 401 { error: 'Token expired' }
-        
-        Client->>AppContext: Handle 401 error
-        AppContext->>FirebaseAuth: user.getIdToken(true)<br/>(force refresh)
-        FirebaseAuth->>FirebaseAuth: Refresh token
-        FirebaseAuth-->>AppContext: New ID token
-        AppContext->>AppContext: Update token in state
-        
-        Note over AppContext: Retry original request
-        AppContext->>API: Retry API request<br/>Authorization: Bearer newToken
-        API->>FirebaseAdmin: verifyIdToken(newToken)
-        FirebaseAdmin-->>API: Valid token
-        API-->>Client: 200 { data: {...} }
-    else Token Valid
-        FirebaseAdmin-->>API: Valid token
-        API-->>Client: 200 { data: {...} }
-    end
-    
-    Note over AppContext: Automatic refresh every 50 minutes
-    AppContext->>FirebaseAuth: setInterval(() => {<br/>  user.getIdToken(true)<br/>}, 50 * 60 * 1000)
 ```
 
 ### Admin Verification Flow
@@ -1042,33 +715,14 @@ export async function GET(request: NextRequest) {
 
 ### 2. Use Database as Source of Truth for Roles
 
-**Role Determination Strategy:**
-- **Database** is the SINGLE SOURCE OF TRUTH for role writes
-- **Firebase custom claims** are used for READS (performance optimization)
-- Flow: Database (write) → Firebase (sync) → Firebase (read)
-
 ```typescript
-// ✅ CORRECT: Check database role (source of truth)
+// ✅ CORRECT: Check database role
 const dbUser = await prisma.user.findUnique({ where: { firebaseUid } });
 if (dbUser.role !== 'admin') {
   return error403;
 }
 
-// ✅ ALSO CORRECT: Read from Firebase claims (fast), sync if missing
-const firebaseRole = decodedToken.role;
-const dbUser = await prisma.user.findUnique({ where: { firebaseUid } });
-let userRole = firebaseRole || dbUser.role;
-
-// Sync database role to Firebase if missing or different
-if (!firebaseRole && dbUser.role) {
-  await adminAuth.setCustomUserClaims(decodedToken.uid, { role: dbUser.role });
-} else if (firebaseRole !== dbUser.role) {
-  // Database wins - sync to Firebase
-  await adminAuth.setCustomUserClaims(decodedToken.uid, { role: dbUser.role });
-  userRole = dbUser.role;
-}
-
-// ❌ WRONG: Trust token claims only (no database check)
+// ❌ WRONG: Trust token claims only
 if (decodedToken.role !== 'admin') {
   return error403;
 }
@@ -1202,74 +856,11 @@ await requireAuth(request); // Will auto-create
 
 ---
 
-## Session Cookie Implementation
-
-### Creating Session Cookies
-
-**Location:** `app/api/auth/session/route.ts`
-
-```typescript
-// Client-side: After Firebase sign-in
-const idToken = await user.getIdToken();
-await fetch('/api/auth/session', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ idToken }),
-});
-
-// Server-side: Creates HTTP-only session cookie
-const sessionCookie = await adminAuth.createSessionCookie(idToken, {
-  expiresIn: 14 * 24 * 60 * 60 * 1000, // 14 days
-});
-
-response.cookies.set('firebase-session', sessionCookie, {
-  httpOnly: true,
-  secure: IS_PRODUCTION,
-  sameSite: 'strict',
-  path: '/',
-  maxAge: 14 * 24 * 60 * 60, // 14 days
-});
-```
-
-### Clearing Session Cookies
-
-**Location:** `app/api/auth/logout/route.ts`
-
-```typescript
-// Client-side: Before Firebase signOut
-await fetch('/api/auth/logout', { method: 'POST' });
-await signOut(auth);
-
-// Server-side: Clears cookie
-response.cookies.set('firebase-session', '', {
-  ...getSessionCookieOptions(0),
-  maxAge: 0,
-});
-```
-
-### Cookie Configuration
-
-**Location:** `shared/services/auth/session-cookie.ts`
-
-```typescript
-export const FIREBASE_SESSION_COOKIE_NAME = 'firebase-session';
-
-export function getSessionCookieOptions(maxAgeSeconds: number) {
-  return {
-    httpOnly: true,              // Prevents JavaScript access (XSS protection)
-    secure: shouldUseSecureCookies(), // HTTPS only in production
-    sameSite: 'strict' as const, // CSRF protection
-    path: '/',
-    maxAge: maxAgeSeconds,
-  };
-}
-```
-
 ## Related Documentation
 
 - [Authorization & Roles](./authorization-roles.md) - Detailed RBAC implementation
 - [API Route Protection](./api-route-protection.md) - Multi-layer API security
-- [Session Management](./session-management.md) - Session handling patterns (CSRF/rate limiting)
+- [Session Management](./session-management.md) - Session handling patterns
 - [Security Implementation](./security.md) - Comprehensive security layers
 
 ---

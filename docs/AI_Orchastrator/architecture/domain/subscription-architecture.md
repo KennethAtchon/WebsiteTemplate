@@ -599,5 +599,5 @@ const { role } = useSubscription();
 
 ---
 
-*Last Updated: January 2025*
+*Last Updated: December 2025*
 

@@ -11,27 +11,27 @@ import { shouldUseSecureCookies } from "@/shared/utils/config/envUtil";
 /**
  * CSRF Token API
  * Provides CSRF tokens for client-side applications
- *
+ * 
  * Security Model:
  * - Same-origin requests: Can create new sessions (legitimate users)
  * - Cross-origin requests: Require existing session (prevents malicious servers)
- *
+ * 
  * This prevents malicious servers from creating sessions via cross-origin requests
  * while still allowing legitimate users to get tokens on first visit.
  */
 
 function isSameOriginRequest(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
-
+  
   // No origin header means same-origin request
   if (!origin) {
     return true;
   }
-
+  
   // Check if origin matches the request host
   const originUrl = new URL(origin);
   const requestUrl = new URL(request.url);
-
+  
   // Same protocol, hostname, and port = same origin
   return (
     originUrl.protocol === requestUrl.protocol &&
@@ -43,7 +43,7 @@ function isSameOriginRequest(request: NextRequest): boolean {
 async function getHandler(request: NextRequest) {
   try {
     const isSameOrigin = isSameOriginRequest(request);
-
+    
     // Security: Reject cross-origin requests outright
     // CSRF tokens are same-origin only by design (they prevent cross-origin attacks)
     // Even if we checked for cookies, sameSite: "strict" prevents cookies from being
@@ -60,16 +60,15 @@ async function getHandler(request: NextRequest) {
         {
           error: "Cross-origin requests not allowed",
           code: "CORS_NOT_ALLOWED",
-          message:
-            "CSRF tokens are only available for same-origin requests. This endpoint does not support cross-origin access.",
+          message: "CSRF tokens are only available for same-origin requests. This endpoint does not support cross-origin access.",
         },
         { status: 403 }
       );
     }
-
+    
     // Same-origin: Get existing session (from cookie or header)
     const existingSessionId = getSessionId(request);
-
+    
     // Get or create session (only creates if same-origin or session exists)
     const sessionId = getOrCreateSessionId(request);
     const tokenData = getCSRFTokenResponse(sessionId);

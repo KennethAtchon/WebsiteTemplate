@@ -1,6 +1,6 @@
 /**
  * Comprehensive Input Validation Tests
- *
+ * 
  * Tests for production-readiness checklist items:
  * - Verify all user inputs are validated (Zod schemas)
  * - Test SQL injection prevention (Prisma handles this, but verify)
@@ -22,10 +22,7 @@ import {
   fileUploadSchema,
   validateInput,
 } from "@/shared/utils/validation/api-validation";
-import {
-  validateFile,
-  generateSecureFilename,
-} from "@/shared/utils/validation/file-validation";
+import { validateFile, generateSecureFilename } from "@/shared/utils/validation/file-validation";
 
 describe("Input Validation Tests - Production Readiness", () => {
   describe("1. Zod Schema Validation", () => {
@@ -65,9 +62,7 @@ describe("Input Validation Tests - Production Readiness", () => {
           });
           expect(result.success).toBe(false);
           if (!result.success) {
-            expect(
-              result.error.issues.some((issue) => issue.path.includes("email"))
-            ).toBe(true);
+            expect(result.error.issues.some((issue) => issue.path.includes("email"))).toBe(true);
           }
         });
       });
@@ -306,7 +301,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       // This test documents that Prisma uses parameterized queries
       // We can't directly test Prisma's internal behavior, but we verify
       // that our validation schemas reject SQL injection patterns
-
+      
       const maliciousInputs = [
         "'; DROP TABLE users;--",
         "1' OR '1'='1",
@@ -487,9 +482,7 @@ describe("Input Validation Tests - Production Readiness", () => {
 
       expect(result.isValid).toBe(false);
       expect(
-        result.errors.some((e) =>
-          e.includes("does not match declared MIME type")
-        )
+        result.errors.some((e) => e.includes("does not match declared MIME type"))
       ).toBe(true);
     });
 
@@ -596,9 +589,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(validName.error).toBeNull();
 
       // Invalid name
-      const invalidName = validateContactField.name(
-        "<script>alert('xss')</script>"
-      );
+      const invalidName = validateContactField.name("<script>alert('xss')</script>");
       expect(invalidName.isValid).toBe(false);
       expect(invalidName.error).toBeDefined();
 
@@ -698,14 +689,10 @@ describe("Input Validation Tests - Production Readiness", () => {
         email: z.string().email(),
       });
 
-      const result = validateInput(
-        schema,
-        {
-          name: "Test User",
-          email: "test@example.com",
-        },
-        "test-context"
-      );
+      const result = validateInput(schema, {
+        name: "Test User",
+        email: "test@example.com",
+      }, "test-context");
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -720,14 +707,10 @@ describe("Input Validation Tests - Production Readiness", () => {
         email: z.string().email(),
       });
 
-      const result = validateInput(
-        schema,
-        {
-          name: "",
-          email: "not-an-email",
-        },
-        "test-context"
-      );
+      const result = validateInput(schema, {
+        name: "",
+        email: "not-an-email",
+      }, "test-context");
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -738,3 +721,4 @@ describe("Input Validation Tests - Production Readiness", () => {
     });
   });
 });
+

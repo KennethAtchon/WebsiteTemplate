@@ -89,6 +89,7 @@ async function postHandler(request: NextRequest) {
         { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
       );
     }
+    console.log(adminCode, ADMIN_SPECIAL_CODE_HASH);
     const hashedInput = createHash("sha256").update(adminCode).digest("hex");
     const trueAdminHash = createHash("sha256")
       .update(ADMIN_SPECIAL_CODE_HASH)

@@ -12,9 +12,6 @@ This folder contains **project-specific architectural documentation** for the Ca
 - [Feature Gating](./feature-gating.md) - Tier-based feature access
 - [Usage Tracking](./usage-tracking.md) - Usage limits and monitoring
 
-### Marketing / Public UX Notes
-- **Pricing page personalization**: `/pricing` is a public (server-rendered) page, so it may not receive auth headers on navigation. Personalization (e.g., greying out the current plan and showing Upgrade/Downgrade CTAs) is implemented by fetching the current subscription client-side from `/api/subscriptions/current` via `authenticatedFetchJson` after Firebase Auth is ready.
-
 ### Order Management
 - [Order System](./order-system.md) - One-time purchase management (includes order creation and tracking)
 

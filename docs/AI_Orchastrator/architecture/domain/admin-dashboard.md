@@ -13,187 +13,6 @@ The Admin Dashboard provides administrators with centralized access to manage cu
 
 ---
 
-## Architecture Diagrams
-
-### Admin Dashboard Load Sequence
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant Browser
-    participant AdminLayout as AdminLayout<br/>(Server Component)
-    participant AuthGuard as AuthGuard<br/>(Client Component)
-    participant DashboardPage as DashboardPage<br/>(Server Component)
-    participant Suspense as Suspense Boundary
-    participant DataLoader as DashboardDataLoader<br/>(Server Component)
-    participant DB as PostgreSQL
-    participant Firestore as Firestore
-    participant DashboardView as DashboardView<br/>(Client Component)
-
-    User->>Browser: Navigate to /admin/dashboard
-    Browser->>AdminLayout: Request page
-    AdminLayout->>AuthGuard: Render with authType="admin"
-    AuthGuard->>AuthGuard: Check admin role
-    alt Not admin
-        AuthGuard->>Browser: Redirect to home
-        Browser-->>User: Access denied
-    else Is admin
-        AuthGuard->>DashboardPage: Render dashboard
-        DashboardPage->>Suspense: Render with fallback
-        Suspense->>DataLoader: Load data
-        
-        DataLoader->>DataLoader: requireServerAdmin()
-        
-        par Parallel Data Fetching
-            DataLoader->>DB: getAnalyticsData()
-            DB-->>DataLoader: conversionRate
-        and
-            DataLoader->>DB: getCustomersCount()
-            DB-->>DataLoader: {totalCustomers, percentChange}
-        and
-            DataLoader->>DB: getRevenueData()
-            DB-->>DataLoader: {totalRevenue, revenueChange}
-        and
-            DataLoader->>Firestore: getSubscriptionAnalytics()
-            Firestore-->>DataLoader: {mrr, activeSubscriptions, churnRate, arpu}
-        end
-        
-        DataLoader-->>Suspense: {analytics, customersCount, revenue, subscriptions}
-        Suspense->>DashboardView: Render with initial data
-        DashboardView-->>Browser: Display dashboard
-        Browser-->>User: Show admin dashboard
-    end
-```
-
-### Admin Order Management Sequence
-
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant OrdersPage as OrdersPage<br/>(Client Component)
-    participant API as /api/admin/orders
-    participant Middleware as requireAdmin<br/>(Middleware)
-    participant DB as PostgreSQL
-    participant OrdersView as OrdersView<br/>(Client Component)
-
-    Admin->>OrdersPage: Navigate to /admin/orders
-    OrdersPage->>API: GET /api/admin/orders?page=1&limit=10
-    API->>Middleware: requireAdmin(request)
-    Middleware->>Middleware: Verify auth token
-    Middleware->>DB: Check user.role === 'admin'
-    DB-->>Middleware: User role
-    alt Not admin
-        Middleware-->>API: 403 Forbidden
-        API-->>OrdersPage: Error response
-    else Is admin
-        Middleware-->>API: Auth result
-        API->>DB: Find orders with filters
-        DB-->>API: Orders data
-        API-->>OrdersPage: {orders, pagination}
-        OrdersPage->>OrdersView: Display orders
-        OrdersView-->>Admin: Show order list
-    end
-    
-    alt Admin updates order
-        Admin->>OrdersView: Click "Update Order"
-        OrdersView->>API: PUT /api/admin/orders/:orderId
-        API->>Middleware: requireAdmin(request)
-        Middleware-->>API: Auth verified
-        API->>DB: Update order
-        DB-->>API: Updated order
-        API->>API: Log admin action
-        API-->>OrdersView: Success response
-        OrdersView-->>Admin: Show success message
-    end
-    
-    alt Admin deletes order
-        Admin->>OrdersView: Click "Delete Order"
-        OrdersView->>API: DELETE /api/admin/orders/:orderId
-        API->>Middleware: requireAdmin(request)
-        Middleware-->>API: Auth verified
-        API->>DB: Soft delete (isDeleted=true)
-        DB-->>API: Deleted order
-        API->>API: Log admin action
-        API-->>OrdersView: Success response
-        OrdersView-->>Admin: Show success message
-    end
-```
-
-### Admin Customer Management Sequence
-
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant CustomersPage as CustomersPage<br/>(Client Component)
-    participant API as /api/admin/customers
-    participant Middleware as requireAdmin
-    participant DB as PostgreSQL
-    participant CustomersView as CustomersView<br/>(Client Component)
-
-    Admin->>CustomersPage: Navigate to /admin/customers
-    CustomersPage->>API: GET /api/admin/customers?search=&page=1
-    API->>Middleware: requireAdmin(request)
-    Middleware-->>API: Auth verified
-    API->>DB: Find users (role='user', isDeleted=false)
-    DB-->>API: Customers data
-    API-->>CustomersPage: {customers, pagination}
-    CustomersPage->>CustomersView: Display customers
-    CustomersView-->>Admin: Show customer list
-    
-    alt Admin edits customer
-        Admin->>CustomersView: Click "Edit Customer"
-        CustomersView->>CustomersView: Open edit modal
-        Admin->>CustomersView: Update customer data
-        Admin->>CustomersView: Click "Save"
-        CustomersView->>API: PUT /api/admin/customers/:customerId
-        API->>Middleware: requireAdmin(request)
-        Middleware-->>API: Auth verified
-        API->>DB: Update user profile
-        DB-->>API: Updated customer
-        API->>API: Log admin action
-        API-->>CustomersView: Success response
-        CustomersView-->>Admin: Show success message
-    end
-```
-
-### Admin Subscription Management Sequence
-
-```mermaid
-sequenceDiagram
-    participant Admin
-    participant SubscriptionsPage as SubscriptionsPage<br/>(Client Component)
-    participant API as /api/admin/subscriptions
-    participant Middleware as requireAdmin
-    participant Firestore as Firestore
-    participant SubscriptionsView as SubscriptionsView<br/>(Client Component)
-
-    Admin->>SubscriptionsPage: Navigate to /admin/subscriptions
-    SubscriptionsPage->>API: GET /api/admin/subscriptions?status=active
-    API->>Middleware: requireAdmin(request)
-    Middleware-->>API: Auth verified
-    API->>Firestore: Query customers collection
-    Firestore-->>API: Customers snapshot
-    API->>Firestore: Query subscriptions subcollection
-    Firestore-->>API: Subscriptions data
-    API-->>SubscriptionsPage: {subscriptions}
-    SubscriptionsPage->>SubscriptionsView: Display subscriptions
-    SubscriptionsView-->>Admin: Show subscription list
-    
-    alt Admin views analytics
-        Admin->>SubscriptionsView: Click "View Analytics"
-        SubscriptionsView->>API: GET /api/admin/subscriptions/analytics
-        API->>Middleware: requireAdmin(request)
-        Middleware-->>API: Auth verified
-        API->>Firestore: Aggregate subscription data
-        Note over API,Firestore: Calculate MRR, ARPU, churn rate
-        Firestore-->>API: Analytics data
-        API-->>SubscriptionsView: {mrr, arpu, churnRate, activeSubscriptions}
-        SubscriptionsView-->>Admin: Display analytics
-    end
-```
-
----
-
 ## Table of Contents
 
 1. [Admin Authentication](#admin-authentication)
@@ -207,28 +26,9 @@ sequenceDiagram
 
 ## Admin Authentication
 
-### Server-Side Admin Authentication
-
-**Location:** `shared/services/auth/server-auth.ts`
-
-For Server Components and Server Actions:
-
-```typescript
-export async function requireServerAdmin(): Promise<AuthResult> {
-  const authResult = await requireServerAuth();
-  
-  // Check if user has admin role in database
-  if (authResult.user.role !== 'admin') {
-    throw new Error('Admin access required');
-  }
-  
-  return authResult; // { firebaseUser, user }
-}
-```
+### Server-Side Admin Middleware
 
 **Location:** `shared/middleware/auth-middleware.ts`
-
-For API Routes:
 
 ```typescript
 export async function requireAdmin(request: NextRequest) {
@@ -252,52 +52,37 @@ export async function requireAdmin(request: NextRequest) {
 
 ### Client-Side Admin Guard
 
-**Location:** `app/_components/auth/auth-guard.tsx`
-
-The admin layout uses `AuthGuard` with `authType="admin"`:
+**Location:** `features/auth/components/auth-guard.tsx`
 
 ```typescript
-// In admin/layout.tsx
-export default function AdminLayout({ children }: AdminLayoutProps) {
-  return (
-    <AuthGuard authType="admin">
-      <DashboardLayout>{children}</DashboardLayout>
-    </AuthGuard>
-  );
-}
-```
-
-The `AuthGuard` component checks admin role via Firebase custom claims and API verification:
-
-```typescript
-export function AuthGuard({ authType, children }) {
+export function AuthGuard({ requireAuth, requireAdmin, children }) {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    if (!loading && authType === 'admin') {
+    if (!loading && requireAdmin) {
       // Check custom claims first
       user?.getIdTokenResult().then((token) => {
         if (token.claims.role === 'admin') {
-          setIsAuthorized(true);
+          setIsAdmin(true);
         } else {
           // Fallback to API check
-          fetch('/api/admin/verify')
+          fetch('/api/users/check-admin')
             .then(res => res.json())
             .then(data => {
               if (!data.isAdmin) {
                 router.push('/');
               } else {
-                setIsAuthorized(true);
+                setIsAdmin(true);
               }
             });
         }
       });
     }
-  }, [user, loading, authType, router]);
+  }, [user, loading, requireAdmin, router]);
 
-  if (authType === 'admin' && !isAuthorized) {
+  if (requireAdmin && !isAdmin) {
     return <div>Checking permissions...</div>;
   }
 
@@ -953,5 +738,5 @@ const subscriptions = await prisma.subscription.findMany(); // NO! Use Firestore
 
 ---
 
-*Last Updated: January 2025*
+*Last Updated: December 2025*
 

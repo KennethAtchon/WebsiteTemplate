@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { AuthGuard } from "@/app/_components/auth/auth-guard";
+import { AuthGuard } from "@/features/auth/components/auth-guard";
 
 const MAIN_LAYOUT_CLASSES = "min-h-screen bg-background";
 

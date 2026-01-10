@@ -9,7 +9,7 @@ import { Calculator } from "lucide-react";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
-import { CalculatorInteractive } from "./components/calculator-interactive";
+import { CalculatorInteractive } from "./calculator-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 

@@ -5,7 +5,7 @@
  * Optimized: Server component with client component for interactivity.
  */
 
-import { CheckoutInteractive } from "./components/checkout-interactive";
+import { CheckoutInteractive } from "./checkout-interactive";
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { getTranslations } from "next-intl/server";

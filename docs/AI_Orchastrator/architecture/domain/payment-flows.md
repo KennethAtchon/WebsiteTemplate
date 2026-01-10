@@ -528,32 +528,15 @@ await customerRef.update({
 });
 ```
 
-**Error Handling:** `app/(customer)/(main)/checkout/components/subscription-checkout.tsx`
+**Error Handling:** `features/payments/services/stripe-checkout.ts`
 
 ```typescript
-// Check if it's an invalid customer ID error
-if (
-  errorMessage.includes("Payment account error") ||
-  errorMessage.includes("No such customer")
-) {
-  // Try to fix the customer ID automatically
-  try {
-    await authenticatedFetchJson<{ success: boolean }>(
-      "/api/customer/fix-stripe-customer",
-      { method: "POST" }
-    );
-    // If the call didn't throw, treat it as success and retry
-    setError(t("checkout_error_fixed_account"));
-    setIsProcessing(false);
-    // Optionally auto-retry after a short delay
-    setTimeout(() => {
-      handleCheckout();
-    }, 2000);
-    return;
-  } catch (fixError) {
-    // If fix fails, show the original error
-    console.error("Failed to fix customer ID:", fixError);
-  }
+if (errorMessage.includes("No such customer") || errorMessage.includes("customer")) {
+  // Automatically attempt to fix the customer ID
+  const fixResponse = await fetch("/api/customer/fix-stripe-customer", {
+    method: "POST",
+  });
+  // Retry checkout after fix
 }
 ```
 
@@ -651,5 +634,5 @@ const quantity = parseInt(quantityParam) || 1; // Could be NaN if quantityParam 
 
 ---
 
-*Last Updated: January 2025*
+*Last Updated: December 2025*
 

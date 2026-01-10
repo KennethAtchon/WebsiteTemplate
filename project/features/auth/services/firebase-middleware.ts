@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
-import { FIREBASE_SESSION_COOKIE_NAME } from "@/shared/services/auth/session-cookie";
 import type {
   DatabaseUser,
   AuthResult,
@@ -11,21 +10,10 @@ import type {
 
 /**
  * Extracts and verifies the Firebase ID token from the request headers
- *
- * API routes should use Authorization headers (via authenticatedFetch).
- * Cookie fallback is available for backward compatibility but headers are preferred.
  */
 function getTokenFromRequest(request: NextRequest): string | null {
-  // Primary: Use Authorization header (from authenticatedFetch)
   const authHeader = request.headers.get("authorization");
-  if (authHeader) {
-    return authHeader.replace("Bearer ", "") || null;
-  }
-
-  // Fallback: Allow Firebase session cookie (for backward compatibility)
-  // Note: Server Components/Actions should use getServerUser() which uses cookies only
-  const cookieToken = request.cookies.get(FIREBASE_SESSION_COOKIE_NAME)?.value;
-  return cookieToken || null;
+  return authHeader?.replace("Bearer ", "") || null;
 }
 
 /**
@@ -124,12 +112,8 @@ export async function requireAuth(
       );
     }
 
-    // Verify token:
-    // - If from Authorization header: verify as ID token (preferred for API routes)
-    // - If from cookie: verify as session cookie (fallback for backward compatibility)
-    const decodedToken = request.headers.get("authorization")
-      ? await adminAuth.verifyIdToken(token)
-      : await adminAuth.verifySessionCookie(token, true);
+    // Verify the Firebase ID token
+    const decodedToken = await adminAuth.verifyIdToken(token);
 
     // Detect user's timezone from headers
     const detectedTimezone = request.headers.get("x-timezone");

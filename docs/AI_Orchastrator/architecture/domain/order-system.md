@@ -555,5 +555,5 @@ return NextResponse.json({ order }); // User waits for email
 
 ---
 
-*Last Updated: January 2025*
+*Last Updated: December 2025*
 

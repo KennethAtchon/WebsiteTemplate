@@ -1,49 +1,338 @@
-/**
- * Admin Orders API (Developer tooling / introspection)
- *
- * NOTE: Admin UI primarily uses Server Components + Server Actions.
- * This endpoint exists to support developer tooling that references /api/admin/orders.
- */
-
 import { NextRequest } from "next/server";
-import { withAdminProtection } from "@/shared/middleware/api-route-protection";
-import { getOrders } from "@/shared/services/db/services";
-import {
-  createBadRequestResponse,
-  createInternalErrorResponse,
-  createSuccessResponse,
-} from "@/shared/utils/api/response-helpers";
+import { prisma } from "@/shared/services/db/prisma";
+import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
 import { debugLog } from "@/shared/utils/debug";
+import {
+  orderSearchSchema,
+  validateSearchInput,
+} from "@/shared/utils/validation/search-validation";
+import { withAdminProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createBadRequestResponse,
+  createNotFoundResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
+// Constants
+const DEFAULT_AVATAR = "/placeholder-user.jpg";
+
+// Error messages
+const ERROR_MESSAGES = {
+  INVALID_INPUT: "userId and totalAmount are required",
+  ORDER_ID_REQUIRED_UPDATE: "id is required for update",
+  ORDER_ID_REQUIRED_DELETE: "id is required for delete",
+  ORDER_NOT_FOUND: "Order not found",
+  FETCH_FAILED: "Failed to fetch orders",
+  CREATE_FAILED: "Failed to create order",
+  UPDATE_FAILED: "Failed to update order",
+  DELETE_FAILED: "Failed to delete order",
+} as const;
+
+// Types
+type OrderWithInclude = Prisma.OrderGetPayload<{
+  include: {
+    user: true;
+  };
+}>;
+
+interface FormattedOrder {
+  id: string;
+  customer: {
+    name: string;
+    email: string;
+    avatar: string;
+    initials: string;
+  };
+  status: string;
+  totalAmount: string;
+  createdAt: Date;
+  appointments: Array<{
+    id: string;
+    appointmentTime: Date;
+    status: string;
+  }>;
+}
+
+/**
+ * GET /api/admin/orders
+ * Retrieves paginated ONE-TIME ORDERS (Admin only).
+ *
+ * ARCHITECTURE NOTE:
+ * ==================
+ * This route queries Prisma Orders, which track ONE-TIME purchases only.
+ *
+ * For subscriptions:
+ *   - Use: /api/admin/subscriptions (queries Firestore)
+ *   - Subscriptions are managed by Firebase Stripe Extension in Firestore
+ *   - Subscriptions are NOT stored in Prisma Orders
+ *
+ * Separation:
+ *   - One-time Orders → Prisma (this route)
+ *   - Subscriptions → Firestore (/api/admin/subscriptions)
+ */
 async function getHandler(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
-    const search = searchParams.get("search") || undefined;
-    const status = searchParams.get("status") || undefined;
-    const includeDeleted = searchParams.get("includeDeleted") === "true";
 
-    if (Number.isNaN(page) || Number.isNaN(limit) || page < 1 || limit < 1) {
-      return createBadRequestResponse("Invalid pagination parameters");
+    const validationResult = validateSearchInput(
+      orderSearchSchema,
+      {
+        page: searchParams.get("page"),
+        limit: searchParams.get("limit"),
+        search: searchParams.get("search"),
+        customerId: searchParams.get("customerId"),
+      },
+      "admin-orders-search"
+    );
+
+    if (!validationResult.success) {
+      debugLog.warn(
+        "Invalid search parameters",
+        {
+          service: "admin-orders",
+          operation: "GET",
+        },
+        { error: validationResult.error }
+      );
+
+      return createBadRequestResponse(
+        `Invalid search parameters: ${validationResult.error}`
+      );
     }
 
-    const data = await getOrders({
+    const validatedData = validationResult.data;
+    const { page, limit, search, customerId } = validatedData;
+    const skip = (page - 1) * limit;
+
+    // Build where clause
+    const whereClause: Prisma.OrderWhereInput = {};
+
+    if (customerId) {
+      whereClause.userId = customerId;
+    }
+
+    if (search && search.trim()) {
+      whereClause.OR = [
+        { id: { contains: search, mode: "insensitive" } },
+        { user: { name: { contains: search, mode: "insensitive" } } },
+        { user: { email: { contains: search, mode: "insensitive" } } },
+      ];
+    }
+
+    const totalCount = await prisma.order.count({ where: whereClause });
+
+    const orders = await prisma.order.findMany({
+      where: whereClause,
+      include: {
+        user: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      take: limit,
+      skip: skip,
+    });
+
+    const formattedOrders = orders.map(formatOrderResponse);
+
+    const paginationMeta = {
+      total: totalCount,
       page,
       limit,
-      search,
-      status,
-      includeDeleted,
+      totalPages: Math.ceil(totalCount / limit),
+      hasMore: page < Math.ceil(totalCount / limit),
+      hasPrevious: page > 1,
+      showing: orders.length,
+      from: skip + 1,
+      to: skip + orders.length,
+    };
+
+    return createSuccessResponse({
+      orders: formattedOrders,
+      pagination: paginationMeta,
     });
-    return createSuccessResponse(data);
   } catch (error) {
     debugLog.error(
-      "Failed to fetch admin orders",
-      { service: "admin-orders-api", operation: "GET" },
+      "Failed to fetch orders",
+      { service: "admin-orders", operation: "GET" },
       error
     );
-    return createInternalErrorResponse("Failed to fetch orders", error);
+    return createInternalErrorResponse(ERROR_MESSAGES.FETCH_FAILED, error);
   }
 }
 
-export const GET = withAdminProtection(getHandler, { rateLimitType: "admin" });
+/**
+ * POST /api/admin/orders
+ * Creates a new order (Admin only).
+ */
+async function postHandler(request: NextRequest) {
+  try {
+    const body: {
+      userId: string;
+      totalAmount: number;
+      status?: string;
+    } = await request.json();
+    const { userId, totalAmount, status } = body;
+
+    if (!userId || totalAmount === undefined) {
+      return createBadRequestResponse(ERROR_MESSAGES.INVALID_INPUT);
+    }
+
+    const order = await prisma.order.create({
+      data: {
+        userId,
+        totalAmount,
+        status: status || "pending",
+      },
+      include: {
+        user: true,
+      },
+    });
+
+    const formattedOrder = formatOrderResponse(order);
+
+    return createSuccessResponse({ order: formattedOrder });
+  } catch (error) {
+    debugLog.error(
+      "Failed to create order",
+      { service: "admin-orders", operation: "POST" },
+      error
+    );
+    return createInternalErrorResponse(ERROR_MESSAGES.CREATE_FAILED, error);
+  }
+}
+
+/**
+ * PUT /api/admin/orders
+ * Updates an existing order (Admin only).
+ */
+async function putHandler(request: NextRequest) {
+  try {
+    const body: {
+      id: string;
+      userId?: string;
+      totalAmount?: number;
+      status?: string;
+    } = await request.json();
+    const { id, userId, totalAmount, status } = body;
+
+    if (!id) {
+      return createBadRequestResponse(ERROR_MESSAGES.ORDER_ID_REQUIRED_UPDATE);
+    }
+
+    const updateData: Prisma.OrderUpdateInput = {};
+    if (userId) {
+      updateData.user = { connect: { id: userId } };
+    }
+    if (totalAmount !== undefined) updateData.totalAmount = totalAmount;
+    if (status !== undefined) updateData.status = status;
+
+    const order = await prisma.order.update({
+      where: { id },
+      data: updateData,
+      include: {
+        user: true,
+      },
+    });
+
+    const formattedOrder = formatOrderResponse(order);
+
+    return createSuccessResponse({ order: formattedOrder });
+  } catch (error) {
+    debugLog.error(
+      "Failed to update order",
+      { service: "admin-orders", operation: "PUT" },
+      error
+    );
+    return createInternalErrorResponse(ERROR_MESSAGES.UPDATE_FAILED, error);
+  }
+}
+
+/**
+ * DELETE /api/admin/orders
+ * Soft deletes an existing order (Admin only).
+ */
+async function deleteHandler(request: NextRequest) {
+  try {
+    const body: { id: string; deletedBy?: string } = await request.json();
+    const { id, deletedBy } = body;
+
+    if (!id) {
+      return createBadRequestResponse(ERROR_MESSAGES.ORDER_ID_REQUIRED_DELETE);
+    }
+
+    const existingOrder = await prisma.order.findUnique({
+      where: { id },
+    });
+
+    if (!existingOrder) {
+      return createNotFoundResponse(ERROR_MESSAGES.ORDER_NOT_FOUND);
+    }
+
+    const order = await prisma.order.update({
+      where: { id },
+      data: {
+        isDeleted: true,
+        deletedAt: new Date(),
+        deletedBy: deletedBy || "admin",
+      },
+      include: {
+        user: true,
+      },
+    });
+
+    const formattedOrder = formatOrderResponse(order);
+
+    return createSuccessResponse({ order: formattedOrder, deleted: true });
+  } catch (error) {
+    debugLog.error(
+      "Failed to soft delete order",
+      { service: "admin-orders", operation: "DELETE" },
+      error
+    );
+    return createInternalErrorResponse(ERROR_MESSAGES.DELETE_FAILED, error);
+  }
+}
+
+/**
+ * Formats order data for API response.
+ */
+function formatOrderResponse(order: OrderWithInclude): FormattedOrder {
+  const customer = order.user;
+  const initials = customer.name
+    ? customer.name
+        .split(" ")
+        .map((n: string) => n[0])
+        .join("")
+        .toUpperCase()
+    : "";
+
+  return {
+    id: order.id,
+    customer: {
+      name: customer.name,
+      email: customer.email,
+      avatar: DEFAULT_AVATAR,
+      initials,
+    },
+    status: order.status || "PENDING",
+    totalAmount: order.totalAmount.toString(),
+    createdAt: order.createdAt,
+    appointments: [], // Appointments feature removed - no relation in schema
+  };
+}
+
+// API Route Protection
+export const GET = withAdminProtection(getHandler, {
+  rateLimitType: "admin",
+});
+export const POST = withAdminProtection(postHandler, {
+  rateLimitType: "admin",
+});
+export const PUT = withAdminProtection(putHandler, {
+  rateLimitType: "admin",
+});
+export const DELETE = withAdminProtection(deleteHandler, {
+  rateLimitType: "admin",
+});

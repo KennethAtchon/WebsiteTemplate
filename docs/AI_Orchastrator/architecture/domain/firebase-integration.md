@@ -651,5 +651,5 @@ const idTokenResult = await user.getIdTokenResult(); // Uses cache
 
 ---
 
-*Last Updated: January 2025*
+*Last Updated: December 2025*
 

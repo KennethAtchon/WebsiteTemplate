@@ -1,3 +1,4 @@
+import { authenticatedFetch } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 import { createProductCheckout, CheckoutLineItem } from "./stripe-checkout";
 
@@ -33,6 +34,21 @@ export class PaymentService {
     this.subtotal = subtotal;
   }
 
+  async updateCustomerProfile(
+    customerData: RequiredCustomerData
+  ): Promise<void> {
+    const fullAddress = `${customerData.address}, ${customerData.city}, ${customerData.state} ${customerData.zip}`;
+
+    await authenticatedFetch("/api/customer/profile", {
+      method: "PUT",
+      body: JSON.stringify({
+        name: customerData.name,
+        phone: customerData.phone,
+        address: fullAddress,
+      }),
+    });
+  }
+
   async createCheckoutSession(
     customerData: RequiredCustomerData,
     options: PaymentServiceOptions = {}
@@ -47,6 +63,9 @@ export class PaymentService {
     }
 
     try {
+      // Update customer profile first
+      await this.updateCustomerProfile(customerData);
+
       // Create success URL with session ID placeholder
       const baseSuccessUrl =
         options.successUrl || `${window.location.origin}/payment/success`;

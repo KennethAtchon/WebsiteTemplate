@@ -102,11 +102,9 @@ export function PricingCard({
     <Card
       className={cn(
         "relative flex flex-col transition-all duration-300",
-        isCurrentPlan
-          ? "border-2 border-muted bg-muted/30 opacity-70 shadow-none"
-          : isPopular
-            ? "border-2 border-primary shadow-xl scale-105 bg-gradient-to-br from-primary/5 to-purple-500/5"
-            : "border-2 hover:border-primary/50 hover:shadow-lg"
+        isPopular
+          ? "border-2 border-primary shadow-xl scale-105 bg-gradient-to-br from-primary/5 to-purple-500/5"
+          : "border-2 hover:border-primary/50 hover:shadow-lg"
       )}
     >
       {isPopular && (
@@ -119,14 +117,7 @@ export function PricingCard({
       )}
 
       <CardHeader className="pb-6">
-        <div className="flex items-center justify-between gap-3">
-          <CardTitle className="text-2xl font-bold">{tier.name}</CardTitle>
-          {isCurrentPlan && (
-            <Badge variant="secondary" className="whitespace-nowrap">
-              Current
-            </Badge>
-          )}
-        </div>
+        <CardTitle className="text-2xl font-bold mb-2">{tier.name}</CardTitle>
         <CardDescription className="space-y-1">
           <div className="flex items-baseline gap-2">
             <span className="text-5xl font-bold text-foreground">

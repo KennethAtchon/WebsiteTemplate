@@ -27,13 +27,11 @@ import {
   GoogleAuthProvider,
 } from "firebase/auth";
 import { auth } from "@/shared/services/firebase/config";
-import {
-  authenticatedFetch,
-  authenticatedFetchJson as baseAuthenticatedFetchJson,
-} from "@/shared/services/api/authenticated-fetch";
+import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
-import { useRouter } from "next/navigation";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 /**
  * User profile data from the API
@@ -151,61 +149,22 @@ export function useApp(): AppContextType {
 interface AppProviderProps {
   /** Child components that will have access to app context */
   children: ReactNode;
-  /** Initial profile data from Server Component (optional) */
-  initialProfile?: UserProfile | null;
 }
 
 /**
  * App provider component.
- * Provides Firebase authentication and user profile data.
- * Profile data should be passed from Server Components when available.
+ * Provides Firebase authentication and user profile data from API.
  */
-export function AppProvider({
-  children,
-  initialProfile = null,
-}: AppProviderProps) {
-  const router = useRouter();
+export function AppProvider({ children }: AppProviderProps) {
   // Firebase auth state
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
-  // User profile state - use initial profile from Server Component
-  const [profile, setProfile] = useState<UserProfile | null>(initialProfile);
-  const [profileLoading] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
-
-  // Calculate isOAuthUser based on Firebase user's provider data
-  // A user is OAuth if they have any provider that is not "password" (e.g., "google.com", "facebook.com")
-  const isOAuthUser = useMemo(() => {
-    if (!user || !user.providerData || user.providerData.length === 0) {
-      return false;
-    }
-    // Check if any provider is not password-based (OAuth providers)
-    return user.providerData.some(
-      (provider) => provider.providerId !== "password"
-    );
-  }, [user]);
-
-  const ensureServerSession = useCallback(async () => {
-    const current = auth.currentUser;
-    if (!current) return;
-
-    try {
-      const idToken = await current.getIdToken();
-      // Use plain fetch since /api/auth/session is public and skipCSRF: true
-      // This avoids unnecessary CSRF token acquisition that could fail and prevent session creation
-      await fetch("/api/auth/session", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ idToken }),
-      });
-    } catch {
-      // Best-effort: session cookie is for SSR convenience; app can still function with client auth
-    }
-  }, []);
+  // User profile state - now using SWR
+  const fetcher = useSWRFetcher<{
+    profile: UserProfile;
+    isOAuthUser: boolean;
+  }>();
 
   // Initialize Firebase auth state listener
   useEffect(() => {
@@ -217,37 +176,28 @@ export function AppProvider({
       );
       setUser(user);
       setAuthLoading(false);
-
-      // Establish/refresh SSR session cookie when auth changes (sign-in, token refresh, etc.)
-      if (user) {
-        void ensureServerSession();
-      }
     });
     return unsubscribe;
-  }, [ensureServerSession]);
+  }, []);
 
   // Firebase auth methods
-  const signIn = useCallback(
-    async (email: string, password: string) => {
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        await ensureServerSession();
-        debugLog.info(
-          "User signed in successfully",
-          { service: "app-context", operation: "signIn" },
-          { email }
-        );
-      } catch (error) {
-        debugLog.error(
-          "Sign in failed",
-          { service: "app-context", operation: "signIn" },
-          error
-        );
-        throw error;
-      }
-    },
-    [ensureServerSession]
-  );
+  const signIn = useCallback(async (email: string, password: string) => {
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      debugLog.info(
+        "User signed in successfully",
+        { service: "app-context", operation: "signIn" },
+        { email }
+      );
+    } catch (error) {
+      debugLog.error(
+        "Sign in failed",
+        { service: "app-context", operation: "signIn" },
+        error
+      );
+      throw error;
+    }
+  }, []);
 
   const signUp = useCallback(
     async (email: string, password: string, name?: string) => {
@@ -262,7 +212,6 @@ export function AppProvider({
             displayName: name,
           });
         }
-        await ensureServerSession();
         debugLog.info(
           "User signed up successfully",
           { service: "app-context", operation: "signUp" },
@@ -277,14 +226,13 @@ export function AppProvider({
         throw error;
       }
     },
-    [ensureServerSession]
+    []
   );
 
   const signInWithGoogle = useCallback(async () => {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      await ensureServerSession();
       debugLog.info("Google sign in successful", {
         service: "app-context",
         operation: "signInWithGoogle",
@@ -297,16 +245,10 @@ export function AppProvider({
       );
       throw error;
     }
-  }, [ensureServerSession]);
+  }, []);
 
   const logout = useCallback(async () => {
     try {
-      // Clear server-side session cookie first (SSR auth)
-      try {
-        await authenticatedFetch("/api/auth/logout", { method: "POST" });
-      } catch {
-        // Best-effort; client signOut still runs
-      }
       await signOut(auth);
       debugLog.info("User logged out successfully", {
         service: "app-context",
@@ -338,25 +280,76 @@ export function AppProvider({
     [user]
   );
 
-  // Update profile when initialProfile changes (from Server Component)
-  useEffect(() => {
-    if (initialProfile) {
-      setProfile(initialProfile);
-      setProfileError(null);
-    }
-  }, [initialProfile]);
+  // Use SWR for profile fetching with 5-minute cache
+  const {
+    data: profileResponse,
+    error: profileError,
+    isLoading: profileLoading,
+    mutate: mutateProfile,
+  } = useSWR<{
+    profile: UserProfile;
+    isOAuthUser: boolean;
+  }>(user && !authLoading ? "/api/customer/profile" : null, fetcher, {
+    // 5-minute cache configuration
+    revalidateIfStale: false, // Don't automatically revalidate stale data
+    revalidateOnFocus: false, // Don't revalidate on window focus (respect 5 min cache)
+    revalidateOnReconnect: false, // Don't revalidate on reconnect (respect 5 min cache)
+    refreshInterval: 300000, // Refresh every 5 minutes (300000ms)
+    dedupingInterval: 2000, // Dedupe requests within 2 seconds
+    onSuccess: (data) => {
+      if (data?.profile) {
+        debugLog.info("User profile loaded successfully", {
+          service: "app-context",
+          operation: "fetchProfile",
+          userId: data.profile.id,
+        });
+      }
+    },
+    onError: (error) => {
+      debugLog.error(
+        "Failed to fetch user profile",
+        {
+          service: "app-context",
+          operation: "fetchProfile",
+          userId: user?.uid,
+        },
+        error
+      );
+    },
+  });
+
+  // Extract profile from SWR response
+  const profile = useMemo(
+    () => profileResponse?.profile || null,
+    [profileResponse]
+  );
+
+  // Extract isOAuthUser from SWR response
+  const isOAuthUser = useMemo(
+    () => profileResponse?.isOAuthUser || false,
+    [profileResponse]
+  );
+
+  // Extract profile error
+  const profileErrorState = useMemo(
+    () =>
+      profileError
+        ? profileError instanceof Error
+          ? profileError.message
+          : "Failed to fetch user profile"
+        : null,
+    [profileError]
+  );
 
   /**
-   * Refreshes user profile data by refreshing the page
+   * Refreshes user profile data
    */
   const refreshProfile = useCallback(async () => {
-    router.refresh();
-  }, [router]);
+    await mutateProfile();
+  }, [mutateProfile]);
 
   /**
    * Updates user profile data
-   * Note: This should use Server Actions instead. This is kept for backward compatibility.
-   * Components should use updateProfileAction from Server Actions.
    */
   const updateProfile = useCallback(
     async (updates: Partial<UserProfile>) => {
@@ -378,11 +371,15 @@ export function AppProvider({
           throw new Error("Profile data not found in response");
         }
 
-        // Update local state with new profile data
-        setProfile(response.profile);
-
-        // Refresh the page to get updated data from Server Component
-        router.refresh();
+        // Update SWR cache with new profile data, preserving isOAuthUser
+        const currentIsOAuthUser = profileResponse?.isOAuthUser || false;
+        await mutateProfile(
+          {
+            profile: response.profile,
+            isOAuthUser: currentIsOAuthUser,
+          },
+          false // Don't revalidate immediately
+        );
 
         debugLog.info("User profile updated successfully", {
           service: "app-context",
@@ -402,7 +399,7 @@ export function AppProvider({
         throw error;
       }
     },
-    [user, profile, authenticatedFetchJson, router]
+    [user, profile, authenticatedFetchJson, profileResponse, mutateProfile]
   );
 
   // SWR automatically handles fetching when user changes via the key dependency
@@ -421,7 +418,7 @@ export function AppProvider({
       authLoading,
       profileLoading,
       profile,
-      profileError,
+      profileError: profileErrorState,
       isOAuthUser,
 
       // Auth methods
@@ -443,7 +440,7 @@ export function AppProvider({
       authLoading,
       profileLoading,
       profile,
-      profileError,
+      profileErrorState,
       isOAuthUser,
       signIn,
       signUp,

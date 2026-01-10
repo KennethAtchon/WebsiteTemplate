@@ -1,88 +1,145 @@
-/**
- * Customer Profile API
- *
- * Re-added for backward compatibility with legacy client code.
- * Prefer Server Actions for profile updates where possible.
- *
- * - GET: returns current user's profile
- * - PUT: updates allowed profile fields and returns updated profile
- */
-
 import { NextRequest, NextResponse } from "next/server";
-import { withUserProtection } from "@/shared/middleware/api-route-protection";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { prisma } from "@/shared/services/db/prisma";
+import { adminAuth } from "@/shared/services/firebase/admin";
+import { safeLogError } from "@/shared/utils/security/pii-sanitization";
 import {
+  updateProfileSchema,
+  validateInput,
+} from "@/shared/utils/validation/api-validation";
+import { debugLog } from "@/shared/utils/debug";
+import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
+import {
+  createSuccessResponse,
+  createNotFoundResponse,
   createBadRequestResponse,
   createInternalErrorResponse,
-  createSuccessResponse,
 } from "@/shared/utils/api/response-helpers";
-import {
-  getUserProfile,
-  updateUserProfile,
-} from "@/shared/services/db/services";
-import { debugLog } from "@/shared/utils/debug";
-import { updateProfileSchema } from "@/shared/utils/validation/api-validation";
-import { adminAuth } from "@/shared/services/firebase/admin";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
   if (authResult instanceof NextResponse) {
-    return authResult;
+    return authResult; // Error response
   }
 
   try {
-    const profile = await getUserProfile(authResult.user.id);
+    const user = await prisma.user.findUnique({
+      where: {
+        id: authResult.user.id,
+        isDeleted: false, // Only allow active users to access profile
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        address: true,
+        role: true,
+        timezone: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!user) {
+      return createNotFoundResponse("User not found");
+    }
+
+    // Get Firebase user to check authentication provider
+    let isOAuthUser = false;
+    try {
+      if (authResult.firebaseUser?.uid) {
+        const firebaseUser = await adminAuth.getUser(
+          authResult.firebaseUser.uid
+        );
+        isOAuthUser = !firebaseUser.providerData.some(
+          (provider) => provider.providerId === "password"
+        );
+      }
+    } catch (error) {
+      safeLogError("Failed to check Firebase provider", error, {
+        service: "profile",
+        operation: "GET",
+      });
+      // Continue without provider info if Firebase check fails
+    }
+
     return createSuccessResponse({
-      profile,
+      profile: user,
+      isOAuthUser,
     });
   } catch (error) {
     debugLog.error(
       "Failed to fetch customer profile",
-      { service: "customer-profile-api", operation: "GET" },
+      { service: "profile", operation: "GET" },
       error
     );
     return createInternalErrorResponse("Failed to fetch profile", error);
   }
 }
 
+/**
+ * PUT /api/customer/profile
+ * Updates authenticated customer's profile with comprehensive validation.
+ *
+ * @param {UpdateProfileInput} body - Profile update data
+ * @returns {Object} Updated profile information
+ */
 async function putHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
   if (authResult instanceof NextResponse) {
-    return authResult;
+    return authResult; // Error response
   }
 
   try {
     const body = await request.json();
 
-    if (!body || typeof body !== "object") {
-      return createBadRequestResponse("Invalid request body");
-    }
+    // Validate input data with comprehensive schema
+    const validationResult = validateInput(
+      updateProfileSchema,
+      body,
+      "customer-profile-update"
+    );
 
-    // Validate input using Zod schema for consistency and security
-    const validationResult = updateProfileSchema.safeParse(body);
     if (!validationResult.success) {
       debugLog.warn(
         "Invalid profile update request",
         {
-          service: "customer-profile-api",
+          service: "customer-profile",
           operation: "PUT",
         },
         {
-          userId: authResult.user.id,
-          errors: validationResult.error.issues,
+          customerId: authResult.user.id,
+          error: validationResult.error,
+          details: validationResult.details,
         }
       );
+
       return createBadRequestResponse(
-        "Validation failed",
-        validationResult.error.issues
+        "Invalid profile data",
+        validationResult.details
       );
     }
 
-    // Extract validated data (schema handles optional fields and transformations)
     const { name, email, phone, address, timezone } = validationResult.data;
 
+    debugLog.info(
+      "Processing profile update",
+      {
+        service: "customer-profile",
+        operation: "PUT",
+      },
+      {
+        customerId: authResult.user.id,
+        fieldsToUpdate: Object.keys(validationResult.data).filter(
+          (key) =>
+            validationResult.data[key as keyof typeof validationResult.data] !==
+            undefined
+        ),
+      }
+    );
+
     // Check if email is being changed and handle Firebase auth update
-    // This matches the safeguards implemented in the Server Action
     if (email !== undefined && email !== authResult.user.email) {
       try {
         // Get Firebase user to check provider
@@ -97,16 +154,17 @@ async function putHandler(request: NextRequest) {
 
         if (!hasEmailProvider) {
           debugLog.warn(
-            "Attempted email change for OAuth user in API route",
+            "Attempted email change for OAuth user",
             {
-              service: "customer-profile-api",
+              service: "customer-profile",
               operation: "PUT",
             },
-            { userId: authResult.user.id, newEmail: email }
+            { customerId: authResult.user.id, newEmail: email }
           );
 
           return createBadRequestResponse(
-            "Cannot change email for OAuth accounts. Please update through your OAuth provider."
+            "Cannot change email for OAuth accounts. Please update through your OAuth provider.",
+            { code: "OAUTH_EMAIL_CHANGE_NOT_ALLOWED" }
           );
         }
 
@@ -115,7 +173,8 @@ async function putHandler(request: NextRequest) {
           await adminAuth.getUserByEmail(email);
           // If we get here, email is already in use
           return createBadRequestResponse(
-            "This email is already in use by another account"
+            "This email is already in use by another account",
+            { code: "EMAIL_ALREADY_EXISTS" }
           );
         } catch (error: unknown) {
           // If getUserByEmail throws, email is not in use (which is what we want)
@@ -135,22 +194,22 @@ async function putHandler(request: NextRequest) {
         });
 
         debugLog.info(
-          "Firebase email updated successfully in API route",
+          "Firebase email updated successfully",
           {
-            service: "customer-profile-api",
+            service: "customer-profile",
             operation: "PUT",
           },
-          { userId: authResult.user.id }
+          { customerId: authResult.user.id }
         );
       } catch (firebaseError: unknown) {
         debugLog.error(
-          "Failed to update Firebase email in API route",
+          "Failed to update Firebase email",
           {
-            service: "customer-profile-api",
+            service: "customer-profile",
             operation: "PUT",
           },
           {
-            userId: authResult.user.id,
+            customerId: authResult.user.id,
             error: firebaseError,
           }
         );
@@ -164,23 +223,25 @@ async function putHandler(request: NextRequest) {
             : null;
         if (firebaseErrorCode === "auth/email-already-exists") {
           return createBadRequestResponse(
-            "This email is already in use by another account"
+            "This email is already in use by another account",
+            { code: "EMAIL_ALREADY_EXISTS" }
           );
         }
 
         if (firebaseErrorCode === "auth/invalid-email") {
-          return createBadRequestResponse("Invalid email format");
+          return createBadRequestResponse("Invalid email format", {
+            code: "INVALID_EMAIL",
+          });
         }
 
         return createInternalErrorResponse(
           "Failed to update email in authentication system",
-          firebaseError
+          { code: "AUTH_UPDATE_FAILED" }
         );
       }
     }
 
     // Build update data object with only defined fields
-    // Handle null values for phone and address (to clear these fields)
     const updateData: Record<string, unknown> = {};
     if (name !== undefined) updateData.name = name;
     if (email !== undefined) updateData.email = email;
@@ -190,26 +251,76 @@ async function putHandler(request: NextRequest) {
 
     // Only update if there are fields to update
     if (Object.keys(updateData).length === 0) {
-      return createBadRequestResponse("No fields to update");
+      return createBadRequestResponse("No fields to update", {
+        code: "NO_FIELDS_PROVIDED",
+      });
     }
 
-    const updated = await updateUserProfile(authResult.user.id, updateData);
-    const profile = await getUserProfile(updated.id);
-
-    return createSuccessResponse({
-      message: "Profile updated successfully",
-      profile,
+    // Update user profile in database
+    const updatedUser = await prisma.user.update({
+      where: { id: authResult.user.id },
+      data: updateData,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        address: true,
+        timezone: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
-  } catch (error) {
-    debugLog.error(
-      "Failed to update customer profile",
-      { service: "customer-profile-api", operation: "PUT" },
-      error
+
+    debugLog.info(
+      "Profile updated successfully",
+      {
+        service: "customer-profile",
+        operation: "PUT",
+      },
+      {
+        customerId: authResult.user.id,
+        updatedFields: Object.keys(updateData),
+      }
     );
-    return createInternalErrorResponse("Failed to update profile", error);
+
+    return createSuccessResponse(
+      {
+        message: "Profile updated successfully",
+        profile: updatedUser,
+      },
+      undefined,
+      200
+    );
+  } catch (error: unknown) {
+    debugLog.error(
+      "Failed to update user profile",
+      {
+        service: "customer-profile",
+        operation: "PUT",
+      },
+      {
+        customerId: authResult.user.id,
+        error,
+      }
+    );
+
+    // Handle Prisma-specific errors
+    const errorCode =
+      error && typeof error === "object" && "code" in error ? error.code : null;
+    if (errorCode === "P2002") {
+      return createBadRequestResponse("Email already exists", {
+        code: "EMAIL_ALREADY_EXISTS",
+      });
+    }
+
+    return createInternalErrorResponse("Failed to update profile", {
+      code: "UPDATE_FAILED",
+    });
   }
 }
 
+// API Route Protection
 export const GET = withUserProtection(getHandler, {
   rateLimitType: "customer",
 });

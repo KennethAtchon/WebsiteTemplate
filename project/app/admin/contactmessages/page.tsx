@@ -2,18 +2,13 @@
  * Contact Messages Page - Modern SaaS Design
  *
  * Admin page for viewing and managing customer contact messages.
- * Optimized: Server component with initial data fetching.
+ * Optimized: Server component with client component for interactivity.
  */
 
 import { MessageSquare } from "lucide-react";
-import { ContactMessagesInteractive } from "./components/contact-messages-interactive";
+import { ContactMessagesInteractive } from "./contact-messages-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { requireServerAdmin } from "@/shared/services/auth/server-auth";
-
-// Force dynamic rendering since we use headers() for auth
-export const dynamic = "force-dynamic";
-import { getContactMessages } from "@/shared/services/db/services";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -25,14 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactMessagesPage() {
   const t = await getTranslations();
-  await requireServerAdmin();
-
-  // Fetch initial contact messages data server-side
-  const initialMessages = await getContactMessages({
-    page: 1,
-    limit: 50,
-  });
-
   return (
     <div className="space-y-6">
       {/* Header - Server Component */}
@@ -49,7 +36,7 @@ export default async function ContactMessagesPage() {
       </div>
 
       {/* Interactive Table - Client Component */}
-      <ContactMessagesInteractive initialMessages={initialMessages} />
+      <ContactMessagesInteractive />
     </div>
   );
 }

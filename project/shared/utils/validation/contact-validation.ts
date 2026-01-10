@@ -15,19 +15,22 @@ const nameSchema = z
     /^[a-zA-ZÀ-ÿ\u00C0-\u017F\s\-'\.]+$/,
     "Name can only contain letters, spaces, hyphens, apostrophes, and periods"
   )
-  .refine((val) => {
-    // Reject SQL injection patterns
-    const sqlPatterns = [
-      /;\s*(DROP|DELETE|UPDATE|INSERT|SELECT|ALTER|CREATE|EXEC|EXECUTE)/i,
-      /'\s*(OR|AND)\s*'/i,
-      /--/,
-      /\/\*/,
-      /\*\//,
-      /xp_/i,
-      /sp_/i,
-    ];
-    return !sqlPatterns.some((pattern) => pattern.test(val));
-  }, "Name contains invalid characters");
+  .refine(
+    (val) => {
+      // Reject SQL injection patterns
+      const sqlPatterns = [
+        /;\s*(DROP|DELETE|UPDATE|INSERT|SELECT|ALTER|CREATE|EXEC|EXECUTE)/i,
+        /'\s*(OR|AND)\s*'/i,
+        /--/,
+        /\/\*/,
+        /\*\//,
+        /xp_/i,
+        /sp_/i,
+      ];
+      return !sqlPatterns.some((pattern) => pattern.test(val));
+    },
+    "Name contains invalid characters"
+  );
 
 const emailSchema = z
   .string()

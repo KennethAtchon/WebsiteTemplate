@@ -79,66 +79,6 @@ response.headers.set('Access-Control-Expose-Headers',
 
 ## Preflight Requests
 
-### CORS Preflight Flow
-
-```mermaid
-sequenceDiagram
-    participant Browser
-    participant Server
-    participant CORS as CORS Validator
-    
-    Note over Browser: Non-simple request detected<br/>(POST with custom headers)
-    
-    Browser->>Server: OPTIONS /api/resource<br/>Origin: https://myapp.com<br/>Access-Control-Request-Method: POST<br/>Access-Control-Request-Headers: Authorization, X-CSRF-Token
-    
-    Server->>CORS: Validate origin
-    CORS->>CORS: Check if origin in allowed list
-    
-    alt Origin Allowed
-        CORS-->>Server: Origin valid
-        Server->>Server: Create preflight response
-        Server-->>Browser: 200 OK<br/>Access-Control-Allow-Origin: https://myapp.com<br/>Access-Control-Allow-Methods: GET, POST, PUT, DELETE<br/>Access-Control-Allow-Headers: Authorization, X-CSRF-Token<br/>Access-Control-Allow-Credentials: true<br/>Access-Control-Max-Age: 86400
-        
-        Note over Browser: Cache preflight response (24h)
-        
-        Browser->>Browser: Preflight successful
-        Browser->>Server: POST /api/resource<br/>Origin: https://myapp.com<br/>Authorization: Bearer token<br/>X-CSRF-Token: token
-        Server->>Server: Process actual request
-        Server-->>Browser: 200 { data: {...} }<br/>Access-Control-Allow-Origin: https://myapp.com
-    else Origin Not Allowed
-        CORS-->>Server: Origin invalid
-        Server-->>Browser: 403 Forbidden<br/>(No CORS headers)
-        Browser->>Browser: Block request<br/>(CORS error in console)
-        Note over Browser: Actual request never sent
-    end
-```
-
-### Simple Request Flow (No Preflight)
-
-```mermaid
-sequenceDiagram
-    participant Browser
-    participant Server
-    participant CORS as CORS Validator
-    
-    Note over Browser: Simple request<br/>(GET with standard headers)
-    
-    Browser->>Server: GET /api/resource<br/>Origin: https://myapp.com
-    
-    Server->>CORS: Validate origin
-    CORS->>CORS: Check if origin allowed
-    
-    alt Origin Allowed
-        CORS-->>Server: Origin valid
-        Server->>Server: Process request
-        Server-->>Browser: 200 { data: {...} }<br/>Access-Control-Allow-Origin: https://myapp.com<br/>Access-Control-Allow-Credentials: true
-    else Origin Not Allowed
-        CORS-->>Server: Origin invalid
-        Server-->>Browser: 200 { data: {...} }<br/>(No CORS headers)
-        Browser->>Browser: Block response<br/>(CORS error - can't read response)
-    end
-```
-
 ### What is Preflight?
 
 For "non-simple" requests, browsers send an OPTIONS request first to check if the actual request is allowed.

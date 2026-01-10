@@ -138,6 +138,11 @@ export function getTierDescription(tier: SubscriptionTier): string {
   }
 }
 
-// Note: Type guards (isSubscriptionTier, toSubscriptionTier) are available from
-// @/shared/utils/type-guards/subscription-type-guards
-// They are not re-exported here to avoid circular dependencies
+/**
+ * Type guard to check if a value is a valid SubscriptionTier
+ * Re-exported from type-guards for convenience
+ */
+export {
+  isSubscriptionTier,
+  toSubscriptionTier,
+} from "@/shared/utils/type-guards/subscription-type-guards";

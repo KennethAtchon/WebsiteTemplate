@@ -22,10 +22,7 @@ import {
 import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permissions";
 
 // Shared (reusable code)
-import {
-  getCalculatorUsageAction,
-  performCalculationAction,
-} from "@/app/(customer)/(main)/calculator/actions";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 
 interface UseCalculatorResult {
@@ -76,26 +73,29 @@ export function useCalculator(): UseCalculatorResult {
     }
 
     try {
-      // Get usage stats from server action
-      const result = await getCalculatorUsageAction();
+      // Get usage stats from API
+      const statsResponse = await authenticatedFetchJson<{
+        currentUsage: number;
+        usageLimit: number | null;
+        percentageUsed: number;
+      }>("/api/calculator/usage");
 
-      if (!result.success || !result.data) {
+      if (statsResponse) {
+        setUsageStats({
+          currentUsage: statsResponse.currentUsage,
+          usageLimit: statsResponse.usageLimit,
+          percentageUsed: statsResponse.percentageUsed,
+        });
+
+        const limitReached = statsResponse.percentageUsed >= 100;
         setCanUseCalculator(true);
-        setUsageLimitReached(false);
-        return { canUse: true, limitReached: false };
+        setUsageLimitReached(limitReached);
+        return { canUse: true, limitReached };
       }
 
-      const statsResponse = result.data;
-      setUsageStats({
-        currentUsage: statsResponse.currentUsage,
-        usageLimit: statsResponse.usageLimit,
-        percentageUsed: statsResponse.percentageUsed,
-      });
-
-      const limitReached = statsResponse.percentageUsed >= 100;
       setCanUseCalculator(true);
-      setUsageLimitReached(limitReached);
-      return { canUse: true, limitReached };
+      setUsageLimitReached(false);
+      return { canUse: true, limitReached: false };
     } catch (err) {
       debugLog.error(
         "Error checking calculator access",
@@ -173,19 +173,23 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        // Perform calculation via server action
-        const actionResult = await performCalculationAction({
-          type,
-          inputs,
-        });
+        // Perform calculation via API (single source of truth)
+        const result = await authenticatedFetchJson<CalculationResponse>(
+          "/api/calculator/calculate",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              type,
+              inputs,
+            }),
+          }
+        );
 
-        if (!actionResult.success || !actionResult.data) {
-          setError(actionResult.error || "Failed to perform calculation");
+        if (!result) {
+          setError("Failed to perform calculation");
           setIsLoading(false);
           return null;
         }
-
-        const result = actionResult.data;
 
         // Update local usage stats after calculation
         await checkAccess();

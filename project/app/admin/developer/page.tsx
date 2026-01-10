@@ -6,11 +6,9 @@
  */
 
 import { Code } from "lucide-react";
-import { DeveloperInteractive } from "./components/developer-interactive";
+import { DeveloperInteractive } from "./developer-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { Prisma } from "@/infrastructure/database/lib/generated/prisma";
-import type { TableConfig } from "@/shared/utils/system/prisma-introspection";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -22,104 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DeveloperPage() {
   const t = await getTranslations();
-
-  // Load schema data server-side using Prisma DMMF directly
-  let initialTables: TableConfig[] = [];
-  let initialExpectedParamsMap: Record<string, Record<string, string>> = {};
-
-  try {
-    const dmmf = Prisma.dmmf;
-    if (dmmf && dmmf.datamodel) {
-      // Table names (data fetching uses Server Actions, not API routes)
-      const tableNames = ["User", "Order", "ContactMessage"];
-
-      initialTables = tableNames.map((tableName) => {
-        const model = dmmf.datamodel.models.find((m) => m.name === tableName);
-        if (!model) {
-          return {
-            name: tableName,
-            keyFields: [],
-            fieldsInfo: {},
-          };
-        }
-
-        const fields = model.fields.map((field) => field.name);
-        const fieldsInfo: Record<string, any> = {};
-        model.fields.forEach((field) => {
-          fieldsInfo[field.name] = {
-            type: field.type,
-            isRequired: field.isRequired,
-            isId: field.isId,
-            hasDefaultValue: field.hasDefaultValue,
-          };
-        });
-
-        return {
-          name: tableName,
-          keyFields: fields,
-          fieldsInfo,
-        };
-      });
-
-      // Generate expected params for each table
-      const paramsMap: Record<string, Record<string, string>> = {};
-      for (const table of initialTables) {
-        const model = dmmf.datamodel.models.find((m) => m.name === table.name);
-        if (model) {
-          const params: Record<string, string> = {};
-          model.fields.forEach((field) => {
-            // Skip auto-generated fields
-            if (
-              field.name === "id" ||
-              field.name === "createdAt" ||
-              field.name === "updatedAt"
-            ) {
-              return;
-            }
-
-            let typeStr = field.type.toLowerCase();
-            switch (field.type) {
-              case "String":
-                typeStr = "string";
-                break;
-              case "Int":
-              case "Float":
-              case "Decimal":
-                typeStr = "number";
-                break;
-              case "Boolean":
-                typeStr = "boolean";
-                break;
-              case "DateTime":
-                typeStr = "string (ISO date)";
-                break;
-              case "Json":
-                typeStr = "object/array (JSON)";
-                break;
-              default:
-                if (field.type.includes("[]")) {
-                  typeStr = "array";
-                } else {
-                  typeStr = field.type;
-                }
-            }
-
-            const required =
-              field.isRequired && !field.hasDefaultValue
-                ? "required"
-                : "optional";
-            params[field.name] = `${typeStr} (${required})`;
-          });
-          paramsMap[table.name] = params;
-        }
-      }
-      initialExpectedParamsMap = paramsMap;
-    }
-  } catch (error) {
-    // If schema loading fails, pass empty arrays - client will handle error
-    console.error("Failed to load schema in server component:", error);
-  }
-
   return (
     <div className="space-y-6">
       {/* Header - Server Component */}
@@ -136,10 +36,7 @@ export default async function DeveloperPage() {
       </div>
 
       {/* Interactive Tools - Client Component */}
-      <DeveloperInteractive
-        initialTables={initialTables}
-        initialExpectedParamsMap={initialExpectedParamsMap}
-      />
+      <DeveloperInteractive />
     </div>
   );
 }

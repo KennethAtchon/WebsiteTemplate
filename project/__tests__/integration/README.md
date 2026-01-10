@@ -76,17 +76,16 @@ pnpm test:coverage
 ## Example: Testing API Route
 
 ```typescript
-// Note: /api/admin/customers route was migrated to server actions
-// See app/admin/customers/actions.ts for the new implementation
+import { GET } from "@/app/api/customer/profile/route";
 import { NextRequest } from "next/server";
 
-describe("GET /api/admin/customers (migrated to server actions)", () => {
-  it("should return customers list when authenticated as admin", async () => {
+describe("GET /api/customer/profile", () => {
+  it("should return user profile data when authenticated", async () => {
     const request = new NextRequest(
-      "http://localhost:3000/api/admin/customers",
+      "http://localhost:3000/api/customer/profile",
       {
         headers: {
-          Authorization: "Bearer admin-token",
+          Authorization: "Bearer valid-token",
         },
       }
     );

@@ -15,9 +15,9 @@ This document outlines a comprehensive plan for adding unit and integration test
 - Playwright (E2E tests - separate plan)
 - Supertest (API route tests)
 
-**⚠️ Code Organization Note:**
-- **Business logic services are in `/services` folders** (e.g., `features/calculator/services/calculator-service.ts`)
-- Domain-specific business logic is in feature `/services` folders, while infrastructure services are in `shared/services/`
+**⚠️ Code Organization Requirement:**
+- **All business logic must be in `/business` folders** (e.g., `features/calculator/business/calculator-service.ts`)
+- This clearly separates domain-specific business logic from core infrastructure services
 - Test organization mirrors source code: business logic tests in `__tests__/unit/business/`, infrastructure tests in `__tests__/unit/services/`
 
 ---
@@ -80,9 +80,10 @@ These services have the highest impact if broken and must be tested first:
   - Alert triggering on exceed
   - Different rate limit configs (public, authenticated, admin)
 
-#### 3. **Payment Service** (`features/payments/services/payment-service.ts`)
+#### 3. **Payment Service** (`features/payments/business/payment-service.ts`)
 - **Why Critical:** Revenue impact, financial transactions
 - **Risk:** Payment failures, incorrect charges, security breaches
+- **Note:** This service should be in `/business` folder to separate business logic from infrastructure
 - **Test Focus:**
   - Stripe integration (mocked)
   - Payment processing logic
@@ -103,9 +104,10 @@ These services have the highest impact if broken and must be tested first:
 
 These services contain critical business logic that must work correctly:
 
-#### 5. **Calculator Service** (`features/calculator/services/calculator-service.ts`)
+#### 5. **Calculator Service** (`features/calculator/business/calculator-service.ts`)
 - **Why Critical:** Core product functionality
 - **Risk:** Incorrect financial calculations, user trust
+- **Note:** This service should be moved to `/business` folder if not already there
 - **Test Focus:**
   - Mortgage calculations (principal, interest, PMI, taxes)
   - Loan calculations
@@ -115,7 +117,7 @@ These services contain critical business logic that must work correctly:
   - Edge cases (zero values, negative values, very large numbers)
   - Calculation accuracy (compare against known results)
 
-#### 6. **Subscription Service** (`shared/services/db/services/subscription-service.ts` + `features/subscriptions/hooks/use-subscription.ts`)
+#### 6. **Subscription Service** (`features/subscriptions/hooks/use-subscription.ts` + related services)
 - **Why Critical:** Subscription management, access control
 - **Risk:** Incorrect tier access, billing issues
 - **Test Focus:**
@@ -124,7 +126,6 @@ These services contain critical business logic that must work correctly:
   - Usage limit tracking
   - Subscription status checks
   - Tier upgrade/downgrade logic
-  - Firestore subscription data access
 
 #### 7. **Calculator Permissions** (`shared/utils/permissions/calculator-permissions.ts`)
 - **Why Critical:** Access control for paid features
@@ -193,10 +194,10 @@ These services support the application but are less critical:
 - `GET /api/subscriptions/current` - Current subscription status
 - `GET /api/subscriptions/portal-link` - Customer portal access
 
-#### 2. **Calculator Server Actions**
-- **Note:** Calculator calculations are performed via server actions, not API routes
-- `app/(customer)/(main)/calculator/actions.ts` - `performCalculationAction` - Core calculation server action
-- Calculator API routes may be added in the future, but currently calculations use server actions
+#### 2. **Calculator API**
+- `POST /api/calculator/calculate` - Core calculation endpoint
+- `GET /api/calculator/usage` - Usage tracking
+- `GET /api/calculator/history` - Calculation history
 
 #### 3. **Order APIs**
 - `POST /api/customer/orders/create` - Order creation
@@ -238,7 +239,8 @@ These services support the application but are less critical:
    - Integration tests with API routes
 
 #### Week 2: Payment Services
-3. **Payment Service Tests** (`features/payments/services/payment-service.ts`)
+3. **Payment Service Tests** (`features/payments/business/payment-service.ts`)
+   - **Ensure service is in `/business` folder before testing**
    - Unit tests for payment processing logic
    - Mocked Stripe API tests
    - Error handling tests
@@ -262,7 +264,8 @@ These services support the application but are less critical:
 **Goal:** Ensure core product functionality works correctly
 
 #### Week 3: Calculator Service
-5. **Calculator Service Tests** (`features/calculator/services/calculator-service.ts`)
+5. **Calculator Service Tests** (`features/calculator/business/calculator-service.ts`)
+   - **Ensure service is in `/business` folder before testing**
    - Mortgage calculation tests (multiple scenarios)
    - Loan calculation tests
    - Investment calculation tests
@@ -270,25 +273,19 @@ These services support the application but are less critical:
    - Amortization schedule tests
    - Edge case tests (zero, negative, very large numbers)
    - Accuracy tests (compare against known results)
-   
-6. **Calculator Server Action Tests** (`app/(customer)/(main)/calculator/actions.ts`)
-   - Server action validation tests
-   - Authentication checks
-   - Input validation
-   - Usage tracking integration
 
-7. **Calculator Permissions Tests**
+6. **Calculator Permissions Tests**
    - Tier-based access tests
    - Free calculator access tests
    - Permission validation tests
 
 #### Week 4: Subscription Services
-8. **Subscription Service Tests** (`shared/services/db/services/subscription-service.ts`)
+7. **Subscription Service Tests** (`features/subscriptions/business/subscription-service.ts`)
+   - **Ensure service is in `/business` folder before testing**
    - Subscription tier validation
    - Feature gating logic
    - Usage limit tracking
    - Subscription status checks
-   - Firestore data access tests
 
 **Deliverables:**
 - ✅ Calculator service fully tested
@@ -334,17 +331,16 @@ These services support the application but are less critical:
 
 **Goal:** End-to-end API testing
 
-#### Week 7: Critical API Routes & Server Actions
+#### Week 7: Critical API Routes
 12. **Payment & Subscription API Tests**
     - Subscription checkout flow
     - Current subscription endpoint
     - Portal link generation
 
-13. **Calculator Server Action Tests**
-    - Calculation server action (`performCalculationAction`)
-    - Usage tracking integration
+13. **Calculator API Tests**
+    - Calculation endpoint
+    - Usage tracking
     - History retrieval
-    - **Note:** Calculator uses server actions, not API routes
 
 #### Week 8: Other API Routes
 14. **Order API Tests**
@@ -368,7 +364,7 @@ These services support the application but are less critical:
 
 ## Test Organization Structure
 
-**Important:** Test organization mirrors source code organization conceptually. Business logic tests (for feature services) are in `__tests__/unit/business/`, infrastructure service tests are in `__tests__/unit/services/`.
+**Important:** Test organization mirrors source code organization. Business logic tests are in `/business` folders, infrastructure tests are in `/services` folders.
 
 ```
 project/__tests__/
@@ -413,7 +409,6 @@ project/__tests__/
 ├── integration/
 │   ├── business/                     # ⭐ BUSINESS LOGIC INTEGRATION TESTS
 │   │   ├── calculator-integration.test.ts
-│   │   ├── calculator-server-actions.test.ts
 │   │   ├── payment-integration.test.ts
 │   │   ├── subscription-integration.test.ts
 │   │   └── order-integration.test.ts
@@ -423,6 +418,10 @@ project/__tests__/
 │   │   │   ├── checkout.test.ts
 │   │   │   ├── current.test.ts
 │   │   │   └── portal-link.test.ts
+│   │   ├── calculator/
+│   │   │   ├── calculate.test.ts
+│   │   │   ├── usage.test.ts
+│   │   │   └── history.test.ts
 │   │   ├── orders/
 │   │   │   ├── create.test.ts
 │   │   │   └── list.test.ts
@@ -448,40 +447,39 @@ project/__tests__/
 
 ## Code Organization for Business Logic
 
-### Current Code Organization
+### ⚠️ Critical Requirement: Business Logic in `/business` Folders
 
-**Business logic services are organized in `/services` folders within features, while infrastructure services are in `shared/services/`.**
+**All business logic must be organized in `/business` folders to clearly differentiate from core utilities and infrastructure services.**
 
 **Organization Pattern:**
 ```
 feature-name/
 ├── components/          # UI components
 ├── hooks/               # React hooks
-├── services/            # ⭐ BUSINESS LOGIC (domain-specific)
+├── business/            # ⭐ BUSINESS LOGIC (domain-specific)
 │   ├── calculator-service.ts
 │   ├── payment-service.ts
-│   └── subscription-service.ts
+│   ├── subscription-service.ts
+│   └── order-service.ts
 ├── types/               # TypeScript types
-└── constants/           # Feature-specific constants
+└── utils/               # Feature-specific utilities (not business logic)
 
 shared/
-├── services/            # Core infrastructure services
-│   ├── db/             # Database connections & data access
-│   │   └── services/    # Data access layer services
+├── services/            # Core infrastructure services (not business logic)
+│   ├── db/             # Database connections
 │   ├── firebase/        # Firebase integration
 │   ├── email/           # Email service
-│   ├── storage/         # File storage
-│   ├── csrf/            # CSRF protection
-│   └── rate-limit/      # Rate limiting
-├── utils/               # Core utilities
+│   └── storage/         # File storage
+├── utils/               # Core utilities (not business logic)
 │   ├── validation/     # Input validation
 │   └── permissions/     # Permission checks
-└── constants/           # Shared constants
+└── business/           # ⭐ SHARED BUSINESS LOGIC (if needed)
+    └── shared-business-service.ts
 ```
 
 **Key Distinctions:**
-- **Feature `/services` folders** = Domain-specific business logic (calculations, payment processing, subscription rules)
-- **`shared/services/` folders** = Infrastructure services (database, email, storage, external APIs, security)
+- **`/business` folders** = Domain-specific business logic (calculations, payment processing, subscription rules)
+- **`/services` folders** = Infrastructure services (database, email, storage, external APIs)
 - **`/utils` folders** = Pure utility functions (validation, formatting, helpers)
 
 **Why This Matters:**
@@ -492,20 +490,20 @@ shared/
 
 **Example:**
 ```typescript
-// ✅ CURRENT STRUCTURE: Business logic in feature /services folders
-features/calculator/services/calculator-service.ts
-features/payments/services/payment-service.ts
+// ✅ CORRECT: Business logic in /business folder
+features/calculator/business/calculator-service.ts
+features/payments/business/payment-service.ts
+features/subscriptions/business/subscription-service.ts
 
-// ✅ CURRENT STRUCTURE: Infrastructure services in shared/services
-shared/services/db/services/subscription-service.ts
-shared/services/csrf/csrf-protection.ts
-shared/services/rate-limit/comprehensive-rate-limiter.ts
+// ❌ WRONG: Business logic mixed with services
+features/calculator/services/calculator-service.ts
+shared/services/payment-service.ts
 ```
 
 **When Writing Tests:**
 - Business logic tests go in `__tests__/unit/business/` or `__tests__/integration/business/`
 - Infrastructure service tests go in `__tests__/unit/services/` or `__tests__/integration/services/`
-- This mirrors the source code organization conceptually (business logic vs infrastructure)
+- This mirrors the source code organization
 
 ---
 

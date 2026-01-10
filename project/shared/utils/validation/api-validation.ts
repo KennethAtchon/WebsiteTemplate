@@ -72,19 +72,22 @@ const nameSchema = z
     /^[a-zA-Z\s\-'\.]+$/,
     "Name can only contain letters, spaces, hyphens, apostrophes, and periods"
   )
-  .refine((val) => {
-    // Reject SQL injection patterns
-    const sqlPatterns = [
-      /;\s*(DROP|DELETE|UPDATE|INSERT|SELECT|ALTER|CREATE|EXEC|EXECUTE)/i,
-      /'\s*(OR|AND)\s*'/i,
-      /--/,
-      /\/\*/,
-      /\*\//,
-      /xp_/i,
-      /sp_/i,
-    ];
-    return !sqlPatterns.some((pattern) => pattern.test(val));
-  }, "Name contains invalid characters");
+  .refine(
+    (val) => {
+      // Reject SQL injection patterns
+      const sqlPatterns = [
+        /;\s*(DROP|DELETE|UPDATE|INSERT|SELECT|ALTER|CREATE|EXEC|EXECUTE)/i,
+        /'\s*(OR|AND)\s*'/i,
+        /--/,
+        /\/\*/,
+        /\*\//,
+        /xp_/i,
+        /sp_/i,
+      ];
+      return !sqlPatterns.some((pattern) => pattern.test(val));
+    },
+    "Name contains invalid characters"
+  );
 
 // Status enums
 const orderStatusSchema = z.enum(
@@ -205,20 +208,12 @@ export const updateOrderSchema = z
 export const updateProfileSchema = z.object({
   name: nameSchema.optional(),
   email: emailSchema.optional(),
-  phone: z
-    .union([phoneNumberSchema, z.null()])
-    .optional(),
+  phone: phoneNumberSchema.optional(),
   address: z
-    .union([
-      z.string().max(500, "Address cannot exceed 500 characters"),
-      z.null(),
-    ])
+    .string()
+    .max(500, "Address cannot exceed 500 characters")
     .optional()
-    .transform((val) => {
-      if (val === null) return null;
-      if (val === undefined) return undefined;
-      return val.trim() || undefined;
-    }),
+    .transform((val) => val?.trim() || undefined),
   timezone: timezoneSchema.optional(),
 });
 
@@ -279,15 +274,18 @@ export const fileUploadSchema = z.object({
       .string()
       .min(1, "Filename is required")
       .max(255, "Filename cannot exceed 255 characters")
-      .refine((val) => {
-        // Reject dangerous characters and patterns
-        if (/[<>:"/\\|?*\x00-\x1f]/.test(val)) return false;
-        // Reject directory traversal attempts
-        if (val.includes("..")) return false;
-        // Reject absolute paths
-        if (/^[\/\\]/.test(val)) return false;
-        return true;
-      }, "Filename contains invalid characters or dangerous patterns"),
+      .refine(
+        (val) => {
+          // Reject dangerous characters and patterns
+          if (/[<>:"/\\|?*\x00-\x1f]/.test(val)) return false;
+          // Reject directory traversal attempts
+          if (val.includes("..")) return false;
+          // Reject absolute paths
+          if (/^[\/\\]/.test(val)) return false;
+          return true;
+        },
+        "Filename contains invalid characters or dangerous patterns"
+      ),
     size: z
       .number()
       .int("File size must be an integer")

@@ -35,7 +35,6 @@ const eslintConfig = defineConfig([
     "node_modules/**",
     "infrastructure/database/lib/**",
     "database/lib/**",
-    "coverage/**",
   ]),
 ]);
 
