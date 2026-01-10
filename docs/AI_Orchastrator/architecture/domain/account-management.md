@@ -33,7 +33,7 @@ CalcPro's account management system provides users with comprehensive control ov
 ```typescript
 'use client';
 
-import { useAuth } from '@/features/auth/components/firebase-provider';
+import { useApp } from '@/shared/contexts/app-context';
 import { AuthGuard } from '@/features/auth/components/auth-guard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { ProfileEditor } from '@/features/account/components/profile-editor';
@@ -42,7 +42,7 @@ import { UsageDashboard } from '@/features/account/components/usage-dashboard';
 import { CalculatorInterface } from '@/features/account/components/calculator-interface';
 
 export default function AccountPage() {
-  const { user } = useAuth();
+  const { user } = useApp();
 
   return (
     <AuthGuard requireAuth>

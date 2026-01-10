@@ -630,7 +630,7 @@ export class CalculatorService {
 
 ```typescript
 export function useCalculator(): UseCalculatorResult {
-  const { user } = useAuth();
+  const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

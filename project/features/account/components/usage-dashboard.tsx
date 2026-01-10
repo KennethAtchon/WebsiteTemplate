@@ -8,7 +8,7 @@
 "use client";
 
 import { useState } from "react";
-import useSWR from "swr";
+import useSWR, { mutate } from "swr";
 import {
   Card,
   CardContent,
@@ -99,6 +99,13 @@ export function UsageDashboard() {
       if (response.url) {
         window.open(response.url, "_blank");
       }
+
+      // Invalidate usage stats cache after export (in case export triggers any updates)
+      mutate("/api/calculator/usage");
+      mutate(
+        (key) =>
+          typeof key === "string" && key.includes("/api/calculator/history")
+      );
     } catch (err) {
       setExportError(
         err instanceof Error ? err.message : "Failed to export usage data"

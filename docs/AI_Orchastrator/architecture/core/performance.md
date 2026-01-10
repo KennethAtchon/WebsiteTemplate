@@ -123,20 +123,25 @@ export async function GET() {
 
 ## Client-Side Caching
 
-### SWR Pattern
+### SWR Pattern (Primary Caching Solution)
+
+**Location:** `shared/providers/swr-provider.tsx`, `shared/hooks/use-swr-fetcher.ts`
+
+The application uses **SWR** (stale-while-revalidate) for all client-side API call caching. SWR provides automatic caching, deduplication, background revalidation, and error retry.
 
 ```typescript
 'use client'
 
 import useSWR from 'swr'
-
-const fetcher = (url: string) => fetch(url).then(r => r.json())
+import { useSWRFetcher } from '@/shared/hooks/use-swr-fetcher'
 
 export function UserProfile() {
-  const { data, error, isLoading } = useSWR('/api/user/profile', fetcher, {
+  const fetcher = useSWRFetcher()
+  const { data, error, isLoading } = useSWR('/api/customer/profile', fetcher, {
     revalidateOnFocus: false,
     revalidateOnReconnect: true,
-    dedupingInterval: 5000,  // Dedupe requests within 5s
+    dedupingInterval: 2000,  // Dedupe requests within 2s
+    refreshInterval: 300000,  // Refresh every 5 minutes
   })
   
   if (isLoading) return <Loading />
@@ -146,19 +151,29 @@ export function UserProfile() {
 }
 ```
 
-### React Query
+**Key Features:**
+- Automatic caching with configurable TTL
+- Request deduplication (multiple components = one request)
+- Background revalidation (stale-while-revalidate)
+- Error retry with exponential backoff
+- Cache invalidation via `mutate()` function
+
+### SWR (Stale-While-Revalidate)
+
+**Note:** The application uses **SWR** exclusively for client-side caching. React Query is not used.
 
 ```typescript
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import useSWR from 'swr'
+import { useSWRFetcher } from '@/shared/hooks/use-swr-fetcher'
 
 export function Users() {
-  const { data, isLoading } = useQuery({
-    queryKey: ['users'],
-    queryFn: () => fetch('/api/users').then(r => r.json()),
-    staleTime: 5 * 60 * 1000,  // 5 minutes
-    cacheTime: 10 * 60 * 1000,  // 10 minutes
+  const fetcher = useSWRFetcher()
+  const { data, isLoading } = useSWR('/api/users', fetcher, {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: true,
+    dedupingInterval: 2000,  // 2 seconds
   })
   
   return <UserList users={data?.users} />

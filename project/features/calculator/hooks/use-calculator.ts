@@ -6,7 +6,9 @@
  */
 
 // External packages
-import { useState, useCallback, useEffect, startTransition } from "react";
+import { useState, useCallback, useEffect, startTransition, useMemo } from "react";
+import useSWR from "swr";
+import { mutate } from "swr";
 
 // Features (domain logic)
 import { useApp } from "@/shared/contexts/app-context";
@@ -23,6 +25,7 @@ import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permi
 
 // Shared (reusable code)
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { debugLog } from "@/shared/utils/debug";
 
 interface UseCalculatorResult {
@@ -43,89 +46,107 @@ interface UseCalculatorResult {
 
 export function useCalculator(): UseCalculatorResult {
   const { user } = useApp();
+  const fetcher = useSWRFetcher();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [usageStats, setUsageStats] = useState<{
-    currentUsage: number;
-    usageLimit: number | null;
-    percentageUsed: number;
-  } | null>(null);
 
   const { role, isLoading: subscriptionLoading } = useSubscription();
   const [canUseCalculator, setCanUseCalculator] = useState(false);
   const [usageLimitReached, setUsageLimitReached] = useState(false);
 
-  // Check subscription and usage limits
-  const checkAccess = useCallback(async (): Promise<{
-    canUse: boolean;
-    limitReached: boolean;
-  }> => {
+  // Fetch usage stats with SWR - automatic caching and background revalidation
+  const {
+    data: usageStatsData,
+    error: usageStatsError,
+    mutate: mutateUsageStats,
+  } = useSWR<{
+    currentUsage: number;
+    usageLimit: number | null;
+    percentageUsed: number;
+  }>(
+    user && !subscriptionLoading && role ? "/api/calculator/usage" : null,
+    fetcher as (url: string) => Promise<{
+      currentUsage: number;
+      usageLimit: number | null;
+      percentageUsed: number;
+    }>,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      // Don't automatically revalidate - we'll invalidate manually after calculations
+      revalidateIfStale: false,
+    }
+  );
+
+  // Extract usage stats from SWR response
+  const usageStats = useMemo(() => {
+    if (!usageStatsData) return null;
+    return {
+      currentUsage: usageStatsData.currentUsage,
+      usageLimit: usageStatsData.usageLimit,
+      percentageUsed: usageStatsData.percentageUsed,
+    };
+  }, [usageStatsData]);
+
+  // Update access state based on usage stats
+  useEffect(() => {
     if (!user || subscriptionLoading) {
       setCanUseCalculator(false);
       setUsageLimitReached(false);
-      return { canUse: false, limitReached: false };
+      return;
     }
 
     if (!role) {
       setCanUseCalculator(false);
       setUsageLimitReached(false);
-      return { canUse: false, limitReached: false };
+      return;
     }
 
-    try {
-      // Get usage stats from API
-      const statsResponse = await authenticatedFetchJson<{
-        currentUsage: number;
-        usageLimit: number | null;
-        percentageUsed: number;
-      }>("/api/calculator/usage");
-
-      if (statsResponse) {
-        setUsageStats({
-          currentUsage: statsResponse.currentUsage,
-          usageLimit: statsResponse.usageLimit,
-          percentageUsed: statsResponse.percentageUsed,
-        });
-
-        const limitReached = statsResponse.percentageUsed >= 100;
-        setCanUseCalculator(true);
-        setUsageLimitReached(limitReached);
-        return { canUse: true, limitReached };
-      }
-
-      setCanUseCalculator(true);
-      setUsageLimitReached(false);
-      return { canUse: true, limitReached: false };
-    } catch (err) {
+    if (usageStatsError) {
       debugLog.error(
-        "Error checking calculator access",
+        "Error fetching calculator usage stats",
         {
           service: "use-calculator",
-          operation: "checkAccess",
+          operation: "fetchUsageStats",
         },
-        err
+        usageStatsError
       );
       // Allow usage if stats check fails
       setCanUseCalculator(true);
       setUsageLimitReached(false);
-      return { canUse: true, limitReached: false };
+      return;
     }
-  }, [user, role, subscriptionLoading]);
 
-  // Check access on mount and when user/role changes
-  useEffect(() => {
-    if (user && !subscriptionLoading) {
-      // checkAccess is a callback that sets state, wrap in startTransition
-      startTransition(() => {
-        checkAccess();
-      });
-    } else {
-      startTransition(() => {
-        setCanUseCalculator(false);
-        setUsageLimitReached(false);
-      });
+    if (usageStatsData) {
+      const limitReached = usageStatsData.percentageUsed >= 100;
+      setCanUseCalculator(true);
+      setUsageLimitReached(limitReached);
     }
-  }, [user, role, subscriptionLoading, checkAccess]);
+  }, [user, role, subscriptionLoading, usageStatsData, usageStatsError]);
+
+  // Check access function for programmatic access checks
+  const checkAccess = useCallback(async (): Promise<{
+    canUse: boolean;
+    limitReached: boolean;
+  }> => {
+    if (!user || subscriptionLoading) {
+      return { canUse: false, limitReached: false };
+    }
+
+    if (!role) {
+      return { canUse: false, limitReached: false };
+    }
+
+    // Revalidate usage stats to get latest data
+    await mutateUsageStats();
+
+    if (usageStatsData) {
+      const limitReached = usageStatsData.percentageUsed >= 100;
+      return { canUse: true, limitReached };
+    }
+
+    return { canUse: true, limitReached: false };
+  }, [user, role, subscriptionLoading, usageStatsData, mutateUsageStats]);
 
   // Perform calculation
   const calculate = useCallback(
@@ -191,8 +212,16 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        // Update local usage stats after calculation
-        await checkAccess();
+        // Invalidate SWR cache for usage stats and history after calculation
+        // This ensures all components showing usage data get updated
+        mutate("/api/calculator/usage");
+        mutate(
+          (key) =>
+            typeof key === "string" && key.includes("/api/calculator/history")
+        );
+
+        // Also trigger local revalidation
+        await mutateUsageStats();
 
         setIsLoading(false);
         return result;

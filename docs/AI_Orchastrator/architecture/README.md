@@ -78,24 +78,22 @@ Reference domain documentation when:
 ### Core Patterns (Reusable)
 | Pattern | Description |
 |---------|-------------|
-| [Authentication System](./core/authentication-system.md) | Auth patterns and flows |
-| [Authorization & Roles](./core/authorization-roles.md) | RBAC implementation |
-| [API Architecture](./core/api-architecture.md) | REST API design patterns |
-| [Security Implementation](./core/security.md) | Security best practices |
-| [Database Patterns](./core/database-patterns.md) | Data modeling strategies |
-| [Component Architecture](./core/component-architecture.md) | UI component patterns |
-| [Testing Strategy](./core/testing-strategy.md) | Testing approaches |
+| [Authentication](./core/authentication.md) | Auth patterns and flows with Firebase |
+| [API Architecture](./core/api.md) | REST API design patterns and protection |
+| [Security](./core/security.md) | Security best practices (CSRF, CORS, rate limiting) |
+| [Database](./core/database.md) | Data modeling strategies with Prisma |
+| [Code Structure](./core/code-structure.md) | Project organization and component patterns |
+| [Performance](./core/performance.md) | Caching strategies (Redis, Next.js, SWR) |
+| [Error Handling](./core/error-handling.md) | Error handling and recovery patterns |
+| [Logging & Monitoring](./core/logging-monitoring.md) | Logging strategies and observability |
 
 ### Domain Features (CalcPro-Specific)
 | Feature | Description |
 |---------|-------------|
+| [Business Model](./domain/business-model.md) | Subscription tiers, pricing, payment flows |
 | [Calculator System](./domain/calculator-system.md) | Financial calculator implementation |
-| [Subscription Architecture](./domain/subscription-architecture.md) | Three-tier subscription model |
-| [Subscriptions vs Orders](./domain/subscriptions-vs-orders.md) | Critical architectural decision |
-| [Stripe Integration](./domain/stripe-integration.md) | Payment processing |
-| [Firebase Integration](./domain/firebase-integration.md) | Auth and Firestore |
-| [Admin Dashboard](./domain/admin-dashboard.md) | Admin panel features |
-| [Feature Gating](./domain/feature-gating.md) | Tier-based access control |
+| [Account Management](./domain/account-management.md) | Customer account features |
+| [Admin Dashboard](./domain/admin-dashboard.md) | Admin panel features and analytics |
 
 ---
 

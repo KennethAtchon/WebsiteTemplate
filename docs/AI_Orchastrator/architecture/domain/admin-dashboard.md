@@ -28,9 +28,11 @@ The Admin Dashboard provides administrators with centralized access to manage cu
 
 ### Server-Side Admin Middleware
 
-**Location:** `shared/middleware/auth-middleware.ts`
+**Location:** `features/auth/services/firebase-middleware.ts`
 
 ```typescript
+import { requireAuth } from '@/features/auth/services/firebase-middleware';
+
 export async function requireAdmin(request: NextRequest) {
   // First verify authentication
   const authResult = await requireAuth(request);
@@ -38,7 +40,7 @@ export async function requireAdmin(request: NextRequest) {
     return authResult; // Unauthorized
   }
 
-  // Check if user has admin role in database
+  // Check if user has admin role in database (from profile)
   if (authResult.user.role !== 'admin') {
     return NextResponse.json(
       { error: 'Admin access required' },
@@ -50,45 +52,57 @@ export async function requireAdmin(request: NextRequest) {
 }
 ```
 
+**Usage in API Routes:**
+
+```typescript
+// app/api/admin/analytics/route.ts
+import { requireAdmin } from '@/features/auth/services/firebase-middleware';
+import { withAdminProtection } from '@/shared/middleware/api-route-protection';
+
+async function getHandler(request: NextRequest) {
+  const adminResult = await requireAdmin(request);
+  if (adminResult instanceof NextResponse) return adminResult;
+  
+  // Admin-only logic here
+  return NextResponse.json({ data: analytics });
+}
+
+export const GET = withAdminProtection(getHandler);
+```
+
 ### Client-Side Admin Guard
 
 **Location:** `features/auth/components/auth-guard.tsx`
 
 ```typescript
+import { useApp } from '@/shared/contexts/app-context';
+
 export function AuthGuard({ requireAuth, requireAdmin, children }) {
-  const { user, loading } = useAuth();
+  const { user, profile, isAdmin, authLoading } = useApp();
   const router = useRouter();
-  const [isAdmin, setIsAdmin] = useState(false);
 
-  useEffect(() => {
-    if (!loading && requireAdmin) {
-      // Check custom claims first
-      user?.getIdTokenResult().then((token) => {
-        if (token.claims.role === 'admin') {
-          setIsAdmin(true);
-        } else {
-          // Fallback to API check
-          fetch('/api/users/check-admin')
-            .then(res => res.json())
-            .then(data => {
-              if (!data.isAdmin) {
-                router.push('/');
-              } else {
-                setIsAdmin(true);
-              }
-            });
-        }
-      });
+  // Check admin status from profile (already loaded via AppContext)
+  if (requireAdmin && !authLoading) {
+    if (!isAdmin) {
+      router.push('/');
+      return <div>Redirecting...</div>;
     }
-  }, [user, loading, requireAdmin, router]);
+  }
 
-  if (requireAdmin && !isAdmin) {
-    return <div>Checking permissions...</div>;
+  if (requireAuth && !authLoading && !user) {
+    router.push('/sign-in');
+    return <div>Redirecting...</div>;
+  }
+
+  if (authLoading) {
+    return <div>Loading...</div>;
   }
 
   return <>{children}</>;
 }
 ```
+
+**Note:** The `AuthGuard` uses `useApp()` from `app-context.tsx`, which provides `isAdmin` computed from the user profile's role field.
 
 ---
 

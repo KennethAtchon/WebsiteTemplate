@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import useSWR from "swr";
 
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { debugLog } from "@/shared/utils/debug";
 import { mutate } from "swr";
 
@@ -93,9 +95,7 @@ interface OrderFormProps {
  */
 export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const t = useTranslations();
-  // State for users (customers)
-  const [users, setUsers] = useState<User[]>([]);
-  const [_usersLoading, setUsersLoading] = useState(true);
+  const fetcher = useSWRFetcher();
 
   // Customer search state
   const [customerSearchTerm, setCustomerSearchTerm] = useState("");
@@ -110,66 +110,52 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
     { value: ORDER_STATUS.CANCELLED, label: t("common_cancelled") },
   ];
 
-  /**
-   * Fetch users from API with pagination and search support
-   */
-  const fetchUsers = useCallback(
-    async (searchTerm = "") => {
-      setUsersLoading(true);
-      try {
-        debugLog.info("Fetching users for order form", {
-          component: COMPONENT_NAME,
-        });
+  // Build SWR key for user search - only fetch when popover is open or search term exists
+  const usersSwrKey = useMemo(() => {
+    if (!customerSearchOpen && !customerSearchTerm.trim()) {
+      return null; // Don't fetch until user opens popover or starts typing
+    }
 
-        const searchQuery = searchTerm
-          ? `search=${encodeURIComponent(searchTerm)}&`
-          : "";
-        const data = await authenticatedFetchJson<{
-          users: User[];
-          pagination?: any;
-        }>(`${API_ENDPOINTS.USERS}?${searchQuery}page=1&limit=50`);
+    const searchQuery = customerSearchTerm.trim()
+      ? `search=${encodeURIComponent(customerSearchTerm.trim())}&`
+      : "";
+    return `${API_ENDPOINTS.USERS}?${searchQuery}page=1&limit=50`;
+  }, [customerSearchTerm, customerSearchOpen]);
 
-        if (Array.isArray(data.users)) {
-          setUsers(data.users);
-          debugLog.info(
-            "Users fetched successfully",
-            { component: COMPONENT_NAME },
-            { count: data.users.length }
-          );
-        } else {
-          debugLog.warn("Invalid users data structure", {
-            component: COMPONENT_NAME,
-          });
-          setUsers([]);
-        }
-      } catch (error) {
-        debugLog.error(
-          "Failed to fetch users",
-          { component: COMPONENT_NAME },
-          error
-        );
-        setUsers([]);
-      } finally {
-        setUsersLoading(false);
-      }
-    },
-    [authenticatedFetchJson]
+  // Fetch users with SWR - automatic caching and deduplication
+  const {
+    data: usersData,
+    error: usersError,
+    isLoading: usersLoading,
+  } = useSWR<{ users: User[]; pagination?: any }>(
+    usersSwrKey,
+    fetcher as (url: string) => Promise<{ users: User[]; pagination?: any }>,
+    {
+      // Debounce search requests
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 300, // 300ms deduplication matches debounce
+    }
   );
 
-  // Debounced user search effect
-  useEffect(() => {
-    const debounceTimer = setTimeout(() => {
-      if (customerSearchTerm.trim().length > 0 || customerSearchOpen) {
-        fetchUsers(customerSearchTerm);
-      }
-    }, 300);
+  // Extract users from SWR response
+  const users = useMemo(() => {
+    if (!usersData || !Array.isArray(usersData.users)) {
+      return [];
+    }
+    return usersData.users;
+  }, [usersData]);
 
-    return () => clearTimeout(debounceTimer);
-  }, [customerSearchTerm, customerSearchOpen, fetchUsers]);
-
+  // Log errors
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    if (usersError) {
+      debugLog.error(
+        "Failed to fetch users",
+        { component: COMPONENT_NAME },
+        usersError
+      );
+    }
+  }, [usersError]);
 
   /**
    * Get default form values based on existing order or empty state
@@ -220,10 +206,13 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
         { orderId: order?.id }
       );
 
-      // Invalidate SWR cache for orders list to refresh data
-      // This will trigger a refetch of any orders list that's currently displayed
+      // Invalidate SWR cache for orders list and customer list to refresh data
+      // This will trigger a refetch of any orders/customers list that's currently displayed
       mutate(
         (key) => typeof key === "string" && key.includes("/api/admin/orders")
+      );
+      mutate(
+        (key) => typeof key === "string" && key.includes("/api/users")
       );
 
       // Trigger parent callback if provided

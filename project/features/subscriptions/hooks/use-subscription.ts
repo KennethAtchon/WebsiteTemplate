@@ -7,8 +7,9 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getAuth } from "firebase/auth";
+import { mutate } from "swr";
 import { debugLog } from "@/shared/utils/debug";
 
 export type SubscriptionRole = "basic" | "pro" | "enterprise" | null;
@@ -29,6 +30,7 @@ export function useSubscription(): SubscriptionAccess {
   const [role, setRole] = useState<SubscriptionRole>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const previousRoleRef = useRef<SubscriptionRole>(null);
 
   useEffect(() => {
     const checkSubscription = async () => {
@@ -47,8 +49,22 @@ export function useSubscription(): SubscriptionAccess {
 
         const tokenResult = await user.getIdTokenResult();
         const stripeRole = tokenResult.claims.stripeRole as string | undefined;
+        const newRole = (stripeRole as SubscriptionRole) || null;
 
-        setRole((stripeRole as SubscriptionRole) || null);
+        // If role changed, invalidate subscription-related caches
+        if (previousRoleRef.current !== newRole && previousRoleRef.current !== null) {
+          // Invalidate subscription analytics, usage stats, and related caches
+          mutate(
+            (key) =>
+              typeof key === "string" &&
+              (key.includes("/api/admin/subscriptions") ||
+                key.includes("/api/calculator/usage") ||
+                key.includes("/api/subscriptions"))
+          );
+        }
+
+        previousRoleRef.current = newRole;
+        setRole(newRole);
         setIsLoading(false);
       } catch (err) {
         debugLog.error(

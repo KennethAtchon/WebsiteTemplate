@@ -32,7 +32,7 @@ Comprehensive Firebase Authentication with role-based access control, server-sid
 ┌─────────────────────────────────────────────────────────────┐
 │                        Client Side                          │
 ├─────────────────────────────────────────────────────────────┤
-│  Sign In/Up → FirebaseProvider → AuthGuard → Protected UI  │
+│  Sign In/Up → AppProvider → AuthGuard → Protected UI  │
 │  ↓                                                           │
 │  ID Token (JWT) → localStorage/sessionStorage               │
 └────────────────────────┬────────────────────────────────────┘
@@ -73,56 +73,63 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 ```
 
-### AuthContext (useAuth Hook)
+### AppContext (useApp Hook)
+
+**Location:** `shared/contexts/app-context.tsx`
+
+The application uses a unified `AppProvider` that combines Firebase authentication with user profile data from the API. This provides a single source of truth for both auth state and user profile.
 
 ```typescript
-// features/auth/components/firebase-provider.tsx
+// shared/contexts/app-context.tsx
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
-import { User, onAuthStateChanged, signInWithEmailAndPassword } from 'firebase/auth'
-import { auth } from '@/shared/services/firebase/config'
+import { createContext, useContext } from 'react'
+import { User } from 'firebase/auth'
+import useSWR from 'swr'
+import { useSWRFetcher } from '@/shared/hooks/use-swr-fetcher'
 
-interface AuthContextType {
+interface AppContextType {
+  // Auth state
   user: User | null
-  loading: boolean
+  authLoading: boolean
+  profile: UserProfile | null
+  profileLoading: boolean
+  
+  // Auth methods
   signIn: (email: string, password: string) => Promise<void>
   signUp: (email: string, password: string, name?: string) => Promise<void>
   signInWithGoogle: () => Promise<void>
   logout: () => Promise<void>
+  
+  // Profile methods
+  refreshProfile: () => Promise<void>
+  updateProfile: (updates: Partial<UserProfile>) => Promise<void>
+  
+  // Computed
+  isAuthenticated: boolean
+  isAdmin: boolean
 }
 
-const AuthContext = createContext<AuthContextType>({} as AuthContextType)
+export const AppContext = createContext<AppContextType | undefined>(undefined)
 
-export const useAuth = () => useContext(AuthContext)
+export function useApp(): AppContextType {
+  const context = useContext(AppContext)
+  return context ?? defaultContext
+}
 
-export function FirebaseProvider({ children }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user)
-      setLoading(false)
-    })
-    return unsubscribe
-  }, [])
-
-  const signIn = async (email: string, password: string) => {
-    await signInWithEmailAndPassword(auth, email, password)
-  }
-
-  const logout = async () => {
-    await signOut(auth)
-  }
-
-  return (
-    <AuthContext.Provider value={{ user, loading, signIn, logout }}>
-      {children}
-    </AuthContext.Provider>
-  )
+// Usage in components
+export function MyComponent() {
+  const { user, profile, signIn, logout, isAdmin } = useApp()
+  // ...
 }
 ```
+
+**Key Features:**
+- Unified auth + profile state management
+- SWR for profile data caching (5-minute cache)
+- Automatic profile fetching when user is authenticated
+- Profile update methods with cache invalidation
+- Admin role checking from profile data
 
 ### Sign In Component
 
@@ -130,14 +137,14 @@ export function FirebaseProvider({ children }) {
 'use client'
 
 import { useState } from 'react'
-import { useAuth } from '@/features/auth/components/firebase-provider'
+import { useApp } from '@/shared/contexts/app-context'
 import { useRouter } from 'next/navigation'
 
 export function SignInForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const { signIn } = useAuth()
+  const { signIn } = useApp()
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -341,21 +348,14 @@ export async function requireAdmin(request: NextRequest) {
 ```typescript
 'use client'
 
-import { useAuth } from '@/features/auth/components/firebase-provider'
-import { useEffect, useState } from 'react'
+import { useApp } from '@/shared/contexts/app-context'
 
 export function AdminDashboard() {
-  const { user } = useAuth()
-  const [isAdmin, setIsAdmin] = useState(false)
+  const { isAdmin, authLoading } = useApp()
 
-  useEffect(() => {
-    if (user) {
-      // Get custom claim from token
-      user.getIdTokenResult().then((idTokenResult) => {
-        setIsAdmin(idTokenResult.claims.role === 'admin')
-      })
-    }
-  }, [user])
+  if (authLoading) {
+    return <div>Loading...</div>
+  }
 
   if (!isAdmin) {
     return <div>Access Denied</div>
@@ -470,21 +470,21 @@ export class ClientSessionManager {
 // features/auth/components/auth-guard.tsx
 'use client'
 
-import { useAuth } from '@/features/auth/components/firebase-provider'
+import { useApp } from '@/shared/contexts/app-context'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth()
+  const { user, authLoading } = useApp()
   const router = useRouter()
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/auth/sign-in')
+    if (!authLoading && !user) {
+      router.push('/sign-in')
     }
-  }, [user, loading, router])
+  }, [user, authLoading, router])
 
-  if (loading) {
+  if (authLoading) {
     return <div>Loading...</div>
   }
 

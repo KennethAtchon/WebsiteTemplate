@@ -37,8 +37,14 @@ project/
 │   └── api/               # API routes (organized by feature)
 │
 ├── features/              # Feature modules (domain logic)
+│   ├── account/           # Account management (profile, usage, subscriptions)
+│   ├── admin/             # Admin components (dashboard, customers, orders)
 │   ├── auth/              # Authentication feature
 │   ├── calculator/        # Calculator feature
+│   ├── contact/           # Contact form feature
+│   ├── customers/         # Customer types
+│   ├── faq/               # FAQ feature
+│   ├── orders/            # Order types
 │   ├── payments/          # Payment feature
 │   └── subscriptions/     # Subscription feature
 │
@@ -73,46 +79,77 @@ app/
 │   ├── (main)/            # Main customer layout
 │   │   ├── account/       # Account management
 │   │   ├── calculator/    # Calculator interface
-│   │   ├── orders/        # Order history
-│   │   └── checkout/      # Checkout flow
+│   │   ├── checkout/       # Checkout flow
+│   │   └── payment/       # Payment success pages
 │   └── (auth)/            # Auth pages
 │       ├── sign-in/       # Sign in page
 │       └── sign-up/       # Sign up page
 │
 ├── admin/                 # Admin section (admin auth required)
+│   ├── contactmessages/   # Contact message management
+│   ├── customers/         # Customer management
 │   ├── dashboard/         # Admin dashboard
-│   ├── users/             # User management
+│   ├── developer/         # Developer tools
 │   ├── orders/            # Order management
-│   └── customers/         # Customer management
+│   ├── settings/          # Admin settings
+│   └── subscriptions/      # Subscription management
 │
-└── api/                   # API routes (mirror feature structure)
-    ├── admin/             # Admin APIs
-    ├── customer/          # Customer APIs
-    ├── public/            # Public APIs
-    └── shared/            # Shared utilities
+└── api/                   # API routes (organized by domain)
+    ├── admin/             # Admin APIs (analytics, customers, orders, subscriptions)
+    ├── analytics/         # Analytics APIs (web vitals, form completion)
+    ├── calculator/        # Calculator APIs (calculate, usage, history, export)
+    ├── customer/          # Customer APIs (profile, orders)
+    ├── public/            # Public APIs (system info)
+    ├── shared/            # Shared APIs (contact messages, emails, upload)
+    ├── subscriptions/     # Subscription APIs (checkout, portal, current)
+    └── users/             # User APIs (customers count, delete account)
 ```
 
 ### Features Directory (Business Logic)
 
 ```
 features/
+├── account/               # Account management feature
+│   └── components/        # Profile editor, usage dashboard, subscription management
+│
+├── admin/                 # Admin feature components
+│   └── components/        # Dashboard, customers, orders, subscriptions
+│
 ├── auth/                  # Authentication feature
-│   ├── components/        # Auth components (login, signup)
-│   ├── services/          # Firebase middleware, auth logic
-│   └── hooks/             # Auth hooks (useAuth)
+│   ├── components/        # Auth guard, user button
+│   ├── hooks/             # use-authenticated-fetch
+│   ├── services/          # Firebase middleware
+│   └── types/             # Auth types
 │
 ├── calculator/            # Calculator feature
-│   ├── components/        # Calculator components
-│   ├── types/             # Calculator types
-│   └── utils/             # Calculator logic
+│   ├── components/        # Calculator components (mortgage, loan, investment, retirement)
+│   ├── constants/         # Calculator constants
+│   ├── hooks/             # use-calculator hook
+│   ├── services/          # Calculator service
+│   └── types/             # Calculator types and validation
+│
+├── contact/               # Contact feature
+│   └── components/        # Contact form, thank you dialog
+│
+├── customers/              # Customer types
+│   └── types/             # Customer type definitions
+│
+├── faq/                   # FAQ feature
+│   ├── components/        # FAQ accordion, search, categories
+│   └── data/              # FAQ data
+│
+├── orders/                # Order types
+│   └── types/             # Order type definitions
 │
 ├── payments/              # Payment feature
 │   ├── components/        # Checkout, success components
-│   └── services/          # Stripe integration
+│   ├── services/          # Stripe integration, payment service
+│   └── types/             # Payment types
 │
 └── subscriptions/         # Subscription feature
-    ├── components/        # Subscription UI
-    └── services/          # Subscription logic
+    ├── components/        # Subscription UI components
+    ├── hooks/             # use-subscription hook
+    └── types/             # Subscription types
 ```
 
 ### Shared Directory (Reusable Code)
@@ -120,28 +157,68 @@ features/
 ```
 shared/
 ├── components/            # Shared UI components
-│   ├── ui/                # Base UI (shadcn/ui components)
-│   └── layout/            # Layout components (header, footer)
+│   ├── analytics/         # Web vitals reporter
+│   ├── custom-ui/         # Custom UI components (empty state, error alert)
+│   ├── forms/             # Form components
+│   ├── layout/            # Layout components (navbar, footer, error boundary)
+│   ├── marketing/         # Marketing components (structured data)
+│   ├── navigation/        # Navigation components (breadcrumb)
+│   ├── saas/              # SaaS-specific components (pricing, usage meter)
+│   └── ui/                # Base UI (shadcn/ui components)
 │
-├── utils/                 # Utility functions
-│   ├── api/               # API helpers (response formatting)
-│   ├── validation/        # Zod schemas
-│   └── security/          # PII sanitization, etc.
+├── constants/             # App-wide constants
+│   ├── app.constants.ts
+│   ├── order.constants.ts
+│   ├── rate-limit.config.ts
+│   ├── stripe.constants.ts
+│   └── subscription.constants.ts
 │
-├── services/              # Shared services
-│   ├── db/                # Database (Prisma client)
-│   ├── firebase/          # Firebase config & admin
-│   ├── rate-limit/        # Rate limiting
-│   ├── csrf/              # CSRF protection
-│   └── session/           # Session management
+├── contexts/              # React contexts
+│   └── app-context.tsx     # App-wide context (auth, profile)
+│
+├── hooks/                 # Shared React hooks
+│   ├── use-mobile.ts
+│   ├── use-paginated-data.ts
+│   └── use-swr-fetcher.ts
+│
+├── i18n/                  # Internationalization
+│   ├── config.ts
+│   └── navigation.ts
 │
 ├── middleware/            # Protection middleware
-│   ├── api-route-protection.ts
-│   └── server-action-protection.ts
+│   └── api-route-protection.ts
 │
-└── constants/             # App-wide constants
-    ├── subscription.constants.ts
-    └── rate-limit.config.ts
+├── providers/             # React providers
+│   └── swr-provider.tsx   # SWR configuration provider
+│
+├── services/              # Shared services
+│   ├── api/               # API services (authenticated-fetch, safe-fetch)
+│   ├── csrf/              # CSRF protection
+│   ├── db/                # Database (Prisma, Redis, performance monitor)
+│   ├── email/             # Email service (Resend)
+│   ├── firebase/          # Firebase config & admin
+│   ├── observability/     # Logging and monitoring
+│   ├── rate-limit/        # Rate limiting
+│   ├── seo/               # SEO services (metadata, structured data)
+│   ├── session/           # Session management
+│   ├── storage/           # Storage services (R2)
+│   └── timezone/           # Timezone service
+│
+├── types/                 # Shared TypeScript types
+│   ├── api.types.ts
+│   └── index.ts
+│
+└── utils/                 # Utility functions
+    ├── api/               # API helpers (response formatting, timezone headers)
+    ├── config/            # Configuration utilities
+    ├── debug/             # Debug logging
+    ├── error-handling/     # Error handling utilities
+    ├── helpers/           # General helpers
+    ├── permissions/        # Permission utilities
+    ├── security/          # Security utilities (PII sanitization)
+    ├── system/            # System utilities
+    ├── type-guards/        # Type guard functions
+    └── validation/        # Zod schemas and validation
 ```
 
 ---
@@ -191,8 +268,15 @@ features/[feature]/components/
 ├── [feature]-interface.tsx    # Main interactive component
 ├── [feature]-form.tsx         # Form component
 ├── [feature]-list.tsx         # List component
-└── [feature]-detail.tsx       # Detail view
+├── [feature]-detail.tsx       # Detail view
+└── [feature]-[action].tsx     # Action-specific components (e.g., order-form.tsx)
 ```
+
+**Note:** Some features also have:
+- `hooks/` - Feature-specific hooks (e.g., `use-calculator.ts`)
+- `services/` - Feature-specific services (e.g., `calculator-service.ts`)
+- `types/` - Feature-specific types (e.g., `calculator.types.ts`)
+- `constants/` - Feature-specific constants (e.g., `calculator.constants.ts`)
 
 ### Props Pattern
 
