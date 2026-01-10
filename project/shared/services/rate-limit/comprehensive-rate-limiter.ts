@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "./rate-limit-redis";
 import { debugLog } from "@/shared/utils/debug";
 import { systemLogger } from "@/shared/utils/system/system-logger";
-import { getSessionId } from "@/shared/services/session/session-manager";
+import { adminAuth } from "@/shared/services/firebase/admin";
 import {
   RATE_LIMIT_CONFIGS,
   getRateLimitConfig,
@@ -12,6 +12,55 @@ import {
 
 // Re-export RateLimitType for convenience
 export type { RateLimitType };
+
+// Token cache for Firebase UID extraction (prevents repeated token verification)
+const tokenCache = new Map<string, { uid: string; expires: number }>();
+
+/**
+ * Extracts Firebase UID from token (with caching)
+ */
+async function extractUserIdFromToken(
+  token: string
+): Promise<string | null> {
+  try {
+    // Check cache first
+    const cached = tokenCache.get(token);
+    if (cached && cached.expires > Date.now()) {
+      return cached.uid;
+    }
+
+    // Verify and decode token
+    const decodedToken = await adminAuth.verifyIdToken(token);
+    const uid = decodedToken.uid;
+
+    // Cache for token lifetime (tokens expire in ~1 hour)
+    tokenCache.set(token, {
+      uid,
+      expires: Date.now() + 55 * 60 * 1000, // 55 minutes
+    });
+
+    return uid;
+  } catch (error) {
+    debugLog.error(
+      "Failed to extract user ID from token",
+      { service: "rate-limiter" },
+      error
+    );
+    return null;
+  }
+}
+
+/**
+ * Cleanup function for token cache (prevent memory leaks)
+ */
+export function cleanupTokenCache(): void {
+  const now = Date.now();
+  for (const [token, data] of tokenCache.entries()) {
+    if (data.expires <= now) {
+      tokenCache.delete(token);
+    }
+  }
+}
 
 /**
  * Check if an IP should be blocked (for security middleware)
@@ -360,28 +409,24 @@ export function determineRateLimitType(pathname: string): RateLimitType {
 }
 
 /**
- * Gets a unique identifier for rate limiting (user ID, session ID, or IP)
+ * Gets a unique identifier for rate limiting (Firebase UID for authenticated, IP for unauthenticated)
  */
-function getRateLimitKey(request: NextRequest): string {
-  // Try to get user ID from Authorization header (if authenticated)
+async function getRateLimitKey(request: NextRequest): Promise<string> {
+  // Try to get Firebase UID from Authorization header (if authenticated)
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Bearer ")) {
-    // For now, we can use a hash of the token or extract user ID
-    // This would need to be implemented with your auth system
     const token = authHeader.substring(7);
     if (token && token.length > 10) {
-      // Use first 16 chars of token as user identifier (in production, decode JWT to get user ID)
-      return `user:${token.substring(0, 16)}`;
+      // Extract actual Firebase UID from token
+      const userId = await extractUserIdFromToken(token);
+      if (userId) {
+        // Use Firebase UID for authenticated users (stable across token refreshes)
+        return `user:${userId}`;
+      }
     }
   }
 
-  // Get session ID using session manager (checks headers and cookies)
-  const sessionId = getSessionId(request);
-  if (sessionId) {
-    return `session:${sessionId}`;
-  }
-
-  // Fallback to IP-based limiting
+  // Unauthenticated: use IP-based rate limiting
   const ip = getClientIp(request);
   return `ip:${ip}`;
 }
@@ -395,7 +440,8 @@ export async function applyRateLimit(
   customConfig?: { window?: number; maxRequests?: number; keyPrefix?: string }
 ): Promise<NextResponse | null> {
   try {
-    const rateLimitKey = getRateLimitKey(request);
+    // Get rate limit key (now async)
+    const rateLimitKey = await getRateLimitKey(request);
     const securityIp = getSecurityIp(request);
     const pathname = new URL(request.url).pathname;
 
@@ -519,6 +565,15 @@ export async function applyUserBasedRateLimit(
   const config = RATE_LIMIT_CONFIGS[rateLimitType];
 
   try {
+    // Extract user ID from token if not provided
+    if (!userId) {
+      const authHeader = request.headers.get("authorization");
+      if (authHeader?.startsWith("Bearer ")) {
+        const token = authHeader.substring(7);
+        userId = await extractUserIdFromToken(token) || undefined;
+      }
+    }
+
     // For authenticated users, use both IP and user-based rate limiting
     if (userId) {
       // Check user-based rate limit (typically more generous)

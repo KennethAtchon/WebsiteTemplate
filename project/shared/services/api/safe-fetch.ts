@@ -339,5 +339,52 @@ export const externalServiceFetch = {
     }),
 };
 
+/**
+ * Public fetch for unauthenticated requests
+ * No CSRF protection (not needed for public endpoints)
+ * Uses safeFetch for timeout and retry logic
+ */
+export async function publicFetch(
+  url: string,
+  options: RequestInit = {}
+): Promise<Response> {
+  return safeFetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+    timeout: 10000,
+    retryAttempts: 2,
+    logRequests: true,
+  });
+}
+
+/**
+ * Public fetch with JSON response parsing
+ */
+export async function publicFetchJson<T = unknown>(
+  url: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const response = await publicFetch(url, options);
+  
+  if (!response.ok) {
+    const errorText = await response.text();
+    let errorMessage = `HTTP ${response.status}`;
+    
+    try {
+      const errorJson = JSON.parse(errorText);
+      errorMessage = errorJson.error || errorMessage;
+    } catch {
+      errorMessage = response.statusText || errorMessage;
+    }
+    
+    throw new Error(errorMessage);
+  }
+  
+  return response.json();
+}
+
 // Export the main functions
 export default safeFetch;

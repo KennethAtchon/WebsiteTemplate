@@ -123,9 +123,9 @@ export function withApiProtection(
       if (rateLimitResponse) return rateLimitResponse;
     }
 
-    // 3. CSRF Protection
+    // 3. CSRF Protection (authenticated endpoints only)
     if (!options.skipCSRF && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
-      const csrfResponse = await validateCSRF(request);
+      const csrfResponse = await validateCSRF(request, pathname);
       if (csrfResponse) return csrfResponse;
     }
 
@@ -263,13 +263,25 @@ export const RATE_LIMIT_CONFIGS = {
 ### How Rate Limiting Works
 
 ```
-1. Extract identifier (IP address, user ID, or session ID)
+1. Extract identifier:
+   - If Authorization header → Extract Firebase UID from JWT token
+   - If no auth → Use IP address
+   
 2. Generate Redis key: {keyPrefix}:{identifier}
+   - Authenticated: "customer_rate_limit:user:{firebaseUID}"
+   - Unauthenticated: "public_rate_limit:ip:{ipAddress}"
+   
 3. Check current count in Redis
 4. If count >= maxRequests: Return 429 Too Many Requests
 5. Increment count (with TTL = window)
 6. Allow request
 ```
+
+**Key Points:**
+- **No session IDs:** Removed entirely
+- **Authenticated users:** Rate limiting uses Firebase UID (stable across token refreshes)
+- **Unauthenticated users:** Rate limiting uses IP address
+- **Token caching:** Firebase token verification cached for 55 minutes
 
 ### Response Headers
 
@@ -400,6 +412,86 @@ sortOrder: 'asc' or 'desc'
 
 ---
 
+## Client-Side Fetch Utilities
+
+**Location:** `shared/services/api/authenticated-fetch.ts`, `shared/services/api/safe-fetch.ts`
+
+### Authenticated Fetch
+
+For authenticated requests with automatic CSRF token handling:
+
+```typescript
+import { authenticatedFetch, authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+
+// With automatic CSRF token for state-changing requests
+const response = await authenticatedFetch('/api/customer/profile', {
+  method: 'PUT',
+  body: JSON.stringify({ name: 'John' }),
+});
+
+// JSON parsing with auto-unwrapping
+const profile = await authenticatedFetchJson<UserProfile>('/api/customer/profile');
+```
+
+**Features:**
+- ✅ Automatically includes Firebase JWT token in `Authorization` header
+- ✅ Automatically adds CSRF token for POST/PUT/PATCH/DELETE requests
+- ✅ Uses `safeFetch` internally (timeout, retry logic)
+- ✅ Handles CSRF token invalidation and refresh
+- ✅ Auto-unwraps standardized API responses (`{ data: ... }`)
+
+### Public Fetch
+
+For unauthenticated requests (no CSRF needed):
+
+```typescript
+import { publicFetch, publicFetchJson } from '@/shared/services/api/safe-fetch';
+
+// Public endpoint (contact form, etc.)
+const response = await publicFetch('/api/shared/contact-messages', {
+  method: 'POST',
+  body: JSON.stringify(formData),
+});
+
+// JSON parsing
+const result = await publicFetchJson<ContactResponse>('/api/shared/contact-messages', {
+  method: 'POST',
+  body: JSON.stringify(formData),
+});
+```
+
+**Features:**
+- ✅ No authentication required
+- ✅ No CSRF protection (not needed for public endpoints)
+- ✅ Uses `safeFetch` internally (timeout, retry logic)
+- ✅ Rate limiting uses IP address
+
+### Safe Fetch
+
+Base fetch utility with timeout and retry:
+
+```typescript
+import { safeFetch } from '@/shared/services/api/safe-fetch';
+
+const response = await safeFetch(url, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data),
+  timeout: 10000,        // 10 seconds
+  retryAttempts: 2,     // Retry twice on failure
+  retryOn: (error) => { // Custom retry logic
+    return error.message.includes('network');
+  },
+});
+```
+
+**When to Use:**
+- ✅ Use `authenticatedFetch` for authenticated API calls
+- ✅ Use `publicFetch` for unauthenticated API calls
+- ✅ Use `safeFetch` directly only for external APIs or special cases
+
+---
+
 ## Best Practices
 
 ### Security
@@ -409,7 +501,11 @@ sortOrder: 'asc' or 'desc'
 - ✅ Validate all inputs with Zod schemas
 - ✅ Sanitize error messages (no sensitive data)
 - ✅ Use rate limiting on all endpoints
-- ✅ Apply CSRF protection to mutations (POST/PUT/DELETE)
+- ✅ Apply CSRF protection to mutations (POST/PUT/DELETE) for authenticated endpoints only
+- ✅ CSRF tokens bound to Firebase UID (encrypted with AES-256-GCM)
+- ✅ Rate limiting uses Firebase UID for authenticated users, IP for unauthenticated
+- ✅ Use `authenticatedFetch` for authenticated requests (automatic CSRF)
+- ✅ Use `publicFetch` for unauthenticated requests
 
 ### Performance
 

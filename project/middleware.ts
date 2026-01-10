@@ -76,8 +76,19 @@ const applyCorsHeaders = (
 
 /**
  * Security headers middleware for comprehensive protection
- * Protects against XSS, clickjacking, MIME sniffing, CORS attacks, and other web attacks
- * Also includes comprehensive rate limiting for all API endpoints
+ * 
+ * SCOPE: This middleware runs on EVERY request (pages + API), not just /api/*
+ * - Page requests: /, /about, /admin, etc. (gets security headers)
+ * - API requests: /api/* (gets security headers + CORS handling)
+ * - Static files: Excluded (images, fonts, etc. don't go through middleware)
+ * 
+ * What it does:
+ * - CORS: Only for /api/* routes (handles preflight, validates origins)
+ * - Security headers: Applied to ALL requests (CSP, HSTS, X-Frame-Options, etc.)
+ * - Cache control: Only for /admin and /api/* routes
+ * 
+ * Note: Rate limiting and CSRF are handled at API route level (not in middleware)
+ * due to edge runtime limitations (can't use Redis/crypto in edge runtime)
  */
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -128,20 +139,50 @@ function applySecurityHeaders(
   response: NextResponse,
   request: NextRequest
 ): void {
-  // Content Security Policy - Strict policy to prevent XSS
+  // Content Security Policy - Minimal essential policy
+  // 
+  // IMPORTANT: Middleware applies to ALL requests (pages + API), not just /api/*
+  // The matcher pattern "/((?!_next|_vercel|.*\\..*).*)" means:
+  // - Runs on all page requests (/, /about, /admin, etc.)
+  // - Runs on all API requests (/api/*)
+  // - Does NOT run on static files (images, fonts, etc.)
+  //
+  // Essential services:
+  // - Firebase: Authentication, Firestore (REQUIRED)
+  // - Stripe: Payment processing (REQUIRED if using payments)
+  // - Google Fonts: Font loading (REQUIRED if using Google Fonts)
+  // - Next.js: May require 'unsafe-inline' for hydration (TEST if can be removed)
+  //
+  // Optional services (not included - add if needed):
+  // - Google Analytics: Only add if MEASUREMENT_ID is set
+  
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://js.stripe.com https://apis.google.com",
+    // Scripts: Next.js (hydration) + Firebase + Stripe
+    // TODO: Test removing 'unsafe-inline' and 'unsafe-eval' - may be required for Next.js/Firebase
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://apis.google.com",
+    // Styles: Next.js + Google Fonts
+    // TODO: Test replacing 'unsafe-inline' with hashes for inline styles
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    // Fonts: Google Fonts (required if using Inter/Lora from next/font/google)
     "font-src 'self' https://fonts.gstatic.com",
+    // Images: Self + data URIs + external (for user content, avatars, etc.)
     "img-src 'self' data: https: blob:",
+    // Media: Self + external (for video/audio if used)
     "media-src 'self' https:",
+    // No plugins (security best practice)
     "object-src 'none'",
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.google.com https://accounts.google.com https://*.firebaseapp.com",
-    "connect-src 'self' https://api.stripe.com https://www.google-analytics.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com",
+    // Frames: Stripe payment forms + Firebase Auth popups + Google OAuth
+    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com",
+    // Connections: Stripe API + Firebase services (Auth, Firestore, Identity)
+    "connect-src 'self' https://api.stripe.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com",
+    // Workers: Self + blob (for service workers if used)
     "worker-src 'self' blob:",
+    // Manifest: Self (for PWA manifest if used)
     "manifest-src 'self'",
+    // Base URI: Self (prevent base tag injection attacks)
     "base-uri 'self'",
+    // Form actions: Self (prevent form hijacking attacks)
     "form-action 'self'",
   ].join("; ");
 

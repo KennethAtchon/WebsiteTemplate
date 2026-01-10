@@ -16,6 +16,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import { publicFetch } from "@/shared/services/api/safe-fetch";
 import {
   validateContactField,
   formatContactPhoneNumber,
@@ -168,10 +169,9 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
 
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const response = await fetch("/api/shared/contact-messages", {
+      const response = await publicFetch("/api/shared/contact-messages", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           "x-timezone": timezone,
         },
         body: JSON.stringify(formData),

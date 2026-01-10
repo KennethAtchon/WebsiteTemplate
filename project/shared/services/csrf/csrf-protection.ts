@@ -1,108 +1,100 @@
 import { NextRequest } from "next/server";
-import { randomBytes, createHmac } from "crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
 import { debugLog } from "@/shared/utils/debug";
 import { CSRF_SECRET } from "@/shared/utils/config/envUtil";
 
 /**
  * CSRF Protection Service
  * Provides protection against Cross-Site Request Forgery attacks
- * by generating and validating CSRF tokens for state-changing operations
+ * by generating and validating encrypted CSRF tokens bound to Firebase UID
+ * 
+ * Security Model:
+ * - CSRF tokens only for authenticated users
+ * - Tokens encrypted with AES-256-GCM
+ * - Tokens bound to Firebase UID (not session ID)
  */
 
-const csrfSecret = CSRF_SECRET;
 const TOKEN_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
-interface _CSRFTokenData {
-  token: string;
-  timestamp: number;
-  sessionId?: string;
+/**
+ * Generates encrypted CSRF token bound to Firebase UID
+ * Uses AES-256-GCM for authenticated encryption
+ */
+export function generateCSRFToken(firebaseUID: string): string {
+  const timestamp = Date.now().toString();
+  const randomValue = randomBytes(16).toString("hex");
+  const payload = `${timestamp}:${randomValue}:${firebaseUID}`;
+  
+  // Encrypt payload with AES-256-GCM
+  const iv = randomBytes(12); // 96-bit IV for GCM
+  const cipher = createCipheriv(
+    "aes-256-gcm",
+    Buffer.from(CSRF_SECRET, "hex"),
+    iv
+  );
+  
+  let encrypted = cipher.update(payload, "utf8", "hex");
+  encrypted += cipher.final("hex");
+  
+  const authTag = cipher.getAuthTag();
+  
+  // Format: iv:encrypted:authTag (all hex)
+  const token = `${iv.toString("hex")}:${encrypted}:${authTag.toString("hex")}`;
+  return Buffer.from(token).toString("base64url");
 }
 
 /**
- * Generates a secure CSRF token
+ * Validates and decrypts CSRF token, returns true if valid
  */
-export function generateCSRFToken(sessionId?: string): string {
-  const timestamp = Date.now();
-  const randomValue = randomBytes(32).toString("hex");
-  const payload = `${timestamp}:${randomValue}:${sessionId || ""}`;
-
-  const hmac = createHmac("sha256", csrfSecret);
-  hmac.update(payload);
-  const signature = hmac.digest("hex");
-
-  const token = Buffer.from(`${payload}:${signature}`).toString("base64");
-  return token;
-}
-
-/**
- * Validates a CSRF token
- */
-export function validateCSRFToken(token: string, sessionId?: string): boolean {
+export function validateCSRFToken(
+  token: string,
+  expectedUID: string
+): boolean {
   try {
-    const decoded = Buffer.from(token, "base64").toString("utf-8");
-    const parts = decoded.split(":");
-
-    if (parts.length !== 4) {
-      debugLog.debug(
-        "CSRF token validation failed - Invalid token format",
-        { service: "csrf-protection" },
-        { partsLength: parts.length }
-      );
-      return false;
-    }
-
-    const [timestamp, randomValue, tokenSessionId, signature] = parts;
-    const payload = `${timestamp}:${randomValue}:${tokenSessionId}`;
-
-    debugLog.debug(
-      "CSRF token validation details",
-      { service: "csrf-protection" },
-      {
-        tokenSessionId,
-        providedSessionId: sessionId,
-      }
-    );
-
-    // Verify signature
-    const hmac = createHmac("sha256", csrfSecret);
-    hmac.update(payload);
-    const expectedSignature = hmac.digest("hex");
-
-    if (signature !== expectedSignature) {
-      debugLog.debug("CSRF token validation failed - Signature mismatch", {
+    const decoded = Buffer.from(token, "base64url").toString("utf8");
+    const [ivHex, encryptedHex, authTagHex] = decoded.split(":");
+    
+    if (!ivHex || !encryptedHex || !authTagHex) {
+      debugLog.debug("CSRF token validation failed - Invalid format", {
         service: "csrf-protection",
       });
       return false;
     }
-
-    // Check expiry
+    
+    const iv = Buffer.from(ivHex, "hex");
+    const encrypted = Buffer.from(encryptedHex, "hex");
+    const authTag = Buffer.from(authTagHex, "hex");
+    
+    // Decrypt payload
+    const decipher = createDecipheriv(
+      "aes-256-gcm",
+      Buffer.from(CSRF_SECRET, "hex"),
+      iv
+    );
+    decipher.setAuthTag(authTag);
+    
+    let decrypted = decipher.update(encrypted, undefined, "utf8");
+    decrypted += decipher.final("utf8");
+    
+    const [timestamp, _randomValue, firebaseUID] = decrypted.split(":");
+    
+    // Validate expiry
     const tokenTime = parseInt(timestamp, 10);
     if (Date.now() - tokenTime > TOKEN_EXPIRY) {
-      debugLog.debug(
-        "CSRF token validation failed - Token expired",
-        { service: "csrf-protection" },
-        {
-          tokenTime,
-          currentTime: Date.now(),
-          expiry: TOKEN_EXPIRY,
-        }
-      );
+      debugLog.debug("CSRF token validation failed - Token expired", {
+        service: "csrf-protection",
+      });
       return false;
     }
-
-    // Check session ID if provided
-    if (sessionId && tokenSessionId !== sessionId) {
-      debugLog.debug(
-        "CSRF token validation failed - Session ID mismatch",
-        { service: "csrf-protection" },
-        {
-          expected: sessionId,
-          actual: tokenSessionId,
-        }
-      );
+    
+    // Validate Firebase UID match
+    if (firebaseUID !== expectedUID) {
+      debugLog.debug("CSRF token validation failed - UID mismatch", {
+        service: "csrf-protection",
+      });
       return false;
     }
-
+    
     debugLog.debug("CSRF token validation successful", {
       service: "csrf-protection",
     });
@@ -159,52 +151,35 @@ export async function extractCSRFToken(
 }
 
 /**
- * Middleware helper to validate CSRF for state-changing operations
+ * Middleware helper to validate CSRF for authenticated users
  */
 export async function requireCSRFToken(
   request: NextRequest,
-  sessionId?: string
+  firebaseUID: string
 ): Promise<boolean> {
   const method = request.method.toUpperCase();
-
+  
   // Skip CSRF validation for safe methods
   if (["GET", "HEAD", "OPTIONS"].includes(method)) {
     return true;
   }
-
+  
   const token = await extractCSRFToken(request);
-  debugLog.debug(
-    "CSRF token extraction",
-    { service: "csrf-protection" },
-    {
-      tokenFound: !!token,
-      sessionId,
-      method,
-    }
-  );
-
   if (!token) {
-    debugLog.debug("CSRF validation failed - No token found in request", {
+    debugLog.debug("CSRF validation failed - No token found", {
       service: "csrf-protection",
     });
     return false;
   }
-
-  const isValid = validateCSRFToken(token, sessionId);
-  debugLog.debug(
-    "CSRF token validation complete",
-    { service: "csrf-protection" },
-    { isValid }
-  );
-
-  return isValid;
+  
+  return validateCSRFToken(token, firebaseUID);
 }
 
 /**
- * API route helper to get CSRF token
+ * API route helper to get CSRF token response
  */
-export function getCSRFTokenResponse(sessionId?: string) {
-  const token = generateCSRFToken(sessionId);
+export function getCSRFTokenResponse(firebaseUID: string) {
+  const token = generateCSRFToken(firebaseUID);
   return {
     csrfToken: token,
     expires: new Date(Date.now() + TOKEN_EXPIRY).toISOString(),

@@ -89,49 +89,71 @@ export async function middleware(request: NextRequest) {
 
 ### How CSRF Works
 
-CSRF attacks trick authenticated users into performing unwanted actions. Example: A malicious site submits a form to your bank while you're logged in, using your session cookie.
+CSRF attacks trick authenticated users into performing unwanted actions. Example: A malicious site submits a form to your bank while you're logged in, using your authentication token.
 
 ### Protection Mechanism
 
-**Hybrid Security Model:**
-1. **Session ID:** httpOnly cookie (XSS-safe, browser auto-sends)
-2. **CSRF Token:** Header only (CSRF-safe, must be explicitly sent)
+**Encrypted Token Model:**
+1. **CSRF Token:** Encrypted token bound to Firebase UID (AES-256-GCM)
+2. **Authentication:** Firebase JWT token in Authorization header
+3. **No Session IDs:** Removed entirely - Firebase handles sessions
 
 ```typescript
-// Generate token (server-side)
+// Generate token (server-side) - bound to Firebase UID
 import { generateCSRFToken } from '@/shared/services/csrf/csrf-protection';
-const token = generateCSRFToken(sessionId);
+const token = generateCSRFToken(firebaseUID);
 
-// Validate token (middleware)
+// Validate token (middleware) - validates against Firebase UID
 import { requireCSRFToken } from '@/shared/services/csrf/csrf-protection';
-const isValid = await requireCSRFToken(request, sessionId);
+const isValid = await requireCSRFToken(request, firebaseUID);
 
-// Client-side usage
-const response = await fetch('/api/resource', {
+// Client-side usage (authenticated requests only)
+import { authenticatedFetch } from '@/shared/services/api/authenticated-fetch';
+const response = await authenticatedFetch('/api/resource', {
   method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-CSRF-Token': csrfToken, // Token from /api/csrf
-  },
   body: JSON.stringify(data),
+  // CSRF token automatically added for state-changing requests
 });
 ```
 
 ### Token Flow
 
 ```
-1. Client → GET /api/csrf (same-origin only)
-2. Server → Generates token bound to session, returns token + httpOnly cookie
-3. Client → Stores token in memory (NOT localStorage)
-4. Client → POST /api/resource with X-CSRF-Token header + session cookie
-5. Server → Validates token matches session, processes request
+1. Authenticated Client → GET /api/csrf (requires Firebase auth)
+2. Server → Extracts Firebase UID from JWT token
+3. Server → Generates encrypted CSRF token bound to Firebase UID
+4. Server → Returns token in response body
+5. Client → Stores token in memory (NOT localStorage, NOT cookies)
+6. Client → POST /api/resource with:
+   - Authorization: Bearer {firebaseToken}
+   - X-CSRF-Token: {csrfToken}
+7. Server → Validates Firebase token, extracts UID
+8. Server → Validates CSRF token matches Firebase UID
+9. Server → Processes request
 ```
+
+### Token Encryption
+
+CSRF tokens use **AES-256-GCM** encryption:
+- **Payload:** `timestamp:random:firebaseUID`
+- **Encryption:** AES-256-GCM with 96-bit IV
+- **Format:** `base64url(iv:encrypted:authTag)`
+- **Expiry:** 24 hours
 
 ### When CSRF is Required
 
-- ✅ Required: POST, PUT, PATCH, DELETE requests
-- ⏭️ Skipped: GET, HEAD, OPTIONS requests
-- ⏭️ Skipped: Public endpoints (contact forms, etc.)
+- ✅ **Required:** POST, PUT, PATCH, DELETE requests to authenticated endpoints
+- ✅ **Only for authenticated users:** Unauthenticated users don't need CSRF
+- ⏭️ **Skipped:** GET, HEAD, OPTIONS requests
+- ⏭️ **Skipped:** Public endpoints (contact forms, etc.)
+- ⏭️ **Skipped:** Unauthenticated requests
+
+### Unauthenticated Requests
+
+Unauthenticated requests (public endpoints) don't require CSRF protection:
+- No authentication = no CSRF risk
+- Rate limiting uses IP address
+- Use `publicFetch()` from `safe-fetch.ts`
 
 ---
 
@@ -207,6 +229,23 @@ if (request.method === 'OPTIONS') {
 
 **Location:** `shared/services/rate-limit/comprehensive-rate-limiter.ts`, `shared/constants/rate-limit.config.ts`
 
+### Rate Limit Key Strategy
+
+**Authenticated Users:**
+- Uses **Firebase UID** extracted from JWT token
+- Key format: `user:{firebaseUID}`
+- Stable across token refreshes (UID doesn't change)
+- Token verification cached for 55 minutes
+
+**Unauthenticated Users:**
+- Uses **IP address**
+- Key format: `ip:{ipAddress}`
+- Fallback for requests without authentication
+
+**No Session IDs:**
+- Session IDs removed entirely
+- Rate limiting uses Firebase UID or IP only
+
 ### Rate Limit Configurations
 
 ```typescript
@@ -250,43 +289,47 @@ export const RATE_LIMIT_CONFIGS = {
 };
 ```
 
-### Usage in API Routes
+### How Rate Limiting Works
 
-```typescript
-import { applyRateLimit } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
-
-export async function POST(request: NextRequest) {
-  // Apply rate limiting
-  const rateLimitResult = await applyRateLimit(request, 'auth');
-  
-  if (!rateLimitResult.allowed) {
-    return NextResponse.json(
-      { error: 'Rate limit exceeded' },
-      { 
-        status: 429,
-        headers: rateLimitResult.headers, // Includes X-RateLimit-* headers
-      }
-    );
-  }
-  
-  // Process request...
-}
+```
+1. Extract identifier:
+   - If Authorization header present → Extract Firebase UID from JWT
+   - If no auth → Use IP address
+   
+2. Generate Redis key: {keyPrefix}:{identifier}
+   - Authenticated: "customer_rate_limit:user:abc123"
+   - Unauthenticated: "public_rate_limit:ip:192.168.1.1"
+   
+3. Check current count in Redis
+4. If count >= maxRequests: Return 429 Too Many Requests
+5. Increment count (with TTL = window)
+6. Allow request
 ```
 
-### IP Blocking
+### Usage in API Routes
 
-For repeated violations, IPs can be temporarily blocked:
+Rate limiting is automatically applied via protection wrappers:
 
 ```typescript
-import { blockIP, isIPBlocked } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
+import { withUserProtection } from '@/shared/middleware/api-route-protection';
 
-// Check if IP is blocked
-if (await isIPBlocked(ip)) {
-  return NextResponse.json({ error: 'Access denied' }, { status: 403 });
-}
+export const POST = withUserProtection(async (request) => {
+  // Rate limiting automatically applied
+  // Uses Firebase UID for authenticated users
+  // Uses IP for unauthenticated users
+}, {
+  rateLimitType: 'customer',
+});
+```
 
-// Block IP for repeated violations
-await blockIP(ip, 3600); // Block for 1 hour
+### Response Headers
+
+```typescript
+// Rate limit headers (automatically added)
+X-RateLimit-Limit: 60        // Max requests allowed
+X-RateLimit-Remaining: 42     // Requests remaining
+X-RateLimit-Reset: 1641234567 // Unix timestamp when limit resets
+Retry-After: 45               // Seconds to wait before retrying
 ```
 
 ---
@@ -457,7 +500,7 @@ CSP headers prevent inline scripts:
 - [x] Server-side token verification on all protected routes
 - [x] Custom claims for roles (admin/user)
 - [x] Admin verification enforced
-- [x] Session management secure (httpOnly cookies)
+- [x] No session IDs (Firebase handles sessions)
 
 ### API Security
 - [x] CSRF protection on mutations (POST/PUT/DELETE)
@@ -490,8 +533,8 @@ CSP headers prevent inline scripts:
 - [x] React escapes output by default
 - [x] DOMPurify for user-generated HTML
 - [x] No eval() or Function() with user input
-- [x] localStorage used securely (no sensitive data)
-- [x] Sensitive tokens in httpOnly cookies
+- [x] CSRF tokens stored in memory only (not localStorage, not cookies)
+- [x] Firebase tokens in memory (not localStorage)
 
 ---
 
@@ -500,6 +543,46 @@ CSP headers prevent inline scripts:
 - [Authentication System](./authentication.md) - Firebase auth, roles, session management
 - [API Architecture](./api.md) - API routes, protection, rate limiting
 - [Error Handling](./error-handling.md) - Error handling and logging
+
+---
+
+---
+
+## Fetch Utilities
+
+**Location:** `shared/services/api/authenticated-fetch.ts`, `shared/services/api/safe-fetch.ts`
+
+### Authenticated Requests
+
+```typescript
+import { authenticatedFetch, authenticatedFetchJson } from '@/shared/services/api/authenticated-fetch';
+
+// Automatically includes:
+// - Authorization: Bearer {firebaseToken}
+// - X-CSRF-Token: {csrfToken} (for POST/PUT/PATCH/DELETE)
+const response = await authenticatedFetch('/api/customer/profile', {
+  method: 'PUT',
+  body: JSON.stringify({ name: 'John' }),
+});
+```
+
+### Unauthenticated Requests
+
+```typescript
+import { publicFetch, publicFetchJson } from '@/shared/services/api/safe-fetch';
+
+// No authentication, no CSRF (public endpoints)
+const response = await publicFetch('/api/shared/contact-messages', {
+  method: 'POST',
+  body: JSON.stringify(formData),
+});
+```
+
+**Key Points:**
+- ✅ Never use plain `fetch()` for API calls
+- ✅ Use `authenticatedFetch` for authenticated requests
+- ✅ Use `publicFetch` for unauthenticated requests
+- ✅ All fetch utilities use `safeFetch` internally (timeout, retry)
 
 ---
 

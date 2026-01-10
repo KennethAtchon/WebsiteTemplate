@@ -21,7 +21,7 @@ import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
-import { faqCategories } from "@/features/faq/data/faq-data";
+import { getFAQCategories } from "@/features/faq/data/faq-data";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
@@ -39,6 +39,7 @@ export const revalidate = 3600;
 
 export default async function FAQPage() {
   const t = await getTranslations();
+  const faqCategories = getFAQCategories(t);
   return (
     <PageLayout variant="public">
       <HeroSection

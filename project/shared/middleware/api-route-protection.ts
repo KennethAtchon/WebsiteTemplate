@@ -10,7 +10,7 @@ import {
   requireAuth,
   requireAdmin,
 } from "@/features/auth/services/firebase-middleware";
-import { getSessionId } from "@/shared/services/session/session-manager";
+import { adminAuth } from "@/shared/services/firebase/admin";
 import { debugLog } from "@/shared/utils/debug";
 import { getAllowedCorsOrigins } from "@/shared/utils/config/envUtil";
 
@@ -152,7 +152,7 @@ async function applyRateLimiting(
 }
 
 /**
- * Validates CSRF token for sensitive endpoints
+ * Validates CSRF token for authenticated endpoints
  */
 async function validateCSRF(
   request: NextRequest,
@@ -164,11 +164,12 @@ async function validateCSRF(
     "/api/users/",
     "/api/payments/",
   ];
+  
   const isSensitiveEndpoint = sensitiveEndpoints.some((endpoint) =>
     pathname.startsWith(endpoint)
   );
-
-  // Skip CSRF for GET requests and non-sensitive endpoints
+  
+  // Skip CSRF for GET requests, non-sensitive endpoints, and CSRF endpoint
   if (
     request.method === "GET" ||
     !isSensitiveEndpoint ||
@@ -176,24 +177,60 @@ async function validateCSRF(
   ) {
     return null;
   }
-
-  const sessionId = getSessionId(request);
-
-  const isValidCSRF = await requireCSRFToken(request, sessionId || undefined);
-  if (!isValidCSRF) {
+  
+  // Extract Firebase UID from Authorization header
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
     return new NextResponse(
       JSON.stringify({
-        error: "CSRF token validation failed",
-        code: "CSRF_TOKEN_INVALID",
+        error: "Authentication required for CSRF validation",
+        code: "AUTH_REQUIRED",
       }),
       {
-        status: 403,
+        status: 401,
         headers: { "Content-Type": "application/json" },
       }
     );
   }
-
-  return null;
+  
+  try {
+    const token = authHeader.substring(7);
+    const decodedToken = await adminAuth.verifyIdToken(token);
+    const firebaseUID = decodedToken.uid;
+    
+    // Validate CSRF token against Firebase UID
+    const isValidCSRF = await requireCSRFToken(request, firebaseUID);
+    if (!isValidCSRF) {
+      return new NextResponse(
+        JSON.stringify({
+          error: "CSRF token validation failed",
+          code: "CSRF_TOKEN_INVALID",
+        }),
+        {
+          status: 403,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    }
+    
+    return null;
+  } catch (error) {
+    debugLog.error(
+      "CSRF validation error",
+      { service: "api-route-protection" },
+      error
+    );
+    return new NextResponse(
+      JSON.stringify({
+        error: "Invalid authentication token",
+        code: "INVALID_TOKEN",
+      }),
+      {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
 }
 
 /**

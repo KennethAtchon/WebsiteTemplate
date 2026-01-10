@@ -8,7 +8,7 @@ Comprehensive Firebase Authentication with role-based access control, server-sid
 - **Client**: Firebase Auth SDK for authentication flows
 - **Server**: Firebase Admin SDK for token verification
 - **Database**: PostgreSQL for user data and roles (Prisma)
-- **Session**: Cookie-based + localStorage for session tracking
+- **Session**: Managed by Firebase Auth SDK
 - **Authorization**: Role-based access control (RBAC) with custom claims
 
 ---
@@ -19,10 +19,9 @@ Comprehensive Firebase Authentication with role-based access control, server-sid
 2. [Client-Side Authentication](#client-side-authentication)
 3. [Server-Side Verification](#server-side-verification)
 4. [Role-Based Access Control](#role-based-access-control)
-5. [Session Management](#session-management)
-6. [Route Protection](#route-protection)
-7. [Authentication Flows](#authentication-flows)
-8. [Best Practices](#best-practices)
+5. [Route Protection](#route-protection)
+6. [Authentication Flows](#authentication-flows)
+7. [Best Practices](#best-practices)
 
 ---
 
@@ -367,101 +366,6 @@ export function AdminDashboard() {
 
 ---
 
-## Session Management
-
-**Location:** `shared/services/session/session-manager.ts`
-
-### Session Flow
-
-```
-Client → Request → Server
-  ↓
-Check X-Session-ID header or session-id cookie
-  ↓
-If no session: generate new session ID
-  ↓
-Set httpOnly cookie + return in response
-  ↓
-Used for: CSRF binding, rate limiting, analytics
-```
-
-### Server-Side Session Functions
-
-```typescript
-import { NextRequest } from 'next/server'
-import { randomBytes } from 'crypto'
-
-const SESSION_COOKIE_NAME = 'session-id'
-const SESSION_HEADER_NAME = 'X-Session-ID'
-
-// Generate secure session ID
-export function generateSessionId(): string {
-  return randomBytes(32).toString('hex')
-}
-
-// Extract session ID from request
-export function getSessionId(request: NextRequest): string | null {
-  // Check header first (explicit)
-  const headerSessionId = request.headers.get(SESSION_HEADER_NAME)
-  if (headerSessionId) return headerSessionId
-
-  // Fallback to cookie (automatic)
-  const cookieSessionId = request.cookies.get(SESSION_COOKIE_NAME)?.value
-  if (cookieSessionId) return cookieSessionId
-
-  return null
-}
-
-// Set session cookie in response
-export function setSessionCookie(response: NextResponse, sessionId: string) {
-  response.cookies.set({
-    name: SESSION_COOKIE_NAME,
-    value: sessionId,
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 365, // 1 year
-    path: '/',
-  })
-}
-```
-
-### Client-Side Session Management
-
-```typescript
-// shared/services/session/client-session-manager.ts
-export class ClientSessionManager {
-  private static SESSION_KEY = 'session-id'
-
-  // Get session ID (localStorage + cookie)
-  static getSessionId(): string | null {
-    if (typeof window === 'undefined') return null
-    
-    // Try localStorage first
-    const storedId = localStorage.getItem(this.SESSION_KEY)
-    if (storedId) return storedId
-
-    // Fallback to cookie
-    const cookieMatch = document.cookie.match(/session-id=([^;]+)/)
-    return cookieMatch ? cookieMatch[1] : null
-  }
-
-  // Set session ID
-  static setSessionId(sessionId: string): void {
-    if (typeof window === 'undefined') return
-    localStorage.setItem(this.SESSION_KEY, sessionId)
-  }
-
-  // Clear session
-  static clearSession(): void {
-    if (typeof window === 'undefined') return
-    localStorage.removeItem(this.SESSION_KEY)
-  }
-}
-```
-
----
-
 ## Route Protection
 
 ### AuthGuard Component
@@ -567,10 +471,11 @@ Client: uses new token for subsequent requests
 ### Security
 
 - ✅ Always verify tokens server-side (never trust client)
-- ✅ Use httpOnly cookies for sessions (CSRF protection)
 - ✅ Store tokens in memory, not localStorage (XSS protection)
+- ✅ CSRF tokens bound to Firebase UID (encrypted with AES-256-GCM)
 - ✅ Validate user roles server-side (don't rely on client checks)
 - ✅ Use Firebase Admin SDK only server-side (never expose service account)
+- ✅ No custom session IDs (Firebase handles sessions)
 
 ### Performance
 

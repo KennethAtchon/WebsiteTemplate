@@ -12,15 +12,13 @@ import { Package, Phone, Mail, Download } from "lucide-react";
 import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { debugLog } from "@/shared/utils/debug";
+import { useTranslations } from "next-intl";
 
 // Constants
 const COMPONENT_NAME = "OrderDetailModal";
-const COMPANY_NAME = "CalcPro";
-const COMPANY_TAGLINE = "Professional Calculator Suite";
 const SUPPORT_EMAIL = "support@calcpro.com";
 const SUPPORT_PHONE = "+1 (555) 123-4567";
 const DEFAULT_PRICE = 0;
-const TAX_LABEL = "Included";
 const ORDER_ID_DISPLAY_LENGTH = 8;
 
 const STATUS_COLORS = {
@@ -31,12 +29,7 @@ const STATUS_COLORS = {
   processing: "secondary",
 } as const;
 
-const MESSAGES = {
-  pdfError: "Failed to generate PDF receipt",
-  needHelp: "Need Help?",
-  helpDescription:
-    "If you have any questions about your order, please contact our support team.",
-} as const;
+// MESSAGES are now translated - removed constant
 
 // Order interface for modal - SaaS model, no products
 interface Order {
@@ -84,6 +77,8 @@ export function OrderDetailModal({
   open,
   onOpenChange,
 }: OrderDetailModalProps) {
+  const t = useTranslations();
+  
   if (!order) return null;
 
   const subtotal = extractPrice(order.totalAmount);
@@ -120,7 +115,7 @@ export function OrderDetailModal({
 
       // Company header
       let yPosition = height - 45;
-      page.drawText(COMPANY_NAME, {
+      page.drawText(t("order_detail_pdf_company_name"), {
         x: 50,
         y: yPosition,
         size: 28,
@@ -128,7 +123,7 @@ export function OrderDetailModal({
         color: white,
       });
 
-      page.drawText(COMPANY_TAGLINE, {
+      page.drawText(t("order_detail_pdf_company_tagline"), {
         x: 50,
         y: yPosition - 25,
         size: 12,
@@ -145,7 +140,7 @@ export function OrderDetailModal({
         color: accentTeal,
       });
 
-      page.drawText("RECEIPT", {
+      page.drawText(t("order_detail_pdf_receipt"), {
         x: width - 125,
         y: yPosition - 7,
         size: 14,
@@ -169,16 +164,23 @@ export function OrderDetailModal({
 
       // Order details
       yPosition -= 15;
-      page.drawText(`Order #${order.id.slice(-ORDER_ID_DISPLAY_LENGTH)}`, {
-        x: 60,
-        y: yPosition,
-        size: 18,
-        font: boldFont,
-        color: darkGray,
-      });
+      page.drawText(
+        t("order_detail_pdf_order_number", {
+          orderId: order.id.slice(-ORDER_ID_DISPLAY_LENGTH),
+        }),
+        {
+          x: 60,
+          y: yPosition,
+          size: 18,
+          font: boldFont,
+          color: darkGray,
+        }
+      );
 
       page.drawText(
-        `Date: ${formatDateWithTimezone(order.createdAt, "MMM dd, yyyy")}`,
+        t("order_detail_pdf_date", {
+          date: formatDateWithTimezone(order.createdAt, "MMM dd, yyyy"),
+        }),
         {
           x: width - 180,
           y: yPosition,
@@ -190,8 +192,10 @@ export function OrderDetailModal({
 
       const statusColor =
         order.status.toLowerCase() === "completed" ? green : mediumGray;
+      const statusText =
+        order.status.charAt(0).toUpperCase() + order.status.slice(1);
       page.drawText(
-        `Status: ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}`,
+        t("order_detail_pdf_status", { status: statusText }),
         {
           x: width - 180,
           y: yPosition - 18,
@@ -218,7 +222,7 @@ export function OrderDetailModal({
       yPosition -= 15;
 
       // Subtotal
-      page.drawText("Subtotal:", {
+      page.drawText(t("order_detail_pdf_subtotal"), {
         x: 340,
         y: yPosition,
         size: 12,
@@ -235,14 +239,14 @@ export function OrderDetailModal({
 
       // Tax
       yPosition -= 20;
-      page.drawText("Tax:", {
+      page.drawText(t("order_detail_pdf_tax"), {
         x: 340,
         y: yPosition,
         size: 12,
         font: regularFont,
         color: mediumGray,
       });
-      page.drawText("Included", {
+      page.drawText(t("order_detail_pdf_tax_included"), {
         x: 490,
         y: yPosition,
         size: 12,
@@ -278,7 +282,7 @@ export function OrderDetailModal({
         color: primaryBlue,
       });
 
-      page.drawText("TOTAL:", {
+      page.drawText(t("order_detail_pdf_total"), {
         x: 340,
         y: yPosition,
         size: 14,
@@ -306,7 +310,7 @@ export function OrderDetailModal({
       });
 
       // Thank you message
-      page.drawText("Thank you for choosing CalcPro!", {
+      page.drawText(t("order_detail_pdf_thank_you"), {
         x: 50,
         y: yPosition,
         size: 16,
@@ -314,20 +318,17 @@ export function OrderDetailModal({
         color: primaryBlue,
       });
 
-      page.drawText(
-        "We appreciate your business and trust in our professional calculator services.",
-        {
-          x: 50,
-          y: yPosition - 25,
-          size: 11,
-          font: regularFont,
-          color: mediumGray,
-        }
-      );
+      page.drawText(t("order_detail_pdf_appreciation"), {
+        x: 50,
+        y: yPosition - 25,
+        size: 11,
+        font: regularFont,
+        color: mediumGray,
+      });
 
       // Contact information
       yPosition -= 50;
-      page.drawText("NEED SUPPORT?", {
+      page.drawText(t("order_detail_pdf_need_support"), {
         x: 50,
         y: yPosition,
         size: 12,
@@ -335,30 +336,41 @@ export function OrderDetailModal({
         color: darkGray,
       });
 
-      page.drawText("Email: support@calcpro_com", {
-        x: 50,
-        y: yPosition - 20,
-        size: 10,
-        font: regularFont,
-        color: mediumGray,
-      });
+      page.drawText(
+        t("order_detail_pdf_email", { email: SUPPORT_EMAIL }),
+        {
+          x: 50,
+          y: yPosition - 20,
+          size: 10,
+          font: regularFont,
+          color: mediumGray,
+        }
+      );
 
-      page.drawText("Phone: +1 (555) 123-4567", {
-        x: 50,
-        y: yPosition - 35,
-        size: 10,
-        font: regularFont,
-        color: mediumGray,
-      });
+      page.drawText(
+        t("order_detail_pdf_phone", { phone: SUPPORT_PHONE }),
+        {
+          x: 50,
+          y: yPosition - 35,
+          size: 10,
+          font: regularFont,
+          color: mediumGray,
+        }
+      );
 
       // Receipt footer info
-      page.drawText(`Receipt generated on ${new Date().toLocaleDateString()}`, {
-        x: width - 200,
-        y: yPosition - 20,
-        size: 9,
-        font: italicFont,
-        color: lightGray,
-      });
+      page.drawText(
+        t("order_detail_pdf_generated_on", {
+          date: new Date().toLocaleDateString(),
+        }),
+        {
+          x: width - 200,
+          y: yPosition - 20,
+          size: 9,
+          font: italicFont,
+          color: lightGray,
+        }
+      );
 
       // Generate PDF bytes
       const pdfBytes = await pdfDoc.save();
@@ -376,7 +388,11 @@ export function OrderDetailModal({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch (error) {
-      debugLog.error(MESSAGES.pdfError, { component: COMPONENT_NAME }, error);
+      debugLog.error(
+        t("order_detail_pdf_error"),
+        { component: COMPONENT_NAME },
+        error
+      );
       // Fallback to JSON if PDF generation fails
       const receiptData = {
         orderId: order.id,
@@ -426,13 +442,13 @@ export function OrderDetailModal({
           {/* Order Details */}
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-muted-foreground">Order Date</p>
+              <p className="text-muted-foreground">{t("order_detail_order_date")}</p>
               <p className="font-medium">
                 {formatDateWithTimezone(order.createdAt, "MMM dd, yyyy")}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">Order ID</p>
+              <p className="text-muted-foreground">{t("order_detail_order_id")}</p>
               <p className="font-medium">{order.id}</p>
             </div>
           </div>
@@ -441,19 +457,19 @@ export function OrderDetailModal({
 
           {/* Order Summary */}
           <div className="space-y-3">
-            <h3 className="font-semibold">Order Summary</h3>
+            <h3 className="font-semibold">{t("order_detail_order_summary")}</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span>Subtotal</span>
+                <span>{t("order_detail_subtotal")}</span>
                 <span>${subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Tax</span>
-                <span>{TAX_LABEL}</span>
+                <span>{t("order_detail_tax")}</span>
+                <span>{t("order_detail_pdf_tax_included")}</span>
               </div>
               <Separator />
               <div className="flex justify-between font-semibold text-lg">
-                <span>Total</span>
+                <span>{t("order_detail_total")}</span>
                 <span>${extractPrice(order.totalAmount).toFixed(2)}</span>
               </div>
             </div>
@@ -469,15 +485,15 @@ export function OrderDetailModal({
               onClick={handleDownloadReceipt}
             >
               <Download className="h-4 w-4" />
-              Download Receipt
+              {t("order_detail_download_receipt")}
             </Button>
           </div>
 
           {/* Contact Support */}
           <div className="bg-muted/50 p-4 rounded-lg space-y-2">
-            <h4 className="font-medium">{MESSAGES.needHelp}</h4>
+            <h4 className="font-medium">{t("order_detail_need_help")}</h4>
             <p className="text-sm text-muted-foreground">
-              {MESSAGES.helpDescription}
+              {t("order_detail_help_description")}
             </p>
             <div className="flex flex-col sm:flex-row gap-2 mt-3">
               <Button
@@ -487,7 +503,7 @@ export function OrderDetailModal({
                 onClick={() => handleContactSupport("phone")}
               >
                 <Phone className="h-4 w-4" />
-                Call Support
+                {t("order_detail_call_support")}
               </Button>
               <Button
                 variant="outline"
@@ -496,7 +512,7 @@ export function OrderDetailModal({
                 onClick={() => handleContactSupport("email")}
               >
                 <Mail className="h-4 w-4" />
-                Email Support
+                {t("order_detail_email_support")}
               </Button>
             </div>
           </div>

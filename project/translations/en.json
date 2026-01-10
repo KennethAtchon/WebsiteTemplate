@@ -1461,5 +1461,22 @@
   "faq_hero_description": "Find answers to common questions about CalcPro, subscriptions, features, and how to use our calculator suite.",
   "faq_hero_search_faqs": "Search FAQs",
   "faq_hero_24_7_support": "24/7 Support",
-  "faq_hero_expert_answers": "Expert Answers"
+  "faq_hero_expert_answers": "Expert Answers",
+  "order_detail_pdf_company_name": "CalcPro",
+  "order_detail_pdf_company_tagline": "Professional Calculator Suite",
+  "order_detail_pdf_receipt": "RECEIPT",
+  "order_detail_pdf_order_number": "Order #{orderId}",
+  "order_detail_pdf_date": "Date: {date}",
+  "order_detail_pdf_status": "Status: {status}",
+  "order_detail_pdf_subtotal": "Subtotal:",
+  "order_detail_pdf_tax": "Tax:",
+  "order_detail_pdf_tax_included": "Included",
+  "order_detail_pdf_total": "TOTAL:",
+  "order_detail_pdf_thank_you": "Thank you for choosing CalcPro!",
+  "order_detail_pdf_appreciation": "We appreciate your business and trust in our professional calculator services.",
+  "order_detail_pdf_need_support": "NEED SUPPORT?",
+  "order_detail_pdf_email": "Email: {email}",
+  "order_detail_pdf_phone": "Phone: {phone}",
+  "order_detail_pdf_generated_on": "Receipt generated on {date}",
+  "order_detail_pdf_error": "Failed to generate PDF receipt"
 }

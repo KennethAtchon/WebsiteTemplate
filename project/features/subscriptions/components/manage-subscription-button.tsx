@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import { authenticatedFetch } from "@/shared/services/api/authenticated-fetch";
 
 interface ManageSubscriptionButtonProps {
   className?: string;
@@ -32,21 +33,8 @@ export function ManageSubscriptionButton({
     setLoading(true);
 
     try {
-      // Get Firebase ID token
-      const { getAuth } = await import("firebase/auth");
-      const auth = getAuth();
-      const token = await auth.currentUser?.getIdToken();
-
-      if (!token) {
-        throw new Error("User not authenticated");
-      }
-
-      const response = await fetch("/api/subscriptions/portal-link", {
+      const response = await authenticatedFetch("/api/subscriptions/portal-link", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
       });
 
       if (!response.ok) {
