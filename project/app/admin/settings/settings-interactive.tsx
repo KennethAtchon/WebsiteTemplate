@@ -148,7 +148,7 @@ export function SettingsInteractive() {
         setLoading(false);
       }
     },
-    [form, profile, updateProfile]
+    [form, profile, updateProfile, t]
   );
 
   // Memoize user info display

@@ -87,7 +87,7 @@ export function ContactMessagesInteractive() {
     startTransition(() => {
       setAdminTimezone(detectedTimezone);
     });
-  }, []);
+  }, [t]);
 
   // Use SWR for contact messages - automatic caching and deduplication
   const {

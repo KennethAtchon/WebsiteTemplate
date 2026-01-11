@@ -14,7 +14,6 @@ import {
   createUnauthorizedResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
-import { subscriptionPortalLinkSchema } from "@/shared/utils/validation/api-validation";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);

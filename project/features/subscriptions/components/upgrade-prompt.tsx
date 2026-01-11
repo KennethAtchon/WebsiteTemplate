@@ -50,12 +50,12 @@ export function UpgradePrompt({
   icon: Icon,
   className,
 }: UpgradePromptProps) {
+  const t = useTranslations();
+
   // If no tier requirement, return null (free feature doesn't need upgrade prompt)
   if (requiredTier === null) {
     return null;
   }
-
-  const t = useTranslations();
   const tierName = requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1);
   const tierDescription = getTierDescription(requiredTier);
 

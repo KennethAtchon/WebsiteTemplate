@@ -135,7 +135,7 @@ function parseReport(): Issue[] {
     const issueMatch = line.match(/^Line\s+(\d+):\s+((?:\w+\s*=\s*)?\w+(?:\s+\w+)?):\s+(.+)$/);
     if (issueMatch && currentFile) {
       const lineNum = parseInt(issueMatch[1], 10);
-      let type = issueMatch[2];
+      const type = issueMatch[2];
       let value = issueMatch[3];
       
       // Handle attribute format: placeholder="value"
@@ -294,7 +294,7 @@ async function main() {
     issuesByFile.get(issue.file)!.push(issue);
   }
   
-  for (const [filePath, fileIssues] of issuesByFile) {
+  for (const [_filePath, fileIssues] of issuesByFile) {
     for (const issue of fileIssues) {
       // Check if this exact string already exists in translations
       const existingKey = Object.keys(translations).find(

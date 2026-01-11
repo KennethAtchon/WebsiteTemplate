@@ -30,11 +30,6 @@ export function FeatureGate({
   children,
   showFallbackWhenLoading = true,
 }: FeatureGateProps) {
-  // If no tier requirement, always render children (free feature)
-  if (requiredTier === null) {
-    return <>{children}</>;
-  }
-
   const {
     role,
     isLoading,
@@ -42,6 +37,11 @@ export function FeatureGate({
     hasProAccess: _hasProAccess,
     hasEnterpriseAccess: _hasEnterpriseAccess,
   } = useSubscription();
+
+  // If no tier requirement, always render children (free feature)
+  if (requiredTier === null) {
+    return <>{children}</>;
+  }
 
   if (isLoading && showFallbackWhenLoading) {
     return <>{fallback}</>;
