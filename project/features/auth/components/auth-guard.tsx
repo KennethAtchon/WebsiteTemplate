@@ -210,6 +210,7 @@ export function AuthGuard({
     requiresUser,
     authenticatedFetch,
     publicRoutes,
+    t,
   ]);
 
   // Show loading spinner while authentication state is being determined

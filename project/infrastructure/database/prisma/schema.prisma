@@ -26,6 +26,7 @@ model User {
   isDeleted   Boolean  @default(false) @map("is_deleted")
   deletedAt   DateTime? @map("deleted_at")
   lastLogin   DateTime?
+  hasUsedFreeTrial Boolean @default(false) @map("has_used_free_trial") // Track if user has used free trial (one-time only)
   
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt

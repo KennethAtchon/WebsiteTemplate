@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -48,6 +48,32 @@ export function SubscriptionCheckout({
   const { user } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [trialEligible, setTrialEligible] = useState<boolean | null>(null);
+
+  // Check trial eligibility on mount
+  useEffect(() => {
+    const checkTrialEligibility = async () => {
+      if (!user) {
+        setTrialEligible(false);
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/subscriptions/trial-eligibility");
+        if (response.ok) {
+          const data = await response.json();
+          setTrialEligible(data.data?.isEligible ?? false);
+        } else {
+          setTrialEligible(false);
+        }
+      } catch (err) {
+        console.error("Failed to check trial eligibility:", err);
+        setTrialEligible(false);
+      }
+    };
+
+    checkTrialEligibility();
+  }, [user]);
 
   const handleCheckout = async () => {
     if (!tier || !user) {
@@ -66,6 +92,21 @@ export function SubscriptionCheckout({
         return;
       }
 
+      // Check trial eligibility before allowing trial
+      let isEligibleForTrial = false;
+      if (trialEligible === null) {
+        // If we haven't checked yet, check now
+        const eligibilityResponse = await fetch(
+          "/api/subscriptions/trial-eligibility"
+        );
+        if (eligibilityResponse.ok) {
+          const eligibilityData = await eligibilityResponse.json();
+          isEligibleForTrial = eligibilityData.data?.isEligible ?? false;
+        }
+      } else {
+        isEligibleForTrial = trialEligible;
+      }
+
       // Use client-side subscription checkout (preferred approach)
       // This uses real-time Firestore listening via onSnapshot
       const trialDays = parseInt(
@@ -73,13 +114,17 @@ export function SubscriptionCheckout({
       );
       const baseUrl = window.location.origin;
 
+      // Only include trial_period_days if user is eligible
+      const trialPeriodDays =
+        isEligibleForTrial && trialDays > 0 ? trialDays : undefined;
+
       const result = await createSubscriptionCheckout(
         user.uid,
         tierConfig.stripePriceId,
         {
           success_url: `${baseUrl}/payment/success?type=subscription&session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${baseUrl}/payment/cancel`,
-          trial_period_days: trialDays > 0 ? trialDays : undefined,
+          trial_period_days: trialPeriodDays,
           metadata: {
             userId: user.uid,
             tier: tier,
@@ -149,6 +194,8 @@ export function SubscriptionCheckout({
   const trialDays = parseInt(
     process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
   );
+  // Only show trial if user is eligible
+  const showTrial = trialEligible === true && trialDays > 0;
 
   // Calculate annual savings percentage
   const monthlyTotal = monthlyConfig.price * 12;
@@ -243,7 +290,7 @@ export function SubscriptionCheckout({
                     })}
                   </span>
                 )}
-                {trialDays > 0 && (
+                {showTrial && (
                   <Badge variant="secondary" className="ml-auto">
                     <Sparkles className="h-3 w-3 mr-1" />
                     {t("checkout_day_trial", { days: trialDays })}
@@ -394,7 +441,7 @@ export function SubscriptionCheckout({
                     </Badge>
                   </div>
                 )}
-                {trialDays > 0 && (
+                {showTrial && (
                   <div className="flex items-center justify-between text-sm pt-2 border-t">
                     <span className="text-muted-foreground">
                       {t("checkout_trial_period")}
@@ -416,7 +463,7 @@ export function SubscriptionCheckout({
                     {t("admin_contact_messages_total")}
                   </span>
                   <div className="text-right">
-                    {trialDays > 0 ? (
+                    {showTrial ? (
                       <div className="space-y-1">
                         <div className="text-2xl font-bold">$0.00</div>
                         <div className="text-sm text-muted-foreground line-through">
@@ -441,7 +488,7 @@ export function SubscriptionCheckout({
                     )}
                   </div>
                 </div>
-                {trialDays > 0 && (
+                {showTrial && (
                   <p className="text-xs text-muted-foreground">
                     After trial: ${tierConfig.price.toFixed(2)}
                     {billingCycle === "monthly"
