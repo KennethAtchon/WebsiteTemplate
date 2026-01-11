@@ -180,6 +180,7 @@ How Firebase Auth, Firestore, and the Stripe Extension work together.
 - [Project README](../../README.md) - Getting started, development setup
 - [Main Codebase](../../project/) - Source code
 - [Tests](../../project/__tests__/) - Test files
+- [Scripts](../../project/scripts/README.md) - Bulk codebase transformation scripts and guidelines
 
 ---
 

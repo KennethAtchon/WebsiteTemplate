@@ -23,6 +23,8 @@ import {
 } from "@/shared/constants/order.constants";
 import { SubscriptionCheckout } from "@/features/payments/components/checkout/subscription-checkout";
 import { OrderCheckout } from "@/features/payments/components/checkout/order-checkout";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 interface OrderItem {
   name: string;
@@ -37,9 +39,19 @@ export function CheckoutInteractive() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useApp();
+  const fetcher = useSWRFetcher<{
+    tier: string | null;
+    billingCycle: "monthly" | "annual" | null;
+  }>();
   const [checkoutType, setCheckoutType] = useState<
     "subscription" | "order" | null
   >(null);
+
+  // Check for existing subscription when user is authenticated
+  const { data: currentSubscription } = useSWR<{
+    tier: string | null;
+    billingCycle: "monthly" | "annual" | null;
+  }>(user ? "/api/subscriptions/current" : null, fetcher);
 
   // Subscription state
   const [tier, setTier] = useState<SubscriptionTier | null>(null);
@@ -149,6 +161,13 @@ export function CheckoutInteractive() {
       const tierParam = searchParams.get("tier") as SubscriptionTier;
       const billingParam = searchParams.get("billing") as "monthly" | "annual";
 
+      // Check if user already has a subscription
+      if (currentSubscription?.tier) {
+        // User already has subscription - redirect to account page
+        router.push("/account?message=use-portal");
+        return;
+      }
+
       if (tierParam && Object.values(SUBSCRIPTION_TIERS).includes(tierParam)) {
         // Batch state updates using startTransition to avoid synchronous setState warnings
         startTransition(() => {
@@ -165,7 +184,7 @@ export function CheckoutInteractive() {
         router.push("/pricing");
       }
     }
-  }, [searchParams, user, router, t]);
+  }, [searchParams, user, router, t, currentSubscription]);
 
   if (!checkoutType) {
     return (

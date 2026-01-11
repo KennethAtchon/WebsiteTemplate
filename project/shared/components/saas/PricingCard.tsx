@@ -17,86 +17,38 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Check, Sparkles, ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { SubscriptionTierConfig } from "@/shared/constants/subscription.constants";
 import { cn } from "@/shared/utils/helpers/utils";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
+import { usePortalLink } from "@/shared/hooks/use-portal-link";
 
 interface PricingCardProps {
   tier: SubscriptionTierConfig;
   tierKey: string;
   isPopular?: boolean;
-  currentTier?: string | null;
-  currentBillingCycle?: "monthly" | "annual" | null;
-  onSelect?: (tierKey: string) => void;
 }
 
 export function PricingCard({
   tier,
   tierKey,
   isPopular = false,
-  currentTier,
-  currentBillingCycle,
-  onSelect,
 }: PricingCardProps) {
-  const isCurrentTier = currentTier === tierKey;
-  const isCurrentBillingCycle = currentBillingCycle === tier.billingCycle;
-  const isCurrentPlan = isCurrentTier && isCurrentBillingCycle;
+  const { role } = useSubscription();
+  const { portalUrl, isLoading: portalLoading } = usePortalLink();
+  const hasSubscription = !!role;
 
-  // Determine action type
-  const getActionType = ():
-    | "current"
-    | "upgrade"
-    | "downgrade"
-    | "switch-billing"
-    | "subscribe" => {
-    if (isCurrentPlan) return "current";
-    if (!currentTier) return "subscribe";
-
-    const tierOrder = { basic: 1, pro: 2, enterprise: 3 };
-    const currentTierOrder =
-      tierOrder[currentTier as keyof typeof tierOrder] || 0;
-    const targetTierOrder = tierOrder[tierKey as keyof typeof tierOrder] || 0;
-
-    if (isCurrentTier && !isCurrentBillingCycle) {
-      return "switch-billing";
-    }
-
-    if (targetTierOrder > currentTierOrder) {
-      return "upgrade";
-    }
-
-    if (targetTierOrder < currentTierOrder) {
-      return "downgrade";
-    }
-
-    return "subscribe";
-  };
-
-  const actionType = getActionType();
-
-  const getButtonText = (): string => {
-    switch (actionType) {
-      case "current":
-        return "Current Plan";
-      case "upgrade":
-        return "Upgrade";
-      case "downgrade":
-        return "Downgrade";
-      case "switch-billing":
-        return tier.billingCycle === "annual"
-          ? "Switch to Annual"
-          : "Switch to Monthly";
-      default:
-        return "Get Started";
+  const handleButtonClick = () => {
+    if (hasSubscription && portalUrl) {
+      // User has subscription - redirect to portal
+      window.location.href = portalUrl;
+    } else if (!hasSubscription) {
+      // User doesn't have subscription - go to checkout for new subscription
+      window.location.href = `/checkout?tier=${tierKey}&billing=${tier.billingCycle}`;
     }
   };
 
-  const getButtonVariant = (): "default" | "outline" => {
-    if (actionType === "current" || actionType === "downgrade") {
-      return "outline";
-    }
-    return "default";
-  };
+  const buttonText = hasSubscription ? "Manage Subscription" : "Get Started";
+  const isButtonDisabled = hasSubscription && (!portalUrl || portalLoading);
 
   return (
     <Card
@@ -212,35 +164,22 @@ export function PricingCard({
       </CardContent>
 
       <CardFooter className="pt-6">
-        {actionType === "current" ? (
-          <Button
-            variant="outline"
-            className="w-full h-12 font-semibold"
-            disabled
-          >
-            {getButtonText()}
-          </Button>
-        ) : (
-          <Button
-            className={cn(
-              "w-full h-12 text-base font-semibold transition-all hover:scale-105",
-              isPopular &&
-                actionType !== "downgrade" &&
-                "bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg"
-            )}
-            variant={getButtonVariant()}
-            onClick={() => onSelect?.(tierKey)}
-            asChild
-          >
-            <Link
-              href={`/checkout?tier=${tierKey}&billing=${tier.billingCycle}`}
-              className="flex items-center justify-center gap-2"
-            >
-              {getButtonText()}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        )}
+        <Button
+          className={cn(
+            "w-full h-12 text-base font-semibold transition-all hover:scale-105",
+            isPopular &&
+              !hasSubscription &&
+              "bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg"
+          )}
+          variant="default"
+          onClick={handleButtonClick}
+          disabled={isButtonDisabled}
+        >
+          <span className="flex items-center justify-center gap-2">
+            {portalLoading && hasSubscription ? "Loading..." : buttonText}
+            {!portalLoading && <ArrowRight className="h-4 w-4" />}
+          </span>
+        </Button>
       </CardFooter>
     </Card>
   );

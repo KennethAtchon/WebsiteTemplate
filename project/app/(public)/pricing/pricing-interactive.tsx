@@ -6,20 +6,16 @@
 
 "use client";
 
-import { useState, useEffect, startTransition } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
 import { PricingCard } from "@/shared/components/saas/PricingCard";
 import {
   getTierConfig,
   SUBSCRIPTION_TIERS,
 } from "@/shared/constants/subscription.constants";
-import { useApp } from "@/shared/contexts/app-context";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 // Dynamically import FeatureComparison to reduce initial bundle size
 const FeatureComparison = dynamic(
@@ -41,8 +37,6 @@ const FeatureComparison = dynamic(
 
 interface PricingInteractiveProps {
   initialBillingCycle?: "monthly" | "annual";
-  initialTier?: string | null;
-  initialCurrentBillingCycle?: "monthly" | "annual" | null;
 }
 
 // Calculate savings for annual billing
@@ -130,33 +124,23 @@ export function PricingToggle({
 // Pricing Cards Component
 export function PricingCards({
   billingCycle,
-  currentTier,
-  currentBillingCycle,
 }: {
   billingCycle: "monthly" | "annual";
-  currentTier: string | null;
-  currentBillingCycle: "monthly" | "annual" | null;
 }) {
   return (
     <div className="grid gap-8 md:grid-cols-3 lg:gap-10">
       <PricingCard
         tier={getTierConfig(SUBSCRIPTION_TIERS.BASIC, billingCycle)}
         tierKey={SUBSCRIPTION_TIERS.BASIC}
-        currentTier={currentTier}
-        currentBillingCycle={currentBillingCycle}
       />
       <PricingCard
         tier={getTierConfig(SUBSCRIPTION_TIERS.PRO, billingCycle)}
         tierKey={SUBSCRIPTION_TIERS.PRO}
         isPopular
-        currentTier={currentTier}
-        currentBillingCycle={currentBillingCycle}
       />
       <PricingCard
         tier={getTierConfig(SUBSCRIPTION_TIERS.ENTERPRISE, billingCycle)}
         tierKey={SUBSCRIPTION_TIERS.ENTERPRISE}
-        currentTier={currentTier}
-        currentBillingCycle={currentBillingCycle}
       />
     </div>
   );
@@ -190,59 +174,10 @@ export function PricingFeatureComparison() {
 // Main component that manages state and renders everything
 export function PricingInteractive({
   initialBillingCycle = "monthly",
-  initialTier = null,
-  initialCurrentBillingCycle = null,
 }: PricingInteractiveProps) {
-  const t = useTranslations();
-  const { user } = useApp();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
     initialBillingCycle
   );
-  const [currentTier, setCurrentTier] = useState<string | null>(initialTier);
-  const [currentBillingCycle, setCurrentBillingCycle] = useState<
-    "monthly" | "annual" | null
-  >(initialCurrentBillingCycle);
-
-  const fetcher = useSWRFetcher<{
-    tier: string | null;
-    billingCycle: "monthly" | "annual" | null;
-  }>();
-
-  // Use SWR for current subscription - automatic caching and deduplication
-  const { data: subscriptionData } = useSWR<{
-    tier: string | null;
-    billingCycle: "monthly" | "annual" | null;
-  }>(
-    initialTier === undefined && user ? "/api/subscriptions/current" : null,
-    fetcher,
-    {
-      // Don't throw on error - user might not have a subscription
-      onError: (error) => {
-        console.debug(
-          t("common_no_subscription_found_or_error_fetching_subscripti"),
-          error
-        );
-      },
-    }
-  );
-
-  // Update state when subscription data loads
-  useEffect(() => {
-    if (initialTier !== undefined || !subscriptionData) {
-      return;
-    }
-
-    // Use startTransition to batch state updates and avoid cascading renders
-    startTransition(() => {
-      setCurrentTier(subscriptionData.tier);
-      setCurrentBillingCycle(subscriptionData.billingCycle);
-
-      // Set billing cycle toggle to match current subscription if available
-      if (subscriptionData.billingCycle) {
-        setBillingCycle(subscriptionData.billingCycle);
-      }
-    });
-  }, [subscriptionData, initialTier]);
 
   return (
     <>
@@ -258,11 +193,7 @@ export function PricingInteractive({
 
       {/* Cards Section - Full Width */}
       <section className="container py-16 md:py-24">
-        <PricingCards
-          billingCycle={billingCycle}
-          currentTier={currentTier}
-          currentBillingCycle={currentBillingCycle}
-        />
+        <PricingCards billingCycle={billingCycle} />
       </section>
 
       {/* Feature Comparison */}

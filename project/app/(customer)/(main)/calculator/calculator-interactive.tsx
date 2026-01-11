@@ -37,6 +37,7 @@ import { getCalculatorComponent } from "@/features/calculator/components/calcula
 import { FeatureGate } from "@/features/subscriptions/components/feature-gate";
 import { UpgradePrompt } from "@/features/subscriptions/components/upgrade-prompt";
 import { UsageMeter } from "@/shared/components/saas/UsageMeter";
+import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 
 export function CalculatorInteractive() {
   const t = useTranslations();
@@ -121,12 +122,9 @@ export function CalculatorInteractive() {
             className="border-2"
           />
           <div className="mt-2 flex justify-end">
-            <Button asChild variant="outline" size="sm">
-              <Link href="/pricing">
-                {t("account_subscription_upgrade_plan")}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+            <ManageSubscriptionButton variant="outline" size="sm">
+              {t("account_subscription_manage_subscription")}
+            </ManageSubscriptionButton>
           </div>
         </div>
       )}
@@ -168,7 +166,6 @@ export function CalculatorInteractive() {
                   key={config.id}
                   value={config.id}
                   className="mt-6"
-                  forceMount
                 >
                   <FeatureGate
                     requiredTier={requiredTier}

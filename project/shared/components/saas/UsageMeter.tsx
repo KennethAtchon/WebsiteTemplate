@@ -69,7 +69,7 @@ export function UsageMeter({
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            You've reached your monthly limit. Upgrade your plan to continue.
+            You've reached your monthly limit. Use Manage Subscription to change your plan.
           </AlertDescription>
         </Alert>
       )}

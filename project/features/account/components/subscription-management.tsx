@@ -2,7 +2,7 @@
  * Subscription Management Component
  *
  * Component for managing user subscriptions including viewing current tier,
- * usage statistics, upgrade/downgrade options, and cancellation.
+ * usage statistics, and cancellation. Plan changes are handled via Stripe Customer Portal.
  */
 
 "use client";
@@ -25,7 +25,6 @@ import useSWR from "swr";
 import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
-import Link from "next/link";
 import { TrendingUp, CheckCircle2 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -89,27 +88,20 @@ export function SubscriptionManagement() {
       {/* Current Subscription */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                {t("account_subscription_current_plan")}
-                <Badge variant="default">
-                  {t("account_subscription_active")}
-                </Badge>
-              </CardTitle>
-              <CardDescription>
-                {t("account_subscription_plan_price", {
-                  name: tierConfig.name,
-                  price: tierConfig.price,
-                  billingCycle: tierConfig.billingCycle,
-                })}
-              </CardDescription>
-            </div>
-            <Button variant="outline" asChild>
-              <Link href="/pricing">
-                {t("account_subscription_change_plan")}
-              </Link>
-            </Button>
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              {t("account_subscription_current_plan")}
+              <Badge variant="default">
+                {t("account_subscription_active")}
+              </Badge>
+            </CardTitle>
+            <CardDescription>
+              {t("account_subscription_plan_price", {
+                name: tierConfig.name,
+                price: tierConfig.price,
+                billingCycle: tierConfig.billingCycle,
+              })}
+            </CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -249,16 +241,9 @@ export function SubscriptionManagement() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button variant="outline" asChild className="flex-1">
-              <Link href="/pricing">
-                {t("account_subscription_upgrade_plan")}
-              </Link>
-            </Button>
-            <ManageSubscriptionButton className="flex-1">
-              {t("account_subscription_manage_subscription")}
-            </ManageSubscriptionButton>
-          </div>
+          <ManageSubscriptionButton className="w-full">
+            {t("account_subscription_manage_subscription")}
+          </ManageSubscriptionButton>
           <p className="text-xs text-muted-foreground">
             {t("account_subscription_manage_stripe_portal")}
           </p>

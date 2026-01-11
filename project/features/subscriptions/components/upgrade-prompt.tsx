@@ -19,6 +19,8 @@ import {
   getTierDescription,
 } from "@/shared/constants/subscription.constants";
 import { useTranslations } from "next-intl";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
+import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 
 export interface UpgradePromptProps {
   /**
@@ -51,6 +53,8 @@ export function UpgradePrompt({
   className,
 }: UpgradePromptProps) {
   const t = useTranslations();
+  const { role } = useSubscription();
+  const hasSubscription = !!role;
 
   // If no tier requirement, return null (free feature doesn't need upgrade prompt)
   if (requiredTier === null) {
@@ -76,12 +80,18 @@ export function UpgradePrompt({
         {featureDescription && (
           <p className="text-sm text-muted-foreground">{featureDescription}</p>
         )}
-        <Button asChild className="w-full sm:w-auto">
-          <Link href="/pricing">
-            {t("subscription_upgrade_to", { tier: tierName })}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
+        {hasSubscription ? (
+          <ManageSubscriptionButton className="w-full sm:w-auto">
+            {t("account_subscription_manage_subscription")}
+          </ManageSubscriptionButton>
+        ) : (
+          <Button asChild className="w-full sm:w-auto">
+            <Link href="/pricing">
+              {t("subscription_upgrade_to", { tier: tierName })}
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

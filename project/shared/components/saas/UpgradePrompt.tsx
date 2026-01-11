@@ -16,6 +16,8 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import Link from "next/link";
 import { ArrowUp, Sparkles } from "lucide-react";
+import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
+import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 
 interface UpgradePromptProps {
   currentTier?: string;
@@ -30,6 +32,8 @@ export function UpgradePrompt({
   featureName,
   className,
 }: UpgradePromptProps) {
+  const { role } = useSubscription();
+  const hasSubscription = !!role;
   const tierNames: Record<string, string> = {
     basic: "Basic",
     pro: "Pro",
@@ -56,12 +60,18 @@ export function UpgradePrompt({
             <span className="font-medium capitalize">{currentTier}</span>
           </p>
         )}
-        <Button asChild className="w-full">
-          <Link href="/pricing">
-            <ArrowUp className="mr-2 h-4 w-4" />
-            Upgrade to {tierNames[requiredTier] || requiredTier}
-          </Link>
-        </Button>
+        {hasSubscription ? (
+          <ManageSubscriptionButton className="w-full">
+            Manage Subscription
+          </ManageSubscriptionButton>
+        ) : (
+          <Button asChild className="w-full">
+            <Link href="/pricing">
+              <ArrowUp className="mr-2 h-4 w-4" />
+              Upgrade to {tierNames[requiredTier] || requiredTier}
+            </Link>
+          </Button>
+        )}
         <p className="text-xs text-center text-muted-foreground">
           All plans include a 14-day free trial
         </p>

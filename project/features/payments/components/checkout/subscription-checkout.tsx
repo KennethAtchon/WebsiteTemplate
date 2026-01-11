@@ -85,6 +85,16 @@ export function SubscriptionCheckout({
     setError(null);
 
     try {
+      // Check if user already has an active subscription
+      const subscriptionCheck = await fetch("/api/subscriptions/current");
+      if (subscriptionCheck.ok) {
+        const subData = await subscriptionCheck.json();
+        if (subData.data?.tier) {
+          setError(t("checkout_existing_subscription_error"));
+          setIsProcessing(false);
+          return;
+        }
+      }
       const tierConfig = getTierConfig(tier, billingCycle);
       if (!tierConfig.stripePriceId) {
         setError(t("checkout_error_tier_not_configured"));

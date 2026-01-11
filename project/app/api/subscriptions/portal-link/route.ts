@@ -9,12 +9,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
-import { getFirestore } from "firebase-admin/firestore";
 import {
   createSuccessResponse,
   createUnauthorizedResponse,
   createInternalErrorResponse,
-  createBadRequestResponse,
 } from "@/shared/utils/api/response-helpers";
 
 async function postHandler(request: NextRequest) {
@@ -24,38 +22,10 @@ async function postHandler(request: NextRequest) {
   }
 
   try {
-    // Check if user is currently in a trial period
-    // Users cannot switch tiers during trial - they must cancel and buy a new subscription
-    if (authResult.user.firebaseUid) {
-      const db = getFirestore();
-      const subscriptionsRef = db
-        .collection("customers")
-        .doc(authResult.user.firebaseUid)
-        .collection("subscriptions");
-
-      const trialingSubscriptions = await subscriptionsRef
-        .where("status", "==", "trialing")
-        .get();
-
-      if (!trialingSubscriptions.empty) {
-        debugLog.info("User attempted to access portal during trial", {
-          service: "subscriptions-portal",
-          operation: "POST",
-          userId: authResult.user.id,
-        });
-
-        return createBadRequestResponse(
-          "Cannot switch tiers during free trial. Please cancel your current subscription and purchase a new one after the trial ends.",
-          {
-            code: "TRIAL_ACTIVE",
-            message:
-              "Users cannot switch subscription tiers while in a free trial period. Cancel your current subscription and purchase a new subscription after the trial ends.",
-          }
-        );
-      }
-    }
-
     // Get Firebase ID token from the authenticated user
+    // Note: Plan switching during trial is enabled. Users can switch tiers during trial,
+    // and Stripe will handle trial period extensions appropriately. Our trial eligibility
+    // check prevents abuse by ensuring users can only have one trial period.
     const token =
       request.headers.get("authorization")?.replace("Bearer ", "") ||
       request.cookies.get("__session")?.value;
@@ -73,10 +43,21 @@ async function postHandler(request: NextRequest) {
     const functionUrl = `https://${region}-${projectId}.cloudfunctions.net/ext-firestore-stripe-payments-createPortalLink`;
 
     // Firebase callable functions expect data in a specific format
+    // Configure portal to allow subscription updates (plan switching)
+    // Note: The Firebase Extension may use Stripe Dashboard portal configuration as fallback
     const callableData = {
       data: {
         returnUrl: `${baseUrl}/account`,
         locale: "auto",
+        // Enable subscription updates to allow plan switching during trial
+        // This allows users to change their subscription tier/price
+        features: {
+          subscription_update: {
+            enabled: true,
+            default_allowed_updates: ["price"], // Allow price/tier changes
+            proration_behavior: "none", // No proration during trial (no charges anyway)
+          },
+        },
       },
     };
 

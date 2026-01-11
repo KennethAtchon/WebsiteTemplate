@@ -6,13 +6,14 @@
 
 "use client";
 
-import { useState } from "react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
-import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { Button } from "@/shared/components/ui/button";
+import { usePortalLink } from "@/shared/hooks/use-portal-link";
+import type { ButtonProps } from "@/shared/components/ui/button";
 
-interface ManageSubscriptionButtonProps {
+interface ManageSubscriptionButtonProps
+  extends Omit<ButtonProps, "onClick" | "disabled"> {
   className?: string;
   children?: React.ReactNode;
   disabled?: boolean;
@@ -22,33 +23,17 @@ export function ManageSubscriptionButton({
   className = "",
   children,
   disabled = false,
+  ...buttonProps
 }: ManageSubscriptionButtonProps) {
   const t = useTranslations();
-  const [loading, setLoading] = useState(false);
+  const { portalUrl, isLoading, error } = usePortalLink();
   const defaultChildren =
     children || t("account_subscription_manage_subscription");
 
-  const handleClick = async () => {
-    if (loading || disabled) return;
+  const handleClick = () => {
+    if (isLoading || disabled || !portalUrl) return;
 
-    setLoading(true);
-
-    try {
-      // Use authenticatedFetchJson which auto-unwraps { data: { url } } responses
-      const { url } = await authenticatedFetchJson<{ url: string }>(
-        "/api/subscriptions/portal-link",
-        {
-          method: "POST",
-        }
-      );
-
-      if (!url) {
-        throw new Error("No portal URL received");
-      }
-
-      // Redirect to Stripe Customer Portal
-      window.location.href = url;
-    } catch (error) {
+    if (error) {
       debugLog.error(
         "Error opening customer portal",
         {
@@ -57,20 +42,22 @@ export function ManageSubscriptionButton({
         },
         error
       );
-
       alert(t("subscription_manage_failed"));
-    } finally {
-      setLoading(false);
+      return;
     }
+
+    // Redirect to Stripe Customer Portal
+    window.location.href = portalUrl;
   };
 
   return (
     <Button
       onClick={handleClick}
-      disabled={loading || disabled}
+      disabled={isLoading || disabled || !portalUrl}
       className={className}
+      {...buttonProps}
     >
-      {loading ? t("subscription_manage_loading") : defaultChildren}
+      {isLoading ? t("subscription_manage_loading") : defaultChildren}
     </Button>
   );
 }
