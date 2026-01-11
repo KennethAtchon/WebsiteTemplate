@@ -22,9 +22,9 @@ import { useTranslations } from "next-intl";
 
 export interface UpgradePromptProps {
   /**
-   * Required tier for the feature
+   * Required tier for the feature (null for free features - returns null)
    */
-  requiredTier: SubscriptionTier;
+  requiredTier: SubscriptionTier | null;
   /**
    * Feature name
    */
@@ -50,6 +50,11 @@ export function UpgradePrompt({
   icon: Icon,
   className,
 }: UpgradePromptProps) {
+  // If no tier requirement, return null (free feature doesn't need upgrade prompt)
+  if (requiredTier === null) {
+    return null;
+  }
+
   const t = useTranslations();
   const tierName = requiredTier.charAt(0).toUpperCase() + requiredTier.slice(1);
   const tierDescription = getTierDescription(requiredTier);

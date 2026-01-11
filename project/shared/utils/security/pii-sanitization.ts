@@ -7,7 +7,7 @@
  * Addresses Ticket #20: PII Data Exposure in Logs and API Responses
  */
 
-import { IS_PRODUCTION } from "@/shared/utils/config/envUtil";
+import { IS_PRODUCTION, IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 export interface SanitizationConfig {
   preserveLength?: boolean; // Keep original length with asterisks
@@ -117,12 +117,18 @@ function isValidEmail(email: string): boolean {
 
 /**
  * Sanitizes a string by removing or redacting PII data
+ * In development, returns original string without sanitization
  */
 export function sanitizeString(
   text: string,
   config: SanitizationConfig = {}
 ): string {
   if (!text || typeof text !== "string") return text;
+  
+  // In development, skip sanitization for easier debugging
+  if (IS_DEVELOPMENT) {
+    return text;
+  }
 
   // Collect all matches from all patterns first
   const allMatches: Array<{
@@ -198,8 +204,14 @@ export function sanitizeString(
 
 /**
  * Sanitizes an object by redacting sensitive fields and PII in values
+ * In development, returns original object without sanitization
  */
 export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
+  // In development, skip sanitization for easier debugging
+  if (IS_DEVELOPMENT) {
+    return obj;
+  }
+  
   // Prevent infinite recursion
   if (depth > maxDepth || obj === null || obj === undefined) {
     return obj;

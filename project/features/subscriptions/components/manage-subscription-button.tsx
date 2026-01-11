@@ -9,7 +9,8 @@
 import { useState } from "react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
-import { authenticatedFetch } from "@/shared/services/api/authenticated-fetch";
+import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
+import { Button } from "@/shared/components/ui/button";
 
 interface ManageSubscriptionButtonProps {
   className?: string;
@@ -33,21 +34,13 @@ export function ManageSubscriptionButton({
     setLoading(true);
 
     try {
-      const response = await authenticatedFetch(
+      // Use authenticatedFetchJson which auto-unwraps { data: { url } } responses
+      const { url } = await authenticatedFetchJson<{ url: string }>(
         "/api/subscriptions/portal-link",
         {
           method: "POST",
         }
       );
-
-      if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ error: "Failed to create portal link" }));
-        throw new Error(errorData.error || "Failed to create portal link");
-      }
-
-      const { url } = await response.json();
 
       if (!url) {
         throw new Error("No portal URL received");
@@ -72,12 +65,12 @@ export function ManageSubscriptionButton({
   };
 
   return (
-    <button
+    <Button
       onClick={handleClick}
       disabled={loading || disabled}
       className={className}
     >
       {loading ? t("subscription_manage_loading") : defaultChildren}
-    </button>
+    </Button>
   );
 }

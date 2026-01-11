@@ -10,7 +10,7 @@ import {
   sanitizeObject,
   sanitizeString,
 } from "@/shared/utils/security/pii-sanitization";
-import { DEBUG_ENABLED, LOG_LEVEL } from "@/shared/utils/config/envUtil";
+import { DEBUG_ENABLED, LOG_LEVEL, IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 const getLogLevel = (): LogLevel => {
   return LOG_LEVEL;
@@ -71,7 +71,8 @@ class DebugLogger {
       level === "timezone" ? `${LOG_EMOJIS.TIMEZONE} ${message}` : message;
 
     // Skip sanitization for error logs to preserve critical debugging information
-    const shouldSanitize = level !== "error";
+    // Also skip sanitization in development for easier debugging
+    const shouldSanitize = level !== "error" && !IS_DEVELOPMENT;
     const sanitizedMessage = shouldSanitize
       ? sanitizeString(`${prefix} ${finalMessage}`)
       : `${prefix} ${finalMessage}`;
@@ -97,8 +98,11 @@ class DebugLogger {
 
     // Force console output for timezone debugging in browser (with sanitization)
     if (level === "timezone" && typeof window !== "undefined") {
+      const timezoneMessage = IS_DEVELOPMENT
+        ? message
+        : sanitizeString(message);
       console.log(
-        `${LOG_EMOJIS.TIMEZONE} TIMEZONE DEBUG: ${LOG_EMOJIS.TIMEZONE} ${sanitizeString(message)}`,
+        `${LOG_EMOJIS.TIMEZONE} TIMEZONE DEBUG: ${LOG_EMOJIS.TIMEZONE} ${timezoneMessage}`,
         sanitizedContext,
         sanitizedData
       );

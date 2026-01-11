@@ -160,24 +160,20 @@ export function CalculatorInteractive() {
               const Icon = getCalculatorIcon(config.id);
 
               return (
-                <TabsContent key={config.id} value={config.id} className="mt-6">
-                  {requiredTier ? (
-                    <FeatureGate
-                      requiredTier={requiredTier}
-                      fallback={
-                        <UpgradePrompt
-                          requiredTier={requiredTier}
-                          featureName={config.name}
-                          featureDescription={config.longDescription}
-                          icon={Icon}
-                        />
-                      }
-                    >
-                      <CalculatorComponent />
-                    </FeatureGate>
-                  ) : (
+                <TabsContent key={config.id} value={config.id} className="mt-6" forceMount>
+                  <FeatureGate
+                    requiredTier={requiredTier}
+                    fallback={
+                      <UpgradePrompt
+                        requiredTier={requiredTier}
+                        featureName={config.name}
+                        featureDescription={config.longDescription}
+                        icon={Icon}
+                      />
+                    }
+                  >
                     <CalculatorComponent />
-                  )}
+                  </FeatureGate>
                 </TabsContent>
               );
             })}

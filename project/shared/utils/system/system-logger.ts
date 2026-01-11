@@ -15,6 +15,7 @@ import {
   sanitizeObject,
   sanitizeString,
 } from "@/shared/utils/security/pii-sanitization";
+import { IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 type SystemLogLevel = "info" | "warn" | "error" | "critical";
 
@@ -38,9 +39,15 @@ class SystemLogger {
     const finalMessage = level === "critical" ? `🚨 ${message}` : message;
 
     // Sanitize for PII but always log
-    const sanitizedMessage = sanitizeString(`${prefix} ${finalMessage}`);
-    const sanitizedContext = sanitizeObject(context);
-    const sanitizedData = data ? sanitizeObject(data) : undefined;
+    // In development, skip sanitization for easier debugging
+    const shouldSanitize = !IS_DEVELOPMENT;
+    const sanitizedMessage = shouldSanitize
+      ? sanitizeString(`${prefix} ${finalMessage}`)
+      : `${prefix} ${finalMessage}`;
+    const sanitizedContext = shouldSanitize
+      ? sanitizeObject(context)
+      : context;
+    const sanitizedData = shouldSanitize && data ? sanitizeObject(data) : data;
 
     let logMessage = sanitizedMessage;
 

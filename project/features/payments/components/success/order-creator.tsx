@@ -28,6 +28,7 @@ import { useApp } from "@/shared/contexts/app-context";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { debugLog } from "@/shared/utils/debug";
+import { Button } from "@/shared/components/ui/button";
 
 interface OrderCreatorProps {
   sessionId: string;
@@ -162,12 +163,9 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
               Order Creation Failed
             </h3>
             <p className="text-red-600 mb-4">{error}</p>
-            <button
-              onClick={handleRetry}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md"
-            >
+            <Button variant="outline" onClick={handleRetry} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">
               Try Again
-            </button>
+            </Button>
           </div>
         </CardContent>
       </Card>

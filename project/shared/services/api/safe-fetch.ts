@@ -6,6 +6,7 @@
 
 import { reportError } from "@/shared/utils/error-handling/global-error-handler";
 import { debugLog } from "@/shared/utils/debug";
+import { IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 export interface SafeFetchOptions extends RequestInit {
   timeout?: number;
@@ -254,10 +255,18 @@ function combineAbortSignals(signals: AbortSignal[]): AbortSignal {
 
 /**
  * Sanitizes URL for logging (removes sensitive query parameters)
+ * In development, returns full URL for easier debugging
  */
 function sanitizeUrl(url: string): string {
+  // In development, return full URL without redacting
+  if (IS_DEVELOPMENT) {
+    return url;
+  }
+
   try {
     const urlObj = new URL(url);
+    
+    // In production, redact sensitive query parameters
     const sensitiveParams = [
       "key",
       "token",

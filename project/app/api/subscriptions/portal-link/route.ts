@@ -149,6 +149,5 @@ async function postHandler(request: NextRequest) {
 }
 
 export const POST = withUserProtection(postHandler, {
-  bodySchema: subscriptionPortalLinkSchema,
   rateLimitType: "customer",
 });

@@ -241,12 +241,13 @@ export default function FooterCustom() {
             <Link href="/terms" className="text-gray-700 hover:text-teal-600">
               {t("navigation_terms")}
             </Link>
-            <button
+            <Button
+              variant="outline"
               onClick={handleAdminClick}
               className="text-gray-700 hover:text-teal-600"
             >
               {t("shared_footer_admin")}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

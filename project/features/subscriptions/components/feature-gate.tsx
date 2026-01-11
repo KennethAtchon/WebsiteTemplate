@@ -18,7 +18,7 @@ import { SubscriptionTier } from "@/shared/constants/subscription.constants";
 import { hasTierAccess } from "@/shared/utils/permissions/calculator-permissions";
 
 interface FeatureGateProps {
-  requiredTier: SubscriptionTier;
+  requiredTier: SubscriptionTier | null;
   fallback?: ReactNode;
   children: ReactNode;
   showFallbackWhenLoading?: boolean;
@@ -30,6 +30,11 @@ export function FeatureGate({
   children,
   showFallbackWhenLoading = true,
 }: FeatureGateProps) {
+  // If no tier requirement, always render children (free feature)
+  if (requiredTier === null) {
+    return <>{children}</>;
+  }
+
   const {
     role,
     isLoading,
