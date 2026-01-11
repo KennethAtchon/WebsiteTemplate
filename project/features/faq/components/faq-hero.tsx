@@ -15,7 +15,7 @@ export default function FAQHero() {
 
   const HERO_CONTENT = {
     BADGE_TEXT: t("faq_hero_badge"),
-    TITLE: t("faq_hero_title"),
+    TITLE: t("common_frequently_asked_questions"),
     DESCRIPTION: t("faq_hero_description"),
   };
 

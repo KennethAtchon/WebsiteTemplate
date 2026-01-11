@@ -65,7 +65,7 @@ export function InvestmentCalculator() {
       );
     }
     if (inputs.annualInterestRate < 0 || inputs.annualInterestRate > 100) {
-      newErrors.annualInterestRate = t("calculator_investment_error_rate");
+      newErrors.annualInterestRate = t("calculator_mortgage_error_interest_rate");
     }
     if (inputs.years <= 0) {
       newErrors.years = t("calculator_investment_error_period");
@@ -135,7 +135,7 @@ export function InvestmentCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5" />
-            {t("calculator_investment_title")}
+            {t("home_features_investment_title")}
           </CardTitle>
           <CardDescription>
             {t("calculator_investment_description")}

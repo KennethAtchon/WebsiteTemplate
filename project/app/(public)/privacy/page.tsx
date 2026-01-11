@@ -29,7 +29,7 @@ export default async function PrivacyPage() {
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: Shield, text: t("privacy_badge") }}
+        badge={{ icon: Shield, text: t("account_profile_privacy_security") }}
         title={
           <>
             Privacy
@@ -38,7 +38,7 @@ export default async function PrivacyPage() {
             </span>
           </>
         }
-        description={t("privacy_description")}
+        description={t("common_your_privacy_is_important_to_us_learn_how_we_protect_and_han")}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
@@ -71,7 +71,7 @@ export default async function PrivacyPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy_information_collect")}
+                {t("common_information_we_collect")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-4">
                 {t("privacy_information_collect_text")}
@@ -83,7 +83,7 @@ export default async function PrivacyPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("privacy_payment_info")}</span>
+                  <span>{t("common_payment_and_billing_information")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
@@ -91,14 +91,14 @@ export default async function PrivacyPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("privacy_device_info")}</span>
+                  <span>{t("common_device_and_browser_information")}</span>
                 </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy_how_use")}
+                {t("common_how_we_use_your_information")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t(
@@ -147,7 +147,7 @@ export default async function PrivacyPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("privacy_contact_us")}
+                {t("contact_metadata_title")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t("privacy_contact_text")}{" "}

@@ -29,7 +29,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_faq_title"),
+    title: t("faq_metadata_title"),
     description: t("faq_metadata_description"),
     path: "/faq",
   }).metadata;
@@ -46,9 +46,9 @@ export default async function FAQPage() {
         badge={{ icon: HelpCircle, text: t("faq_badge") }}
         title={
           <>
-            {t("faq_title").split(" ").slice(0, 2).join(" ")}
+            {t("common_frequently_asked_questions").split(" ").slice(0, 2).join(" ")}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              {t("faq_title").split(" ").slice(2).join(" ")}
+              {t("common_frequently_asked_questions").split(" ").slice(2).join(" ")}
             </span>
           </>
         }
@@ -108,7 +108,7 @@ export default async function FAQPage() {
               href="/contact"
               className="inline-flex items-center gap-2 text-primary hover:underline font-semibold"
             >
-              {t("faq_contact_support")}
+              {t("common_contact_support")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </CardContent>

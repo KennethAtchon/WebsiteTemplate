@@ -45,7 +45,7 @@ const lora = Lora({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return generateBusinessMetadata({
-    title: t("metadata_root_title"),
+    title: t("order_detail_pdf_company_name"),
     description: t("metadata_root_description"),
     image: "/images/og-default.jpg",
   });

@@ -158,7 +158,7 @@ export function ProfileEditor() {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
           <Button onClick={() => refreshProfile()}>
-            {t("account_profile_try_again")}
+            {t("shared_error_boundary_try_again")}
           </Button>
         </CardContent>
       </Card>
@@ -179,7 +179,7 @@ export function ProfileEditor() {
                 {t("account_profile_settings")}
               </CardTitle>
               <CardDescription className="mt-2">
-                {t("account_profile_manage_account")}
+                {t("common_manage_your_account_information_and_preferences")}
               </CardDescription>
             </div>
             {isOAuthUser && (
@@ -213,7 +213,7 @@ export function ProfileEditor() {
                 {t("account_profile_basic_information")}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
-                {t("account_profile_primary_details")}
+                {t("common_your_primary_account_details")}
               </p>
             </div>
 
@@ -292,7 +292,7 @@ export function ProfileEditor() {
                   id="address"
                   value={formData.address}
                   onChange={(e) => handleInputChange("address", e.target.value)}
-                  placeholder={t("account_profile_enter_address")}
+                  placeholder={t("common_enter_your_full_address")}
                   rows={3}
                   className="resize-none"
                 />
@@ -348,11 +348,11 @@ export function ProfileEditor() {
               <ul className="text-sm text-muted-foreground space-y-1.5">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account_profile_encrypted_secure")}</span>
+                  <span>{t("common_your_personal_information_is_encrypted_and_secure")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account_profile_shared_authorized")}</span>
+                  <span>{t("common_information_is_only_shared_with_authorized_personnel")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -360,7 +360,7 @@ export function ProfileEditor() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("account_profile_comply_regulations")}</span>
+                  <span>{t("common_we_comply_with_all_privacy_regulations")}</span>
                 </li>
               </ul>
             </div>

@@ -100,7 +100,7 @@ export function getFAQCategories(t: (key: string) => string): FAQCategory[] {
       title: t("faq_category_payment"),
       items: [
         {
-          question: t("faq_payment_methods"),
+          question: t("pricing_faq_payment_methods"),
           answer: t("faq_payment_methods_answer"),
         },
         {
@@ -118,7 +118,7 @@ export function getFAQCategories(t: (key: string) => string): FAQCategory[] {
       ],
     },
     {
-      title: t("faq_category_security"),
+      title: t("about_security_privacy"),
       items: [
         {
           question: t("faq_security_secure"),

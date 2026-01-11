@@ -131,7 +131,7 @@ export function CheckoutInteractive() {
           computedOrderItems = [
             {
               name: decodeURIComponent(itemParam),
-              description: t("common_one_time_purchase"),
+              description: t("checkout_one_time_purchase"),
               price: price,
               quantity: quantity,
             },
@@ -191,7 +191,7 @@ export function CheckoutInteractive() {
           <Link href={checkoutType === "subscription" ? "/pricing" : "/"}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             {checkoutType === "subscription"
-              ? t("checkout_back_to_pricing")
+              ? t("payment_cancel_back_to_pricing")
               : t("checkout_back_to_home")}
           </Link>
         </Button>

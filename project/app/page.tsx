@@ -25,7 +25,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_home_title"),
+    title: t("order_detail_pdf_company_tagline"),
     description: t("metadata_home_description"),
     path: "/",
   }).metadata;
@@ -51,9 +51,9 @@ export default async function Home() {
               </span>
             </div>
             <h1 className="mb-6 text-5xl font-bold tracking-tight md:text-6xl lg:text-7xl">
-              {t("home_hero_title_line1")}
+              {t("common_financial_calculators")}
               <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-                {t("home_hero_title_line2")}
+                {t("common_built_for_professionals")}
               </span>
             </h1>
             <p className="mb-10 text-xl text-muted-foreground md:text-2xl max-w-3xl mx-auto leading-relaxed">
@@ -92,19 +92,19 @@ export default async function Home() {
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>{t("home_trust_active_users")}</span>
+              <span>{t("common_10_000_active_users")}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>{t("home_trust_uptime")}</span>
+              <span>{t("common_99_9_uptime")}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>{t("home_trust_security")}</span>
+              <span>{t("common_bank_level_security")}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-green-600" />
-              <span>{t("home_trust_support")}</span>
+              <span>{t("faq_hero_24_7_support")}</span>
             </div>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default async function Home() {
           <div className="mx-auto max-w-4xl">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                {t("home_benefits_title")}
+                {t("common_why_professionals_choose_calcpro")}
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-3">
@@ -191,7 +191,7 @@ export default async function Home() {
                   <BarChart3 className="h-8 w-8 text-primary" />
                 </div>
                 <h3 className="mb-2 text-xl font-semibold">
-                  {t("home_benefits_accurate_title")}
+                  {t("common_accurate_calculations")}
                 </h3>
                 <p className="text-muted-foreground">
                   {t("home_benefits_accurate_description")}
@@ -229,7 +229,7 @@ export default async function Home() {
         <Card className="border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
           <CardContent className="p-12 text-center">
             <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-              {t("home_cta_title")}
+              {t("features_ready_to_start")}
             </h2>
             <p className="mb-8 mx-auto max-w-2xl text-lg text-muted-foreground">
               {t("home_cta_description")}
@@ -237,7 +237,7 @@ export default async function Home() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
                 <Link href="/pricing">
-                  {t("home_cta_view_pricing")}
+                  {t("common_view_pricing_plans")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>

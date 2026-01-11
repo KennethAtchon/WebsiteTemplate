@@ -147,7 +147,7 @@ export function ContactMessagesInteractive() {
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="text-muted-foreground">
-            {t("admin_contact_messages_loading")}
+            {t("common_loading_contact_messages")}
           </p>
         </div>
       </div>
@@ -202,7 +202,7 @@ export function ContactMessagesInteractive() {
                   {t("admin_contact_messages_name")}
                 </TableHead>
                 <TableHead className="font-semibold">
-                  {t("admin_contact_messages_email")}
+                  {t("admin_settings_placeholder_email")}
                 </TableHead>
                 <TableHead className="font-semibold">
                   {t("admin_contact_messages_phone")}

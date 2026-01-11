@@ -43,7 +43,7 @@ export function CustomersView() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <Users className="h-6 w-6 text-primary" />
           </div>
-          {t("admin_customers_title")}
+          {t("metadata_admin_customers_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
           {t("admin_customers_manage_track")}
@@ -79,13 +79,13 @@ export function CustomersView() {
             value="all"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            {t("admin_customers_all")}
+            {t("common_all_customers")}
           </TabsTrigger>
           <TabsTrigger
             value="active"
             className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
           >
-            {t("admin_customers_active")}
+            {t("account_subscription_active")}
           </TabsTrigger>
           <TabsTrigger
             value="inactive"

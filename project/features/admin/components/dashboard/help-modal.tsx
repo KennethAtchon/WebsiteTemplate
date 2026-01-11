@@ -57,22 +57,22 @@ export function HelpModal() {
       icon: LayoutDashboard,
     },
     {
-      section: t("admin_help_subscriptions_section"),
+      section: t("metadata_admin_subscriptions_title"),
       description: t("admin_help_subscriptions_description"),
       icon: CreditCard,
     },
     {
-      section: t("admin_help_orders_section"),
+      section: t("metadata_admin_orders_title"),
       description: t("admin_help_orders_description"),
       icon: ShoppingCart,
     },
     {
-      section: t("admin_help_customers_section"),
+      section: t("metadata_admin_customers_title"),
       description: t("admin_help_customers_description"),
       icon: Users,
     },
     {
-      section: t("admin_help_messages_section"),
+      section: t("metadata_admin_contact_messages_title"),
       description: t("admin_help_messages_description"),
       icon: Mail,
     },
@@ -82,7 +82,7 @@ export function HelpModal() {
       icon: Code,
     },
     {
-      section: t("admin_help_settings_section"),
+      section: t("metadata_admin_settings_title"),
       description: t("admin_help_settings_description"),
       icon: Settings,
     },

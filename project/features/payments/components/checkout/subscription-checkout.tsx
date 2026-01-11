@@ -167,7 +167,7 @@ export function SubscriptionCheckout({
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-sm font-medium">
-                  {t("checkout_billing_cycle")}
+                  {t("account_subscription_billing_cycle")}
                 </span>
                 <div className="flex items-center gap-2">
                   <Button
@@ -175,14 +175,14 @@ export function SubscriptionCheckout({
                     size="sm"
                     onClick={() => onBillingCycleChange("monthly")}
                   >
-                    {t("checkout_monthly")}
+                    {t("subscription_monthly")}
                   </Button>
                   <Button
                     variant={billingCycle === "annual" ? "default" : "outline"}
                     size="sm"
                     onClick={() => onBillingCycleChange("annual")}
                   >
-                    {t("checkout_annual")}
+                    {t("subscription_annual")}
                     {savingsPercentage > 0 && (
                       <Badge
                         variant="secondary"
@@ -212,7 +212,7 @@ export function SubscriptionCheckout({
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-2xl mb-2">
-                    {tierConfig.name} {t("common_plan")}
+                    {tierConfig.name} {t("account_tabs_subscription_short")}
                   </CardTitle>
                   <CardDescription className="text-base">
                     {tierConfig.billingCycle === "monthly"
@@ -264,13 +264,13 @@ export function SubscriptionCheckout({
                     <span className="text-sm">
                       <span className="font-semibold">
                         {tierConfig.features.maxCalculationsPerMonth === -1
-                          ? t("checkout_unlimited")
+                          ? t("calculator_unlimited")
                           : tierConfig.features.maxCalculationsPerMonth.toLocaleString()}
                       </span>{" "}
                       {t("checkout_calculations_per_month", {
                         count:
                           tierConfig.features.maxCalculationsPerMonth === -1
-                            ? t("checkout_unlimited")
+                            ? t("calculator_unlimited")
                             : tierConfig.features.maxCalculationsPerMonth.toLocaleString(),
                       })}
                     </span>
@@ -283,7 +283,7 @@ export function SubscriptionCheckout({
                       <span className="font-semibold">
                         {tierConfig.features.calculationTypes.length}
                       </span>{" "}
-                      {t("checkout_calculator_types", {
+                      {t("account_subscription_calculator_types", {
                         count: tierConfig.features.calculationTypes.length,
                       })}
                     </span>
@@ -293,7 +293,7 @@ export function SubscriptionCheckout({
                       <Check className="h-3.5 w-3.5 text-primary" />
                     </div>
                     <span className="text-sm">
-                      {t("checkout_export_to", {
+                      {t("account_subscription_export_to", {
                         formats: tierConfig.features.exportFormats
                           .join(", ")
                           .toUpperCase(),
@@ -305,7 +305,7 @@ export function SubscriptionCheckout({
                       <Check className="h-3.5 w-3.5 text-primary" />
                     </div>
                     <span className="text-sm">
-                      {t("checkout_support", {
+                      {t("account_subscription_support_level", {
                         level:
                           tierConfig.features.supportLevel
                             .charAt(0)
@@ -363,14 +363,14 @@ export function SubscriptionCheckout({
         <div className="lg:col-span-1">
           <Card className="sticky top-24 border-2">
             <CardHeader>
-              <CardTitle>{t("checkout_order_summary")}</CardTitle>
+              <CardTitle>{t("order_detail_order_summary")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Pricing Breakdown */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
-                    {t("checkout_plan")}
+                    {t("account_tabs_subscription_short")}
                   </span>
                   <span className="font-medium">{tierConfig.name}</span>
                 </div>
@@ -413,7 +413,7 @@ export function SubscriptionCheckout({
               <div className="space-y-2 border-t pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-semibold">
-                    {t("checkout_total")}
+                    {t("admin_contact_messages_total")}
                   </span>
                   <div className="text-right">
                     {trialDays > 0 ? (
@@ -480,7 +480,7 @@ export function SubscriptionCheckout({
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Check className="h-4 w-4 text-green-600" />
-                  <span>{t("checkout_money_back_guarantee")}</span>
+                  <span>{t("common_14_day_money_back_guarantee")}</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Check className="h-4 w-4 text-green-600" />

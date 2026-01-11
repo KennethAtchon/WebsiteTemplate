@@ -37,13 +37,13 @@ export default function NavBar() {
   // Navigation configuration - SaaS Calculator App
   const PUBLIC_NAVIGATION_LINKS: NavigationLink[] = [
     { href: "/", label: t("navigation_home") },
-    { href: "/pricing", label: t("navigation_pricing") },
-    { href: "/faq", label: t("navigation_faq") },
-    { href: "/contact", label: t("navigation_contact") },
+    { href: "/pricing", label: t("metadata_pricing_title") },
+    { href: "/faq", label: t("faq_metadata_title") },
+    { href: "/contact", label: t("shared_footer_contact") },
   ];
 
   const USER_ONLY_LINKS: NavigationLink[] = [
-    { href: "/calculator", label: t("navigation_calculator") },
+    { href: "/calculator", label: t("account_tabs_calculator") },
     { href: "/account", label: t("navigation_account") },
   ];
 

@@ -73,7 +73,7 @@ export function AccountInteractive() {
           className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
           <Package className="h-4 w-4" />
-          {t("account_tabs_orders")}
+          {t("metadata_admin_orders_title")}
         </TabsTrigger>
         <TabsTrigger
           value="profile"
@@ -103,7 +103,7 @@ export function AccountInteractive() {
             <CardTitle className="text-2xl">
               {t("account_orders_history")}
             </CardTitle>
-            <CardDescription>{t("account_orders_view_past")}</CardDescription>
+            <CardDescription>{t("common_view_your_past_orders_and_subscriptions")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -112,7 +112,7 @@ export function AccountInteractive() {
                 {t("account_orders_no_orders")}
               </p>
               <p className="text-muted-foreground">
-                {t("account_orders_will_appear")}
+                {t("common_your_order_history_will_appear_here_once_you_make_a_purchase")}
               </p>
             </div>
           </CardContent>

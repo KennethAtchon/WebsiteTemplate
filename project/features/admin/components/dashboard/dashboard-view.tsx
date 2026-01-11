@@ -212,17 +212,17 @@ export function DashboardView() {
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-4xl font-bold tracking-tight">
-          {t("admin_dashboard_overview")}
+          {t("common_dashboard_overview")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("admin_dashboard_monitor_performance")}
+          {t("common_monitor_your_business_performance_and_track_key_metrics_at_a")}
         </p>
       </div>
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard
-          title={t("admin_dashboard_monthly_recurring_revenue")}
+          title={t("admin_dashboard_monthly_recurring_revenue_label")}
           icon={DollarSign}
           value={subscriptionsData?.mrr ?? 0}
           change={t("admin_dashboard_subscription_revenue")}
@@ -234,14 +234,14 @@ export function DashboardView() {
                 ? String(subscriptionsError)
                 : null
           }
-          loadingText={t("admin_dashboard_loading")}
+          loadingText={t("subscription_manage_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
         />
 
         <MetricCard
-          title={t("admin_dashboard_active_subscriptions")}
+          title={t("admin_dashboard_active_subscriptions_label")}
           icon={CreditCard}
           value={subscriptionsData?.activeSubscriptions ?? 0}
           change={t("admin_dashboard_currently_active")}
@@ -253,7 +253,7 @@ export function DashboardView() {
                 ? String(subscriptionsError)
                 : null
           }
-          loadingText={t("admin_dashboard_loading")}
+          loadingText={t("subscription_manage_loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
 
@@ -272,7 +272,7 @@ export function DashboardView() {
                 ? String(subscriptionsError)
                 : null
           }
-          loadingText={t("admin_dashboard_loading")}
+          loadingText={t("subscription_manage_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
@@ -291,7 +291,7 @@ export function DashboardView() {
                 ? String(customersError)
                 : null
           }
-          loadingText={t("admin_dashboard_loading")}
+          loadingText={t("subscription_manage_loading")}
           formatValue={(value: number) => value.toLocaleString()}
         />
       </div>
@@ -311,7 +311,7 @@ export function DashboardView() {
                 ? String(conversionError)
                 : null
           }
-          loadingText={t("admin_dashboard_loading")}
+          loadingText={t("subscription_manage_loading")}
         />
 
         <MetricCard
@@ -327,7 +327,7 @@ export function DashboardView() {
                 ? String(revenueError)
                 : null
           }
-          loadingText={t("admin_dashboard_loading")}
+          loadingText={t("subscription_manage_loading")}
           formatValue={(value: number) =>
             value.toLocaleString("en-US", CURRENCY_FORMAT_OPTIONS)
           }
@@ -338,7 +338,7 @@ export function DashboardView() {
       <div className="grid gap-6 lg:grid-cols-2">
         <TabSection
           title={t("admin_dashboard_recent_orders")}
-          description={t("admin_dashboard_review_latest_orders")}
+          description={t("common_review_latest_customer_orders_and_transactions")}
           icon={DollarSign}
           linkHref="/admin/orders"
           linkText={t("admin_dashboard_view_all_orders")}
@@ -351,8 +351,8 @@ export function DashboardView() {
         </TabSection>
 
         <TabSection
-          title={t("admin_subscriptions_title")}
-          description={t("admin_dashboard_view_manage_subscriptions")}
+          title={t("metadata_admin_subscriptions_title")}
+          description={t("common_view_and_manage_customer_subscriptions")}
           icon={CreditCard}
           linkHref="/admin/subscriptions"
           linkText={t("admin_dashboard_view_all_subscriptions")}

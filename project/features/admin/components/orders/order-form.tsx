@@ -105,9 +105,9 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
 
   // Status options configuration
   const statusOptions: StatusOption[] = [
-    { value: ORDER_STATUS.PAID, label: t("common_paid") },
-    { value: ORDER_STATUS.PENDING, label: t("common_pending") },
-    { value: ORDER_STATUS.CANCELLED, label: t("common_cancelled") },
+    { value: ORDER_STATUS.PAID, label: t("admin_orders_paid") },
+    { value: ORDER_STATUS.PENDING, label: t("admin_orders_pending") },
+    { value: ORDER_STATUS.CANCELLED, label: t("admin_orders_cancelled") },
   ];
 
   // Build SWR key for user search - only fetch when popover is open or search term exists
@@ -345,7 +345,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("common_status")}</FormLabel>
+                  <FormLabel>{t("admin_order_form_label_status")}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={String(field.value)}

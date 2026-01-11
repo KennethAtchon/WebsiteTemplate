@@ -16,7 +16,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_calculator_title"),
+    title: t("common_financial_calculators"),
     description: t("metadata_calculator_description"),
     path: "/calculator",
   }).metadata;
@@ -35,10 +35,10 @@ export default async function CalculatorPage() {
             </div>
             <div>
               <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-                {t("calculator_page_title")}
+                {t("common_financial_calculators")}
               </h1>
               <p className="text-lg text-muted-foreground mt-1">
-                {t("calculator_page_description")}
+                {t("metadata_calculator_description")}
               </p>
             </div>
           </div>

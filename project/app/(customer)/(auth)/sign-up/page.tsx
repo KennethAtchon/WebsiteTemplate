@@ -157,7 +157,7 @@ export default function SignUpPage() {
             <Button variant="ghost" asChild>
               <Link href="/" className="text-sm">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                {t("auth_back_to_home")}
+                {t("common_back_to_home")}
               </Link>
             </Button>
           </div>
@@ -169,7 +169,7 @@ export default function SignUpPage() {
                 <UserPlus className="h-6 w-6 text-primary" />
               </div>
               <CardTitle className="text-3xl font-bold">
-                {t("auth_create_account")}
+                {t("common_create_an_account")}
               </CardTitle>
               <CardDescription className="text-base">
                 {t("auth_sign_up_description")}
@@ -179,12 +179,12 @@ export default function SignUpPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="name" className="text-sm font-medium">
-                    {t("auth_full_name")}
+                    {t("account_profile_full_name")}
                   </Label>
                   <Input
                     id="name"
                     type="text"
-                    placeholder={t("auth_enter_full_name")}
+                    placeholder={t("account_profile_enter_full_name")}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -195,12 +195,12 @@ export default function SignUpPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    {t("forms_email")}
+                    {t("admin_settings_placeholder_email")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder={t("auth_enter_email")}
+                    placeholder={t("account_profile_enter_email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -211,7 +211,7 @@ export default function SignUpPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-medium">
-                    {t("forms_password")}
+                    {t("common_password")}
                   </Label>
                   <div className="relative">
                     <Input
@@ -249,7 +249,7 @@ export default function SignUpPage() {
                     htmlFor="confirmPassword"
                     className="text-sm font-medium"
                   >
-                    {t("auth_confirm_password")}
+                    {t("common_confirm_password")}
                   </Label>
                   <div className="relative">
                     <Input
@@ -295,7 +295,7 @@ export default function SignUpPage() {
                   disabled={loading}
                 >
                   {loading
-                    ? t("auth_creating_account")
+                    ? t("common_creating_account")
                     : t("auth_create_account_button")}
                 </Button>
               </form>
@@ -306,7 +306,7 @@ export default function SignUpPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                   <span className="bg-background px-2 text-muted-foreground">
-                    {t("auth_or_continue_with")}
+                    {t("common_or_continue_with")}
                   </span>
                 </div>
               </div>
@@ -336,7 +336,7 @@ export default function SignUpPage() {
                     fill="#EA4335"
                   />
                 </svg>
-                {t("auth_continue_with_google")}
+                {t("common_continue_with_google")}
               </Button>
 
               <div className="text-center text-sm pt-2">
@@ -357,11 +357,11 @@ export default function SignUpPage() {
           <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth_free_trial")}</span>
+              <span>{t("common_14_day_free_trial")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth_no_credit_card")}</span>
+              <span>{t("common_no_credit_card_required")}</span>
             </div>
           </div>
         </div>

@@ -29,7 +29,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_about_title"),
+    title: t("about_metadata_title"),
     description: t("about_metadata_description"),
     path: "/about",
   }).metadata;
@@ -83,7 +83,7 @@ export default function AboutPage() {
         badge={{ icon: Sparkles, text: t("about_our_story") }}
         title={
           <>
-            {t("about_about")}{" "}
+            {t("navigation_about")}{" "}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
               CalcPro
             </span>
@@ -206,7 +206,7 @@ export default function AboutPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="saas-button">
-              <Link href="/contact">{t("common_contact_us")}</Link>
+              <Link href="/contact">{t("contact_metadata_title")}</Link>
             </Button>
           </div>
         </div>

@@ -40,19 +40,19 @@ export default async function PricingPage() {
 
   const pricingFAQs = [
     {
-      question: t("pricing_faq_change_plan"),
+      question: t("faq_subscriptions_change"),
       answer: t("pricing_faq_change_plan_answer"),
     },
     {
-      question: t("pricing_faq_exceed_limit"),
+      question: t("faq_subscriptions_exceed"),
       answer: t("pricing_faq_exceed_limit_answer"),
     },
     {
-      question: t("pricing_faq_refunds"),
+      question: t("faq_subscriptions_refunds"),
       answer: t("pricing_faq_refunds_answer"),
     },
     {
-      question: t("pricing_faq_cancel"),
+      question: t("faq_subscriptions_cancel"),
       answer: t("pricing_faq_cancel_answer"),
     },
     {
@@ -60,7 +60,7 @@ export default async function PricingPage() {
       answer: t("pricing_faq_payment_methods_answer"),
     },
     {
-      question: t("pricing_faq_free_trial"),
+      question: t("faq_subscriptions_trial"),
       answer: t("pricing_faq_free_trial_answer"),
     },
   ];
@@ -74,7 +74,7 @@ export default async function PricingPage() {
       <HeroSection
         badge={{
           icon: CheckCircle2,
-          text: t("pricing_badge"),
+          text: t("home_hero_badge"),
         }}
         title={
           <>
@@ -94,10 +94,10 @@ export default async function PricingPage() {
       <Section maxWidth="3xl">
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("pricing_faq_title")}
+            {t("common_frequently_asked_questions")}
           </h2>
           <p className="text-lg text-muted-foreground">
-            {t("pricing_faq_description")}
+            {t("common_everything_you_need_to_know_about_our_pricing")}
           </p>
         </div>
         <Card className="border-2">
@@ -130,14 +130,14 @@ export default async function PricingPage() {
               {t("pricing_ready_title")}
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              {t("pricing_ready_description")}
+              {t("common_start_your_14_day_free_trial_today_no_credit_card_required")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">
                 <Link
                   href={`/checkout?tier=${SUBSCRIPTION_TIERS.PRO}&billing=monthly`}
                 >
-                  {t("common_start_free_trial")}
+                  {t("home_hero_cta_start_trial")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -147,7 +147,7 @@ export default async function PricingPage() {
                 size="lg"
                 className="text-lg px-8 h-12 border-2"
               >
-                <Link href="/contact">{t("common_contact_sales")}</Link>
+                <Link href="/contact">{t("home_cta_contact_sales")}</Link>
               </Button>
             </div>
           </CardContent>

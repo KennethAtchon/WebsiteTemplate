@@ -255,7 +255,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="email"
           className="text-sm font-medium flex items-center gap-2"
         >
-          {t("contact_form_email_address")}{" "}
+          {t("account_profile_email_address")}{" "}
           <span className="text-destructive">*</span>
           {getFieldIcon("email")}
         </Label>
@@ -284,7 +284,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           htmlFor="phone"
           className="text-sm font-medium flex items-center gap-2"
         >
-          {t("contact_form_phone_number")}{" "}
+          {t("account_profile_phone_number")}{" "}
           <span className="text-xs text-muted-foreground font-normal">
             {t("contact_form_phone_optional")}
           </span>
@@ -297,7 +297,7 @@ export default function ContactForm({ onSuccess }: ContactFormProps) {
           value={formData.phone}
           onChange={handleChange}
           onBlur={handleBlur}
-          placeholder={t("contact_form_placeholder_phone")}
+          placeholder={t("account_profile_placeholder_phone")}
           disabled={isSubmitting}
           className={getFieldClasses("phone")}
         />

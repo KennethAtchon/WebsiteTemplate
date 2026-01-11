@@ -84,7 +84,7 @@ export default function ContactInfo() {
         >
           {t("contact_info_contact_details")}
         </Badge>
-        <h2 className="text-3xl font-bold mb-4">{t("contact_info_title")}</h2>
+        <h2 className="text-3xl font-bold mb-4">{t("account_profile_contact_information")}</h2>
         <p className="text-lg text-muted-foreground leading-relaxed">
           {t("contact_info_description")}
         </p>

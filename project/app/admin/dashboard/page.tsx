@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
     title: t("metadata_admin_dashboard_title"),
-    description: t("admin_dashboard_overview"),
+    description: t("common_dashboard_overview"),
   };
 }
 

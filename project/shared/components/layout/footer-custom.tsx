@@ -134,7 +134,7 @@ export default function FooterCustom() {
                   href="/pricing"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  {t("navigation_pricing")}
+                  {t("metadata_pricing_title")}
                 </Link>
               </li>
               <li>
@@ -147,7 +147,7 @@ export default function FooterCustom() {
               </li>
               <li>
                 <Link href="/faq" className="text-gray-700 hover:text-teal-600">
-                  {t("navigation_faq")}
+                  {t("faq_metadata_title")}
                 </Link>
               </li>
               <li>
@@ -155,7 +155,7 @@ export default function FooterCustom() {
                   href="/contact"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  {t("navigation_contact")}
+                  {t("shared_footer_contact")}
                 </Link>
               </li>
             </ul>
@@ -170,7 +170,7 @@ export default function FooterCustom() {
                   href="/features"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  {t("navigation_features")}
+                  {t("metadata_features_title")}
                 </Link>
               </li>
               <li>
@@ -178,7 +178,7 @@ export default function FooterCustom() {
                   href="/api/docs"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  {t("shared_footer_api_documentation")}
+                  {t("metadata_api_documentation_title")}
                 </Link>
               </li>
               <li>
@@ -186,7 +186,7 @@ export default function FooterCustom() {
                   href="/support"
                   className="text-gray-700 hover:text-teal-600"
                 >
-                  {t("shared_footer_support")}
+                  {t("metadata_support_title")}
                 </Link>
               </li>
             </ul>
@@ -236,10 +236,10 @@ export default function FooterCustom() {
           </p>
           <div className="flex gap-4">
             <Link href="/privacy" className="text-gray-700 hover:text-teal-600">
-              {t("navigation_privacy")}
+              {t("metadata_privacy_title")}
             </Link>
             <Link href="/terms" className="text-gray-700 hover:text-teal-600">
-              {t("navigation_terms")}
+              {t("metadata_terms_title")}
             </Link>
             <Button
               variant="outline"
@@ -259,7 +259,7 @@ export default function FooterCustom() {
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              {t("shared_footer_admin_enter_code")}
+              {t("common_please_enter_the_admin_code_to_access_the_admin_dashboard")}
             </p>
             <Input
               type="password"

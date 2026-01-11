@@ -464,7 +464,7 @@ export function OrderDetailModal({
               </div>
               <Separator />
               <div className="flex justify-between font-semibold text-lg">
-                <span>{t("order_detail_total")}</span>
+                <span>{t("admin_contact_messages_total")}</span>
                 <span>${extractPrice(order.totalAmount).toFixed(2)}</span>
               </div>
             </div>
@@ -486,7 +486,7 @@ export function OrderDetailModal({
 
           {/* Contact Support */}
           <div className="bg-muted/50 p-4 rounded-lg space-y-2">
-            <h4 className="font-medium">{t("order_detail_need_help")}</h4>
+            <h4 className="font-medium">{t("payment_cancel_need_help")}</h4>
             <p className="text-sm text-muted-foreground">
               {t("order_detail_help_description")}
             </p>

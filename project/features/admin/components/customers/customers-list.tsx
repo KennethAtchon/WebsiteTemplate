@@ -129,7 +129,7 @@ function StatusBadge({
   if (normalizedStatus === STATUS_INACTIVE) {
     return (
       <Badge variant="outline" className="text-slate-600 border-slate-600">
-        {t("common_inactive")}
+        {t("admin_customers_inactive")}
       </Badge>
     );
   }
@@ -419,13 +419,13 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                           >
                             <MoreHorizontal className="h-4 w-4" />
                             <span className="sr-only">
-                              {t("common_actions")}
+                              {t("admin_contact_messages_actions")}
                             </span>
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel className="font-bold ">
-                            {t("common_actions")}
+                            {t("admin_contact_messages_actions")}
                           </DropdownMenuLabel>
                           {/* <DropdownMenuItem className="text-muted-foreground">
                             View profile

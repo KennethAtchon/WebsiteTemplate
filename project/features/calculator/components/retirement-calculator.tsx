@@ -102,10 +102,10 @@ export function RetirementCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
-            {t("calculator_retirement_title")}
+            {t("common_retirement_calculator")}
           </CardTitle>
           <CardDescription>
-            {t("calculator_retirement_description")}
+            {t("common_calculate_your_retirement_readiness_and_plan_for_your_future")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -146,7 +146,7 @@ export function RetirementCalculator() {
               error={errors.currentSavings}
             />
             <CalculatorInput
-              label={t("calculator_retirement_monthly_contribution")}
+              label={t("calculator_investment_monthly_contribution")}
               name="monthlyContribution"
               value={inputs.monthlyContribution}
               onChange={(value) =>
@@ -173,7 +173,7 @@ export function RetirementCalculator() {
               error={errors.annualReturnRate}
             />
             <CalculatorInput
-              label={t("calculator_retirement_monthly_spending")}
+              label={t("common_expected_monthly_retirement_spending")}
               name="expectedRetirementSpending"
               value={inputs.expectedRetirementSpending}
               onChange={(value) =>

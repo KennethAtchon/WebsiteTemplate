@@ -31,7 +31,7 @@ export default function SupportPage() {
   return (
     <PageLayout variant="public">
       <HeroSection
-        badge={{ icon: HelpCircle, text: t("support_badge") }}
+        badge={{ icon: HelpCircle, text: t("metadata_support_title") }}
         title={
           <>
             {t("support_title").split(" ").slice(0, 1).join(" ")}{" "}
@@ -51,7 +51,7 @@ export default function SupportPage() {
               <Sparkles className="h-8 w-8 text-primary" />
             </div>
             <h2 className="mb-4 text-3xl font-bold tracking-tight">
-              {t("support_coming_soon_title")}
+              {t("api_documentation_coming_soon_title")}
             </h2>
             <p className="text-lg text-muted-foreground leading-relaxed">
               {t("support_coming_soon_description")}

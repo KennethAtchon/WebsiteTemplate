@@ -31,7 +31,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_contact_title"),
+    title: t("contact_metadata_title"),
     description: t("contact_metadata_description"),
     path: "/contact",
   }).metadata;
@@ -45,7 +45,7 @@ export default async function ContactPage() {
     <PageLayout variant="public">
       <HeroSection
         badge={{ icon: MessageSquare, text: t("contact_badge") }}
-        title={t("contact_title")}
+        title={t("common_get_in_touch")}
         description={t("contact_description")}
       />
 
@@ -58,7 +58,7 @@ export default async function ContactPage() {
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center gap-2">
                   <MessageSquare className="h-5 w-5 text-primary" />
-                  {t("contact_send_message")}
+                  {t("common_send_us_a_message")}
                 </CardTitle>
                 <CardDescription>
                   {t("contact_form_description")}
@@ -75,14 +75,14 @@ export default async function ContactPage() {
             <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
               <CardHeader>
                 <CardTitle className="text-xl">
-                  {t("contact_information")}
+                  {t("account_profile_contact_information")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 <FeatureCard
                   icon={Mail}
-                  title={t("contact_email")}
-                  description={t("contact_email_address")}
+                  title={t("admin_settings_placeholder_email")}
+                  description={t("shared_footer_contact_email")}
                 >
                   <a
                     href="mailto:support@calcpro.com"
@@ -95,17 +95,17 @@ export default async function ContactPage() {
 
                 <FeatureCard
                   icon={Phone}
-                  title={t("contact_phone")}
-                  description={t("contact_phone_number")}
+                  title={t("admin_contact_messages_phone")}
+                  description={t("account_profile_placeholder_phone")}
                 >
                   <p className="text-xs text-muted-foreground mt-2">
-                    {t("contact_phone_hours")}
+                    {t("common_mon_fri_9am_5pm_est")}
                   </p>
                 </FeatureCard>
 
                 <FeatureCard
                   icon={HelpCircle}
-                  title={t("contact_support")}
+                  title={t("metadata_support_title")}
                   description={t("contact_support_description")}
                 >
                   <p className="text-xs text-muted-foreground mt-2">
@@ -119,7 +119,7 @@ export default async function ContactPage() {
             <Card className="border-2">
               <CardHeader>
                 <CardTitle className="text-lg">
-                  {t("contact_need_help")}
+                  {t("payment_cancel_need_help")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -128,7 +128,7 @@ export default async function ContactPage() {
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <ArrowRight className="h-4 w-4" />
-                  {t("contact_visit_faq")}
+                  {t("common_visit_our_faq_page")}
                 </a>
                 <a
                   href="/pricing"

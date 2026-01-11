@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
     title: t("metadata_admin_settings_title"),
-    description: t("metadata_admin_settings_description"),
+    description: t("common_manage_your_account_settings_and_preferences"),
   };
 }
 

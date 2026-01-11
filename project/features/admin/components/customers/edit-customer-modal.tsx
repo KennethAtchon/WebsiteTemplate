@@ -69,11 +69,11 @@ export function EditCustomerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("admin_customers")}</DialogTitle>
+          <DialogTitle>{t("metadata_admin_customers_title")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor={FIELD_IDS.NAME}>{t("common_name")}</Label>
+            <Label htmlFor={FIELD_IDS.NAME}>{t("admin_contact_messages_name")}</Label>
             <Input
               id={FIELD_IDS.NAME}
               name="name"
@@ -107,7 +107,7 @@ export function EditCustomerModal({
             />
           </div>
           <div>
-            <Label htmlFor={FIELD_IDS.ADDRESS}>{t("common_address")}</Label>
+            <Label htmlFor={FIELD_IDS.ADDRESS}>{t("account_profile_address")}</Label>
             <Input
               id={FIELD_IDS.ADDRESS}
               name="address"

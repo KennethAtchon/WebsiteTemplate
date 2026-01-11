@@ -68,7 +68,7 @@ export function SubscriptionManagement() {
         <CardHeader>
           <CardTitle>{t("account_subscription_no_active")}</CardTitle>
           <CardDescription>
-            {t("account_subscription_subscribe_to_access")}
+            {t("common_subscribe_to_a_plan_to_access_the_calculator_features")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -146,7 +146,7 @@ export function SubscriptionManagement() {
             </CardTitle>
             <CardDescription>
               {usageStats.usageLimit === null
-                ? t("account_subscription_unlimited_calculations")
+                ? t("account_subscription_unlimited_calculations_feature")
                 : t("account_subscription_calculations_used", {
                     current: usageStats.currentUsage,
                     limit: usageStats.usageLimit,

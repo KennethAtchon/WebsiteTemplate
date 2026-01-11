@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
     title: t("metadata_admin_developer_title"),
-    description: t("metadata_admin_developer_description"),
+    description: t("common_visualize_database_tables_and_add_elements_with_json"),
   };
 }
 
@@ -31,7 +31,7 @@ export default async function DeveloperPage() {
           {t("metadata_admin_developer_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("metadata_admin_developer_description")}
+          {t("common_visualize_database_tables_and_add_elements_with_json")}
         </p>
       </div>
 

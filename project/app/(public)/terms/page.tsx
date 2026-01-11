@@ -38,21 +38,21 @@ export default async function TermsPage() {
             </span>
           </>
         }
-        description={t("terms_description")}
+        description={t("common_please_read_these_terms_carefully_before_using_our_services")}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
-            <span>{t("terms_legal_agreement")}</span>
+            <span>{t("common_legal_agreement")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Scale className="w-5 h-5 text-primary" />
-            <span>{t("terms_fair_terms")}</span>
+            <span>{t("common_fair_terms")}</span>
           </div>
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-primary" />
-            <span>{t("terms_important_disclaimers")}</span>
+            <span>{t("common_important_disclaimers")}</span>
           </div>
         </div>
       </HeroSection>
@@ -62,7 +62,7 @@ export default async function TermsPage() {
           <CardContent className="p-8 md:p-12 space-y-8">
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("terms_acceptance")}
+                {t("common_acceptance_of_terms")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t("terms_acceptance_text")}
@@ -71,7 +71,7 @@ export default async function TermsPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("terms_use_services")}
+                {t("common_use_of_services")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t(
@@ -82,7 +82,7 @@ export default async function TermsPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("terms_user_accounts")}
+                {t("common_user_accounts")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t("terms_user_accounts_text")}
@@ -107,7 +107,7 @@ export default async function TermsPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>{t("terms_subscription_guarantee")}</span>
+                  <span>{t("common_14_day_money_back_guarantee")}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
@@ -118,7 +118,7 @@ export default async function TermsPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("terms_intellectual_property")}
+                {t("common_intellectual_property")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t(
@@ -129,7 +129,7 @@ export default async function TermsPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("terms_limitation")}
+                {t("common_limitation_of_liability")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t("terms_limitation_text")}
@@ -138,7 +138,7 @@ export default async function TermsPage() {
 
             <section>
               <h2 className="text-3xl font-bold mb-4">
-                {t("terms_contact_us")}
+                {t("contact_metadata_title")}
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t("terms_contact_text")}{" "}

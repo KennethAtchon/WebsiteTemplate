@@ -52,7 +52,7 @@ export default async function FeaturesPage() {
   const CALCULATOR_FEATURES = [
     {
       icon: Calculator,
-      title: t("features_mortgage_title"),
+      title: t("home_features_mortgage_title"),
       description: t("features_mortgage_description"),
       features: [
         t("features_mortgage_feature_1"),
@@ -65,7 +65,7 @@ export default async function FeaturesPage() {
     },
     {
       icon: TrendingUp,
-      title: t("features_loan_title"),
+      title: t("home_features_loan_title"),
       description: t("features_loan_description"),
       features: [
         t("features_loan_feature_1"),
@@ -78,7 +78,7 @@ export default async function FeaturesPage() {
     },
     {
       icon: BarChart3,
-      title: t("features_investment_title"),
+      title: t("home_features_investment_title"),
       description: t("features_investment_description"),
       features: [
         t("features_investment_feature_1"),
@@ -91,7 +91,7 @@ export default async function FeaturesPage() {
     },
     {
       icon: Shield,
-      title: t("features_retirement_title"),
+      title: t("home_features_retirement_title"),
       description: t("features_retirement_description"),
       features: [
         t("features_retirement_feature_1"),
@@ -117,7 +117,7 @@ export default async function FeaturesPage() {
     },
     {
       icon: Lock,
-      title: t("features_secure_title"),
+      title: t("home_benefits_secure_title"),
       description: t("features_secure_description"),
       tiers: {
         basic: t("features_tier_security_basic"),
@@ -249,7 +249,7 @@ export default async function FeaturesPage() {
       <Section variant="muted" padding="default">
         <div className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            {t("features_platform_title")}
+            {t("common_platform_features")}
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
             {t("features_platform_description")}
@@ -343,12 +343,12 @@ export default async function FeaturesPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="saas-button">
               <Link href="/pricing">
-                {t("features_view_pricing")}
+                {t("common_view_pricing_plans")}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="saas-button">
-              <Link href="/sign-up">{t("common_start_free_trial")}</Link>
+              <Link href="/sign-up">{t("home_hero_cta_start_trial")}</Link>
             </Button>
           </div>
         </div>

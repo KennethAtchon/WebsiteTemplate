@@ -615,7 +615,7 @@ export default function StripePaymentFallback() {
                   disabled={isProcessing}
                 >
                   <RefreshCw className="h-4 w-4 mr-2" />
-                  {t("payment_fallback_try_again")}
+                  {t("shared_error_boundary_try_again")}
                 </Button>
               )}
 

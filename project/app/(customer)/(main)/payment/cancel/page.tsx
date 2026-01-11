@@ -39,10 +39,10 @@ export default async function PaymentCancelPage() {
                 <XCircle className="h-12 w-12 text-amber-600" />
               </div>
               <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-                {t("payment_cancel_title")}
+                {t("metadata_payment_cancel_title")}
               </h1>
               <p className="mb-8 text-lg text-muted-foreground">
-                {t("payment_cancel_description")}
+                {t("common_no_charges_were_made_your_subscription_was_not_activated")}
               </p>
 
               {/* Actions */}

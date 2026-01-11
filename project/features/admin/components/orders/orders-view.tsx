@@ -68,10 +68,10 @@ export function OrdersView() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <ShoppingCart className="h-6 w-6 text-primary" />
             </div>
-            {t("admin_orders_title")}
+            {t("metadata_admin_orders_title")}
           </h1>
           <p className="text-muted-foreground text-lg">
-            {t("admin_orders_manage_track")}
+            {t("common_manage_and_track_all_customer_orders_payments_and_transactio")}
           </p>
         </div>
         <Button onClick={handleAddOrderOpen} className="shadow-sm">

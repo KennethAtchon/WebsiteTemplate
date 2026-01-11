@@ -131,7 +131,7 @@ export function UsageDashboard() {
       <EmptyState
         icon={Package}
         title={t("account_usage_authentication_required")}
-        description={t("account_usage_sign_in_to_view")}
+        description={t("common_please_sign_in_to_view_your_usage_statistics")}
       />
     );
   }
@@ -140,16 +140,16 @@ export function UsageDashboard() {
     const errorMessage =
       error instanceof Error
         ? error.message
-        : t("account_usage_unable_to_load");
+        : t("common_unable_to_load_usage_data");
     return (
       <div className="space-y-6">
         <ErrorAlert error={errorMessage} />
         <EmptyState
           icon={Package}
-          title={t("account_usage_unable_to_load")}
+          title={t("common_unable_to_load_usage_data")}
           description={errorMessage}
           action={{
-            label: t("account_profile_try_again"),
+            label: t("shared_error_boundary_try_again"),
             onClick: () => window.location.reload(),
           }}
         />
@@ -250,7 +250,7 @@ export function UsageDashboard() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>{t("account_usage_recent_calculations")}</CardTitle>
-              <CardDescription>{t("account_usage_last_ten")}</CardDescription>
+              <CardDescription>{t("common_your_last_10_calculations")}</CardDescription>
             </div>
             <Button
               variant="outline"
@@ -277,7 +277,7 @@ export function UsageDashboard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("account_usage_type")}</TableHead>
-                  <TableHead>{t("account_usage_date")}</TableHead>
+                  <TableHead>{t("admin_contact_messages_date")}</TableHead>
                   <TableHead className="text-right">
                     {t("account_usage_time")}
                   </TableHead>

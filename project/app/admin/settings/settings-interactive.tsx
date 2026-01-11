@@ -276,7 +276,7 @@ export function SettingsInteractive() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">{t("common_email_address")}</Label>
+                <Label htmlFor="email">{t("account_profile_email_address")}</Label>
                 <Input
                   id="email"
                   name="email"
@@ -307,7 +307,7 @@ export function SettingsInteractive() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="address">{t("common_address")}</Label>
+                <Label htmlFor="address">{t("account_profile_address")}</Label>
                 <Input
                   id="address"
                   name="address"

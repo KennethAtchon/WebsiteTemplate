@@ -140,7 +140,7 @@ export function MortgageCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            {t("calculator_mortgage_title")}
+            {t("home_features_mortgage_title")}
           </CardTitle>
           <CardDescription>
             {t("calculator_mortgage_description")}

@@ -438,8 +438,8 @@ export function OrdersList({
                       title={t("admin_orders_empty_title")}
                       description={
                         searchQuery || statusFilter
-                          ? t("admin_orders_empty_description")
-                          : t("common_no_orders_yet")
+                          ? t("common_no_orders_match_your_current_filters")
+                          : t("account_orders_no_orders")
                       }
                       variant="minimal"
                     />

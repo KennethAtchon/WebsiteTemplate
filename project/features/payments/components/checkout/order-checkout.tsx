@@ -182,7 +182,7 @@ export function OrderCheckout({
           <CardTitle className="text-lg">
             {t("checkout_quick_add_products")}
           </CardTitle>
-          <CardDescription>{t("checkout_click_to_add")}</CardDescription>
+          <CardDescription>{t("common_click_to_add_a_product_to_your_order")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -218,7 +218,7 @@ export function OrderCheckout({
                 <ShoppingCart className="h-5 w-5" />
                 {t("checkout_order_items")}
               </CardTitle>
-              <CardDescription>{t("checkout_review_adjust")}</CardDescription>
+              <CardDescription>{t("common_review_and_adjust_your_order_items")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {items.map((item, index) => (
@@ -316,7 +316,7 @@ export function OrderCheckout({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5" />
-                {t("checkout_order_summary")}
+                {t("order_detail_order_summary")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -335,7 +335,7 @@ export function OrderCheckout({
               <div className="border-t pt-4 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">
-                    {t("checkout_total")}
+                    {t("admin_contact_messages_total")}
                   </span>
                   <span className="text-2xl font-bold">
                     <DollarSign className="inline h-5 w-5" />

@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
     title: t("metadata_admin_contact_messages_title"),
-    description: t("metadata_admin_contact_messages_description"),
+    description: t("common_view_and_manage_customer_inquiries_and_support_requests"),
   };
 }
 
@@ -28,10 +28,10 @@ export default async function ContactMessagesPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <MessageSquare className="h-6 w-6 text-primary" />
           </div>
-          {t("admin_contact_messages_title")}
+          {t("metadata_admin_contact_messages_title")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("admin_contact_messages_view_manage")}
+          {t("common_view_and_manage_customer_inquiries_and_support_requests")}
         </p>
       </div>
 

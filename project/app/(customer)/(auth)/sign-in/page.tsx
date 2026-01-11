@@ -121,7 +121,7 @@ export default function SignInPage() {
             <Button variant="ghost" asChild>
               <Link href="/" className="text-sm">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                {t("auth_back_to_home")}
+                {t("common_back_to_home")}
               </Link>
             </Button>
           </div>
@@ -133,22 +133,22 @@ export default function SignInPage() {
                 <LogIn className="h-6 w-6 text-primary" />
               </div>
               <CardTitle className="text-3xl font-bold">
-                {t("auth_welcome_back")}
+                {t("common_welcome_back")}
               </CardTitle>
               <CardDescription className="text-base">
-                {t("auth_sign_in_description")}
+                {t("common_sign_in_to_your_calcpro_account_to_access_your_calculators")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
-                    {t("forms_email")}
+                    {t("admin_settings_placeholder_email")}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder={t("auth_enter_email")}
+                    placeholder={t("account_profile_enter_email")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -159,7 +159,7 @@ export default function SignInPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm font-medium">
-                    {t("forms_password")}
+                    {t("common_password")}
                   </Label>
                   <div className="relative">
                     <Input
@@ -202,7 +202,7 @@ export default function SignInPage() {
                   className="w-full h-11 font-semibold shadow-sm"
                   disabled={loading}
                 >
-                  {loading ? t("auth_signing_in") : t("navigation_signIn")}
+                  {loading ? t("common_signing_in") : t("navigation_signIn")}
                 </Button>
               </form>
 
@@ -212,7 +212,7 @@ export default function SignInPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                   <span className="bg-background px-2 text-muted-foreground">
-                    {t("auth_or_continue_with")}
+                    {t("common_or_continue_with")}
                   </span>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function SignInPage() {
                     fill="#EA4335"
                   />
                 </svg>
-                {t("auth_continue_with_google")}
+                {t("common_continue_with_google")}
               </Button>
 
               <div className="text-center text-sm pt-2">
@@ -263,11 +263,11 @@ export default function SignInPage() {
           <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth_free_trial")}</span>
+              <span>{t("common_14_day_free_trial")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>{t("auth_no_credit_card")}</span>
+              <span>{t("common_no_credit_card_required")}</span>
             </div>
           </div>
         </div>

@@ -31,7 +31,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_payment_title"),
+    title: t("calculator_mortgage_amortization_payment"),
     description: t("metadata_payment_description"),
     path: "/payment",
   }).metadata;
@@ -63,7 +63,7 @@ export default async function PaymentPage() {
             {t("payment_complete_your_payment")}
           </h1>
           <p className="text-lg text-muted-foreground">
-            {t("payment_secure_processing")}
+            {t("common_secure_payment_processing_powered_by_stripe")}
           </p>
         </div>
 
@@ -72,9 +72,9 @@ export default async function PaymentPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="h-5 w-5 text-primary" />
-              {t("payment_information")}
+              {t("common_payment_information")}
             </CardTitle>
-            <CardDescription>{t("payment_processed_securely")}</CardDescription>
+            <CardDescription>{t("common_your_payment_is_processed_securely_through_stripe")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Security Features */}
@@ -110,9 +110,9 @@ export default async function PaymentPage() {
             {/* Payment Form Placeholder */}
             <div className="rounded-lg border-2 border-dashed bg-muted/30 p-12 text-center">
               <Sparkles className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <p className="mb-2 font-medium">{t("payment_processing")}</p>
+              <p className="mb-2 font-medium">{t("common_payment_processing")}</p>
               <p className="text-sm text-muted-foreground">
-                {t("payment_form_will_be_integrated")}
+                {t("common_payment_form_will_be_integrated_here_with_stripe_elements")}
               </p>
             </div>
 
@@ -132,7 +132,7 @@ export default async function PaymentPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-3 w-3 text-green-600" />
-                  {t("payment_pci_dss_level_1")}
+                  {t("common_pci_dss_level_1_compliant")}
                 </li>
               </ul>
             </div>

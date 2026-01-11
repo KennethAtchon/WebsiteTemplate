@@ -15,7 +15,7 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
-    title: t("metadata_account_title"),
+    title: t("common_account_dashboard"),
     description: t("metadata_account_description"),
     path: "/account",
   }).metadata;
@@ -29,10 +29,10 @@ export default async function AccountPage() {
         {/* Header Section - Server Component */}
         <div className="mb-8 space-y-2">
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-            {t("account_page_title")}
+            {t("common_account_dashboard")}
           </h1>
           <p className="text-lg text-muted-foreground">
-            {t("account_page_description")}
+            {t("common_manage_your_subscription_view_usage_and_access_calculators")}
           </p>
         </div>
 

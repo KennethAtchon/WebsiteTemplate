@@ -60,10 +60,10 @@ export function LoanCalculator() {
       newErrors.principal = t("calculator_loan_error_principal");
     }
     if (inputs.interestRate <= 0 || inputs.interestRate > 100) {
-      newErrors.interestRate = t("calculator_loan_error_interest_rate");
+      newErrors.interestRate = t("calculator_mortgage_error_interest_rate");
     }
     if (inputs.term <= 0) {
-      newErrors.term = t("calculator_loan_error_term");
+      newErrors.term = t("calculator_mortgage_error_loan_term");
     }
 
     setErrors(newErrors);
@@ -110,9 +110,9 @@ export function LoanCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            {t("calculator_loan_title")}
+            {t("home_features_loan_title")}
           </CardTitle>
-          <CardDescription>{t("calculator_loan_description")}</CardDescription>
+          <CardDescription>{t("common_calculate_your_monthly_loan_payment_and_total_interest")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
@@ -139,7 +139,7 @@ export function LoanCalculator() {
               error={errors.interestRate}
             />
             <CalculatorInput
-              label={t("calculator_loan_term")}
+              label={t("calculator_mortgage_loan_term")}
               name="term"
               value={inputs.term}
               onChange={handleTermChange}
@@ -193,7 +193,7 @@ export function LoanCalculator() {
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <p className="text-sm text-muted-foreground">
-                  {t("calculator_loan_monthly_payment")}
+                  {t("calculator_mortgage_monthly_payment")}
                 </p>
                 <p className="text-2xl font-bold">
                   $
@@ -230,7 +230,7 @@ export function LoanCalculator() {
               result.amortizationSchedule.length > 0 && (
                 <div className="mt-6">
                   <h3 className="mb-4 text-lg font-semibold">
-                    {t("calculator_loan_amortization_schedule")}
+                    {t("calculator_mortgage_amortization_schedule")}
                   </h3>
                   <div className="max-h-96 overflow-auto">
                     <Table>
