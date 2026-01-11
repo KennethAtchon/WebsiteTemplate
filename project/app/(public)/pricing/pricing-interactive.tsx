@@ -217,7 +217,7 @@ export function PricingInteractive({
       // Don't throw on error - user might not have a subscription
       onError: (error) => {
         console.debug(
-          "No subscription found or error fetching subscription:",
+          t('common_no_subscription_found_or_error_fetching_subscripti'),
           error
         );
       },

@@ -100,7 +100,7 @@ export default function SignUpPage() {
           ? error.message
           : t("auth_create_account_failed");
       debugLog.error(
-        "Sign-up failed",
+        t('common_signup_failed'),
         {
           service: "auth",
           operation: "signUp",
@@ -126,7 +126,7 @@ export default function SignUpPage() {
           ? error.message
           : t("auth_sign_up_google_failed");
       debugLog.error(
-        "Google sign-up failed",
+        t('common_google_signup_failed'),
         {
           service: "auth",
           operation: "signInWithGoogle",

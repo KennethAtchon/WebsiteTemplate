@@ -64,7 +64,7 @@ export default function SignInPage() {
       const errorMessage =
         error instanceof Error ? error.message : t("auth_sign_in_failed");
       debugLog.error(
-        "Sign-in failed",
+        t('common_signin_failed'),
         {
           service: "auth",
           operation: "signIn",
@@ -90,7 +90,7 @@ export default function SignInPage() {
           ? error.message
           : t("auth_sign_in_google_failed");
       debugLog.error(
-        "Google sign-in failed",
+        t('common_google_signin_failed'),
         {
           service: "auth",
           operation: "signInWithGoogle",

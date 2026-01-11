@@ -85,12 +85,12 @@ export function SettingsInteractive() {
       setMessage("");
 
       if (form.newPassword && form.newPassword !== form.confirmPassword) {
-        setMessage("New password and confirm password do not match.");
+        setMessage(t('admin_new_password_and_confirm_password_do_not_match'));
         return;
       }
 
       if (!profile?.id) {
-        setMessage("User profile not loaded. Please reload the page.");
+        setMessage(t('admin_user_profile_not_loaded_please_reload_the_page'));
         return;
       }
 
@@ -111,7 +111,7 @@ export function SettingsInteractive() {
         if (form.newPassword) {
           // TODO: Implement password update endpoint or add to profile endpoint
           debugLog.warn(
-            "Password update not yet implemented via profile endpoint",
+            t('admin_password_update_not_yet_implemented_via_profile_en'),
             {
               service: "admin-settings",
               operation: "handleSubmit",
@@ -119,13 +119,13 @@ export function SettingsInteractive() {
           );
         }
 
-        debugLog.info("Settings updated successfully", {
+        debugLog.info(t('admin_settings_updated_successfully'), {
           service: "admin-settings",
           operation: "handleSubmit",
           userId: profile.id,
           hasPasswordUpdate: !!form.newPassword,
         });
-        setMessage("Settings updated successfully.");
+        setMessage(t('admin_settings_updated_successfully_1'));
         setForm((prev) => ({
           ...prev,
           currentPassword: "",
@@ -135,7 +135,7 @@ export function SettingsInteractive() {
       } catch (error) {
         const errorMessage = (error as Error).message;
         debugLog.error(
-          "Failed to update settings",
+          t('admin_failed_to_update_settings'),
           {
             service: "admin-settings",
             operation: "handleSubmit",
@@ -183,7 +183,7 @@ export function SettingsInteractive() {
             <User className="h-5 w-5 text-primary" />
             Your Information
           </CardTitle>
-          <CardDescription>Current account details</CardDescription>
+          <CardDescription>{t('common_current_account_details')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1">
@@ -344,7 +344,7 @@ export function SettingsInteractive() {
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="newPassword">New Password</Label>
+                    <Label htmlFor="newPassword">{t('common_new_password')}</Label>
                     <Input
                       id="newPassword"
                       name="newPassword"

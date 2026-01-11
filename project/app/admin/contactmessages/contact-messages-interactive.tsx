@@ -78,7 +78,7 @@ export function ContactMessagesInteractive() {
   // Memoize timezone detection
   useEffect(() => {
     const detectedTimezone = TimeService.getBrowserTimezone();
-    debugLog.info("Detected admin timezone", {
+    debugLog.info(t('admin_detected_admin_timezone'), {
       service: "admin-contact-messages",
       operation: "detectTimezone",
       timezone: detectedTimezone,
@@ -99,7 +99,7 @@ export function ContactMessagesInteractive() {
     fetcher,
     {
       onSuccess: (data) => {
-        debugLog.info("Contact messages loaded successfully", {
+        debugLog.info(t('admin_contact_messages_loaded_successfully'), {
           service: "admin-contact-messages",
           operation: "fetchMessages",
           count: data.messages.length,
@@ -107,7 +107,7 @@ export function ContactMessagesInteractive() {
       },
       onError: (err) => {
         debugLog.error(
-          "Failed to fetch contact messages",
+          t('admin_failed_to_fetch_contact_messages'),
           {
             service: "admin-contact-messages",
             operation: "fetchMessages",
@@ -126,7 +126,7 @@ export function ContactMessagesInteractive() {
   const error = messagesError
     ? messagesError instanceof Error
       ? messagesError.message
-      : "Failed to fetch contact messages"
+      : t('admin_failed_to_fetch_contact_messages')
     : null;
 
   // Memoize formatted messages with timezone conversion

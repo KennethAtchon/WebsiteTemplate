@@ -92,7 +92,7 @@ export function AuthGuard({
 
       if (requiresUser && !requiresAdmin) {
         if (!user) {
-          debugLog.info("No user found, redirecting to sign-in", {
+          debugLog.info(t('auth_no_user_found_redirecting_to_signin'), {
             service: "auth-guard",
             pathname,
           });
@@ -213,8 +213,8 @@ export function AuthGuard({
   // Show loading spinner while authentication state is being determined
   if (loading || verificationState.isVerifying) {
     const loadingMessage = requiresAdmin
-      ? "Loading admin dashboard..."
-      : "Loading...";
+      ? t('auth_loading_admin_dashboard')
+      : t('subscription_manage_loading');
 
     return (
       <div className="flex items-center justify-center min-h-screen">

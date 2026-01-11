@@ -1,0 +1,96 @@
+Untranslated Strings Report
+Generated: 2026-01-10 22:05:37
+========================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/(customer)/(auth)/sign-in/page.tsx (6 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 67: String: "Sign-in failed"
+  Line 93: String: "Google sign-in failed"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/(customer)/(auth)/sign-up/page.tsx (6 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 103: String: "Sign-up failed"
+  Line 129: String: "Google sign-up failed"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/(public)/features/page.tsx (2 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 114: String: "PDF, Excel, CSV"
+  Line 115: String: "PDF, Excel, CSV, API"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/(public)/pricing/pricing-interactive.tsx (1 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 220: String: "No subscription found or error fetching subscription:"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/admin/contactmessages/contact-messages-interactive.tsx (4 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 81: String: "Detected admin timezone"
+  Line 102: String: "Contact messages loaded successfully"
+  Line 110: String: "Failed to fetch contact messages"
+  Line 129: String: "Failed to fetch contact messages"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/admin/developer/developer-interactive.tsx (7 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 315: JSX text: "Select Table"
+  Line 146: String: "Failed to fetch table data"
+  Line 219: String: "Please select a table."
+  Line 227: String: "Invalid JSON input"
+  Line 245: String: "API error: "
+  Line 255: String: "Network error: "
+  Line 257: String: "Network error: Unknown error"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 app/admin/settings/settings-interactive.tsx (8 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 186: JSX text: "Current account details"
+  Line 347: JSX text: "New Password"
+  Line 88: String: "New password and confirm password do not match."
+  Line 93: String: "User profile not loaded. Please reload the page."
+  Line 114: String: "Password update not yet implemented via profile endpoint"
+  Line 122: String: "Settings updated successfully"
+  Line 128: String: "Settings updated successfully."
+  Line 138: String: "Failed to update settings"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 features/auth/components/auth-guard.tsx (3 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 95: String: "No user found, redirecting to sign-in"
+  Line 216: String: "Loading admin dashboard..."
+  Line 217: String: "Loading..."
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 features/auth/components/user-button.tsx (3 potential issue(s))
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Line 148: JSX text: "Sign out"
+  Line 47: String: "User signed out successfully"
+  Line 53: String: "Sign out failed"
+
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Summary
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Files checked: 289
+Files with potential issues: 128
+Total potential untranslated strings: 860
+
+⚠️  Review the above strings and wrap them in t() calls if they are user-facing
+
+Example fixes:
+  Before: <h1>Welcome</h1>
+  After:  <h1>{t('common_welcome')}</h1>
+
+  Before: placeholder="Enter your email"
+  After:  placeholder={t('forms_email_placeholder')}
+

@@ -44,13 +44,13 @@ export default function UserButton() {
     try {
       await logout();
       router.push(HOME_ROUTE);
-      debugLog.info("User signed out successfully", {
+      debugLog.info(t('auth_user_signed_out_successfully'), {
         service: "user-button",
         operation: "handleSignOut",
       });
     } catch (error) {
       debugLog.error(
-        "Sign out failed",
+        t('auth_sign_out_failed'),
         { service: "user-button", operation: "handleSignOut" },
         error
       );
@@ -145,7 +145,7 @@ export default function UserButton() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Sign out</span>
+          <span>{t('common_sign_out')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
