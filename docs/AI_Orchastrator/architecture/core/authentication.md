@@ -33,7 +33,7 @@ Comprehensive Firebase Authentication with role-based access control, server-sid
 ├─────────────────────────────────────────────────────────────┤
 │  Sign In/Up → AppProvider → AuthGuard → Protected UI  │
 │  ↓                                                           │
-│  ID Token (JWT) → localStorage/sessionStorage               │
+│  ID Token (JWT) → Memory (auth.currentUser.getIdToken())    │
 └────────────────────────┬────────────────────────────────────┘
                          │
                          │ Authorization: Bearer {token}
@@ -41,10 +41,13 @@ Comprehensive Firebase Authentication with role-based access control, server-sid
 ┌────────────────────────▼────────────────────────────────────┐
 │                        Server Side                          │
 ├─────────────────────────────────────────────────────────────┤
-│  API Route → requireAuth() → Verify Token → Get/Create User │
-│                ↓                   ↓                         │
-│         Firebase Admin        PostgreSQL                    │
-│         verifyIdToken()       (role, profile)               │
+│  API Route → withApiProtection → requireAuth() → Verify     │
+│                ↓                    ↓                         │
+│         Rate Limit/CSRF      Firebase Admin                  │
+│         CORS/Validation      verifyIdToken()                 │
+│                              ↓                               │
+│                         PostgreSQL                           │
+│                         (role, profile)                     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -60,11 +63,17 @@ Comprehensive Firebase Authentication with role-based access control, server-sid
 // shared/services/firebase/config.ts
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import {
+  FIREBASE_API_KEY,
+  FIREBASE_AUTH_DOMAIN,
+  FIREBASE_PROJECT_ID,
+  // ... other config from envUtil
+} from "@/shared/utils/config/envUtil";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  apiKey: FIREBASE_API_KEY,
+  authDomain: FIREBASE_AUTH_DOMAIN,
+  projectId: FIREBASE_PROJECT_ID,
   // ... other config
 };
 
@@ -93,6 +102,8 @@ interface AppContextType {
   authLoading: boolean
   profile: UserProfile | null
   profileLoading: boolean
+  profileError: string | null
+  isOAuthUser: boolean
   
   // Auth methods
   signIn: (email: string, password: string) => Promise<void>
@@ -125,10 +136,13 @@ export function MyComponent() {
 
 **Key Features:**
 - Unified auth + profile state management
-- SWR for profile data caching (5-minute cache)
+- SWR for profile data caching (5-minute cache, refresh interval)
 - Automatic profile fetching when user is authenticated
 - Profile update methods with cache invalidation
 - Admin role checking from profile data
+- OAuth user detection (`isOAuthUser` field)
+- Timezone header handling for API requests
+- Error state management (`profileError` field)
 
 ### Sign In Component
 
@@ -179,93 +193,263 @@ export function SignInForm() {
 ```typescript
 import { NextRequest, NextResponse } from 'next/server'
 import { adminAuth } from '@/shared/services/firebase/admin'
-import prisma from '@/shared/services/db/prisma'
+import { prisma } from '@/shared/services/db/prisma'
 
 /**
  * Requires authentication for API route
  * Verifies Firebase token and provisions user in database
+ * Handles timezone detection and updates
  */
-export async function requireAuth(request: NextRequest) {
+export async function requireAuth(
+  request: NextRequest
+): Promise<AuthResult | NextResponse> {
   // Extract token from Authorization header
   const authHeader = request.headers.get('Authorization')
-  const token = authHeader?.replace('Bearer ', '')
+  const token = authHeader?.replace('Bearer ', '') || null
 
   if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json(
+      { error: 'Authentication required' },
+      { status: 401 }
+    )
   }
 
   try {
     // Verify Firebase token
     const decodedToken = await adminAuth.verifyIdToken(token)
     
-    // Get or create user in database
-    let user = await prisma.user.findUnique({
-      where: { id: decodedToken.uid }
+    // Detect user's timezone from headers
+    const detectedTimezone = request.headers.get('x-timezone')
+
+    // Get or create user in database using firebaseUid
+    let dbUser = await prisma.user.findUnique({
+      where: { firebaseUid: decodedToken.uid }
     })
 
-    if (!user) {
+    if (!dbUser) {
+      // Get display name from Firebase user record
+      let userName = 'User'
+      try {
+        const firebaseUser = await adminAuth.getUser(decodedToken.uid)
+        userName = firebaseUser.displayName || decodedToken.name || 'User'
+      } catch {
+        userName = decodedToken.name || 'User'
+      }
+
       // Auto-provision user
-      user = await prisma.user.create({
+      dbUser = await prisma.user.create({
         data: {
-          id: decodedToken.uid,
-          email: decodedToken.email!,
-          name: decodedToken.name || null,
+          firebaseUid: decodedToken.uid,
+          email: decodedToken.email || '',
+          name: userName,
           role: 'user', // Default role
+          isActive: true,
+          timezone: detectedTimezone || 'UTC',
         }
+      })
+    } else if (detectedTimezone && dbUser.timezone !== detectedTimezone) {
+      // Update timezone if detected and different
+      dbUser = await prisma.user.update({
+        where: { firebaseUid: decodedToken.uid },
+        data: { timezone: detectedTimezone },
       })
     }
 
     // Return auth result
     return {
-      user,
       firebaseUser: decodedToken,
+      userId: decodedToken.uid, // Firebase UID
+      user: dbUser, // Database user record
     }
   } catch (error) {
+    // Handle specific error types
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'auth/id-token-expired'
+    ) {
+      return NextResponse.json({ error: 'Token expired' }, { status: 401 })
+    }
     return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
   }
 }
 
 /**
  * Requires admin role
+ * 
+ * ROLE DETERMINATION STRATEGY:
+ * ============================
+ * - Database is the SINGLE SOURCE OF TRUTH for role writes
+ * - Firebase custom claims are used for READS (performance optimization)
+ * - Flow: Database (write) -> Firebase (sync) -> Firebase (read)
+ * 
+ * When checking roles:
+ * 1. PRIMARY: Read from Firebase custom claims (fast, no DB query)
+ * 2. FALLBACK: If Firebase claim missing, read from database and sync to Firebase
+ * 3. SYNC: If Firebase and database differ, database wins (sync DB -> Firebase)
+ * 
+ * This ensures:
+ * - Fast reads (no DB query when Firebase claim exists)
+ * - Database remains source of truth (users can't write to Firebase directly)
+ * - Automatic sync keeps Firebase claims up-to-date
  */
-export async function requireAdmin(request: NextRequest) {
-  const authResult = await requireAuth(request)
-  
-  if (authResult instanceof NextResponse) {
-    return authResult // Auth failed
+export async function requireAdmin(
+  request: NextRequest
+): Promise<AdminAuthResultWithDbUserId | NextResponse> {
+  // Extract token from Authorization header
+  const authHeader = request.headers.get('Authorization')
+  const token = authHeader?.replace('Bearer ', '') || null
+
+  if (!token) {
+    return NextResponse.json(
+      { error: 'Authentication required' },
+      { status: 401 }
+    )
   }
 
-  if (authResult.user.role !== 'admin') {
-    return NextResponse.json({ error: 'Forbidden: Admin only' }, { status: 403 })
-  }
+  try {
+    // Verify Firebase token
+    const decodedToken = await adminAuth.verifyIdToken(token)
+    
+    // Detect user's timezone from headers
+    const detectedTimezone = request.headers.get('x-timezone')
 
-  return authResult
+    // PRIMARY: Check Firebase custom claims first (fast, no DB query needed)
+    const firebaseRole = decodedToken.role as string | undefined
+
+    // Get database user (using same logic as requireAuth)
+    // This includes auto-provisioning and timezone updates
+    let dbUser = await prisma.user.findUnique({
+      where: { firebaseUid: decodedToken.uid }
+    })
+
+    if (!dbUser) {
+      // Auto-provision user (same logic as requireAuth)
+      let userName = 'User'
+      try {
+        const firebaseUser = await adminAuth.getUser(decodedToken.uid)
+        userName = firebaseUser.displayName || decodedToken.name || 'User'
+      } catch {
+        userName = decodedToken.name || 'User'
+      }
+
+      dbUser = await prisma.user.create({
+        data: {
+          firebaseUid: decodedToken.uid,
+          email: decodedToken.email || '',
+          name: userName,
+          role: 'user',
+          isActive: true,
+          timezone: detectedTimezone || 'UTC',
+        }
+      })
+    } else if (detectedTimezone && dbUser.timezone !== detectedTimezone) {
+      dbUser = await prisma.user.update({
+        where: { firebaseUid: decodedToken.uid },
+        data: { timezone: detectedTimezone },
+      })
+    }
+
+    // Determine user role: Firebase claim (primary) or database (fallback)
+    let userRole = firebaseRole || dbUser.role
+
+    // If Firebase claim is missing, sync database role to Firebase
+    if (!firebaseRole && dbUser.role) {
+      await adminAuth.setCustomUserClaims(decodedToken.uid, {
+        role: dbUser.role,
+      })
+    }
+    // If Firebase claim exists but differs from database, sync database to Firebase
+    // (Database is source of truth, so database wins)
+    else if (firebaseRole && dbUser.role && firebaseRole !== dbUser.role) {
+      await adminAuth.setCustomUserClaims(decodedToken.uid, {
+        role: dbUser.role,
+      })
+      userRole = dbUser.role // Use database role
+    }
+
+    // Check if user has admin role
+    if (userRole !== 'admin') {
+      return NextResponse.json(
+        { error: 'Admin access required' },
+        { status: 403 }
+      )
+    }
+
+    // Ensure firebaseUid is not null
+    if (!dbUser.firebaseUid) {
+      return NextResponse.json(
+        { error: 'Invalid user data - missing Firebase UID' },
+        { status: 500 }
+      )
+    }
+
+    return {
+      firebaseUser: decodedToken,
+      userId: decodedToken.uid,
+      user: dbUser,
+      dbUserId: dbUser.id, // Database UUID
+      staffId: dbUser.id, // Alias for availability/staff operations
+    }
+  } catch (error) {
+    // Handle specific error types
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'auth/id-token-expired'
+    ) {
+      return NextResponse.json({ error: 'Token expired' }, { status: 401 })
+    }
+    return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
+  }
 }
 ```
 
 ### Usage in API Routes
 
+API routes should use the `withApiProtection` wrapper for comprehensive protection (rate limiting, CSRF, CORS, authentication). The wrapper automatically handles authentication checks.
+
 ```typescript
 // app/api/customer/profile/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/features/auth/services/firebase-middleware'
-import prisma from '@/shared/services/db/prisma'
+import { withUserProtection } from '@/shared/middleware/api-route-protection'
+import { prisma } from '@/shared/services/db/prisma'
+import { createSuccessResponse } from '@/shared/utils/api/response-helpers'
 
-export async function GET(request: NextRequest) {
-  // Verify authentication
+async function getHandler(request: NextRequest) {
+  // requireAuth is called automatically by withUserProtection
+  // But you can also call it directly if needed
   const authResult = await requireAuth(request)
   if (authResult instanceof NextResponse) {
     return authResult // Return 401 error
   }
 
   // authResult contains verified user
+  // Note: authResult.user.id is the database UUID, not Firebase UID
+  // authResult.userId is the Firebase UID
   const profile = await prisma.user.findUnique({
     where: { id: authResult.user.id }
   })
 
-  return NextResponse.json({ profile })
+  return createSuccessResponse({ profile })
 }
+
+// Export with protection wrapper
+export const GET = withUserProtection(getHandler, {
+  rateLimitType: 'customer',
+})
 ```
+
+**Protection Wrappers Available:**
+- `withUserProtection` - Requires user authentication
+- `withAdminProtection` - Requires admin authentication
+- `withPublicProtection` - Public routes with basic protection
+- `withApiProtection` - Full control over protection options
+- `withGetProtection` - GET routes (skips CSRF)
+- `withMutationProtection` - POST/PUT/DELETE routes (full protection)
 
 ---
 
@@ -274,20 +458,30 @@ export async function GET(request: NextRequest) {
 ### Role System
 
 ```typescript
-type UserRole = 'user' | 'admin'
+type UserRole = 'user' | 'admin' | 'customer' | 'staff'
 
-// Database model
+// Database model (Prisma schema)
 model User {
-  id    String @id // Firebase UID
-  email String @unique
-  role  String @default("user")  // Source of truth
+  id          String   @id @default(uuid())  // UUID, NOT Firebase UID
+  firebaseUid String?  @unique @map("firebase_uid")  // Firebase UID stored here
+  email       String   @unique
+  name        String
+  role        String   @default("user")  // Source of truth for role writes
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  timezone    String?  @default("UTC")
+  phone       String?
+  address     String?
+  // ... other fields
 }
 
 // Firebase custom claim
 interface CustomClaims {
-  role?: string  // Synced from database for fast reads
+  role?: string  // Synced from database for fast reads (performance optimization)
 }
 ```
+
+**Important:** The database `id` field is a UUID, not the Firebase UID. The Firebase UID is stored in the `firebaseUid` field. This separation allows for better database design and flexibility.
 
 ### Role Hierarchy
 
@@ -309,38 +503,32 @@ user (standard)
 ```typescript
 // After role update in database
 import { adminAuth } from '@/shared/services/firebase/admin'
+import { prisma } from '@/shared/services/db/prisma'
 
-// Update database
-await prisma.user.update({
-  where: { id: userId },
+// Update database (source of truth)
+const user = await prisma.user.update({
+  where: { firebaseUid: firebaseUid }, // Use firebaseUid, not id
   data: { role: 'admin' }
 })
 
-// Sync custom claim
-await adminAuth.setCustomUserClaims(userId, { role: 'admin' })
+// Sync custom claim to Firebase
+await adminAuth.setCustomUserClaims(firebaseUid, { role: 'admin' })
 
 // User must refresh token to get new claims
 // Client: await user.getIdToken(true)
 ```
 
+**Note:** The `requireAdmin` function automatically syncs roles from database to Firebase custom claims when needed, so manual syncing is typically only needed when updating roles outside of the authentication flow.
+
 ### Server-Side Role Check
 
-```typescript
-export async function requireAdmin(request: NextRequest) {
-  const authResult = await requireAuth(request)
-  
-  if (authResult instanceof NextResponse) {
-    return authResult
-  }
+The `requireAdmin` function uses a sophisticated role determination strategy:
 
-  // Check role from database (source of truth)
-  if (authResult.user.role !== 'admin') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
+1. **Primary Check:** Reads from Firebase custom claims (fast, no DB query)
+2. **Fallback:** If Firebase claim missing, reads from database and syncs to Firebase
+3. **Sync:** If Firebase and database differ, database wins (syncs DB -> Firebase)
 
-  return authResult
-}
-```
+This ensures fast reads while maintaining database as the source of truth. See the [requireAdmin implementation](#token-verification) above for the full code.
 
 ### Client-Side Role Check
 
@@ -370,35 +558,102 @@ export function AdminDashboard() {
 
 ### AuthGuard Component
 
+The `AuthGuard` component automatically detects whether a route requires admin or user authentication based on the pathname, and handles verification accordingly.
+
 ```typescript
 // features/auth/components/auth-guard.tsx
 'use client'
 
 import { useApp } from '@/shared/contexts/app-context'
-import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { useAuthenticatedFetch } from '@/features/auth/hooks/use-authenticated-fetch'
 
-export function AuthGuard({ children }: { children: React.ReactNode }) {
+interface AuthGuardProps {
+  children: React.ReactNode
+  /** Force a specific auth type, otherwise auto-detects from pathname */
+  authType?: 'admin' | 'user'
+  /** List of public routes that don't require authentication */
+  publicRoutes?: string[]
+}
+
+export function AuthGuard({
+  children,
+  authType,
+  publicRoutes,
+}: AuthGuardProps) {
   const { user, authLoading } = useApp()
   const router = useRouter()
+  const pathname = usePathname()
+  const { authenticatedFetch } = useAuthenticatedFetch()
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/sign-in')
+    // Skip auth routes and public routes
+    if (isAuthRoute(pathname) || isPublicRoute(pathname, publicRoutes)) {
+      return
     }
-  }, [user, authLoading, router])
+
+    async function verifyAccess() {
+      if (authLoading) return
+
+      // User authentication check
+      if (authType === 'user' || (!authType && pathname.startsWith('/(customer)'))) {
+        if (!user) {
+          const returnUrl = encodeURIComponent(window.location.href)
+          router.push(`/sign-in?redirect_url=${returnUrl}`)
+          return
+        }
+        // User is authenticated
+        return
+      }
+
+      // Admin authentication check
+      if (authType === 'admin' || (!authType && pathname.startsWith('/admin'))) {
+        if (!user) {
+          router.push('/sign-in')
+          return
+        }
+
+        try {
+          // Check Firebase custom claims first (no API call needed)
+          const tokenResult = await user.getIdTokenResult(true) // Force refresh
+
+          if (tokenResult.claims.role === 'admin') {
+            // Admin verified via custom claims
+            return
+          }
+
+          // Fallback: Verify via API
+          const response = await authenticatedFetch('/api/admin/verify')
+          if (!response.ok) {
+            router.push('/')
+            return
+          }
+          // Force token refresh to get updated claims
+          await user.getIdToken(true)
+        } catch (error) {
+          router.push('/')
+        }
+      }
+    }
+
+    verifyAccess()
+  }, [user, authLoading, router, pathname, authType, publicRoutes, authenticatedFetch])
 
   if (authLoading) {
     return <div>Loading...</div>
   }
 
-  if (!user) {
-    return null
-  }
-
   return <>{children}</>
 }
 ```
+
+**Key Features:**
+- Auto-detects admin vs user routes from pathname
+- Checks Firebase custom claims first (fast, no API call)
+- Falls back to API verification if needed
+- Supports public routes
+- Handles redirect URLs for user routes
 
 ### Usage in Pages
 
@@ -425,11 +680,13 @@ export default function AccountPage() {
 1. User enters email/password
 2. Client: signInWithEmailAndPassword()
 3. Firebase: returns ID token
-4. Client: stores token in memory
-5. Client: sends API request with token in Authorization header
-6. Server: verifies token with Firebase Admin
-7. Server: gets/creates user in database
-8. Server: returns response
+4. Client: stores token in memory (via auth.currentUser.getIdToken())
+5. Client: sends API request with token in Authorization header + x-timezone header
+6. Server: withApiProtection wrapper applies rate limiting, CSRF, CORS checks
+7. Server: requireAuth() verifies token with Firebase Admin
+8. Server: gets/creates user in database using firebaseUid
+9. Server: updates timezone if detected from header
+10. Server: returns response
 ```
 
 ### Sign Up Flow
@@ -439,9 +696,12 @@ export default function AccountPage() {
 2. Client: createUserWithEmailAndPassword()
 3. Firebase: creates user, returns ID token
 4. Client: updateProfile() with name
-5. Client: sends first API request
-6. Server: auto-provisions user in database with 'user' role
-7. Server: returns response
+5. Client: sends first API request with x-timezone header
+6. Server: requireAuth() verifies token
+7. Server: auto-provisions user in database with 'user' role
+   - Creates user with firebaseUid, email, name, timezone
+   - Sets isActive: true
+8. Server: returns response
 ```
 
 ### Google Sign-In Flow
@@ -450,19 +710,33 @@ export default function AccountPage() {
 1. User clicks "Sign in with Google"
 2. Client: signInWithPopup(GoogleAuthProvider)
 3. Firebase: OAuth flow, returns ID token
-4. Client: sends API request
-5. Server: auto-provisions user with Google email/name
+4. Client: sends API request with x-timezone header
+5. Server: requireAuth() verifies token
+6. Server: auto-provisions user with Google email/name
+7. Server: detects OAuth user (isOAuthUser: true in profile response)
+8. Server: returns response with profile and isOAuthUser flag
 ```
+
+**OAuth User Detection:**
+- OAuth users are detected by checking Firebase provider data
+- OAuth users cannot change their email (handled in profile update endpoint)
+- `isOAuthUser` flag is included in profile API responses
 
 ### Token Refresh
 
 ```
 Client: user.getIdToken(true) // Force refresh
   ↓
-Firebase: issues new token with latest claims
+Firebase: issues new token with latest claims (including role)
   ↓
 Client: uses new token for subsequent requests
 ```
+
+**When to Refresh:**
+- After role changes (admin verification in AuthGuard)
+- When custom claims are updated
+- Periodically to ensure claims are up-to-date
+- Before sensitive operations requiring latest permissions
 
 ---
 
@@ -480,23 +754,76 @@ Client: uses new token for subsequent requests
 ### Performance
 
 - ✅ Use custom claims for role checks (avoid database queries)
-- ✅ Cache user data with appropriate TTL
+- ✅ Cache user data with appropriate TTL (5-minute SWR cache)
 - ✅ Auto-provision users on first API request
 - ✅ Use onAuthStateChanged for real-time auth state
+- ✅ Read roles from Firebase claims first, fallback to database
+- ✅ Automatic role sync keeps Firebase claims up-to-date
 
 ### Error Handling
 
 - ✅ Return 401 for missing/invalid tokens
 - ✅ Return 403 for insufficient permissions
-- ✅ Log authentication errors server-side
+- ✅ Handle specific error types (token expired, invalid token, etc.)
+- ✅ Log authentication errors server-side with debug logging
 - ✅ Show user-friendly error messages client-side
+- ✅ Handle OAuth provider errors gracefully
+- ✅ Distinguish between authentication and authorization errors
 
 ### User Experience
 
 - ✅ Show loading state during auth check
 - ✅ Redirect to sign-in if not authenticated
-- ✅ Preserve intended destination after sign-in
+- ✅ Preserve intended destination after sign-in (redirect_url parameter)
 - ✅ Handle OAuth provider errors gracefully
+- ✅ Automatic timezone detection and updates
+- ✅ Clear error messages for different failure scenarios
+- ✅ Support for public routes that don't require authentication
+
+---
+
+## Additional Features
+
+### Timezone Detection
+
+The system automatically detects and updates user timezones:
+
+- Client sends `x-timezone` header with API requests
+- Server detects timezone in `requireAuth()` and `requireAdmin()`
+- User timezone is updated in database if different
+- Timezone is set during user auto-provisioning
+
+### OAuth User Detection
+
+OAuth users are automatically detected:
+
+- Profile API returns `isOAuthUser` flag
+- OAuth users cannot change email (enforced in profile update)
+- Provider information is checked from Firebase user record
+
+### Return Types
+
+**AuthResult:**
+```typescript
+{
+  firebaseUser: FirebaseDecodedToken  // Decoded Firebase token
+  userId: string                      // Firebase UID
+  user: DatabaseUser                  // Database user record (id is UUID)
+}
+```
+
+**AdminAuthResultWithDbUserId:**
+```typescript
+{
+  firebaseUser: FirebaseDecodedToken
+  userId: string                      // Firebase UID
+  user: DatabaseUser                  // Database user record
+  dbUserId: string                    // Database UUID (same as user.id)
+  staffId: string                    // Alias for dbUserId
+}
+```
+
+**Important:** `userId` is the Firebase UID, while `user.id` and `dbUserId` are database UUIDs. Use `firebaseUid` field to query by Firebase UID.
 
 ---
 
