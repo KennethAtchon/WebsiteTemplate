@@ -78,7 +78,7 @@ export function OrderDetailModal({
   onOpenChange,
 }: OrderDetailModalProps) {
   const t = useTranslations();
-  
+
   if (!order) return null;
 
   const subtotal = extractPrice(order.totalAmount);
@@ -194,16 +194,13 @@ export function OrderDetailModal({
         order.status.toLowerCase() === "completed" ? green : mediumGray;
       const statusText =
         order.status.charAt(0).toUpperCase() + order.status.slice(1);
-      page.drawText(
-        t("order_detail_pdf_status", { status: statusText }),
-        {
-          x: width - 180,
-          y: yPosition - 18,
-          size: 12,
-          font: boldFont,
-          color: statusColor,
-        }
-      );
+      page.drawText(t("order_detail_pdf_status", { status: statusText }), {
+        x: width - 180,
+        y: yPosition - 18,
+        size: 12,
+        font: boldFont,
+        color: statusColor,
+      });
 
       // Summary section
       yPosition -= 60;
@@ -336,27 +333,21 @@ export function OrderDetailModal({
         color: darkGray,
       });
 
-      page.drawText(
-        t("order_detail_pdf_email", { email: SUPPORT_EMAIL }),
-        {
-          x: 50,
-          y: yPosition - 20,
-          size: 10,
-          font: regularFont,
-          color: mediumGray,
-        }
-      );
+      page.drawText(t("order_detail_pdf_email", { email: SUPPORT_EMAIL }), {
+        x: 50,
+        y: yPosition - 20,
+        size: 10,
+        font: regularFont,
+        color: mediumGray,
+      });
 
-      page.drawText(
-        t("order_detail_pdf_phone", { phone: SUPPORT_PHONE }),
-        {
-          x: 50,
-          y: yPosition - 35,
-          size: 10,
-          font: regularFont,
-          color: mediumGray,
-        }
-      );
+      page.drawText(t("order_detail_pdf_phone", { phone: SUPPORT_PHONE }), {
+        x: 50,
+        y: yPosition - 35,
+        size: 10,
+        font: regularFont,
+        color: mediumGray,
+      });
 
       // Receipt footer info
       page.drawText(
@@ -442,13 +433,17 @@ export function OrderDetailModal({
           {/* Order Details */}
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-muted-foreground">{t("order_detail_order_date")}</p>
+              <p className="text-muted-foreground">
+                {t("order_detail_order_date")}
+              </p>
               <p className="font-medium">
                 {formatDateWithTimezone(order.createdAt, "MMM dd, yyyy")}
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">{t("order_detail_order_id")}</p>
+              <p className="text-muted-foreground">
+                {t("order_detail_order_id")}
+              </p>
               <p className="font-medium">{order.id}</p>
             </div>
           </div>

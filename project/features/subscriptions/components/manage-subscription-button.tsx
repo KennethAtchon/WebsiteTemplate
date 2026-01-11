@@ -33,9 +33,12 @@ export function ManageSubscriptionButton({
     setLoading(true);
 
     try {
-      const response = await authenticatedFetch("/api/subscriptions/portal-link", {
-        method: "POST",
-      });
+      const response = await authenticatedFetch(
+        "/api/subscriptions/portal-link",
+        {
+          method: "POST",
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response

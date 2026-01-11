@@ -7,7 +7,10 @@ import {
   createSearchConditions,
   createDateRangeConditions,
 } from "@/shared/utils/helpers/pagination";
-import { contactMessageSchema, contactMessagesQuerySchema } from "@/shared/utils/validation/api-validation";
+import {
+  contactMessageSchema,
+  contactMessagesQuerySchema,
+} from "@/shared/utils/validation/api-validation";
 import {
   withGetProtection,
   withMutationProtection,

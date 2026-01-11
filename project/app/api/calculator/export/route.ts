@@ -110,8 +110,6 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-import { calculatorExportSchema } from "@/shared/utils/validation/api-validation";
-
 export const POST = withUserProtection(postHandler, {
   bodySchema: calculatorExportSchema,
   rateLimitType: "customer",

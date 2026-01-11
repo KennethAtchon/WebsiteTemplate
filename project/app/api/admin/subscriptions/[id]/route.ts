@@ -145,8 +145,6 @@ async function patchHandler(
   );
 }
 
-import { updateSubscriptionSchema } from "@/shared/utils/validation/api-validation";
-
 export const GET = withAdminProtection(getHandler, {
   rateLimitType: "admin",
 });

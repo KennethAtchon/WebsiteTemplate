@@ -7,7 +7,12 @@ import {
   validateSearchInput,
 } from "@/shared/utils/validation/search-validation";
 import { withAdminProtection } from "@/shared/middleware/api-route-protection";
-import { createAdminOrderSchema, updateAdminOrderSchema, adminOrdersQuerySchema, deleteOrderSchema } from "@/shared/utils/validation/api-validation";
+import {
+  createAdminOrderSchema,
+  updateAdminOrderSchema,
+  adminOrdersQuerySchema,
+  deleteOrderSchema,
+} from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -322,7 +327,6 @@ function formatOrderResponse(order: OrderWithInclude): FormattedOrder {
     appointments: [], // Appointments feature removed - no relation in schema
   };
 }
-
 
 export const GET = withAdminProtection(getHandler, {
   querySchema: adminOrdersQuerySchema,

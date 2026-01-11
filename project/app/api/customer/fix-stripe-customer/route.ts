@@ -102,8 +102,6 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-import { fixStripeCustomerSchema } from "@/shared/utils/validation/api-validation";
-
 export const POST = withUserProtection(postHandler, {
   bodySchema: fixStripeCustomerSchema,
   rateLimitType: "payment",

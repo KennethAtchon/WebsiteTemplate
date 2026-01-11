@@ -11,8 +11,8 @@ Input validation is critical for security, especially to prevent XSS (Cross-Site
 The easiest way to validate input is to use the built-in validation in API route protection:
 
 ```typescript
-import { z } from 'zod';
-import { withUserProtection } from '@/shared/middleware/api-route-protection';
+import { z } from "zod";
+import { withUserProtection } from "@/shared/middleware/api-route-protection";
 
 // Define your schema
 const updateProfileSchema = z.object({
@@ -28,7 +28,7 @@ async function handler(request: NextRequest) {
 
 export const PUT = withUserProtection(handler, {
   bodySchema: updateProfileSchema, // Automatic validation!
-  rateLimitType: 'customer',
+  rateLimitType: "customer",
 });
 ```
 
@@ -37,15 +37,15 @@ export const PUT = withUserProtection(handler, {
 If you need more control, use the `validateInput` helper:
 
 ```typescript
-import { validateInput } from '@/shared/utils/validation/api-validation';
-import { z } from 'zod';
+import { validateInput } from "@/shared/utils/validation/api-validation";
+import { z } from "zod";
 
 const schema = z.object({
   email: z.string().email(),
   name: z.string().min(1),
 });
 
-const result = validateInput(schema, userInput, 'context-name');
+const result = validateInput(schema, userInput, "context-name");
 
 if (!result.success) {
   // Handle validation error
@@ -71,18 +71,21 @@ const { email, name } = result.data;
 ## XSS Protection
 
 All validation schemas should:
+
 1. Use `.trim()` to remove whitespace
 2. Set `.max()` limits to prevent large payloads
 3. Use `.regex()` to allow only safe characters
 4. Use `.transform()` to sanitize input when needed
 
 Example:
+
 ```typescript
-const safeInputSchema = z.string()
+const safeInputSchema = z
+  .string()
   .trim()
   .max(1000)
   .regex(/^[a-zA-Z0-9\s.,!?]+$/) // Only safe characters
-  .transform(val => val.replace(/<script>/gi, '')); // Remove script tags
+  .transform((val) => val.replace(/<script>/gi, "")); // Remove script tags
 ```
 
 ## Best Practices

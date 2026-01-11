@@ -26,12 +26,10 @@ async function getHandler(request: NextRequest) {
         { status: 401 }
       );
     }
-    
-    const { uid } = authResult;
-    
+
     // Generate CSRF token bound to Firebase UID
-    const tokenData = getCSRFTokenResponse(uid);
-    
+    const tokenData = getCSRFTokenResponse(authResult.userId);
+
     debugLog.debug("CSRF token generated for user", {
       service: "csrf-api",
     });
@@ -44,7 +42,11 @@ async function getHandler(request: NextRequest) {
       },
     });
   } catch (error) {
-    debugLog.error("CSRF token generation error", { service: "csrf-api" }, error);
+    debugLog.error(
+      "CSRF token generation error",
+      { service: "csrf-api" },
+      error
+    );
     return NextResponse.json(
       { error: "Failed to generate CSRF token" },
       { status: 500 }

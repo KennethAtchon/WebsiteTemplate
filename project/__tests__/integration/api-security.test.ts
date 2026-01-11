@@ -30,7 +30,6 @@ import {
   GET as CustomerProfileGET,
   PUT as CustomerProfilePUT,
 } from "@/app/api/customer/profile/route";
-import { GET as PublicSystemGET } from "@/app/api/public/system/route";
 import { GET as CSRFTokenGET } from "@/app/api/csrf/route";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { checkRateLimit } from "@/shared/services/rate-limit/rate-limit-redis";
@@ -38,16 +37,11 @@ import {
   generateCSRFToken,
   validateCSRFToken,
 } from "@/shared/services/csrf/csrf-protection";
-import {
-  getSessionId,
-  getOrCreateSessionId,
-} from "@/shared/services/session/session-manager";
 import { prisma } from "@/shared/services/db/prisma";
 
 // Mock external services
 jest.mock("@/shared/services/firebase/admin");
 jest.mock("@/shared/services/rate-limit/rate-limit-redis");
-jest.mock("@/shared/services/session/session-manager");
 jest.mock("@/shared/services/db/prisma", () => {
   const mockPrisma = {
     user: {
@@ -86,21 +80,13 @@ const mockAdminAuth = adminAuth as jest.Mocked<typeof adminAuth>;
 const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<
   typeof checkRateLimit
 >;
-const mockGetSessionId = getSessionId as jest.MockedFunction<
-  typeof getSessionId
->;
-const mockGetOrCreateSessionId = getOrCreateSessionId as jest.MockedFunction<
-  typeof getOrCreateSessionId
->;
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
 
 describe("API Security Integration Tests", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Default: allow rate limiting, create session
+    // Default: allow rate limiting
     mockCheckRateLimit.mockResolvedValue(true);
-    mockGetSessionId.mockReturnValue("test-session-id");
-    mockGetOrCreateSessionId.mockReturnValue("test-session-id");
   });
 
   describe("1. Authentication Checks on All API Routes", () => {
@@ -435,9 +421,9 @@ describe("API Security Integration Tests", () => {
         updatedAt: new Date(),
       } as any);
 
-      // Generate valid CSRF token
-      const sessionId = "test-session-id";
-      const csrfToken = generateCSRFToken(sessionId);
+      // Generate valid CSRF token bound to Firebase UID
+      const firebaseUID = "test-user-uid";
+      const csrfToken = generateCSRFToken(firebaseUID);
 
       const request = new NextRequest(
         "http://localhost:3000/api/customer/profile",
@@ -447,7 +433,6 @@ describe("API Security Integration Tests", () => {
             Authorization: "Bearer valid-token",
             "Content-Type": "application/json",
             "X-CSRF-Token": csrfToken,
-            Cookie: `session-id=${sessionId}`,
           },
           body: JSON.stringify({ name: "Updated Name" }),
         }
@@ -535,54 +520,46 @@ describe("API Security Integration Tests", () => {
   });
 
   describe("4. Rate Limiting on Public Endpoints", () => {
-    it("should apply rate limiting to public endpoints", async () => {
-      // Mock Prisma for system status check
-      mockPrisma.user.count = jest.fn().mockResolvedValue(1);
-
-      const request = new NextRequest(
-        "http://localhost:3000/api/public/system",
-        {
-          method: "GET",
-        }
-      );
-
-      await PublicSystemGET(request);
-
-      // Verify rate limiting was checked
-      expect(mockCheckRateLimit).toHaveBeenCalled();
-    });
-
-    it("should allow requests within rate limit", async () => {
-      // Mock rate limit passed
-      mockCheckRateLimit.mockResolvedValue(true);
-
-      // Mock Prisma for system status check
-      mockPrisma.user.count = jest.fn().mockResolvedValue(1);
-
-      const request = new NextRequest(
-        "http://localhost:3000/api/public/system",
-        {
-          method: "GET",
-        }
-      );
-
-      const response = await PublicSystemGET(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(200);
-      expect(data.success).toBe(true);
-    });
+    // Note: Public system route was removed, rate limiting is tested via middleware unit tests
   });
 
   describe("5. CSRF Token Endpoint", () => {
-    it("should provide CSRF tokens for clients", async () => {
-      const sessionId = "test-session-id";
-      mockGetOrCreateSessionId.mockReturnValue(sessionId);
+    it("should provide CSRF tokens for authenticated clients", async () => {
+      // Mock authentication
+      const mockDecodedToken = {
+        uid: "test-user-uid",
+        email: "test@example.com",
+      };
+
+      mockAdminAuth.verifyIdToken = jest
+        .fn()
+        .mockResolvedValue(mockDecodedToken as any);
+      mockAdminAuth.getUser = jest.fn().mockResolvedValue({
+        uid: "test-user-uid",
+        displayName: "Test User",
+        providerData: [{ providerId: "password" }],
+      } as any);
+
+      // Mock Prisma user
+      mockPrisma.user.findUnique = jest.fn().mockResolvedValue({
+        id: "test-user-id",
+        firebaseUid: "test-user-uid",
+        email: "test@example.com",
+        name: "Test User",
+        phone: null,
+        address: null,
+        role: "user",
+        timezone: "UTC",
+        isActive: true,
+        isDeleted: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any);
 
       const request = new NextRequest("http://localhost:3000/api/csrf", {
         method: "GET",
         headers: {
-          Cookie: `session-id=${sessionId}`,
+          Authorization: "Bearer valid-token",
         },
       });
 
@@ -593,8 +570,8 @@ describe("API Security Integration Tests", () => {
       expect(data).toHaveProperty("csrfToken");
       expect(data).toHaveProperty("expires");
 
-      // Verify token is valid
-      const isValid = validateCSRFToken(data.csrfToken, sessionId);
+      // Verify token is valid for the Firebase UID
+      const isValid = validateCSRFToken(data.csrfToken, "test-user-uid");
       expect(isValid).toBe(true);
     });
   });

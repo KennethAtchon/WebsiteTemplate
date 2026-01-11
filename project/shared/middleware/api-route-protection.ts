@@ -174,11 +174,11 @@ async function validateCSRF(
     "/api/users/",
     "/api/payments/",
   ];
-  
+
   const isSensitiveEndpoint = sensitiveEndpoints.some((endpoint) =>
     pathname.startsWith(endpoint)
   );
-  
+
   if (
     request.method === "GET" ||
     !isSensitiveEndpoint ||
@@ -186,7 +186,7 @@ async function validateCSRF(
   ) {
     return null;
   }
-  
+
   const authHeader = request.headers.get("authorization");
   if (!authHeader?.startsWith("Bearer ")) {
     return new NextResponse(
@@ -200,12 +200,12 @@ async function validateCSRF(
       }
     );
   }
-  
+
   try {
     const token = authHeader.substring(7);
     const decodedToken = await adminAuth.verifyIdToken(token);
     const firebaseUID = decodedToken.uid;
-    
+
     const isValidCSRF = await requireCSRFToken(request, firebaseUID);
     if (!isValidCSRF) {
       return new NextResponse(
@@ -219,7 +219,7 @@ async function validateCSRF(
         }
       );
     }
-    
+
     return null;
   } catch (error) {
     debugLog.error(
@@ -299,9 +299,10 @@ async function validateInputs(
       if (contentType?.includes("application/json")) {
         try {
           body = await clonedRequest.json();
-        } catch (_error) {
+        } catch (error) {
           debugLog.debug("Failed to parse JSON body", {
             service: "api-route-protection",
+            error: error,
             context,
           });
           return new NextResponse(
@@ -319,9 +320,10 @@ async function validateInputs(
         try {
           const formData = await clonedRequest.formData();
           body = Object.fromEntries(formData.entries());
-        } catch (_error) {
+        } catch (error) {
           debugLog.debug("Failed to parse form data", {
             service: "api-route-protection",
+            error: error,
             context,
           });
           return new NextResponse(

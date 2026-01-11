@@ -25,7 +25,10 @@ import {
   createInternalErrorResponse,
   createNotFoundResponse,
 } from "@/shared/utils/api/response-helpers";
-import { createCustomerOrderSchema, ordersQuerySchema } from "@/shared/utils/validation/api-validation";
+import {
+  createCustomerOrderSchema,
+  ordersQuerySchema,
+} from "@/shared/utils/validation/api-validation";
 
 async function getHandler(request: NextRequest) {
   try {

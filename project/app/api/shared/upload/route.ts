@@ -102,7 +102,10 @@ async function deleteHandler(request: NextRequest) {
   }
 }
 
-import { fileUploadSchema, deleteFileSchema } from "@/shared/utils/validation/api-validation";
+import {
+  fileUploadSchema,
+  deleteFileSchema,
+} from "@/shared/utils/validation/api-validation";
 
 export const POST = withUserProtection(postHandler, {
   bodySchema: fileUploadSchema,

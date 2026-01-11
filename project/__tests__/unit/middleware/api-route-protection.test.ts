@@ -17,7 +17,6 @@ jest.mock("@/shared/services/firebase/admin", () => ({
 jest.mock("@/features/auth/services/firebase-middleware");
 jest.mock("@/shared/services/csrf/csrf-protection");
 jest.mock("@/shared/services/rate-limit/comprehensive-rate-limiter");
-jest.mock("@/shared/services/session/session-manager");
 jest.mock("@/shared/services/db/prisma", () => ({
   prisma: {
     user: {
@@ -41,7 +40,6 @@ import {
   generateCSRFToken,
 } from "@/shared/services/csrf/csrf-protection";
 import { applyRateLimit } from "@/shared/services/rate-limit/comprehensive-rate-limiter";
-import { getSessionId } from "@/shared/services/session/session-manager";
 jest.mock("@/shared/utils/debug", () => ({
   debugLog: {
     info: jest.fn(),
@@ -76,16 +74,12 @@ const mockRequireCSRFToken = requireCSRFToken as jest.MockedFunction<
 const mockApplyRateLimit = applyRateLimit as jest.MockedFunction<
   typeof applyRateLimit
 >;
-const mockGetSessionId = getSessionId as jest.MockedFunction<
-  typeof getSessionId
->;
 
 describe("API Route Protection Middleware - Unit Tests", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Default mocks - allow requests by default
     mockApplyRateLimit.mockResolvedValue(null);
-    mockGetSessionId.mockReturnValue("test-session-id");
   });
 
   describe("1. Authentication Checks on All API Routes", () => {
@@ -513,7 +507,7 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         skipRateLimit: false,
       });
 
-      const csrfToken = generateCSRFToken("test-session-id");
+      const csrfToken = generateCSRFToken("test-firebase-uid");
       const request = new NextRequest(
         "http://localhost:3000/api/customer/profile",
         {

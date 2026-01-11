@@ -2,7 +2,10 @@
 
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { getFAQCategories, type FAQCategory } from "@/features/faq/data/faq-data";
+import {
+  getFAQCategories,
+  type FAQCategory,
+} from "@/features/faq/data/faq-data";
 import FAQCategories from "@/features/faq/components/faq-categories";
 import FAQSearch from "@/features/faq/components/faq-search";
 

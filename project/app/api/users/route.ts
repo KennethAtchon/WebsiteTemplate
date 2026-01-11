@@ -322,7 +322,12 @@ async function deleteHandler(request: NextRequest) {
   }
 }
 
-import { createUserSchema, updateUserSchema, usersQuerySchema, deleteUserSchema } from "@/shared/utils/validation/api-validation";
+import {
+  createUserSchema,
+  updateUserSchema,
+  usersQuerySchema,
+  deleteUserSchema,
+} from "@/shared/utils/validation/api-validation";
 
 export const GET = withGetProtection(getHandler, {
   querySchema: usersQuerySchema,

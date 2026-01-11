@@ -76,17 +76,17 @@ const applyCorsHeaders = (
 
 /**
  * Security headers middleware for comprehensive protection
- * 
+ *
  * SCOPE: This middleware runs on EVERY request (pages + API), not just /api/*
  * - Page requests: /, /about, /admin, etc. (gets security headers)
  * - API requests: /api/* (gets security headers + CORS handling)
  * - Static files: Excluded (images, fonts, etc. don't go through middleware)
- * 
+ *
  * What it does:
  * - CORS: Only for /api/* routes (handles preflight, validates origins)
  * - Security headers: Applied to ALL requests (CSP, HSTS, X-Frame-Options, etc.)
  * - Cache control: Only for /admin and /api/* routes
- * 
+ *
  * Note: Rate limiting and CSRF are handled at API route level (not in middleware)
  * due to edge runtime limitations (can't use Redis/crypto in edge runtime)
  */
@@ -140,7 +140,7 @@ function applySecurityHeaders(
   request: NextRequest
 ): void {
   // Content Security Policy - Minimal essential policy
-  // 
+  //
   // IMPORTANT: Middleware applies to ALL requests (pages + API), not just /api/*
   // The matcher pattern "/((?!_next|_vercel|.*\\..*).*)" means:
   // - Runs on all page requests (/, /about, /admin, etc.)
@@ -155,7 +155,7 @@ function applySecurityHeaders(
   //
   // Optional services (not included - add if needed):
   // - Google Analytics: Only add if MEASUREMENT_ID is set
-  
+
   const csp = [
     "default-src 'self'",
     // Scripts: Next.js (hydration) + Firebase + Stripe

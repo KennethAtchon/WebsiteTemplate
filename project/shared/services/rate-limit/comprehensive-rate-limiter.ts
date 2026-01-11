@@ -19,9 +19,7 @@ const tokenCache = new Map<string, { uid: string; expires: number }>();
 /**
  * Extracts Firebase UID from token (with caching)
  */
-async function extractUserIdFromToken(
-  token: string
-): Promise<string | null> {
+async function extractUserIdFromToken(token: string): Promise<string | null> {
   try {
     // Check cache first
     const cached = tokenCache.get(token);
@@ -570,7 +568,7 @@ export async function applyUserBasedRateLimit(
       const authHeader = request.headers.get("authorization");
       if (authHeader?.startsWith("Bearer ")) {
         const token = authHeader.substring(7);
-        userId = await extractUserIdFromToken(token) || undefined;
+        userId = (await extractUserIdFromToken(token)) || undefined;
       }
     }
 

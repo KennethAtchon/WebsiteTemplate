@@ -368,21 +368,21 @@ export async function publicFetchJson<T = unknown>(
   options: RequestInit = {}
 ): Promise<T> {
   const response = await publicFetch(url, options);
-  
+
   if (!response.ok) {
     const errorText = await response.text();
     let errorMessage = `HTTP ${response.status}`;
-    
+
     try {
       const errorJson = JSON.parse(errorText);
       errorMessage = errorJson.error || errorMessage;
     } catch {
       errorMessage = response.statusText || errorMessage;
     }
-    
+
     throw new Error(errorMessage);
   }
-  
+
   return response.json();
 }
 

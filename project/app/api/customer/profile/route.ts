@@ -103,10 +103,8 @@ async function putHandler(request: NextRequest) {
       },
       {
         customerId: authResult.user.id,
-        fieldsToUpdate: Object.keys(validationResult.data).filter(
-          (key) =>
-            validationResult.data[key as keyof typeof validationResult.data] !==
-            undefined
+        fieldsToUpdate: Object.keys(body).filter(
+          (key) => body[key as keyof typeof body] !== undefined
         ),
       }
     );

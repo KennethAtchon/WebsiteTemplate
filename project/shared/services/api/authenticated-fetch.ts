@@ -19,14 +19,14 @@ async function getCSRFToken(): Promise<string> {
   if (csrfTokenCache && csrfTokenCache.expires > new Date()) {
     return csrfTokenCache.token;
   }
-  
+
   const user = auth.currentUser;
   if (!user) {
     throw new Error("User not authenticated");
   }
-  
+
   const token = await user.getIdToken();
-  
+
   const response = await safeFetch("/api/csrf", {
     method: "GET",
     headers: {
@@ -34,17 +34,17 @@ async function getCSRFToken(): Promise<string> {
       Authorization: `Bearer ${token}`,
     },
   });
-  
+
   if (!response.ok) {
     throw new Error(`Failed to fetch CSRF token: ${response.status}`);
   }
-  
+
   const data = await response.json();
   csrfTokenCache = {
     token: data.csrfToken,
     expires: new Date(data.expires),
   };
-  
+
   return csrfTokenCache.token;
 }
 
@@ -75,21 +75,21 @@ export async function authenticatedFetch(
   if (!user) {
     throw new Error("User not authenticated");
   }
-  
+
   const token = await user.getIdToken();
   const headers: Record<string, string> = {
     ...DEFAULT_HEADERS,
     Authorization: `Bearer ${token}`,
-    ...options.headers as Record<string, string>,
+    ...(options.headers as Record<string, string>),
   };
-  
+
   // Add CSRF token for state-changing requests
   const method = options.method || "GET";
   if (needsCSRFToken(method)) {
     try {
       const csrfToken = await getCSRFToken();
       headers["X-CSRF-Token"] = csrfToken;
-      
+
       debugLog.debug(
         "Added CSRF token to request",
         { service: "authenticated-fetch" },
@@ -104,7 +104,7 @@ export async function authenticatedFetch(
       throw new Error("Failed to get CSRF token");
     }
   }
-  
+
   const safeFetchOptions: SafeFetchOptions = {
     ...options,
     headers,
@@ -123,10 +123,10 @@ export async function authenticatedFetch(
     validateResponse: (_response: Response) => true,
     logRequests: true,
   };
-  
+
   try {
     const response = await safeFetch(url, safeFetchOptions);
-    
+
     // Handle CSRF token invalidation
     if (response.status === 403) {
       try {
@@ -139,11 +139,11 @@ export async function authenticatedFetch(
         // If we can't parse error, continue with original response
       }
     }
-    
+
     return response;
   } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error));
-    
+
     // Don't retry on auth/CSRF errors
     if (
       err.message.includes("not authenticated") ||
@@ -151,7 +151,7 @@ export async function authenticatedFetch(
     ) {
       throw err;
     }
-    
+
     throw err;
   }
 }
@@ -164,23 +164,23 @@ export async function authenticatedFetchJson<T = unknown>(
   options: RequestInit = {}
 ): Promise<T> {
   const response = await authenticatedFetch(url, options);
-  
+
   if (!response.ok) {
     const errorText = await response.text();
     let errorMessage = `HTTP ${response.status}`;
-    
+
     try {
       const errorJson = JSON.parse(errorText);
       errorMessage = errorJson.error || errorMessage;
     } catch {
       errorMessage = response.statusText || errorMessage;
     }
-    
+
     throw new Error(errorMessage);
   }
-  
+
   const jsonData = await response.json();
-  
+
   // Auto-unwrap standardized API responses
   if (
     jsonData &&
@@ -191,6 +191,6 @@ export async function authenticatedFetchJson<T = unknown>(
   ) {
     return jsonData.data as T;
   }
-  
+
   return jsonData as T;
 }
