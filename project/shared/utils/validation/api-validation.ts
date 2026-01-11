@@ -486,7 +486,6 @@ export const updateUserSchema = z.object({
   timezone: timezoneSchema.optional(),
 });
 
-
 // Subscription Portal Link Schema
 export const subscriptionPortalLinkSchema = z.object({
   returnUrl: z

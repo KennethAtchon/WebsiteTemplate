@@ -265,7 +265,7 @@ function sanitizeUrl(url: string): string {
 
   try {
     const urlObj = new URL(url);
-    
+
     // In production, redact sensitive query parameters
     const sensitiveParams = [
       "key",

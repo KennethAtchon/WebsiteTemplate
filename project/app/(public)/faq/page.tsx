@@ -46,9 +46,15 @@ export default async function FAQPage() {
         badge={{ icon: HelpCircle, text: t("faq_badge") }}
         title={
           <>
-            {t("common_frequently_asked_questions").split(" ").slice(0, 2).join(" ")}
+            {t("common_frequently_asked_questions")
+              .split(" ")
+              .slice(0, 2)
+              .join(" ")}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              {t("common_frequently_asked_questions").split(" ").slice(2).join(" ")}
+              {t("common_frequently_asked_questions")
+                .split(" ")
+                .slice(2)
+                .join(" ")}
             </span>
           </>
         }

@@ -130,7 +130,9 @@ export default async function PricingPage() {
               {t("pricing_ready_title")}
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              {t("common_start_your_14_day_free_trial_today_no_credit_card_required")}
+              {t(
+                "common_start_your_14_day_free_trial_today_no_credit_card_required"
+              )}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="text-lg px-8 h-12 shadow-lg">

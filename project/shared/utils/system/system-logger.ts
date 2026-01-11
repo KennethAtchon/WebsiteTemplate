@@ -44,9 +44,7 @@ class SystemLogger {
     const sanitizedMessage = shouldSanitize
       ? sanitizeString(`${prefix} ${finalMessage}`)
       : `${prefix} ${finalMessage}`;
-    const sanitizedContext = shouldSanitize
-      ? sanitizeObject(context)
-      : context;
+    const sanitizedContext = shouldSanitize ? sanitizeObject(context) : context;
     const sanitizedData = shouldSanitize && data ? sanitizeObject(data) : data;
 
     let logMessage = sanitizedMessage;

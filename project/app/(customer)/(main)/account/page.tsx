@@ -32,7 +32,9 @@ export default async function AccountPage() {
             {t("common_account_dashboard")}
           </h1>
           <p className="text-lg text-muted-foreground">
-            {t("common_manage_your_subscription_view_usage_and_access_calculators")}
+            {t(
+              "common_manage_your_subscription_view_usage_and_access_calculators"
+            )}
           </p>
         </div>
 

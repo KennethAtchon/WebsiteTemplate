@@ -74,7 +74,9 @@ export default async function PaymentPage() {
               <CreditCard className="h-5 w-5 text-primary" />
               {t("common_payment_information")}
             </CardTitle>
-            <CardDescription>{t("common_your_payment_is_processed_securely_through_stripe")}</CardDescription>
+            <CardDescription>
+              {t("common_your_payment_is_processed_securely_through_stripe")}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Security Features */}
@@ -110,9 +112,13 @@ export default async function PaymentPage() {
             {/* Payment Form Placeholder */}
             <div className="rounded-lg border-2 border-dashed bg-muted/30 p-12 text-center">
               <Sparkles className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <p className="mb-2 font-medium">{t("common_payment_processing")}</p>
+              <p className="mb-2 font-medium">
+                {t("common_payment_processing")}
+              </p>
               <p className="text-sm text-muted-foreground">
-                {t("common_payment_form_will_be_integrated_here_with_stripe_elements")}
+                {t(
+                  "common_payment_form_will_be_integrated_here_with_stripe_elements"
+                )}
               </p>
             </div>
 

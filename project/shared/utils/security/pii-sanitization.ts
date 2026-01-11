@@ -124,7 +124,7 @@ export function sanitizeString(
   config: SanitizationConfig = {}
 ): string {
   if (!text || typeof text !== "string") return text;
-  
+
   // In development, skip sanitization for easier debugging
   if (IS_DEVELOPMENT) {
     return text;
@@ -211,7 +211,7 @@ export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
   if (IS_DEVELOPMENT) {
     return obj;
   }
-  
+
   // Prevent infinite recursion
   if (depth > maxDepth || obj === null || obj === undefined) {
     return obj;

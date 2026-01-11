@@ -38,7 +38,9 @@ export default async function PrivacyPage() {
             </span>
           </>
         }
-        description={t("common_your_privacy_is_important_to_us_learn_how_we_protect_and_han")}
+        description={t(
+          "common_your_privacy_is_important_to_us_learn_how_we_protect_and_han"
+        )}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">

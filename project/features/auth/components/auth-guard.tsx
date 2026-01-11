@@ -2,6 +2,7 @@
 
 import { useEffect, useState, startTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useApp } from "@/shared/contexts/app-context";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
@@ -60,6 +61,7 @@ export function AuthGuard({
   authType,
   publicRoutes,
 }: AuthGuardProps) {
+  const t = useTranslations();
   const { user, authLoading: loading } = useApp();
   const router = useRouter();
   const pathname = usePathname();
@@ -92,7 +94,7 @@ export function AuthGuard({
 
       if (requiresUser && !requiresAdmin) {
         if (!user) {
-          debugLog.info(t('auth_no_user_found_redirecting_to_signin'), {
+          debugLog.info(t("auth_no_user_found_redirecting_to_signin"), {
             service: "auth-guard",
             pathname,
           });
@@ -213,8 +215,8 @@ export function AuthGuard({
   // Show loading spinner while authentication state is being determined
   if (loading || verificationState.isVerifying) {
     const loadingMessage = requiresAdmin
-      ? t('auth_loading_admin_dashboard')
-      : t('subscription_manage_loading');
+      ? t("auth_loading_admin_dashboard")
+      : t("subscription_manage_loading");
 
     return (
       <div className="flex items-center justify-center min-h-screen">

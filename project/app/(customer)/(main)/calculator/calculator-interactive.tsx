@@ -56,7 +56,11 @@ export function CalculatorInteractive() {
           <CardTitle className="text-2xl">
             {t("calculator_access_required")}
           </CardTitle>
-          <CardDescription>{t("common_please_sign_in_to_access_our_professional_calculator_suite")}</CardDescription>
+          <CardDescription>
+            {t(
+              "common_please_sign_in_to_access_our_professional_calculator_suite"
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button asChild className="w-full h-11">
@@ -160,7 +164,12 @@ export function CalculatorInteractive() {
               const Icon = getCalculatorIcon(config.id);
 
               return (
-                <TabsContent key={config.id} value={config.id} className="mt-6" forceMount>
+                <TabsContent
+                  key={config.id}
+                  value={config.id}
+                  className="mt-6"
+                  forceMount
+                >
                   <FeatureGate
                     requiredTier={requiredTier}
                     fallback={

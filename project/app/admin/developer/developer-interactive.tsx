@@ -143,7 +143,7 @@ export function DeveloperInteractive() {
           message = (err as Error).message;
         }
         debugLog.error(
-          t('admin_developer_error_fetch_table'),
+          t("admin_developer_error_fetch_table"),
           {
             service: "admin-developer",
             operation: "fetchTableData",
@@ -216,7 +216,7 @@ export function DeveloperInteractive() {
     setMessage(null);
     setError(null);
     if (!selectedTable) {
-      setError(t('admin_please_select_a_table'));
+      setError(t("admin_please_select_a_table"));
       return;
     }
     let parsed;
@@ -224,7 +224,7 @@ export function DeveloperInteractive() {
       parsed = JSON.parse(jsonInput);
     } catch (parseError) {
       debugLog.error(
-        t('admin_developer_error_invalid_json'),
+        t("admin_developer_error_invalid_json"),
         {
           service: "admin-developer",
           operation: "handleSubmit",
@@ -242,7 +242,9 @@ export function DeveloperInteractive() {
       });
       if (!response.ok) {
         const errorData = await response.json();
-        setError(t('admin_api_error') + (errorData.message || response.statusText));
+        setError(
+          t("admin_api_error") + (errorData.message || response.statusText)
+        );
       } else {
         setMessage(
           t("admin_developer_success_added", { tableName: selectedTable.name })
@@ -252,9 +254,9 @@ export function DeveloperInteractive() {
       }
     } catch (e: unknown) {
       if (e instanceof Error) {
-        setError(t('admin_network_error') + e.message);
+        setError(t("admin_network_error") + e.message);
       } else {
-        setError(t('admin_network_error_unknown_error'));
+        setError(t("admin_network_error_unknown_error"));
       }
     }
   }, [

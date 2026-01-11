@@ -195,7 +195,11 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
             </h3>
             <p className="text-red-600 mb-4">{error}</p>
             <div className="flex gap-4 justify-center">
-              <Button variant="outline" onClick={handleRetry} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">
+              <Button
+                variant="outline"
+                onClick={handleRetry}
+                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md"
+              >
                 Try Again
               </Button>
               <Button asChild variant="outline">

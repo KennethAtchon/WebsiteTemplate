@@ -34,9 +34,15 @@ export default function APIDocumentationPage() {
         badge={{ icon: Code, text: t("api_documentation_badge") }}
         title={
           <>
-            {t("metadata_api_documentation_title").split(" ").slice(0, 1).join(" ")}{" "}
+            {t("metadata_api_documentation_title")
+              .split(" ")
+              .slice(0, 1)
+              .join(" ")}{" "}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              {t("metadata_api_documentation_title").split(" ").slice(1).join(" ")}
+              {t("metadata_api_documentation_title")
+                .split(" ")
+                .slice(1)
+                .join(" ")}
             </span>
           </>
         }

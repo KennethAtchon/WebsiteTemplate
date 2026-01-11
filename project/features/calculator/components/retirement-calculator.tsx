@@ -105,7 +105,9 @@ export function RetirementCalculator() {
             {t("common_retirement_calculator")}
           </CardTitle>
           <CardDescription>
-            {t("common_calculate_your_retirement_readiness_and_plan_for_your_future")}
+            {t(
+              "common_calculate_your_retirement_readiness_and_plan_for_your_future"
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

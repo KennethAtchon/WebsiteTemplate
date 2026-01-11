@@ -102,7 +102,9 @@ function getPageTitle(
   const cleanPath = lastPart.replace(/-/g, " ");
 
   return (
-    capitalizeWords(cleanPath) || navItems[0]?.label || t("admin_help_dashboard_section")
+    capitalizeWords(cleanPath) ||
+    navItems[0]?.label ||
+    t("admin_help_dashboard_section")
   );
 }
 
@@ -167,14 +169,26 @@ function DesktopSidebar({ pathname }: SidebarProps) {
       icon: CreditCard,
       label: t("metadata_admin_subscriptions_title"),
     },
-    { href: "/admin/orders", icon: ShoppingCart, label: t("metadata_admin_orders_title") },
-    { href: "/admin/customers", icon: Users, label: t("metadata_admin_customers_title") },
+    {
+      href: "/admin/orders",
+      icon: ShoppingCart,
+      label: t("metadata_admin_orders_title"),
+    },
+    {
+      href: "/admin/customers",
+      icon: Users,
+      label: t("metadata_admin_customers_title"),
+    },
     {
       href: "/admin/contactmessages",
       icon: Mail,
       label: t("admin_nav_messages"),
     },
-    { href: "/admin/developer", icon: Code, label: t("admin_help_developer_section") },
+    {
+      href: "/admin/developer",
+      icon: Code,
+      label: t("admin_help_developer_section"),
+    },
   ];
 
   return (
@@ -239,14 +253,26 @@ function MobileSidebar({ isOpen, onClose, pathname }: MobileSidebarProps) {
       icon: CreditCard,
       label: t("metadata_admin_subscriptions_title"),
     },
-    { href: "/admin/orders", icon: ShoppingCart, label: t("metadata_admin_orders_title") },
-    { href: "/admin/customers", icon: Users, label: t("metadata_admin_customers_title") },
+    {
+      href: "/admin/orders",
+      icon: ShoppingCart,
+      label: t("metadata_admin_orders_title"),
+    },
+    {
+      href: "/admin/customers",
+      icon: Users,
+      label: t("metadata_admin_customers_title"),
+    },
     {
       href: "/admin/contactmessages",
       icon: Mail,
       label: t("admin_nav_messages"),
     },
-    { href: "/admin/developer", icon: Code, label: t("admin_help_developer_section") },
+    {
+      href: "/admin/developer",
+      icon: Code,
+      label: t("admin_help_developer_section"),
+    },
   ];
 
   return (
@@ -327,14 +353,26 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       icon: CreditCard,
       label: t("metadata_admin_subscriptions_title"),
     },
-    { href: "/admin/orders", icon: ShoppingCart, label: t("metadata_admin_orders_title") },
-    { href: "/admin/customers", icon: Users, label: t("metadata_admin_customers_title") },
+    {
+      href: "/admin/orders",
+      icon: ShoppingCart,
+      label: t("metadata_admin_orders_title"),
+    },
+    {
+      href: "/admin/customers",
+      icon: Users,
+      label: t("metadata_admin_customers_title"),
+    },
     {
       href: "/admin/contactmessages",
       icon: Mail,
       label: t("admin_nav_messages"),
     },
-    { href: "/admin/developer", icon: Code, label: t("admin_help_developer_section") },
+    {
+      href: "/admin/developer",
+      icon: Code,
+      label: t("admin_help_developer_section"),
+    },
   ];
 
   useEffect(() => {

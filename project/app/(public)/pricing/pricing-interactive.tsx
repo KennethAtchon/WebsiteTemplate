@@ -8,6 +8,7 @@
 
 import { useState, useEffect, startTransition } from "react";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { PricingCard } from "@/shared/components/saas/PricingCard";
 import {
   getTierConfig,
@@ -192,6 +193,7 @@ export function PricingInteractive({
   initialTier = null,
   initialCurrentBillingCycle = null,
 }: PricingInteractiveProps) {
+  const t = useTranslations();
   const { user } = useApp();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
     initialBillingCycle
@@ -217,7 +219,7 @@ export function PricingInteractive({
       // Don't throw on error - user might not have a subscription
       onError: (error) => {
         console.debug(
-          t('common_no_subscription_found_or_error_fetching_subscripti'),
+          t("common_no_subscription_found_or_error_fetching_subscripti"),
           error
         );
       },

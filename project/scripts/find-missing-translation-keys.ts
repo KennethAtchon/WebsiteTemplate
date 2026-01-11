@@ -2,10 +2,10 @@
 
 /**
  * Script to find missing translation keys in en.json
- * 
+ *
  * Scans all TypeScript files for t("key") patterns and checks if keys exist in en.json.
  * Adds missing keys with placeholder values.
- * 
+ *
  * Usage:
  *   npx tsx scripts/find-missing-translation-keys.ts
  *   npx tsx scripts/find-missing-translation-keys.ts --dry-run  # Preview only
@@ -270,7 +270,9 @@ async function main() {
 
   if (isDryRun) {
     console.log("🔍 Dry run mode - no changes made");
-    console.log(`\nRun without --dry-run to add ${missingKeys.size} missing keys to en.json`);
+    console.log(
+      `\nRun without --dry-run to add ${missingKeys.size} missing keys to en.json`
+    );
     return;
   }
 
@@ -290,7 +292,9 @@ async function main() {
   console.log(`  Missing keys found: ${missingKeys.size}`);
   console.log(`  Keys added: ${missingKeys.size}`);
   console.log(`  Backup saved to: ${BACKUP_FILE}`);
-  console.log(`\n⚠️  Note: Added keys use placeholder values. Please review and update them in ${TRANSLATIONS_FILE}`);
+  console.log(
+    `\n⚠️  Note: Added keys use placeholder values. Please review and update them in ${TRANSLATIONS_FILE}`
+  );
 }
 
 main().catch((error) => {

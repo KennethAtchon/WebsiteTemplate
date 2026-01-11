@@ -250,7 +250,9 @@ export function UsageDashboard() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>{t("account_usage_recent_calculations")}</CardTitle>
-              <CardDescription>{t("common_your_last_10_calculations")}</CardDescription>
+              <CardDescription>
+                {t("common_your_last_10_calculations")}
+              </CardDescription>
             </div>
             <Button
               variant="outline"

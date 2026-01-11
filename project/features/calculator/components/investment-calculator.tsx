@@ -65,7 +65,9 @@ export function InvestmentCalculator() {
       );
     }
     if (inputs.annualInterestRate < 0 || inputs.annualInterestRate > 100) {
-      newErrors.annualInterestRate = t("calculator_mortgage_error_interest_rate");
+      newErrors.annualInterestRate = t(
+        "calculator_mortgage_error_interest_rate"
+      );
     }
     if (inputs.years <= 0) {
       newErrors.years = t("calculator_investment_error_period");

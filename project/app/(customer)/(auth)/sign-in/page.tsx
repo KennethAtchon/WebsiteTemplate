@@ -64,7 +64,7 @@ export default function SignInPage() {
       const errorMessage =
         error instanceof Error ? error.message : t("auth_sign_in_failed");
       debugLog.error(
-        t('common_signin_failed'),
+        t("common_signin_failed"),
         {
           service: "auth",
           operation: "signIn",
@@ -90,7 +90,7 @@ export default function SignInPage() {
           ? error.message
           : t("auth_sign_in_google_failed");
       debugLog.error(
-        t('common_google_signin_failed'),
+        t("common_google_signin_failed"),
         {
           service: "auth",
           operation: "signInWithGoogle",
@@ -136,7 +136,9 @@ export default function SignInPage() {
                 {t("common_welcome_back")}
               </CardTitle>
               <CardDescription className="text-base">
-                {t("common_sign_in_to_your_calcpro_account_to_access_your_calculators")}
+                {t(
+                  "common_sign_in_to_your_calcpro_account_to_access_your_calculators"
+                )}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">

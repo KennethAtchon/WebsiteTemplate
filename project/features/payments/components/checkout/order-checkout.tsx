@@ -182,7 +182,9 @@ export function OrderCheckout({
           <CardTitle className="text-lg">
             {t("checkout_quick_add_products")}
           </CardTitle>
-          <CardDescription>{t("common_click_to_add_a_product_to_your_order")}</CardDescription>
+          <CardDescription>
+            {t("common_click_to_add_a_product_to_your_order")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -218,7 +220,9 @@ export function OrderCheckout({
                 <ShoppingCart className="h-5 w-5" />
                 {t("checkout_order_items")}
               </CardTitle>
-              <CardDescription>{t("common_review_and_adjust_your_order_items")}</CardDescription>
+              <CardDescription>
+                {t("common_review_and_adjust_your_order_items")}
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {items.map((item, index) => (

@@ -259,7 +259,9 @@ export default function FooterCustom() {
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              {t("common_please_enter_the_admin_code_to_access_the_admin_dashboard")}
+              {t(
+                "common_please_enter_the_admin_code_to_access_the_admin_dashboard"
+              )}
             </p>
             <Input
               type="password"

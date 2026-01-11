@@ -71,7 +71,9 @@ export function OrdersView() {
             {t("metadata_admin_orders_title")}
           </h1>
           <p className="text-muted-foreground text-lg">
-            {t("common_manage_and_track_all_customer_orders_payments_and_transactio")}
+            {t(
+              "common_manage_and_track_all_customer_orders_payments_and_transactio"
+            )}
           </p>
         </div>
         <Button onClick={handleAddOrderOpen} className="shadow-sm">

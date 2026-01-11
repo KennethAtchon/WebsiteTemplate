@@ -14,7 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
     title: t("metadata_admin_contact_messages_title"),
-    description: t("common_view_and_manage_customer_inquiries_and_support_requests"),
+    description: t(
+      "common_view_and_manage_customer_inquiries_and_support_requests"
+    ),
   };
 }
 

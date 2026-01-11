@@ -73,7 +73,9 @@ export function EditCustomerModal({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor={FIELD_IDS.NAME}>{t("admin_contact_messages_name")}</Label>
+            <Label htmlFor={FIELD_IDS.NAME}>
+              {t("admin_contact_messages_name")}
+            </Label>
             <Input
               id={FIELD_IDS.NAME}
               name="name"
@@ -107,7 +109,9 @@ export function EditCustomerModal({
             />
           </div>
           <div>
-            <Label htmlFor={FIELD_IDS.ADDRESS}>{t("account_profile_address")}</Label>
+            <Label htmlFor={FIELD_IDS.ADDRESS}>
+              {t("account_profile_address")}
+            </Label>
             <Input
               id={FIELD_IDS.ADDRESS}
               name="address"

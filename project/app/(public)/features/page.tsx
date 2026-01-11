@@ -111,8 +111,8 @@ export default async function FeaturesPage() {
       description: t("features_export_description"),
       tiers: {
         basic: "PDF",
-        pro: t('common_pdf_excel_csv'),
-        enterprise: t('common_pdf_excel_csv_api'),
+        pro: t("common_pdf_excel_csv"),
+        enterprise: t("common_pdf_excel_csv_api"),
       },
     },
     {

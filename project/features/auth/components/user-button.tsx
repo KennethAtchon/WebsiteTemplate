@@ -1,6 +1,7 @@
 "use client";
 
 import { useApp } from "@/shared/contexts/app-context";
+import { useTranslations } from "next-intl";
 import { Button } from "@/shared/components/ui/button";
 import {
   DropdownMenu,
@@ -34,6 +35,7 @@ const ACCOUNT_ROUTE = "/account";
  * Shows sign-in/sign-up buttons for unauthenticated users or user avatar with menu for authenticated users.
  */
 export default function UserButton() {
+  const t = useTranslations();
   const { user, authLoading: loading, logout } = useApp();
   const router = useRouter();
 
@@ -44,13 +46,13 @@ export default function UserButton() {
     try {
       await logout();
       router.push(HOME_ROUTE);
-      debugLog.info(t('auth_user_signed_out_successfully'), {
+      debugLog.info(t("auth_user_signed_out_successfully"), {
         service: "user-button",
         operation: "handleSignOut",
       });
     } catch (error) {
       debugLog.error(
-        t('auth_sign_out_failed'),
+        t("auth_sign_out_failed"),
         { service: "user-button", operation: "handleSignOut" },
         error
       );
@@ -145,7 +147,7 @@ export default function UserButton() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>{t('common_sign_out')}</span>
+          <span>{t("common_sign_out")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

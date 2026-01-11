@@ -103,7 +103,9 @@ export function AccountInteractive() {
             <CardTitle className="text-2xl">
               {t("account_orders_history")}
             </CardTitle>
-            <CardDescription>{t("common_view_your_past_orders_and_subscriptions")}</CardDescription>
+            <CardDescription>
+              {t("common_view_your_past_orders_and_subscriptions")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -112,7 +114,9 @@ export function AccountInteractive() {
                 {t("account_orders_no_orders")}
               </p>
               <p className="text-muted-foreground">
-                {t("common_your_order_history_will_appear_here_once_you_make_a_purchase")}
+                {t(
+                  "common_your_order_history_will_appear_here_once_you_make_a_purchase"
+                )}
               </p>
             </div>
           </CardContent>

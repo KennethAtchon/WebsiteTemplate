@@ -38,7 +38,9 @@ export default async function TermsPage() {
             </span>
           </>
         }
-        description={t("common_please_read_these_terms_carefully_before_using_our_services")}
+        description={t(
+          "common_please_read_these_terms_carefully_before_using_our_services"
+        )}
         showGradient
       >
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">

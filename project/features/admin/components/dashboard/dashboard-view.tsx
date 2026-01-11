@@ -215,7 +215,9 @@ export function DashboardView() {
           {t("common_dashboard_overview")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          {t("common_monitor_your_business_performance_and_track_key_metrics_at_a")}
+          {t(
+            "common_monitor_your_business_performance_and_track_key_metrics_at_a"
+          )}
         </p>
       </div>
 
@@ -338,7 +340,9 @@ export function DashboardView() {
       <div className="grid gap-6 lg:grid-cols-2">
         <TabSection
           title={t("admin_dashboard_recent_orders")}
-          description={t("common_review_latest_customer_orders_and_transactions")}
+          description={t(
+            "common_review_latest_customer_orders_and_transactions"
+          )}
           icon={DollarSign}
           linkHref="/admin/orders"
           linkText={t("admin_dashboard_view_all_orders")}

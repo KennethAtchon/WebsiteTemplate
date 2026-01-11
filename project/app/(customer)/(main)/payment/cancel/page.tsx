@@ -42,7 +42,9 @@ export default async function PaymentCancelPage() {
                 {t("metadata_payment_cancel_title")}
               </h1>
               <p className="mb-8 text-lg text-muted-foreground">
-                {t("common_no_charges_were_made_your_subscription_was_not_activated")}
+                {t(
+                  "common_no_charges_were_made_your_subscription_was_not_activated"
+                )}
               </p>
 
               {/* Actions */}

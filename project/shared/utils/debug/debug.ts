@@ -10,7 +10,11 @@ import {
   sanitizeObject,
   sanitizeString,
 } from "@/shared/utils/security/pii-sanitization";
-import { DEBUG_ENABLED, LOG_LEVEL, IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
+import {
+  DEBUG_ENABLED,
+  LOG_LEVEL,
+  IS_DEVELOPMENT,
+} from "@/shared/utils/config/envUtil";
 
 const getLogLevel = (): LogLevel => {
   return LOG_LEVEL;

@@ -348,11 +348,19 @@ export function ProfileEditor() {
               <ul className="text-sm text-muted-foreground space-y-1.5">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("common_your_personal_information_is_encrypted_and_secure")}</span>
+                  <span>
+                    {t(
+                      "common_your_personal_information_is_encrypted_and_secure"
+                    )}
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("common_information_is_only_shared_with_authorized_personnel")}</span>
+                  <span>
+                    {t(
+                      "common_information_is_only_shared_with_authorized_personnel"
+                    )}
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
@@ -360,7 +368,9 @@ export function ProfileEditor() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>{t("common_we_comply_with_all_privacy_regulations")}</span>
+                  <span>
+                    {t("common_we_comply_with_all_privacy_regulations")}
+                  </span>
                 </li>
               </ul>
             </div>

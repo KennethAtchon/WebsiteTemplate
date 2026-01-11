@@ -112,7 +112,9 @@ export function LoanCalculator() {
             <Calculator className="h-5 w-5" />
             {t("home_features_loan_title")}
           </CardTitle>
-          <CardDescription>{t("common_calculate_your_monthly_loan_payment_and_total_interest")}</CardDescription>
+          <CardDescription>
+            {t("common_calculate_your_monthly_loan_payment_and_total_interest")}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
