@@ -29,6 +29,14 @@
 - Payment flows (subscriptions vs one-time orders)
 - Order system (one-time purchases)
 
+**[Subscription System](./subscription-system.md)** - *Complete subscription system architecture*
+- Firebase Stripe Extension integration
+- Subscription lifecycle (creation, updates, cancellation)
+- Custom claims and access control
+- API endpoints and client-side integration
+- Usage tracking and limits
+- Admin management and troubleshooting
+
 ### 🧮 Core Features
 
 **[Calculator System](./calculator-system.md)** - *Financial calculator implementation*
@@ -56,10 +64,14 @@
 
 ## Quick Reference
 
-### File Count: 4 files (down from 11)
+### File Count: 5 files
 
-**Before consolidation:** 11 files, generic infrastructure mixed with app logic
-**After consolidation:** 4 files, focused on CalcPro-specific features
+**Domain documentation:** 5 files, focused on CalcPro-specific features
+- Business Model
+- Subscription System
+- Calculator System
+- Account Management
+- Admin Dashboard
 
 ### What Was Consolidated
 
@@ -129,15 +141,18 @@ Limits reset on the 1st of each month. Hard limit enforced - users blocked at 10
 
 Start with:
 1. [Business Model](./business-model.md) - Understand subscription tiers, pricing, usage limits
-2. [Calculator System](./calculator-system.md) - Understand calculator types and access rules
-3. [Account Management](./account-management.md) - Understand customer features
-4. [Admin Dashboard](./admin-dashboard.md) - Understand admin capabilities
+2. [Subscription System](./subscription-system.md) - Understand how subscriptions work technically
+3. [Calculator System](./calculator-system.md) - Understand calculator types and access rules
+4. [Account Management](./account-management.md) - Understand customer features
+5. [Admin Dashboard](./admin-dashboard.md) - Understand admin capabilities
 
 ### For Specific Features
 
 - **Adding calculator type:** [Calculator System](./calculator-system.md)
 - **Changing subscription tiers:** [Business Model](./business-model.md)
 - **Modifying usage limits:** [Business Model](./business-model.md)
+- **Understanding subscription flow:** [Subscription System](./subscription-system.md)
+- **Firebase Extension integration:** [Subscription System](./subscription-system.md)
 - **Adding admin feature:** [Admin Dashboard](./admin-dashboard.md)
 - **Customer feature:** [Account Management](./account-management.md)
 
@@ -145,7 +160,9 @@ Start with:
 
 - **What calculators does Pro tier get?** → [Business Model](./business-model.md)
 - **How are usage limits enforced?** → [Business Model](./business-model.md)
-- **How do subscriptions work?** → [Business Model](./business-model.md)
+- **How do subscriptions work?** → [Subscription System](./subscription-system.md)
+- **How does Firebase Stripe Extension work?** → [Subscription System](./subscription-system.md)
+- **How are custom claims managed?** → [Subscription System](./subscription-system.md)
 - **What can admins do?** → [Admin Dashboard](./admin-dashboard.md)
 - **How does mortgage calculation work?** → [Calculator System](./calculator-system.md)
 

@@ -7,7 +7,6 @@
  *
  * DO NOT use this component for subscriptions:
  *   - Subscriptions are handled by Firebase Stripe Extension → stored in Firestore
- *   - Subscription checkout: /api/subscriptions/checkout
  *   - Subscription success page: /payment/success (without OrderCreator)
  *   - Subscriptions are automatically created in Firestore by Firebase Extension
  *

@@ -524,6 +524,52 @@ await adminAuth.setCustomUserClaims(firebaseUid, { role: 'admin' })
 
 The `requireAdmin` function uses a sophisticated role determination strategy:
 
+```mermaid
+sequenceDiagram
+    participant API Route
+    participant requireAdmin
+    participant Firebase Admin
+    participant Database
+
+    API Route->>requireAdmin: requireAdmin(request)
+    requireAdmin->>requireAdmin: Extract token from request
+    requireAdmin->>Firebase Admin: verifyIdToken(token)
+    Firebase Admin-->>requireAdmin: Decoded Token (uid, role claim)
+    
+    Note over requireAdmin: PRIMARY: Check Firebase custom claims
+    alt Firebase Claim Exists
+        requireAdmin->>requireAdmin: firebaseRole = decodedToken.role
+    else Firebase Claim Missing
+        requireAdmin->>requireAdmin: firebaseRole = undefined
+    end
+    
+    requireAdmin->>Database: findUnique({ firebaseUid: uid })
+    Database-->>requireAdmin: User Record (role)
+    
+    Note over requireAdmin: Determine role: Firebase (primary) or DB (fallback)
+    requireAdmin->>requireAdmin: userRole = firebaseRole || dbUser.role
+    
+    alt Firebase Claim Missing & DB Role Exists
+        requireAdmin->>Firebase Admin: setCustomUserClaims(uid, { role: dbUser.role })
+        Firebase Admin-->>requireAdmin: Claims Updated
+        Note over requireAdmin: Sync DB → Firebase
+    else Firebase Claim Differs from DB
+        requireAdmin->>Firebase Admin: setCustomUserClaims(uid, { role: dbUser.role })
+        Firebase Admin-->>requireAdmin: Claims Updated
+        requireAdmin->>requireAdmin: userRole = dbUser.role
+        Note over requireAdmin: Database wins (source of truth)
+    end
+    
+    alt userRole === 'admin'
+        requireAdmin-->>API Route: AdminAuthResult { user, userId, dbUserId }
+        API Route->>API Route: Execute Admin Handler
+    else userRole !== 'admin'
+        requireAdmin-->>API Route: 403 Forbidden
+        API Route-->>Client: 403 Forbidden
+    end
+```
+
+**Strategy:**
 1. **Primary Check:** Reads from Firebase custom claims (fast, no DB query)
 2. **Fallback:** If Firebase claim missing, reads from database and syncs to Firebase
 3. **Sync:** If Firebase and database differ, database wins (syncs DB -> Firebase)
@@ -676,7 +722,56 @@ export default function AccountPage() {
 
 ### Sign In Flow
 
+```mermaid
+sequenceDiagram
+    participant User
+    participant Client
+    participant Firebase Auth
+    participant API Route
+    participant Protection Middleware
+    participant requireAuth
+    participant Firebase Admin
+    participant Database
+
+    User->>Client: Enter email/password
+    Client->>Firebase Auth: signInWithEmailAndPassword()
+    Firebase Auth->>Firebase Auth: Verify credentials
+    Firebase Auth-->>Client: ID Token + User Object
+    Client->>Client: Store token in memory<br/>(auth.currentUser.getIdToken())
+    
+    Client->>API Route: API Request<br/>Authorization: Bearer {token}<br/>x-timezone: {timezone}
+    API Route->>Protection Middleware: withApiProtection()
+    Protection Middleware->>Protection Middleware: CORS, Rate Limit, CSRF checks
+    Protection Middleware->>requireAuth: requireAuth(request)
+    
+    requireAuth->>requireAuth: Extract token from Authorization header
+    requireAuth->>Firebase Admin: verifyIdToken(token)
+    Firebase Admin->>Firebase Admin: Validate token signature & expiry
+    Firebase Admin-->>requireAuth: Decoded Token (uid, email, etc.)
+    
+    requireAuth->>Database: findUnique({ firebaseUid: uid })
+    alt User Exists
+        Database-->>requireAuth: User Record
+        alt Timezone Changed
+            requireAuth->>Database: update({ timezone })
+            Database-->>requireAuth: Updated User
+        end
+    else User Not Found
+        requireAuth->>Firebase Admin: getUser(uid) [for displayName]
+        Firebase Admin-->>requireAuth: Firebase User
+        requireAuth->>Database: create({ firebaseUid, email, name, role: 'user', timezone })
+        Database-->>requireAuth: New User Record
+    end
+    
+    requireAuth-->>Protection Middleware: AuthResult { user, userId, firebaseUser }
+    Protection Middleware->>API Route: Execute Handler
+    API Route->>Database: Business Logic Query
+    Database-->>API Route: Data
+    API Route-->>Client: 200 OK + Response Data
+    Client->>User: Display Result
 ```
+
+**Steps:**
 1. User enters email/password
 2. Client: signInWithEmailAndPassword()
 3. Firebase: returns ID token
@@ -687,11 +782,50 @@ export default function AccountPage() {
 8. Server: gets/creates user in database using firebaseUid
 9. Server: updates timezone if detected from header
 10. Server: returns response
-```
 
 ### Sign Up Flow
 
+```mermaid
+sequenceDiagram
+    participant User
+    participant Client
+    participant Firebase Auth
+    participant API Route
+    participant requireAuth
+    participant Firebase Admin
+    participant Database
+
+    User->>Client: Enter email/password/name
+    Client->>Firebase Auth: createUserWithEmailAndPassword()
+    Firebase Auth->>Firebase Auth: Create new user account
+    Firebase Auth-->>Client: ID Token + User Object
+    
+    Client->>Firebase Auth: updateProfile({ displayName: name })
+    Firebase Auth-->>Client: Profile Updated
+    
+    Client->>API Route: First API Request<br/>Authorization: Bearer {token}<br/>x-timezone: {timezone}
+    API Route->>requireAuth: requireAuth(request)
+    
+    requireAuth->>Firebase Admin: verifyIdToken(token)
+    Firebase Admin-->>requireAuth: Decoded Token (uid, email)
+    
+    requireAuth->>Database: findUnique({ firebaseUid: uid })
+    Database-->>requireAuth: null (User not found)
+    
+    requireAuth->>Firebase Admin: getUser(uid) [get displayName]
+    Firebase Admin-->>requireAuth: Firebase User (displayName, email)
+    
+    requireAuth->>Database: create({<br/>  firebaseUid: uid,<br/>  email: email,<br/>  name: displayName,<br/>  role: 'user',<br/>  isActive: true,<br/>  timezone: timezone || 'UTC'<br/>})
+    Database-->>requireAuth: New User Record
+    
+    requireAuth-->>API Route: AuthResult { user, userId, firebaseUser }
+    API Route->>Database: Business Logic Query
+    Database-->>API Route: Data
+    API Route-->>Client: 200 OK + Response Data
+    Client->>User: Display Result
 ```
+
+**Steps:**
 1. User enters email/password/name
 2. Client: createUserWithEmailAndPassword()
 3. Firebase: creates user, returns ID token
@@ -702,11 +836,61 @@ export default function AccountPage() {
    - Creates user with firebaseUid, email, name, timezone
    - Sets isActive: true
 8. Server: returns response
-```
 
 ### Google Sign-In Flow
 
+```mermaid
+sequenceDiagram
+    participant User
+    participant Client
+    participant Google OAuth
+    participant Firebase Auth
+    participant API Route
+    participant requireAuth
+    participant Firebase Admin
+    participant Database
+
+    User->>Client: Click "Sign in with Google"
+    Client->>Firebase Auth: signInWithPopup(GoogleAuthProvider)
+    Firebase Auth->>Google OAuth: OAuth Flow
+    Google OAuth-->>Firebase Auth: OAuth Token
+    Firebase Auth->>Firebase Auth: Create/Update Firebase User
+    Firebase Auth-->>Client: ID Token + User Object
+    
+    Client->>API Route: API Request<br/>Authorization: Bearer {token}<br/>x-timezone: {timezone}
+    API Route->>requireAuth: requireAuth(request)
+    
+    requireAuth->>Firebase Admin: verifyIdToken(token)
+    Firebase Admin-->>requireAuth: Decoded Token (uid, email)
+    
+    requireAuth->>Database: findUnique({ firebaseUid: uid })
+    alt User Exists
+        Database-->>requireAuth: User Record
+    else User Not Found
+        requireAuth->>Firebase Admin: getUser(uid)
+        Firebase Admin-->>requireAuth: Firebase User (displayName, email, providerData)
+        requireAuth->>Database: create({<br/>  firebaseUid: uid,<br/>  email: email,<br/>  name: displayName,<br/>  role: 'user',<br/>  isActive: true,<br/>  timezone: timezone || 'UTC'<br/>})
+        Database-->>requireAuth: New User Record
+    end
+    
+    requireAuth-->>API Route: AuthResult { user, userId, firebaseUser }
+    
+    Note over API Route,Firebase Admin: Check if OAuth user
+    API Route->>Firebase Admin: getUser(uid) [check providerData]
+    Firebase Admin-->>API Route: User with providerData
+    alt Has Password Provider
+        API Route->>API Route: isOAuthUser = false
+    else No Password Provider
+        API Route->>API Route: isOAuthUser = true
+    end
+    
+    API Route->>Database: Business Logic Query
+    Database-->>API Route: Data
+    API Route-->>Client: 200 OK + { profile, isOAuthUser }
+    Client->>User: Display Result
 ```
+
+**Steps:**
 1. User clicks "Sign in with Google"
 2. Client: signInWithPopup(GoogleAuthProvider)
 3. Firebase: OAuth flow, returns ID token
@@ -715,7 +899,6 @@ export default function AccountPage() {
 6. Server: auto-provisions user with Google email/name
 7. Server: detects OAuth user (isOAuthUser: true in profile response)
 8. Server: returns response with profile and isOAuthUser flag
-```
 
 **OAuth User Detection:**
 - OAuth users are detected by checking Firebase provider data

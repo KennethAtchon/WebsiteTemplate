@@ -153,9 +153,3 @@ export function getFAQCategories(t: (key: string) => string): FAQCategory[] {
     },
   ];
 }
-
-/**
- * @deprecated Use getFAQCategories(t) instead. This is kept for backward compatibility.
- * Will be removed in a future version.
- */
-export const faqCategories: FAQCategory[] = [];

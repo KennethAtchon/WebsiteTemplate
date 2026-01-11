@@ -24,7 +24,6 @@ import {
  *
  * DO NOT use this for subscriptions:
  *   - Subscriptions are handled by Firebase Stripe Extension → stored in Firestore
- *   - Subscriptions checkout: /api/subscriptions/checkout
  *   - Subscriptions view: /admin/subscriptions (queries Firestore)
  *
  * Use this for:
@@ -187,7 +186,7 @@ async function sendOrderConfirmationEmailAsync(
  * This route is for ONE-TIME purchases only. Do NOT use for subscriptions.
  *
  * For subscriptions:
- *   - Use: /api/subscriptions/checkout
+ *   - Use client-side Firestore + onSnapshot approach (see features/payments/services/stripe-checkout.ts)
  *   - Subscriptions are stored in Firestore (not Prisma)
  *   - View subscriptions: /admin/subscriptions
  *

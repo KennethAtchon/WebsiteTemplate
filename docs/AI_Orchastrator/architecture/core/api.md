@@ -107,6 +107,61 @@ export const POST = withUserProtection(postHandler, {
 
 Comprehensive middleware that applies multiple security layers:
 
+### API Request Flow
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API Route
+    participant Protection Middleware
+    participant CORS Validator
+    participant Rate Limiter
+    participant CSRF Validator
+    participant Auth Validator
+    participant Route Handler
+    participant Database
+
+    Client->>API Route: HTTP Request
+    API Route->>Protection Middleware: withApiProtection()
+    
+    Protection Middleware->>CORS Validator: validateCORS()
+    alt CORS Invalid
+        CORS Validator-->>Client: 403 Forbidden
+    else CORS Valid
+        CORS Validator->>Rate Limiter: applyRateLimit()
+        alt Rate Limit Exceeded
+            Rate Limiter-->>Client: 429 Too Many Requests
+        else Rate Limit OK
+            Rate Limiter->>CSRF Validator: validateCSRF()
+            alt Mutation Request & Auth Required
+                alt CSRF Invalid
+                    CSRF Validator-->>Client: 403 Forbidden
+                else CSRF Valid
+                    CSRF Validator->>Auth Validator: validateAuth()
+                end
+            else GET Request or Public
+                CSRF Validator->>Auth Validator: validateAuth()
+            end
+            
+            alt Auth Required
+                alt Auth Invalid
+                    Auth Validator-->>Client: 401 Unauthorized
+                else Auth Valid
+                    Auth Validator->>Route Handler: Execute Handler
+                end
+            else Public Route
+                Auth Validator->>Route Handler: Execute Handler
+            end
+            
+            Route Handler->>Database: Query/Update
+            Database-->>Route Handler: Data
+            Route Handler->>Protection Middleware: Response
+            Protection Middleware->>Protection Middleware: addSecurityHeaders()
+            Protection Middleware-->>Client: 200 OK + Headers
+        end
+    end
+```
+
 ```typescript
 export function withApiProtection(
   handler: RouteHandler,
@@ -262,7 +317,41 @@ export const RATE_LIMIT_CONFIGS = {
 
 ### How Rate Limiting Works
 
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API Route
+    participant Rate Limiter
+    participant Redis
+    participant Route Handler
+
+    Client->>API Route: HTTP Request
+    API Route->>Rate Limiter: applyRateLimit()
+    
+    alt Has Authorization Header
+        Rate Limiter->>Rate Limiter: Extract Firebase UID from JWT
+        Rate Limiter->>Rate Limiter: Generate Key: "customer_rate_limit:user:{uid}"
+    else No Authorization
+        Rate Limiter->>Rate Limiter: Extract IP Address
+        Rate Limiter->>Rate Limiter: Generate Key: "public_rate_limit:ip:{ip}"
+    end
+    
+    Rate Limiter->>Redis: GET {key}
+    Redis-->>Rate Limiter: Current Count
+    
+    alt Count >= maxRequests
+        Rate Limiter->>Rate Limiter: Calculate Retry-After
+        Rate Limiter-->>Client: 429 Too Many Requests<br/>+ Rate Limit Headers
+    else Count < maxRequests
+        Rate Limiter->>Redis: INCR {key}
+        Rate Limiter->>Redis: EXPIRE {key} {window}
+        Redis-->>Rate Limiter: OK
+        Rate Limiter->>Route Handler: Allow Request
+        Route Handler-->>Client: 200 OK + Rate Limit Headers
+    end
 ```
+
+**Steps:**
 1. Extract identifier:
    - If Authorization header → Extract Firebase UID from JWT token
    - If no auth → Use IP address
@@ -275,7 +364,6 @@ export const RATE_LIMIT_CONFIGS = {
 4. If count >= maxRequests: Return 429 Too Many Requests
 5. Increment count (with TTL = window)
 6. Allow request
-```
 
 **Key Points:**
 - **No session IDs:** Removed entirely

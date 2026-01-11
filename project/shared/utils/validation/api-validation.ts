@@ -486,12 +486,6 @@ export const updateUserSchema = z.object({
   timezone: timezoneSchema.optional(),
 });
 
-export const subscriptionCheckoutSchema = z.object({
-  tier: z.enum(["free", "basic", "pro", "enterprise"], {
-    message: "Invalid subscription tier",
-  }),
-  billingCycle: z.enum(["monthly", "annual"]).default("monthly"),
-});
 
 // Subscription Portal Link Schema
 export const subscriptionPortalLinkSchema = z.object({
@@ -737,8 +731,5 @@ export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
 export type CreateTimeSlotInput = z.infer<typeof createTimeSlotSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
-export type SubscriptionCheckoutInput = z.infer<
-  typeof subscriptionCheckoutSchema
->;
 export type AdminOrderCreateInput = z.infer<typeof createAdminOrderSchema>;
 export type AdminOrderUpdateInput = z.infer<typeof updateAdminOrderSchema>;
