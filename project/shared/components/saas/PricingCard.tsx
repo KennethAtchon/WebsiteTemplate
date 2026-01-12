@@ -53,9 +53,7 @@ export function PricingCard({
     hasUsedFreeTrial: boolean;
     isInTrial: boolean;
   }>(
-    user && !hasSubscription
-      ? "/api/subscriptions/trial-eligibility"
-      : null,
+    user && !hasSubscription ? "/api/subscriptions/trial-eligibility" : null,
     fetcher as (url: string) => Promise<{
       isEligible: boolean;
       hasUsedFreeTrial: boolean;
@@ -77,12 +75,12 @@ export function PricingCard({
 
   const showTrial =
     trialEligible === true && SUBSCRIPTION_TRIAL_DAYS > 0 && !hasSubscription;
-  
+
   const buttonText = hasSubscription
     ? t("account_subscription_manage_subscription")
     : showTrial
-    ? t("home_hero_cta_start_trial")
-    : t("common_get_started");
+      ? t("home_hero_cta_start_trial")
+      : t("common_get_started");
   const isButtonDisabled = hasSubscription && (!portalUrl || portalLoading);
 
   return (

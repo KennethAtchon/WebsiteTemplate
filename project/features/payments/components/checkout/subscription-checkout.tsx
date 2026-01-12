@@ -139,40 +139,6 @@ export function SubscriptionCheckout({
       } else if (result.error) {
         const errorMessage =
           result.error.message || "Failed to create checkout session";
-
-        // Check if it's an invalid customer ID error
-        if (
-          errorMessage.includes("Payment account error") ||
-          errorMessage.includes("No such customer")
-        ) {
-          // Try to fix the customer ID automatically
-          try {
-            const fixResponse = await fetch(
-              "/api/customer/fix-stripe-customer",
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-              }
-            );
-
-            if (fixResponse.ok) {
-              // Retry checkout after fixing
-              setError(t("checkout_error_fixed_account"));
-              setIsProcessing(false);
-              // Optionally auto-retry after a short delay
-              setTimeout(() => {
-                handleCheckout();
-              }, 2000);
-              return;
-            }
-          } catch (fixError) {
-            // If fix fails, show the original error
-            console.error("Failed to fix customer ID:", fixError);
-          }
-        }
-
         setError(errorMessage);
         setIsProcessing(false);
       } else {
@@ -446,7 +412,9 @@ export function SubscriptionCheckout({
                       variant="secondary"
                       className="bg-green-500/10 text-green-700"
                     >
-                      {t("checkout_days_free", { days: SUBSCRIPTION_TRIAL_DAYS })}
+                      {t("checkout_days_free", {
+                        days: SUBSCRIPTION_TRIAL_DAYS,
+                      })}
                     </Badge>
                   </div>
                 )}

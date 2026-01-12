@@ -534,10 +534,6 @@ export const deleteAccountSchema = z.object({
   reason: z.string().max(500).optional(),
 });
 
-export const fixStripeCustomerSchema = z.object({
-  customerId: z.string().min(1, "Customer ID is required").optional(),
-});
-
 export const adminVerifySchema = z.object({
   email: emailSchema,
   code: z.string().min(6).max(6).regex(/^\d+$/, "Code must be 6 digits"),

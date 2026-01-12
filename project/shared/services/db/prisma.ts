@@ -3,7 +3,11 @@ import {
   Prisma,
 } from "@/infrastructure/database/lib/generated/prisma";
 import { encrypt, decrypt } from "@/shared/utils/security/encryption";
-import { APP_ENV } from "@/shared/utils/config/envUtil";
+import {
+  APP_ENV,
+  DATABASE_URL,
+  ENABLE_DB_HEALTH_CHECKS,
+} from "@/shared/utils/config/envUtil";
 import debugLog from "@/shared/utils/debug/debug";
 import { sanitizeObject } from "@/shared/utils/security/pii-sanitization";
 
@@ -118,9 +122,7 @@ const getConnectionPoolConfig = (): Prisma.PrismaClientOptions => {
         ? []
         : ["query", "info", "warn", "error"],
     // Use datasourceUrl with connection pooling (skip pooling params in test to avoid hangs)
-    datasourceUrl: isTestEnv
-      ? DATABASE_URL || ""
-      : getDatabaseUrlWithPooling(),
+    datasourceUrl: isTestEnv ? DATABASE_URL || "" : getDatabaseUrlWithPooling(),
     // Error formatting for better debugging
     errorFormat: "colorless",
   };
