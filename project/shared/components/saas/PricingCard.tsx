@@ -17,10 +17,17 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Check, Sparkles, ArrowRight } from "lucide-react";
-import { SubscriptionTierConfig } from "@/shared/constants/subscription.constants";
+import {
+  SubscriptionTierConfig,
+  SUBSCRIPTION_TRIAL_DAYS,
+} from "@/shared/constants/subscription.constants";
 import { cn } from "@/shared/utils/helpers/utils";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { usePortalLink } from "@/shared/hooks/use-portal-link";
+import { useApp } from "@/shared/contexts/app-context";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useTranslations } from "next-intl";
 
 interface PricingCardProps {
   tier: SubscriptionTierConfig;
@@ -33,9 +40,30 @@ export function PricingCard({
   tierKey,
   isPopular = false,
 }: PricingCardProps) {
+  const t = useTranslations();
   const { role } = useSubscription();
   const { portalUrl, isLoading: portalLoading } = usePortalLink();
+  const { user } = useApp();
   const hasSubscription = !!role;
+  const fetcher = useSWRFetcher();
+
+  // Check trial eligibility with SWR (only if user exists and no subscription)
+  const { data: trialEligibilityData } = useSWR<{
+    isEligible: boolean;
+    hasUsedFreeTrial: boolean;
+    isInTrial: boolean;
+  }>(
+    user && !hasSubscription
+      ? "/api/subscriptions/trial-eligibility"
+      : null,
+    fetcher as (url: string) => Promise<{
+      isEligible: boolean;
+      hasUsedFreeTrial: boolean;
+      isInTrial: boolean;
+    }>
+  );
+
+  const trialEligible = trialEligibilityData?.isEligible ?? false;
 
   const handleButtonClick = () => {
     if (hasSubscription && portalUrl) {
@@ -47,7 +75,14 @@ export function PricingCard({
     }
   };
 
-  const buttonText = hasSubscription ? "Manage Subscription" : "Get Started";
+  const showTrial =
+    trialEligible === true && SUBSCRIPTION_TRIAL_DAYS > 0 && !hasSubscription;
+  
+  const buttonText = hasSubscription
+    ? t("account_subscription_manage_subscription")
+    : showTrial
+    ? t("home_hero_cta_start_trial")
+    : t("common_get_started");
   const isButtonDisabled = hasSubscription && (!portalUrl || portalLoading);
 
   return (
@@ -63,7 +98,7 @@ export function PricingCard({
         <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
           <Badge className="bg-gradient-to-r from-primary to-purple-600 text-white px-4 py-1.5 text-sm font-semibold shadow-lg">
             <Sparkles className="h-3 w-3 mr-1.5" />
-            Most Popular
+            {t("common_most_popular")}
           </Badge>
         </div>
       )}
@@ -76,7 +111,9 @@ export function PricingCard({
               ${tier.price.toFixed(2)}
             </span>
             <span className="text-muted-foreground text-lg">
-              {tier.billingCycle === "monthly" ? "/month" : "/year"}
+              {tier.billingCycle === "monthly"
+                ? t("checkout_per_month")
+                : t("checkout_per_year")}
             </span>
           </div>
           {tier.billingCycle === "annual" && (
@@ -84,9 +121,21 @@ export function PricingCard({
               (${(tier.price / 12).toFixed(2)}/month)
             </p>
           )}
-          <p className="text-sm text-muted-foreground pt-1">
-            14-day free trial included
-          </p>
+          {showTrial ? (
+            <div className="flex items-center gap-2 pt-1">
+              <Badge
+                variant="secondary"
+                className="bg-green-500/10 text-green-700 border-green-500/20"
+              >
+                <Sparkles className="h-3 w-3 mr-1" />
+                {t("checkout_day_trial", { days: SUBSCRIPTION_TRIAL_DAYS })}
+              </Badge>
+            </div>
+          ) : !hasSubscription ? (
+            <p className="text-sm text-muted-foreground pt-1">
+              {t("common_no_credit_card_required")}
+            </p>
+          ) : null}
         </CardDescription>
       </CardHeader>
 
@@ -98,13 +147,20 @@ export function PricingCard({
             </div>
             <span className="text-sm leading-relaxed">
               {tier.features.maxCalculationsPerMonth === -1 ? (
-                <span className="font-semibold">Unlimited</span>
+                <span className="font-semibold">
+                  {t("calculator_unlimited")}
+                </span>
               ) : (
                 <span className="font-semibold">
                   {tier.features.maxCalculationsPerMonth.toLocaleString()}
                 </span>
               )}{" "}
-              calculations/month
+              {t("account_subscription_calculations_per_month", {
+                count:
+                  tier.features.maxCalculationsPerMonth === -1
+                    ? t("calculator_unlimited")
+                    : tier.features.maxCalculationsPerMonth.toLocaleString(),
+              })}
             </span>
           </li>
           <li className="flex items-start gap-3">
@@ -112,10 +168,9 @@ export function PricingCard({
               <Check className="h-3.5 w-3.5 text-primary" />
             </div>
             <span className="text-sm leading-relaxed">
-              <span className="font-semibold">
-                {tier.features.calculationTypes.length}
-              </span>{" "}
-              calculator types
+              {t("account_subscription_calculator_types", {
+                count: tier.features.calculationTypes.length,
+              })}
             </span>
           </li>
           <li className="flex items-start gap-3">
@@ -123,10 +178,9 @@ export function PricingCard({
               <Check className="h-3.5 w-3.5 text-primary" />
             </div>
             <span className="text-sm leading-relaxed">
-              Export to{" "}
-              <span className="font-semibold">
-                {tier.features.exportFormats.join(", ").toUpperCase()}
-              </span>
+              {t("account_subscription_export_to", {
+                formats: tier.features.exportFormats.join(", ").toUpperCase(),
+              })}
             </span>
           </li>
           <li className="flex items-start gap-3">
@@ -134,10 +188,11 @@ export function PricingCard({
               <Check className="h-3.5 w-3.5 text-primary" />
             </div>
             <span className="text-sm leading-relaxed">
-              <span className="font-semibold capitalize">
-                {tier.features.supportLevel}
-              </span>{" "}
-              support
+              {t("account_subscription_support_level", {
+                level:
+                  tier.features.supportLevel.charAt(0).toUpperCase() +
+                  tier.features.supportLevel.slice(1),
+              })}
             </span>
           </li>
           {tier.features.apiAccess && (
@@ -146,7 +201,7 @@ export function PricingCard({
                 <Check className="h-3.5 w-3.5 text-primary" />
               </div>
               <span className="text-sm leading-relaxed">
-                <span className="font-semibold">API Access</span> included
+                {t("checkout_api_access_included")}
               </span>
             </li>
           )}
@@ -156,7 +211,7 @@ export function PricingCard({
                 <Check className="h-3.5 w-3.5 text-primary" />
               </div>
               <span className="text-sm leading-relaxed">
-                <span className="font-semibold">Custom Branding</span> available
+                {t("checkout_custom_branding_available")}
               </span>
             </li>
           )}
@@ -176,7 +231,9 @@ export function PricingCard({
           disabled={isButtonDisabled}
         >
           <span className="flex items-center justify-center gap-2">
-            {portalLoading && hasSubscription ? "Loading..." : buttonText}
+            {portalLoading && hasSubscription
+              ? t("common_loading_subscriptions")
+              : buttonText}
             {!portalLoading && <ArrowRight className="h-4 w-4" />}
           </span>
         </Button>

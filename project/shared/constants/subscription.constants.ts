@@ -16,6 +16,11 @@ export const SUBSCRIPTION_TIERS = {
   ENTERPRISE: "enterprise",
 } as const;
 
+/**
+ * Default trial period in days for new subscriptions
+ */
+export const SUBSCRIPTION_TRIAL_DAYS = 14;
+
 export type SubscriptionTier =
   (typeof SUBSCRIPTION_TIERS)[keyof typeof SUBSCRIPTION_TIERS];
 

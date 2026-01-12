@@ -12,8 +12,10 @@ import { Button } from "@/shared/components/ui/button";
 import { usePortalLink } from "@/shared/hooks/use-portal-link";
 import type { ButtonProps } from "@/shared/components/ui/button";
 
-interface ManageSubscriptionButtonProps
-  extends Omit<ButtonProps, "onClick" | "disabled"> {
+interface ManageSubscriptionButtonProps extends Omit<
+  ButtonProps,
+  "onClick" | "disabled"
+> {
   className?: string;
   children?: React.ReactNode;
   disabled?: boolean;

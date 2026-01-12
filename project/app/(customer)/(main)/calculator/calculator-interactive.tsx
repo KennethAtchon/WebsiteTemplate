@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Calculator, ArrowRight, Zap } from "lucide-react";
+import { Calculator, Zap } from "lucide-react";
 import { useApp } from "@/shared/contexts/app-context";
 import { useTranslations } from "next-intl";
 import { useCalculator } from "@/features/calculator/hooks/use-calculator";
@@ -162,11 +162,7 @@ export function CalculatorInteractive() {
               const Icon = getCalculatorIcon(config.id);
 
               return (
-                <TabsContent
-                  key={config.id}
-                  value={config.id}
-                  className="mt-6"
-                >
+                <TabsContent key={config.id} value={config.id} className="mt-6">
                   <FeatureGate
                     requiredTier={requiredTier}
                     fallback={

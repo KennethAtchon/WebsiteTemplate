@@ -190,16 +190,42 @@ Users see real-time stats on their account page:
 
 ### Subscription Upgrade/Downgrade
 
-Users can change tiers via Stripe Customer Portal:
+**Important:** As of January 2026, ALL subscription plan changes must go through the Stripe Customer Portal. The pricing page and checkout flow are only for creating NEW subscriptions.
+
+**Flow for Plan Changes (Portal-Only):**
 
 ```
-1. User clicks "Manage Subscription"
-2. API creates portal link: /api/subscriptions/portal-link
-3. User changes subscription on Stripe portal
-4. Stripe webhooks → Firebase Extension updates Firestore
-5. Extension updates stripeRole custom claim
-6. User refreshes token to see new tier
+1. User with existing subscription clicks "Manage Subscription" or "Upgrade"
+2. Client uses usePortalLink() hook (SWR-cached portal link)
+3. Hook calls /api/subscriptions/portal-link (POST) if not cached
+4. API creates portal link via Firebase Extension
+5. User redirected to Stripe Customer Portal
+6. User changes subscription tier on Stripe portal
+7. Stripe modifies existing subscription (same subscription ID)
+8. Stripe webhooks → Firebase Extension updates Firestore
+9. Extension updates stripeRole custom claim
+10. User redirected back to /account
+11. User refreshes token to see new tier
 ```
+
+**Flow for New Subscriptions (Checkout):**
+
+```
+1. User WITHOUT subscription visits /pricing
+2. User clicks "Get Started" on pricing card
+3. User redirected to /checkout?tier={tier}&billing={cycle}
+4. Checkout protection validates: No existing subscription? ✅
+5. SubscriptionCheckout component creates new subscription
+6. User completes Stripe Checkout
+7. New subscription created
+```
+
+**Key Architecture:**
+- **Pricing page is for NEW subscriptions only** - Users without subscriptions use checkout
+- **All plan changes go through portal** - Users with subscriptions must use portal
+- **Checkout is protected** - Validates no existing subscription before allowing checkout
+- **Portal link is cached** - SWR automatically caches portal links for 5 minutes
+- **No upgrade/downgrade logic in pricing components** - All routing is subscription-aware
 
 ---
 
@@ -288,10 +314,13 @@ pending → processing → completed → delivered
 
 ## Related Documentation
 
+- [Subscription Portal-Only Refactor Plan](../plantofix/subscription-portal-only-refactor.md) - Complete refactor documentation
+- [Subscription Upgrade/Downgrade Flow](../troubleshooting/subscription-upgrade-downgrade-flow.md) - Detailed flow explanation
+- [Subscription System](./subscription-system.md) - Technical architecture details
 - [Calculator System](./calculator-system.md) - Calculator types and implementation
 - [Account Management](./account-management.md) - User account features
 - [Admin Dashboard](./admin-dashboard.md) - Admin management features
 
 ---
 
-*Last Updated: January 2026*
+*Last Updated: January 2026 - Updated to reflect portal-only architecture for plan changes*

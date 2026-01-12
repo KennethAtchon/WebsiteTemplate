@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { APP_ENV } from "./shared/utils/config/envUtil";
 
 const withNextIntl = createNextIntlPlugin("./shared/i18n/config.ts");
 
@@ -50,36 +49,9 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      {
-        source: "/api/(.*)",
-        headers: [
-          {
-            key: "Access-Control-Allow-Origin",
-            value:
-              APP_ENV === "production"
-                ? process.env.CORS_ALLOWED_ORIGINS ||
-                  "https://calcpro.com,https://backup.calcpro.com,https://calcpro-production.up.railway.app"
-                : "http://localhost:3000",
-          },
-          {
-            key: "Access-Control-Allow-Methods",
-            value: "GET, POST, PUT, DELETE, PATCH, OPTIONS",
-          },
-          {
-            key: "Access-Control-Allow-Headers",
-            value:
-              "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name",
-          },
-          {
-            key: "Access-Control-Allow-Credentials",
-            value: "true",
-          },
-          {
-            key: "Access-Control-Max-Age",
-            value: "86400",
-          },
-        ],
-      },
+      // SECURITY FIX (SEC-004): Removed static CORS headers from next.config.ts
+      // CORS is now handled dynamically in middleware.ts and api-route-protection.ts
+      // This allows proper origin validation and prevents wildcard with credentials
       {
         source: "/images/:path*",
         headers: [

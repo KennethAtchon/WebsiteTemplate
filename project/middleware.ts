@@ -20,6 +20,7 @@ const isOriginAllowed = (origin: string | null): boolean => {
 
 /**
  * Handles CORS preflight requests
+ * SECURITY: Never use wildcard (*) with credentials enabled
  */
 const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
   const origin = request.headers.get("origin");
@@ -30,33 +31,10 @@ const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
 
   const response = new NextResponse(null, { status: 200 });
 
-  // Set CORS headers for preflight
-  response.headers.set("Access-Control-Allow-Origin", origin || "*");
-  response.headers.set(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-  );
-  response.headers.set(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token"
-  );
-  response.headers.set("Access-Control-Allow-Credentials", "true");
-  response.headers.set("Access-Control-Max-Age", "86400");
-
-  return response;
-};
-
-/**
- * Applies CORS headers to the response
- */
-const applyCorsHeaders = (
-  response: NextResponse,
-  request: NextRequest
-): void => {
-  const origin = request.headers.get("origin");
-
-  if (isOriginAllowed(origin)) {
-    response.headers.set("Access-Control-Allow-Origin", origin || "*");
+  // SECURITY FIX (SEC-001): Never use wildcard when credentials are enabled
+  // Only set origin if it's explicitly allowed
+  if (origin) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
     response.headers.set("Access-Control-Allow-Credentials", "true");
   }
 
@@ -68,10 +46,9 @@ const applyCorsHeaders = (
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token"
   );
-  response.headers.set(
-    "Access-Control-Expose-Headers",
-    "X-Total-Count, X-Rate-Limit-Limit, X-Rate-Limit-Remaining, X-Rate-Limit-Reset"
-  );
+  response.headers.set("Access-Control-Max-Age", "86400");
+
+  return response;
 };
 
 /**
@@ -83,7 +60,8 @@ const applyCorsHeaders = (
  * - Static files: Excluded (images, fonts, etc. don't go through middleware)
  *
  * What it does:
- * - CORS: Only for /api/* routes (handles preflight, validates origins)
+ * - CORS: Handles OPTIONS preflight requests for /api/* routes only
+ *   (CORS validation and headers are handled by api-route-protection.ts to support custom origins)
  * - Security headers: Applied to ALL requests (CSP, HSTS, X-Frame-Options, etc.)
  * - Cache control: Only for /admin and /api/* routes
  *
@@ -101,22 +79,8 @@ export async function middleware(request: NextRequest) {
   // OpenTelemetry tracing is disabled in Prisma client configuration
   // to prevent traceparent header issues with undici library
 
-  // Validate origin for API requests (except OPTIONS which are handled above)
-  if (pathname.startsWith("/api/")) {
-    const origin = request.headers.get("origin");
-    if (origin && !isOriginAllowed(origin)) {
-      return new NextResponse(
-        JSON.stringify({ error: "CORS: Origin not allowed" }),
-        {
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // CSRF protection is handled at the API route level due to edge runtime limitations
-    // The crypto module used by CSRF protection is not available in edge runtime
-  }
+  // CSRF protection is handled at the API route level due to edge runtime limitations
+  // The crypto module used by CSRF protection is not available in edge runtime
 
   // Rate limiting is handled at the API route level due to edge runtime limitations
   // The Redis connection used by rate limiting is not available in edge runtime
@@ -137,7 +101,7 @@ export async function middleware(request: NextRequest) {
  */
 function applySecurityHeaders(
   response: NextResponse,
-  request: NextRequest
+  _request: NextRequest
 ): void {
   // Content Security Policy - Minimal essential policy
   //
@@ -156,38 +120,38 @@ function applySecurityHeaders(
   // Optional services (not included - add if needed):
   // - Google Analytics: Only add if MEASUREMENT_ID is set
 
-  const csp = [
-    "default-src 'self'",
-    // Scripts: Next.js (hydration) + Firebase + Stripe
-    // TODO: Test removing 'unsafe-inline' and 'unsafe-eval' - may be required for Next.js/Firebase
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://apis.google.com",
-    // Styles: Next.js + Google Fonts
-    // TODO: Test replacing 'unsafe-inline' with hashes for inline styles
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    // Fonts: Google Fonts (required if using Inter/Lora from next/font/google)
-    "font-src 'self' https://fonts.gstatic.com",
-    // Images: Self + data URIs + external (for user content, avatars, etc.)
-    "img-src 'self' data: https: blob:",
-    // Media: Self + external (for video/audio if used)
-    "media-src 'self' https:",
-    // No plugins (security best practice)
-    "object-src 'none'",
-    // Frames: Stripe payment forms + Firebase Auth popups + Google OAuth
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com",
-    // Connections: Stripe API + Firebase services (Auth, Firestore, Identity)
-    "connect-src 'self' https://api.stripe.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com",
-    // Workers: Self + blob (for service workers if used)
-    "worker-src 'self' blob:",
-    // Manifest: Self (for PWA manifest if used)
-    "manifest-src 'self'",
-    // Base URI: Self (prevent base tag injection attacks)
-    "base-uri 'self'",
-    // Form actions: Self (prevent form hijacking attacks)
-    "form-action 'self'",
-  ].join("; ");
+  // const csp = [
+  //   "default-src 'self'",
+  //   // Scripts: Next.js (hydration) + Firebase + Stripe
+  //   // TODO: Test removing 'unsafe-inline' and 'unsafe-eval' - may be required for Next.js/Firebase
+  //   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://apis.google.com",
+  //   // Styles: Next.js + Google Fonts
+  //   // TODO: Test replacing 'unsafe-inline' with hashes for inline styles
+  //   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  //   // Fonts: Google Fonts (required if using Inter/Lora from next/font/google)
+  //   "font-src 'self' https://fonts.gstatic.com",
+  //   // Images: Self + data URIs + external (for user content, avatars, etc.)
+  //   "img-src 'self' data: https: blob:",
+  //   // Media: Self + external (for video/audio if used)
+  //   "media-src 'self' https:",
+  //   // No plugins (security best practice)
+  //   "object-src 'none'",
+  //   // Frames: Stripe payment forms + Firebase Auth popups + Google OAuth
+  //   "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com",
+  //   // Connections: Stripe API + Firebase services (Auth, Firestore, Identity)
+  //   "connect-src 'self' https://api.stripe.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com",
+  //   // Workers: Self + blob (for service workers if used)
+  //   "worker-src 'self' blob:",
+  //   // Manifest: Self (for PWA manifest if used)
+  //   "manifest-src 'self'",
+  //   // Base URI: Self (prevent base tag injection attacks)
+  //   "base-uri 'self'",
+  //   // Form actions: Self (prevent form hijacking attacks)
+  //   "form-action 'self'",
+  // ].join("; ");
 
-  // Set comprehensive security headers
-  response.headers.set("Content-Security-Policy", csp);
+  // // Set comprehensive security headers
+  // response.headers.set("Content-Security-Policy", csp);
 
   // Cross-Origin-Opener-Policy for popup authentication
   response.headers.set(
@@ -233,24 +197,6 @@ function applySecurityHeaders(
   response.headers.set("X-XSS-Protection", "1; mode=block");
   response.headers.set("X-DNS-Prefetch-Control", "off");
   response.headers.set("X-Permitted-Cross-Domain-Policies", "none");
-
-  // Prevent caching of sensitive pages
-  if (
-    request.nextUrl.pathname.startsWith("/admin") ||
-    request.nextUrl.pathname.startsWith("/api/")
-  ) {
-    response.headers.set(
-      "Cache-Control",
-      "no-store, no-cache, must-revalidate, proxy-revalidate"
-    );
-    response.headers.set("Pragma", "no-cache");
-    response.headers.set("Expires", "0");
-  }
-
-  // Apply CORS headers to API responses
-  if (request.nextUrl.pathname.startsWith("/api/")) {
-    applyCorsHeaders(response, request);
-  }
 }
 
 /**

@@ -296,12 +296,15 @@ export type SubscriptionStatus =
 
 ### 3. Subscription Updates (Upgrade/Downgrade)
 
+**Important:** As of January 2026, ALL subscription plan changes must go through the Stripe Customer Portal. The pricing page and checkout flow are only for creating NEW subscriptions. Users with existing subscriptions cannot use checkout to change plans.
+
 **Flow via Stripe Customer Portal:**
 
 ```mermaid
 sequenceDiagram
     participant User
     participant Client
+    participant usePortalLink Hook
     participant API Route
     participant Firebase Extension
     participant Stripe Portal
@@ -309,17 +312,19 @@ sequenceDiagram
     participant Firestore
     participant Firebase Auth
 
-    User->>Client: Click "Manage Subscription"
-    Client->>API Route: POST /api/subscriptions/portal-link
+    User->>Client: Click "Manage Subscription" or "Upgrade"
+    Client->>usePortalLink Hook: usePortalLink() (SWR-cached)
+    usePortalLink Hook->>API Route: POST /api/subscriptions/portal-link
     API Route->>Firebase Extension: Call createPortalLink function
-    Firebase Extension->>Stripe: Create Portal Session
+    Firebase Extension->>Stripe: Create Portal Session<br/>(with subscription_update enabled)
     Stripe-->>Firebase Extension: Portal URL
     Firebase Extension-->>API Route: Portal URL
-    API Route-->>Client: { url: portalUrl }
-    
+    API Route-->>usePortalLink Hook: { url: portalUrl }
+    usePortalLink Hook-->>Client: Cached portal URL
     Client->>User: Redirect to Stripe Portal
+    
     User->>Stripe Portal: Change subscription (upgrade/downgrade)
-    Stripe Portal->>Stripe: Update subscription
+    Stripe Portal->>Stripe: Update subscription<br/>(modifies existing, same ID)
     
     Stripe->>Firebase Extension: Webhook: customer.subscription.updated
     Firebase Extension->>Firestore: Update subscription document:<br/>customers/{uid}/subscriptions/{subId}
@@ -327,7 +332,7 @@ sequenceDiagram
     Firebase Extension->>Firebase Auth: setCustomUserClaims(uid, { stripeRole: newTier })
     Firebase Auth-->>Firebase Extension: Claims Updated
     
-    Stripe Portal->>User: Redirect to returnUrl
+    Stripe Portal->>User: Redirect to returnUrl (/account)
     User->>Client: Load account/subscription page
     Client->>Firebase Auth: getIdToken(true) [force refresh]
     Firebase Auth-->>Client: New token with updated stripeRole
@@ -336,15 +341,25 @@ sequenceDiagram
 ```
 
 **Steps:**
-1. User clicks "Manage Subscription"
-2. Client calls /api/subscriptions/portal-link (POST)
-3. API calls Firebase Extension createPortalLink function
-4. Extension returns Stripe Customer Portal URL
-5. User changes subscription on Stripe portal
-6. Stripe webhook → Firebase Extension
-7. Extension updates Firestore subscription document
-8. Extension updates custom claim (stripeRole)
-9. User refreshes token to see new tier
+1. User clicks "Manage Subscription" or any "Upgrade" button
+2. Client uses `usePortalLink()` hook (SWR automatically caches the link)
+3. Hook calls `/api/subscriptions/portal-link` (POST) if not cached
+4. API calls Firebase Extension `createPortalLink` function
+5. Extension returns Stripe Customer Portal URL (with subscription updates enabled)
+6. User changes subscription on Stripe portal
+7. Stripe modifies the existing subscription (same subscription ID)
+8. Stripe webhook → Firebase Extension
+9. Extension updates Firestore subscription document
+10. Extension updates custom claim (stripeRole)
+11. User redirected back to `/account`
+12. User refreshes token to see new tier
+
+**Key Architecture Points:**
+- **Pricing page is for NEW subscriptions only** - Users without subscriptions use checkout
+- **All plan changes go through portal** - Users with subscriptions must use portal
+- **Checkout is protected** - Validates no existing subscription before allowing checkout
+- **Portal link is cached** - SWR automatically caches portal links for 5 minutes
+- **No upgrade/downgrade logic in pricing components** - All routing is subscription-aware
 
 **Location:** `app/api/subscriptions/portal-link/route.ts`
 
@@ -363,14 +378,52 @@ export async function POST(request: NextRequest) {
     },
     body: JSON.stringify({
       data: {
-        returnUrl: `${baseUrl}/account/subscription`,
+        returnUrl: `${baseUrl}/account`,
         locale: "auto",
+        // Enable subscription updates to allow plan switching
+        features: {
+          subscription_update: {
+            enabled: true,
+            default_allowed_updates: ["price"], // Allow price/tier changes
+            proration_behavior: "none", // No proration during trial
+          },
+        },
       },
     }),
   });
   
   const result = await response.json();
   return createSuccessResponse({ url: result.data?.url || result.url });
+}
+```
+
+**Client-Side Hook:** `shared/hooks/use-portal-link.ts`
+
+```typescript
+export function usePortalLink() {
+  const { user } = useApp();
+  const key = user ? "/api/subscriptions/portal-link" : null;
+  
+  const fetcher = async (): Promise<string> => {
+    const response = await authenticatedFetchJson<PortalLinkResponse>(
+      "/api/subscriptions/portal-link",
+      { method: "POST" }
+    );
+    return response.url;
+  };
+  
+  const { data: portalUrl, error, isLoading, mutate } = useSWR(
+    key,
+    fetcher,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 300000, // 5 minutes
+      revalidateIfStale: false,
+    }
+  );
+  
+  return { portalUrl, isLoading, error, refresh: mutate };
 }
 ```
 
@@ -750,6 +803,8 @@ function MyComponent() {
 
 **Location:** `features/payments/components/checkout/subscription-checkout.tsx`
 
+**Important:** Checkout is protected - it validates that the user does NOT have an existing subscription before allowing checkout.
+
 ```typescript
 export function SubscriptionCheckout({
   tier,
@@ -761,6 +816,17 @@ export function SubscriptionCheckout({
   
   const handleCheckout = async () => {
     setIsProcessing(true);
+    
+    // Check if user already has an active subscription
+    const subscriptionCheck = await fetch("/api/subscriptions/current");
+    if (subscriptionCheck.ok) {
+      const subData = await subscriptionCheck.json();
+      if (subData.data?.tier) {
+        setError(t("checkout_existing_subscription_error"));
+        setIsProcessing(false);
+        return;
+      }
+    }
     
     const tierConfig = getTierConfig(tier, billingCycle);
     const trialDays = parseInt(
@@ -796,6 +862,8 @@ export function SubscriptionCheckout({
   );
 }
 ```
+
+**Protection:** Both `checkout-interactive.tsx` and `subscription-checkout.tsx` check for existing subscriptions and redirect users to `/account` with a message to use the portal if they already have a subscription.
 
 ### Feature Gate Component
 
@@ -1097,6 +1165,8 @@ model CalculatorUsage {
 
 ## Related Documentation
 
+- [Subscription Portal-Only Refactor Plan](../plantofix/subscription-portal-only-refactor.md) - Complete refactor documentation
+- [Subscription Upgrade/Downgrade Flow](../troubleshooting/subscription-upgrade-downgrade-flow.md) - Detailed flow explanation
 - [Business Model](./business-model.md) - Subscription tiers, pricing, features
 - [Calculator System](./calculator-system.md) - Calculator access rules
 - [Account Management](./account-management.md) - User subscription management
@@ -1105,4 +1175,4 @@ model CalculatorUsage {
 
 ---
 
-*Last Updated: January 2026*
+*Last Updated: January 2026 - Updated to reflect portal-only architecture for plan changes*

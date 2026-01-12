@@ -15,13 +15,13 @@ interface PortalLinkResponse {
 
 /**
  * Hook to get Stripe Customer Portal link with automatic caching
- * 
+ *
  * @returns Portal URL, loading state, error, and refresh function
- * 
+ *
  * @example
  * ```tsx
  * const { portalUrl, isLoading, error } = usePortalLink();
- * 
+ *
  * if (portalUrl) {
  *   window.location.href = portalUrl;
  * }
@@ -44,18 +44,19 @@ export function usePortalLink() {
     return response.url;
   };
 
-  const { data: portalUrl, error, isLoading, mutate } = useSWR(
-    key,
-    fetcher,
-    {
-      // Cache for 5 minutes (portal links are typically valid for a while)
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      dedupingInterval: 300000, // 5 minutes
-      // Don't revalidate automatically - portal links are one-time use
-      revalidateIfStale: false,
-    }
-  );
+  const {
+    data: portalUrl,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR(key, fetcher, {
+    // Cache for 5 minutes (portal links are typically valid for a while)
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    dedupingInterval: 300000, // 5 minutes
+    // Don't revalidate automatically - portal links are one-time use
+    revalidateIfStale: false,
+  });
 
   return {
     portalUrl: portalUrl || null,

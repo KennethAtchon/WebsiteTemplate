@@ -81,6 +81,13 @@ AI_Orchastrator/
 - [Security Engineer](./roles/security-engineer.md) - Security best practices and implementation
 - [UI Design Expert](./roles/UI-design-expert.md) - UI/UX design, React components, and visual aesthetics
 
+### [Security Audit](./security-audit-tickets.md)
+**Security audit findings and remediation tickets:**
+- Comprehensive security audit based on security-engineer.md guidelines
+- 15 security issues identified (3 Critical, 5 High, 3 Medium, 4 Low)
+- Prioritized remediation recommendations
+- Testing and validation requirements
+
 ### [Architecture Considerations](./consider/)
 **Proposed features and architectural decisions:**
 - [API Data Caching (SWR & React Query)](./consider/api-data-caching-swr-react-query.md) - Caching strategies for API data

@@ -59,7 +59,9 @@ export async function checkRateLimit(
       { service: "rate-limit", ip },
       error
     );
-    return true; // Allow request on error
+    // SECURITY FIX (SEC-003): Fail secure - block requests when rate limiting is unavailable
+    // This prevents DoS attacks during Redis outages
+    return false; // Block request on error
   }
 }
 
@@ -118,8 +120,9 @@ export async function checkRateLimitWithDetails(
       { service: "rate-limit", ip },
       error
     );
+    // SECURITY FIX (SEC-003): Fail secure - block requests when rate limiting is unavailable
     return {
-      allowed: true, // Allow request on error
+      allowed: false, // Block request on error
       remaining: 0,
       resetTime:
         Math.floor(Date.now() / 1000) + (options?.window ?? RATE_LIMIT_WINDOW),

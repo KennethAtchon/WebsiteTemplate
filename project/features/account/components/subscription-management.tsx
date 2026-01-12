@@ -28,6 +28,7 @@ import { ManageSubscriptionButton } from "@/features/subscriptions/components/ma
 import { TrendingUp, CheckCircle2 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 interface UsageStats {
   currentUsage: number;

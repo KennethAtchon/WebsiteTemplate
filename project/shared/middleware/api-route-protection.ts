@@ -93,7 +93,8 @@ export function withApiProtection(
         response,
         request,
         pathname,
-        options.rateLimitType
+        options.rateLimitType,
+        options.customCorsOrigins
       );
     } catch (error) {
       debugLog.error(
@@ -117,6 +118,9 @@ export function withApiProtection(
 
 /**
  * Validates CORS for the request
+ * NOTE: This provides per-route CORS validation (allows custom origins via options.customCorsOrigins)
+ * Middleware also validates CORS, but this allows route-specific overrides
+ * SECURITY: Never use wildcard (*) with credentials enabled
  */
 function validateCORS(
   request: NextRequest,
@@ -128,6 +132,7 @@ function validateCORS(
 
   const allowedOrigins = customOrigins || getAllowedOrigins();
 
+  // SECURITY FIX (SEC-001): Explicitly validate origin, never allow wildcard
   if (!allowedOrigins.includes(origin)) {
     return new NextResponse(
       JSON.stringify({ error: "CORS: Origin not allowed" }),
@@ -425,18 +430,26 @@ async function validateInputs(
 
 /**
  * Adds security headers and rate limit information to the response
+ * NOTE: CORS headers are also set by middleware.ts, but this allows per-route custom origins
+ * SECURITY: Never use wildcard (*) with credentials enabled
  */
 function addSecurityHeaders(
   response: NextResponse,
   request: NextRequest,
   pathname: string,
-  rateLimitType?: string
+  rateLimitType?: string,
+  customCorsOrigins?: string[]
 ): NextResponse {
-  // Add CORS headers
+  // Add CORS headers (allows custom origins per route via options.customCorsOrigins)
+  // SECURITY FIX (SEC-001): Only set origin if explicitly allowed, never use wildcard
   const origin = request.headers.get("origin");
-  if (origin && getAllowedOrigins().includes(origin)) {
-    response.headers.set("Access-Control-Allow-Origin", origin);
-    response.headers.set("Access-Control-Allow-Credentials", "true");
+  if (origin) {
+    // Use custom origins if provided, otherwise use default allowed origins
+    const allowedOrigins = customCorsOrigins || getAllowedOrigins();
+    if (allowedOrigins.includes(origin)) {
+      response.headers.set("Access-Control-Allow-Origin", origin);
+      response.headers.set("Access-Control-Allow-Credentials", "true");
+    }
   }
 
   response.headers.set(

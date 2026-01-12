@@ -544,8 +544,20 @@ export async function applyRateLimit(
       error
     );
 
-    // On error, allow the request to proceed (fail open)
-    return null;
+    // SECURITY FIX (SEC-003): Fail secure - block requests when rate limiting is unavailable
+    // This prevents DoS attacks during Redis outages
+    return NextResponse.json(
+      {
+        error: "Rate limit service unavailable",
+        message: "Service temporarily unavailable. Please try again later.",
+      },
+      {
+        status: 503, // Service Unavailable
+        headers: {
+          "Retry-After": "60", // Suggest retry after 60 seconds
+        },
+      }
+    );
   }
 }
 

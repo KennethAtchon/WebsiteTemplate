@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -30,8 +30,12 @@ import { useTranslations } from "next-intl";
 import {
   getTierConfig,
   SubscriptionTier,
+  SUBSCRIPTION_TRIAL_DAYS,
 } from "@/shared/constants/subscription.constants";
 import { createSubscriptionCheckout } from "@/features/payments/services/stripe-checkout";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 
 interface SubscriptionCheckoutProps {
   tier: SubscriptionTier;
@@ -48,32 +52,24 @@ export function SubscriptionCheckout({
   const { user } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [trialEligible, setTrialEligible] = useState<boolean | null>(null);
+  const fetcher = useSWRFetcher();
+  const { authenticatedFetchJson } = useAuthenticatedFetch();
 
-  // Check trial eligibility on mount
-  useEffect(() => {
-    const checkTrialEligibility = async () => {
-      if (!user) {
-        setTrialEligible(false);
-        return;
-      }
+  // Check trial eligibility with SWR (only if user exists)
+  const { data: trialEligibilityData } = useSWR<{
+    isEligible: boolean;
+    hasUsedFreeTrial: boolean;
+    isInTrial: boolean;
+  }>(
+    user ? "/api/subscriptions/trial-eligibility" : null,
+    fetcher as (url: string) => Promise<{
+      isEligible: boolean;
+      hasUsedFreeTrial: boolean;
+      isInTrial: boolean;
+    }>
+  );
 
-      try {
-        const response = await fetch("/api/subscriptions/trial-eligibility");
-        if (response.ok) {
-          const data = await response.json();
-          setTrialEligible(data.data?.isEligible ?? false);
-        } else {
-          setTrialEligible(false);
-        }
-      } catch (err) {
-        console.error("Failed to check trial eligibility:", err);
-        setTrialEligible(false);
-      }
-    };
-
-    checkTrialEligibility();
-  }, [user]);
+  const trialEligible = trialEligibilityData?.isEligible ?? false;
 
   const handleCheckout = async () => {
     if (!tier || !user) {
@@ -86,15 +82,21 @@ export function SubscriptionCheckout({
 
     try {
       // Check if user already has an active subscription
-      const subscriptionCheck = await fetch("/api/subscriptions/current");
-      if (subscriptionCheck.ok) {
-        const subData = await subscriptionCheck.json();
-        if (subData.data?.tier) {
+      try {
+        const subData = await authenticatedFetchJson<{
+          tier: string | null;
+          billingCycle: string | null;
+        }>("/api/subscriptions/current");
+        if (subData.tier) {
           setError(t("checkout_existing_subscription_error"));
           setIsProcessing(false);
           return;
         }
+      } catch (err) {
+        // If check fails, continue (might be first subscription)
+        console.error("Failed to check existing subscription:", err);
       }
+
       const tierConfig = getTierConfig(tier, billingCycle);
       if (!tierConfig.stripePriceId) {
         setError(t("checkout_error_tier_not_configured"));
@@ -102,31 +104,18 @@ export function SubscriptionCheckout({
         return;
       }
 
-      // Check trial eligibility before allowing trial
-      let isEligibleForTrial = false;
-      if (trialEligible === null) {
-        // If we haven't checked yet, check now
-        const eligibilityResponse = await fetch(
-          "/api/subscriptions/trial-eligibility"
-        );
-        if (eligibilityResponse.ok) {
-          const eligibilityData = await eligibilityResponse.json();
-          isEligibleForTrial = eligibilityData.data?.isEligible ?? false;
-        }
-      } else {
-        isEligibleForTrial = trialEligible;
-      }
+      // Use trial eligibility from SWR (already fetched)
+      const isEligibleForTrial = trialEligible;
 
       // Use client-side subscription checkout (preferred approach)
       // This uses real-time Firestore listening via onSnapshot
-      const trialDays = parseInt(
-        process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
-      );
       const baseUrl = window.location.origin;
 
       // Only include trial_period_days if user is eligible
       const trialPeriodDays =
-        isEligibleForTrial && trialDays > 0 ? trialDays : undefined;
+        isEligibleForTrial && SUBSCRIPTION_TRIAL_DAYS > 0
+          ? SUBSCRIPTION_TRIAL_DAYS
+          : undefined;
 
       const result = await createSubscriptionCheckout(
         user.uid,
@@ -201,11 +190,8 @@ export function SubscriptionCheckout({
   const tierConfig = getTierConfig(tier, billingCycle);
   const monthlyConfig = getTierConfig(tier, "monthly");
   const annualConfig = getTierConfig(tier, "annual");
-  const trialDays = parseInt(
-    process.env.NEXT_PUBLIC_SUBSCRIPTION_TRIAL_DAYS || "14"
-  );
   // Only show trial if user is eligible
-  const showTrial = trialEligible === true && trialDays > 0;
+  const showTrial = trialEligible === true && SUBSCRIPTION_TRIAL_DAYS > 0;
 
   // Calculate annual savings percentage
   const monthlyTotal = monthlyConfig.price * 12;
@@ -303,7 +289,7 @@ export function SubscriptionCheckout({
                 {showTrial && (
                   <Badge variant="secondary" className="ml-auto">
                     <Sparkles className="h-3 w-3 mr-1" />
-                    {t("checkout_day_trial", { days: trialDays })}
+                    {t("checkout_day_trial", { days: SUBSCRIPTION_TRIAL_DAYS })}
                   </Badge>
                 )}
               </div>
@@ -460,7 +446,7 @@ export function SubscriptionCheckout({
                       variant="secondary"
                       className="bg-green-500/10 text-green-700"
                     >
-                      {t("checkout_days_free", { days: trialDays })}
+                      {t("checkout_days_free", { days: SUBSCRIPTION_TRIAL_DAYS })}
                     </Badge>
                   </div>
                 )}
@@ -483,7 +469,9 @@ export function SubscriptionCheckout({
                             : t("checkout_per_year")}
                         </div>
                         <div className="text-xs text-green-600 font-medium">
-                          {t("checkout_first_days_free", { days: trialDays })}
+                          {t("checkout_first_days_free", {
+                            days: SUBSCRIPTION_TRIAL_DAYS,
+                          })}
                         </div>
                       </div>
                     ) : (
@@ -519,6 +507,12 @@ export function SubscriptionCheckout({
                   <>
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     {t("checkout_processing")}
+                  </>
+                ) : showTrial ? (
+                  <>
+                    <Sparkles className="mr-2 h-5 w-5" />
+                    {t("home_hero_cta_start_trial")}
+                    <ArrowRight className="ml-2 h-5 w-5" />
                   </>
                 ) : (
                   <>
