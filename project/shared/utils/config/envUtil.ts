@@ -227,6 +227,15 @@ export const E2E_BASE_URL = getEnvVar(
 );
 
 // ============================================================================
+// Firebase Server-side (for Cloud Functions)
+// ============================================================================
+export const FIREBASE_PROJECT_ID_SERVER = getEnvVar(
+  "FIREBASE_PROJECT_ID",
+  false,
+  FIREBASE_PROJECT_ID // Fallback to client-side project ID
+);
+
+// ============================================================================
 // Helper Functions
 // ============================================================================
 

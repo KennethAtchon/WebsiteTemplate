@@ -1,5 +1,6 @@
 import Redis from "ioredis";
 import { systemLogger } from "@/shared/utils/system/system-logger";
+import { REDIS_URL } from "@/shared/utils/config/envUtil";
 
 const REDIS_RETRY_BASE_DELAY = 50;
 const REDIS_RETRY_MAX_DELAY = 2000;
@@ -21,13 +22,11 @@ function getRedisConnection(): Redis {
  * Create new Redis connection with configuration
  */
 function createRedisConnection(): Redis {
-  const redisUrl = process.env.REDIS_URL;
-
-  if (!redisUrl) {
+  if (!REDIS_URL) {
     throw new Error("Environment variable REDIS_URL is required but not set");
   }
 
-  const connection = new Redis(`${redisUrl}?family=0`, {
+  const connection = new Redis(`${REDIS_URL}?family=0`, {
     retryStrategy: (times: number) => {
       return Math.min(times * REDIS_RETRY_BASE_DELAY, REDIS_RETRY_MAX_DELAY);
     },

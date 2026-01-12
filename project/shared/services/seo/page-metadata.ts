@@ -6,6 +6,7 @@
 
 import { Metadata } from "next";
 import { generateBusinessMetadata } from "./metadata";
+import { BASE_URL } from "@/shared/utils/config/envUtil";
 
 export interface CreatePageMetadataOptions {
   /**
@@ -47,7 +48,7 @@ export function createPageMetadata({
   metadata: Metadata;
   revalidate: number;
 } {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+  const baseUrl = BASE_URL !== "[BASE_URL]" ? BASE_URL : "";
   const canonical = baseUrl ? `${baseUrl}${path}` : path;
 
   // Generate base metadata with required fields

@@ -3,6 +3,7 @@ import { prisma } from "@/shared/services/db/prisma";
 import getRedisConnection from "@/shared/services/db/redis";
 import { debugLog } from "@/shared/utils/debug";
 import { withPublicProtection } from "@/shared/middleware/api-route-protection";
+import { REDIS_URL } from "@/shared/utils/config/envUtil";
 
 // Readiness check timeout - faster than health check for load balancer efficiency
 // Readiness check timeout (READINESS_TIMEOUT removed as unused)
@@ -149,7 +150,7 @@ async function checkCriticalServicesReadiness(): Promise<ReadinessCheckResult> {
     }
 
     // Redis is required - fail readiness if not configured or not responsive
-    if (!process.env.REDIS_URL) {
+    if (!REDIS_URL) {
       throw new Error(
         "Redis not configured (required for rate limiting and CSRF)"
       );

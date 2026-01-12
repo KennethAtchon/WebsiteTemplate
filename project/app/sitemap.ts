@@ -1,7 +1,6 @@
 import { MetadataRoute } from "next";
 import { debugLog } from "@/shared/utils/debug";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]";
+import { BASE_URL } from "@/shared/utils/config/envUtil";
 
 // Make sitemap dynamic so it doesn't run during build
 export const dynamic = "force-dynamic";

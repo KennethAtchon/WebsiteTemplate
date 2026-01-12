@@ -1,4 +1,5 @@
 import path from "path";
+import { IS_TEST } from "@/shared/utils/config/envUtil";
 
 export interface FileValidationConfig {
   maxSizeBytes: number;
@@ -153,7 +154,7 @@ export async function validateFile(
     } catch {
       // In test environments, FileReader might not be fully supported
       // Skip signature validation silently in test mode to allow tests to pass
-      if (process.env.NODE_ENV !== "test") {
+      if (!IS_TEST) {
         errors.push("Failed to read file content for signature validation");
       }
     }

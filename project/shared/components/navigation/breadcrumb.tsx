@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
 import { generateBreadcrumbSchema } from "@/shared/services/seo/structured-data";
+import { BASE_URL } from "@/shared/utils/config/envUtil";
 
 interface BreadcrumbItem {
   name: string;
@@ -70,7 +71,7 @@ export function Breadcrumb({ items, className = "" }: BreadcrumbProps) {
   const breadcrumbSchema = generateBreadcrumbSchema(
     breadcrumbs.map((item) => ({
       name: item.name,
-      url: `${process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]"}${item.href}`,
+      url: `${BASE_URL !== "[BASE_URL]" ? BASE_URL : "[BASE_URL]"}${item.href}`,
     }))
   );
 

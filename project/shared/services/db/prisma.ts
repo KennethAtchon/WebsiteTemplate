@@ -119,7 +119,7 @@ const getConnectionPoolConfig = (): Prisma.PrismaClientOptions => {
         : ["query", "info", "warn", "error"],
     // Use datasourceUrl with connection pooling (skip pooling params in test to avoid hangs)
     datasourceUrl: isTestEnv
-      ? process.env.DATABASE_URL
+      ? DATABASE_URL || ""
       : getDatabaseUrlWithPooling(),
     // Error formatting for better debugging
     errorFormat: "colorless",
@@ -130,12 +130,11 @@ const getConnectionPoolConfig = (): Prisma.PrismaClientOptions => {
 
 // Enhance DATABASE_URL with connection pooling parameters
 function getDatabaseUrlWithPooling(): string {
-  const baseUrl = process.env.DATABASE_URL;
-  if (!baseUrl) {
+  if (!DATABASE_URL) {
     throw new Error("DATABASE_URL is not defined");
   }
 
-  const url = new URL(baseUrl);
+  const url = new URL(DATABASE_URL);
 
   // Use smaller connection pool for tests to avoid hanging
   const isTestEnv = APP_ENV === "test";
@@ -636,7 +635,7 @@ process.on("SIGTERM", async () => {
 // Enhanced prisma client with connection health checks
 // Only enable health checks and timeouts in production or when explicitly enabled
 const shouldEnableHealthChecks =
-  APP_ENV === "production" || process.env.ENABLE_DB_HEALTH_CHECKS === "true";
+  APP_ENV === "production" || ENABLE_DB_HEALTH_CHECKS;
 
 const enhancedPrisma = new Proxy(prisma, {
   get(target, prop) {

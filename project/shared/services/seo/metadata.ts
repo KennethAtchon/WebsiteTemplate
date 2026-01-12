@@ -20,7 +20,7 @@ export interface SEOConfig {
 
 const DEFAULT_CONFIG = {
   siteName: APP_NAME,
-  baseUrl: BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
+  baseUrl: BASE_URL,
   defaultImage: "/images/og-default.jpg",
   twitterHandle: "@calcpro",
   defaultKeywords: [

@@ -1,6 +1,5 @@
 import { MetadataRoute } from "next";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]";
+import { BASE_URL } from "@/shared/utils/config/envUtil";
 
 // Common paths that should be disallowed for all crawlers
 const COMMON_DISALLOW_PATHS = ["/admin/", "/api/", "/account/", "/payment/"];

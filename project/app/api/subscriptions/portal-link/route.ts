@@ -14,6 +14,7 @@ import {
   createUnauthorizedResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import { BASE_URL, FIREBASE_PROJECT_ID_SERVER } from "@/shared/utils/config/envUtil";
 
 async function postHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -34,8 +35,8 @@ async function postHandler(request: NextRequest) {
       return createUnauthorizedResponse("Authentication required");
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || request.nextUrl.origin;
-    const projectId = process.env.FIREBASE_PROJECT_ID || "gamma-didiservices";
+    const baseUrl = BASE_URL !== "[BASE_URL]" ? BASE_URL : request.nextUrl.origin;
+    const projectId = FIREBASE_PROJECT_ID_SERVER || FIREBASE_PROJECT_ID;
     const region = "us-central1"; // Default region for Firebase Extension
 
     // Firebase Extension callable function URL

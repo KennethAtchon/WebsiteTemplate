@@ -3,6 +3,7 @@ import {
   APP_DESCRIPTION,
   SUPPORT_EMAIL,
 } from "@/shared/constants/app.constants";
+import { BASE_URL } from "@/shared/utils/config/envUtil";
 
 export interface BusinessInfo {
   name: string;
@@ -241,7 +242,7 @@ export function generateBreadcrumbSchema(
 export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
   name: APP_NAME,
   description: APP_DESCRIPTION,
-  url: process.env.NEXT_PUBLIC_BASE_URL || "[BASE_URL]",
+  url: BASE_URL,
   telephone: "[BUSINESS_PHONE]",
   email: SUPPORT_EMAIL,
   address: {

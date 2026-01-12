@@ -3,7 +3,11 @@ import { prisma, getQueryStats } from "@/shared/services/db/prisma";
 import getRedisConnection from "@/shared/services/db/redis";
 import { debugLog } from "@/shared/utils/debug";
 import { withPublicProtection } from "@/shared/middleware/api-route-protection";
-import { APP_ENV } from "@/shared/utils/config/envUtil";
+import {
+  APP_ENV,
+  PACKAGE_VERSION,
+  REDIS_URL,
+} from "@/shared/utils/config/envUtil";
 
 // Health check timeout constants
 // Health check timeout constants (HEALTH_CHECK_TIMEOUT removed as unused)
@@ -38,7 +42,7 @@ async function getHandler(_request: NextRequest) {
       status: "healthy",
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
-      version: process.env.npm_package_version || "unknown",
+      version: PACKAGE_VERSION,
       environment: APP_ENV || "unknown",
       checks: {
         database: extractHealthResult(dbResult, "database"),
@@ -161,7 +165,7 @@ async function checkRedisHealth(): Promise<HealthCheckResult> {
 
   try {
     // Redis is required - fail if not configured
-    if (!process.env.REDIS_URL) {
+    if (!REDIS_URL) {
       return {
         status: "unhealthy",
         message: "Redis not configured (required for rate limiting and CSRF)",

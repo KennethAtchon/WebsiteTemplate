@@ -1,4 +1,5 @@
 import { onCLS, onINP, onFCP, onLCP, onTTFB } from "web-vitals";
+import { IS_DEVELOPMENT } from "@/shared/utils/config/envUtil";
 
 type MetricName = "CLS" | "INP" | "FCP" | "LCP" | "TTFB";
 
@@ -62,9 +63,7 @@ function sendToAnalytics(metric: Metric) {
   }
 
   // Console logging for development
-  // Use NEXT_PUBLIC_APP_ENV for client-side environment detection
-  const isDevelopment = process.env.NEXT_PUBLIC_APP_ENV === "development";
-  if (isDevelopment) {
+  if (IS_DEVELOPMENT) {
     console.log(
       `%c[Web Vitals] ${metric.name}`,
       `color: ${metric.rating === "good" ? "green" : metric.rating === "needs-improvement" ? "orange" : "red"}`,
