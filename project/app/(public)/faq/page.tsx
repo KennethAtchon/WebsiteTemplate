@@ -22,6 +22,8 @@ import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { HelpCircle, Sparkles, ArrowRight } from "lucide-react";
 import { getFAQCategories } from "@/features/faq/data/faq-data";
+import { generateFAQSchema } from "@/shared/services/seo/structured-data";
+import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
@@ -40,8 +42,21 @@ export const revalidate = 3600;
 export default async function FAQPage() {
   const t = await getTranslations();
   const faqCategories = getFAQCategories(t);
+
+  // Flatten all FAQ items for structured data
+  const allFAQs = faqCategories.flatMap((category) =>
+    category.items.map((item) => ({
+      question: item.question,
+      answer: item.answer,
+    }))
+  );
+
+  // Generate FAQ schema for SEO
+  const faqSchema = generateFAQSchema(allFAQs);
+
   return (
     <PageLayout variant="public">
+      <StructuredDataStatic data={faqSchema} id="faq-page" />
       <HeroSection
         badge={{ icon: HelpCircle, text: t("faq_badge") }}
         title={

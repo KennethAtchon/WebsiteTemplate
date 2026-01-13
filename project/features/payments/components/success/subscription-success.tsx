@@ -7,6 +7,7 @@
 
 "use client";
 
+import { useEffect } from "react";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -17,12 +18,48 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
+import { debugLog } from "@/shared/utils/debug";
 
 interface SubscriptionSuccessProps {
   sessionId: string | null;
 }
 
 export function SubscriptionSuccess({ sessionId }: SubscriptionSuccessProps) {
+  const { authenticatedFetch } = useAuthenticatedFetch();
+
+  // Mark hasUsedFreeTrial when subscription is successfully created
+  useEffect(() => {
+    const markTrialUsed = async () => {
+      try {
+        // Call the current subscription endpoint which will mark hasUsedFreeTrial
+        // This ensures the flag is set immediately when subscription is created
+        const response = await authenticatedFetch("/api/subscriptions/current");
+        if (response.ok) {
+          debugLog.info("Marked hasUsedFreeTrial after subscription creation", {
+            component: "SubscriptionSuccess",
+            sessionId: sessionId?.substring(0, 20),
+          });
+        }
+      } catch (error) {
+        // Log but don't show error to user - this is a background operation
+        debugLog.error(
+          "Failed to mark hasUsedFreeTrial after subscription creation",
+          {
+            component: "SubscriptionSuccess",
+          },
+          error
+        );
+      }
+    };
+
+    // Only mark if we have a session ID (indicating successful checkout)
+    if (sessionId) {
+      markTrialUsed();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId]);
+
   return (
     <>
       {/* Success Animation */}

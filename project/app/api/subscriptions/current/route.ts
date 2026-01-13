@@ -52,8 +52,9 @@ async function getHandler(request: NextRequest) {
     const subscriptionDoc = subscriptionsSnapshot.docs[0];
     const subData = subscriptionDoc.data();
 
-    // Check if subscription is in trial and mark hasUsedFreeTrial if needed
-    if (subData.status === "trialing") {
+    // Mark hasUsedFreeTrial when user has any active subscription (trialing or active)
+    // This ensures the flag is set whenever a subscription is successfully created
+    if (subData.status === "trialing" || subData.status === "active") {
       try {
         const dbUser = await prisma.user.findUnique({
           where: { id: user.id },
@@ -70,6 +71,7 @@ async function getHandler(request: NextRequest) {
             service: "subscriptions-api",
             operation: "GET_CURRENT",
             userId: user.id,
+            subscriptionStatus: subData.status,
           });
         }
       } catch (error) {

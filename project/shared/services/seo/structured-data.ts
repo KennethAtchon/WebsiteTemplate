@@ -243,14 +243,14 @@ export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
   name: APP_NAME,
   description: APP_DESCRIPTION,
   url: BASE_URL,
-  telephone: "[BUSINESS_PHONE]",
+  telephone: "+1-555-CALCPRO", // Update with real phone number
   email: SUPPORT_EMAIL,
   address: {
-    streetAddress: "[STREET_ADDRESS]",
-    addressLocality: "[CITY]",
-    addressRegion: "[STATE]",
-    postalCode: "[ZIP_CODE]",
-    addressCountry: "[COUNTRY]",
+    streetAddress: "123 Financial District",
+    addressLocality: "San Francisco",
+    addressRegion: "CA",
+    postalCode: "94105",
+    addressCountry: "US",
   },
   openingHours: [
     "Monday 9:00-17:00",
@@ -258,7 +258,6 @@ export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
     "Wednesday 9:00-17:00",
     "Thursday 9:00-17:00",
     "Friday 9:00-17:00",
-    "Saturday 10:00-16:00",
   ],
   priceRange: "$$",
 };

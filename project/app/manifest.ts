@@ -1,11 +1,11 @@
 import { MetadataRoute } from "next";
+import { APP_NAME, APP_DESCRIPTION } from "@/shared/constants/app.constants";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CalcPro - Professional Services",
-    short_name: "CalcPro",
-    description:
-      "Professional services and products delivered by certified practitioners.",
+    name: `${APP_NAME} - Professional Financial Calculators`,
+    short_name: APP_NAME,
+    description: APP_DESCRIPTION,
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     scope: "/",
     lang: "en-US",
-    categories: ["health", "wellness", "lifestyle"],
+    categories: ["finance", "business", "productivity"],
     icons: [
       {
         src: "/icon.png",
@@ -30,10 +30,16 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Browse Products",
-        short_name: "Products",
-        description: "Explore our product options",
-        url: "/",
+        name: "Start Calculating",
+        short_name: "Calculate",
+        description: "Use financial calculators",
+        url: "/calculator",
+      },
+      {
+        name: "View Pricing",
+        short_name: "Pricing",
+        description: "See subscription plans",
+        url: "/pricing",
       },
       {
         name: "Contact Us",
