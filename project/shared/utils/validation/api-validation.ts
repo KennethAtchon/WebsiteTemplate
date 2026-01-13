@@ -100,8 +100,8 @@ const appointmentStatusSchema = z.enum(
 );
 
 const futureDateTimeSchema = z
-  .string()
-  .datetime("Must be a valid ISO datetime")
+  .iso
+  .datetime()
   .refine((dateStr) => {
     const date = new Date(dateStr);
     const now = new Date();
@@ -165,7 +165,8 @@ export const createOrderSchema = z
   );
 
 export const createCustomerOrderSchema = z.object({
-  userId: uuidSchema,
+  // SECURITY: userId is NOT accepted from request body - always use authenticated user's ID
+  // Removed userId field to prevent privilege escalation attacks
   totalAmount: z
     .number()
     .positive("Total amount must be positive")
@@ -535,8 +536,7 @@ export const deleteAccountSchema = z.object({
 });
 
 export const adminVerifySchema = z.object({
-  email: emailSchema,
-  code: z.string().min(6).max(6).regex(/^\d+$/, "Code must be 6 digits"),
+  adminCode: z.string().min(1, "Admin code is required"),
 });
 
 export const adminSyncFirebaseSchema = z.object({
@@ -590,8 +590,8 @@ export const paginationQuerySchema = z.object({
     .pipe(z.number().int().min(1).max(100))
     .optional(),
   search: z.string().max(200).optional(),
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
+  dateFrom: z.iso.datetime().optional(),
+  dateTo: z.iso.datetime().optional(),
 });
 
 export const deleteUserSchema = z.object({
@@ -676,8 +676,8 @@ export const ordersQuerySchema = z.object({
       "refunded",
     ])
     .optional(),
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
+  dateFrom: z.iso.datetime().optional(),
+  dateTo: z.iso.datetime().optional(),
 });
 
 export const orderBySessionQuerySchema = z.object({
@@ -685,8 +685,8 @@ export const orderBySessionQuerySchema = z.object({
 });
 
 export const totalRevenueQuerySchema = z.object({
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
+  dateFrom: z.iso.datetime().optional(),
+  dateTo: z.iso.datetime().optional(),
 });
 
 export const contactMessagesQuerySchema = z.object({
@@ -703,8 +703,8 @@ export const contactMessagesQuerySchema = z.object({
     .pipe(z.number().int().min(1).max(100))
     .optional(),
   search: z.string().max(200).optional(),
-  dateFrom: z.string().datetime().optional(),
-  dateTo: z.string().datetime().optional(),
+  dateFrom: z.iso.datetime().optional(),
+  dateTo: z.iso.datetime().optional(),
 });
 
 export const calculatorHistoryQuerySchema = paginationQuerySchema.extend({

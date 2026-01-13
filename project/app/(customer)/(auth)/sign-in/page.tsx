@@ -24,6 +24,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowLeft, LogIn, Sparkles, Loader2 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import { getAuthErrorMessage } from "@/shared/utils/error-handling/auth-error-handler";
 
 const REDIRECT_PATH = "/";
 const SIGN_UP_PATH = "/sign-up";
@@ -61,8 +62,7 @@ export default function SignInPage() {
       await signIn(email, password);
       router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : t("auth_sign_in_failed");
+      const errorMessage = getAuthErrorMessage(error, t);
       debugLog.error(
         t("common_signin_failed"),
         {

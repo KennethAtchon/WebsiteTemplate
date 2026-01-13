@@ -30,7 +30,7 @@ import { auth } from "@/shared/services/firebase/config";
 import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
-import useSWR from "swr";
+import useSWR, { mutate as swrMutate } from "swr";
 import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 /**
@@ -174,6 +174,17 @@ export function AppProvider({ children }: AppProviderProps) {
         { service: "app-context", operation: "onAuthStateChanged" },
         { userId: user?.uid || "anonymous", isAuthenticated: !!user }
       );
+      
+      // Clear all user-specific SWR caches when user logs out
+      if (!user) {
+        // Clear all API caches to prevent data leakage between users
+        swrMutate(
+          (key) => typeof key === "string" && key.startsWith("/api/"),
+          undefined,
+          { revalidate: false }
+        );
+      }
+      
       setUser(user);
       setAuthLoading(false);
     });
@@ -249,6 +260,13 @@ export function AppProvider({ children }: AppProviderProps) {
 
   const logout = useCallback(async () => {
     try {
+      // Clear all user-specific SWR caches before signing out to prevent data leakage
+      swrMutate(
+        (key) => typeof key === "string" && key.startsWith("/api/"),
+        undefined,
+        { revalidate: false }
+      );
+      
       await signOut(auth);
       debugLog.info("User logged out successfully", {
         service: "app-context",

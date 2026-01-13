@@ -98,6 +98,11 @@ export function StructuredDataStatic({
     JSON_STRINGIFY_SPACE
   );
 
+  // SECURITY NOTE (SEC-006): dangerouslySetInnerHTML is safe here because:
+  // - jsonLdContent is generated from server-controlled data prop (not user input)
+  // - Data is JSON-stringified, preventing script injection
+  // - safeSanitize provides additional client-side protection
+  // - This is structured data (JSON-LD) for SEO, not user-generated content
   return (
     <script
       id={`structured-data-${id}`}

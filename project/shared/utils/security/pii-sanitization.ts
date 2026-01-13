@@ -117,7 +117,17 @@ function isValidEmail(email: string): boolean {
 
 /**
  * Sanitizes a string by removing or redacting PII data
- * In development, returns original string without sanitization
+ * 
+ * SECURITY NOTE (SEC-011): Development Mode Behavior
+ * - In development mode, sanitization is DISABLED for easier debugging
+ * - This means PII may be logged in development logs
+ * - Production mode ALWAYS sanitizes PII
+ * - Developers should be aware that test data may contain real PII
+ * - Never commit logs containing real PII to version control
+ * 
+ * @param text - String to sanitize
+ * @param config - Sanitization configuration options
+ * @returns Sanitized string (or original in development)
  */
 export function sanitizeString(
   text: string,
@@ -125,7 +135,8 @@ export function sanitizeString(
 ): string {
   if (!text || typeof text !== "string") return text;
 
-  // In development, skip sanitization for easier debugging
+  // SECURITY WARNING: In development, skip sanitization for easier debugging
+  // This means PII may appear in development logs - be careful with test data
   if (IS_DEVELOPMENT) {
     return text;
   }
@@ -204,10 +215,22 @@ export function sanitizeString(
 
 /**
  * Sanitizes an object by redacting sensitive fields and PII in values
- * In development, returns original object without sanitization
+ * 
+ * SECURITY NOTE (SEC-011): Development Mode Behavior
+ * - In development mode, sanitization is DISABLED for easier debugging
+ * - This means PII may be logged in development logs
+ * - Production mode ALWAYS sanitizes PII
+ * - Developers should be aware that test data may contain real PII
+ * - Never commit logs containing real PII to version control
+ * 
+ * @param obj - Object to sanitize
+ * @param depth - Current recursion depth (internal use)
+ * @param maxDepth - Maximum recursion depth to prevent infinite loops
+ * @returns Sanitized object (or original in development)
  */
 export function sanitizeObject(obj: any, depth = 0, maxDepth = 5): any {
-  // In development, skip sanitization for easier debugging
+  // SECURITY WARNING: In development, skip sanitization for easier debugging
+  // This means PII may appear in development logs - be careful with test data
   if (IS_DEVELOPMENT) {
     return obj;
   }

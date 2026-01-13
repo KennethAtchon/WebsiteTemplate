@@ -120,14 +120,17 @@ export function PricingCard({
             </p>
           )}
           {showTrial ? (
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2 pt-2">
               <Badge
                 variant="secondary"
-                className="bg-green-500/10 text-green-700 border-green-500/20"
+                className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 text-green-700 border-2 border-green-500/30 px-4 py-1.5 text-sm font-semibold shadow-sm"
               >
-                <Sparkles className="h-3 w-3 mr-1" />
+                <Sparkles className="h-4 w-4 mr-1.5" />
                 {t("checkout_day_trial", { days: SUBSCRIPTION_TRIAL_DAYS })}
               </Badge>
+              <p className="text-xs text-green-700 font-medium">
+                {t("common_no_credit_card_required")}
+              </p>
             </div>
           ) : !hasSubscription ? (
             <p className="text-sm text-muted-foreground pt-1">

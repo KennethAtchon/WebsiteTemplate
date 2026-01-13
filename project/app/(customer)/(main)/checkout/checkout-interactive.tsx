@@ -9,22 +9,25 @@
 import { useEffect, useState, startTransition } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/shared/components/ui/button";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useApp } from "@/shared/contexts/app-context";
 import { useTranslations } from "next-intl";
 import {
   SUBSCRIPTION_TIERS,
   SubscriptionTier,
+  SUBSCRIPTION_TRIAL_DAYS,
 } from "@/shared/constants/subscription.constants";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Badge } from "@/shared/components/ui/badge";
+import useSWR from "swr";
+import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 import {
   getProductById,
   DEFAULT_PRODUCT,
 } from "@/shared/constants/order.constants";
 import { SubscriptionCheckout } from "@/features/payments/components/checkout/subscription-checkout";
 import { OrderCheckout } from "@/features/payments/components/checkout/order-checkout";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
 
 interface OrderItem {
   name: string;
@@ -39,9 +42,14 @@ export function CheckoutInteractive() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useApp();
-  const fetcher = useSWRFetcher<{
+  const subscriptionFetcher = useSWRFetcher<{
     tier: string | null;
     billingCycle: "monthly" | "annual" | null;
+  }>();
+  const trialFetcher = useSWRFetcher<{
+    isEligible: boolean;
+    hasUsedFreeTrial: boolean;
+    isInTrial: boolean;
   }>();
   const [checkoutType, setCheckoutType] = useState<
     "subscription" | "order" | null
@@ -51,7 +59,20 @@ export function CheckoutInteractive() {
   const { data: currentSubscription } = useSWR<{
     tier: string | null;
     billingCycle: "monthly" | "annual" | null;
-  }>(user ? "/api/subscriptions/current" : null, fetcher);
+  }>(user ? "/api/subscriptions/current" : null, subscriptionFetcher);
+
+  // Check trial eligibility for subscription checkouts
+  const { data: trialEligibilityData } = useSWR<{
+    isEligible: boolean;
+    hasUsedFreeTrial: boolean;
+    isInTrial: boolean;
+  }>(
+    user && checkoutType === "subscription" ? "/api/subscriptions/trial-eligibility" : null,
+    trialFetcher
+  );
+
+  const trialEligible = trialEligibilityData?.isEligible ?? false;
+  const showTrialBanner = checkoutType === "subscription" && trialEligible;
 
   // Subscription state
   const [tier, setTier] = useState<SubscriptionTier | null>(null);
@@ -227,6 +248,27 @@ export function CheckoutInteractive() {
           </p>
         </div>
       </div>
+
+      {/* Free Trial Banner for Subscription Checkouts */}
+      {showTrialBanner && (
+        <Alert className="mb-8 border-2 border-green-500/30 bg-gradient-to-r from-green-500/15 via-emerald-500/15 to-green-500/15 shadow-lg">
+          <Sparkles className="h-5 w-5 text-green-600" />
+          <AlertDescription className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <p className="font-bold text-lg text-foreground mb-1">
+                🎉 {t("checkout_day_trial", { days: SUBSCRIPTION_TRIAL_DAYS })}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t("common_try_calcpro_risk_free_for_14_days_no_credit_card_required_to")}
+              </p>
+            </div>
+            <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-2 text-base font-bold shadow-md">
+              <Sparkles className="h-4 w-4 mr-2" />
+              {t("checkout_first_days_free", { days: SUBSCRIPTION_TRIAL_DAYS })}
+            </Badge>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {checkoutType === "subscription" ? (
         <SubscriptionCheckout

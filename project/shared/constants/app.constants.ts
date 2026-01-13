@@ -1,4 +1,4 @@
 // Application constants
-export const APP_NAME = "Your Business Name";
-export const APP_DESCRIPTION = "Your business description";
-export const SUPPORT_EMAIL = "support@yourbusiness.com";
+export const APP_NAME = "CalcPro";
+export const APP_DESCRIPTION = "Professional financial calculators for modern businesses";
+export const SUPPORT_EMAIL = "support@calcpro.com";

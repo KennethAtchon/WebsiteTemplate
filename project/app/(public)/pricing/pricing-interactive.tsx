@@ -12,10 +12,14 @@ import { PricingCard } from "@/shared/components/saas/PricingCard";
 import {
   getTierConfig,
   SUBSCRIPTION_TIERS,
+  SUBSCRIPTION_TRIAL_DAYS,
 } from "@/shared/constants/subscription.constants";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // Dynamically import FeatureComparison to reduce initial bundle size
 const FeatureComparison = dynamic(
@@ -175,12 +179,35 @@ export function PricingFeatureComparison() {
 export function PricingInteractive({
   initialBillingCycle = "monthly",
 }: PricingInteractiveProps) {
+  const t = useTranslations();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
     initialBillingCycle
   );
 
   return (
     <>
+      {/* Free Trial Banner */}
+      <div className="container mb-8">
+        <div className="mx-auto max-w-4xl">
+          <Alert className="border-2 border-green-500/20 bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-green-500/10">
+            <Sparkles className="h-5 w-5 text-green-600" />
+            <AlertDescription className="flex items-center gap-3">
+              <div className="flex-1">
+                <p className="font-semibold text-base text-foreground mb-1">
+                  {t("common_all_plans_include_a_14_day_free_trial")}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {t("common_try_calcpro_risk_free_for_14_days_no_credit_card_required_to")}
+                </p>
+              </div>
+              <Badge className="bg-green-600 text-white px-4 py-1.5 text-sm font-semibold">
+                {t("checkout_days_free", { days: SUBSCRIPTION_TRIAL_DAYS })}
+              </Badge>
+            </AlertDescription>
+          </Alert>
+        </div>
+      </div>
+
       {/* Billing Cycle Toggle */}
       <div className="container">
         <div className="mx-auto max-w-4xl">

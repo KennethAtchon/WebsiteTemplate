@@ -42,6 +42,10 @@
  */
 
 import { NextResponse } from "next/server";
+import {
+  sanitizeObject,
+  sanitizeString,
+} from "@/shared/utils/security/pii-sanitization";
 
 /**
  * Standard API response structure
@@ -205,10 +209,31 @@ export function createNotFoundResponse(
 
 /**
  * Create a 500 Internal Server Error response
+ * SECURITY FIX (SEC-008): Sanitize error details to prevent information leakage
  */
 export function createInternalErrorResponse(
   message: string = "Internal Server Error",
   details?: unknown
 ): NextResponse<ApiError> {
-  return createErrorResponse(message, 500, "INTERNAL_ERROR", details);
+  // SECURITY: Sanitize error details to prevent leaking sensitive information
+  // Only include safe, generic error information in client responses
+  // Detailed errors are logged server-side via debugLog
+  let sanitizedDetails: unknown = undefined;
+  
+  if (details !== undefined) {
+    // Only include error details if they're safe (not Error objects with stack traces)
+    if (details instanceof Error) {
+      // Don't send Error objects - they may contain stack traces and sensitive info
+      sanitizedDetails = undefined;
+    } else if (typeof details === "object" && details !== null) {
+      // Sanitize object details to remove PII
+      sanitizedDetails = sanitizeObject(details);
+    } else {
+      // Primitive types are generally safe, but sanitize strings
+      sanitizedDetails =
+        typeof details === "string" ? sanitizeString(details) : details;
+    }
+  }
+  
+  return createErrorResponse(message, 500, "INTERNAL_ERROR", sanitizedDetails);
 }

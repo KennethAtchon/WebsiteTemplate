@@ -66,17 +66,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     // Location pages
     {
-      url: `${BASE_URL}/locations/northwest-indiana`,
+      url: `${BASE_URL}/locations/san-francisco`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/locations/chicago`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
+    }
   ];
 
   routes.push(...staticPages);

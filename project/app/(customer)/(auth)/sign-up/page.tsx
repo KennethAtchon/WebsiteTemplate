@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import { getAuthErrorMessage } from "@/shared/utils/error-handling/auth-error-handler";
 
 const REDIRECT_PATH = "/";
 const SIGN_IN_PATH = "/sign-in";
@@ -95,10 +96,7 @@ export default function SignUpPage() {
       await signUp(email, password, name);
       router.push(redirectUrl || REDIRECT_PATH);
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : t("auth_create_account_failed");
+      const errorMessage = getAuthErrorMessage(error, t);
       debugLog.error(
         t("common_signup_failed"),
         {

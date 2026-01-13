@@ -181,12 +181,19 @@ async function getHandler(request: NextRequest) {
 
 async function postHandler(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { userId, totalAmount, status = "pending", stripeSessionId } = body;
+    // SECURITY FIX (SEC-010): Get authenticated user ID, never trust userId from request body
+    const authResult = await requireAuth(request);
+    if (authResult instanceof NextResponse) {
+      return authResult; // Error response
+    }
 
+    const body = await request.json();
+    const { totalAmount, status = "pending", stripeSessionId } = body;
+
+    // Use authenticated user's ID, not userId from body (prevents privilege escalation)
     const order = await prisma.order.create({
       data: {
-        userId,
+        userId: authResult.user.id, // Always use authenticated user's ID
         totalAmount,
         status,
         stripeSessionId,

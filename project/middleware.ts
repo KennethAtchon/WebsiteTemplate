@@ -103,56 +103,6 @@ function applySecurityHeaders(
   response: NextResponse,
   _request: NextRequest
 ): void {
-  // Content Security Policy - Minimal essential policy
-  //
-  // IMPORTANT: Middleware applies to ALL requests (pages + API), not just /api/*
-  // The matcher pattern "/((?!_next|_vercel|.*\\..*).*)" means:
-  // - Runs on all page requests (/, /about, /admin, etc.)
-  // - Runs on all API requests (/api/*)
-  // - Does NOT run on static files (images, fonts, etc.)
-  //
-  // Essential services:
-  // - Firebase: Authentication, Firestore (REQUIRED)
-  // - Stripe: Payment processing (REQUIRED if using payments)
-  // - Google Fonts: Font loading (REQUIRED if using Google Fonts)
-  // - Next.js: May require 'unsafe-inline' for hydration (TEST if can be removed)
-  //
-  // Optional services (not included - add if needed):
-  // - Google Analytics: Only add if MEASUREMENT_ID is set
-
-  // const csp = [
-  //   "default-src 'self'",
-  //   // Scripts: Next.js (hydration) + Firebase + Stripe
-  //   // TODO: Test removing 'unsafe-inline' and 'unsafe-eval' - may be required for Next.js/Firebase
-  //   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://apis.google.com",
-  //   // Styles: Next.js + Google Fonts
-  //   // TODO: Test replacing 'unsafe-inline' with hashes for inline styles
-  //   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  //   // Fonts: Google Fonts (required if using Inter/Lora from next/font/google)
-  //   "font-src 'self' https://fonts.gstatic.com",
-  //   // Images: Self + data URIs + external (for user content, avatars, etc.)
-  //   "img-src 'self' data: https: blob:",
-  //   // Media: Self + external (for video/audio if used)
-  //   "media-src 'self' https:",
-  //   // No plugins (security best practice)
-  //   "object-src 'none'",
-  //   // Frames: Stripe payment forms + Firebase Auth popups + Google OAuth
-  //   "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://accounts.google.com https://*.firebaseapp.com",
-  //   // Connections: Stripe API + Firebase services (Auth, Firestore, Identity)
-  //   "connect-src 'self' https://api.stripe.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com",
-  //   // Workers: Self + blob (for service workers if used)
-  //   "worker-src 'self' blob:",
-  //   // Manifest: Self (for PWA manifest if used)
-  //   "manifest-src 'self'",
-  //   // Base URI: Self (prevent base tag injection attacks)
-  //   "base-uri 'self'",
-  //   // Form actions: Self (prevent form hijacking attacks)
-  //   "form-action 'self'",
-  // ].join("; ");
-
-  // // Set comprehensive security headers
-  // response.headers.set("Content-Security-Policy", csp);
-
   // Cross-Origin-Opener-Policy for popup authentication
   response.headers.set(
     "Cross-Origin-Opener-Policy",

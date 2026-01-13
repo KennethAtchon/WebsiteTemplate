@@ -168,29 +168,26 @@ async function applyRateLimiting(
 
 /**
  * Validates CSRF token for authenticated endpoints
+ * SECURITY FIX (SEC-007): Default to requiring CSRF for all mutation operations
+ * Only skip CSRF for GET requests and explicitly whitelisted endpoints
  */
 async function validateCSRF(
   request: NextRequest,
   pathname: string
 ): Promise<NextResponse | null> {
-  const sensitiveEndpoints = [
-    "/api/admin/",
-    "/api/customer/",
-    "/api/users/",
-    "/api/payments/",
-  ];
-
-  const isSensitiveEndpoint = sensitiveEndpoints.some((endpoint) =>
-    pathname.startsWith(endpoint)
-  );
-
-  if (
-    request.method === "GET" ||
-    !isSensitiveEndpoint ||
-    pathname.endsWith("/csrf")
-  ) {
+  // Skip CSRF for GET requests (read-only operations)
+  if (request.method === "GET") {
     return null;
   }
+
+  // Skip CSRF for the CSRF token endpoint itself
+  if (pathname.endsWith("/csrf")) {
+    return null;
+  }
+
+  // SECURITY: Require CSRF for all mutation operations (POST, PUT, PATCH, DELETE)
+  // Previously only checked specific endpoint prefixes, now defaults to requiring CSRF
+  // for all mutations unless explicitly skipped via options.skipCSRF
 
   const authHeader = request.headers.get("authorization");
   if (!authHeader?.startsWith("Bearer ")) {
