@@ -64,19 +64,11 @@ const ORDER_STATUS = {
 
 type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
-// Extend centralized types with component-specific fields
-interface OrderAppointment {
-  id: string;
-  appointmentTime?: string;
-  status?: string;
-}
-
 // Extended order type for orders list with component-specific fields
 export interface Order extends Omit<OrderWithDetails, "totalAmount"> {
   userId: string;
   products?: OrderProduct[];
   totalAmount: string | number; // API returns various formats
-  appointments?: OrderAppointment[];
 }
 
 interface OrderProduct {

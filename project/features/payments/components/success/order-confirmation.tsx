@@ -14,7 +14,6 @@ import {
 import { Badge } from "@/shared/components/ui/badge";
 import { Separator } from "@/shared/components/ui/separator";
 import {
-  Calendar,
   ShoppingBag,
   User,
   Phone,
@@ -53,15 +52,6 @@ interface OrderDetails {
   totalAmount: string;
   createdAt: string;
   stripeSessionId?: string;
-  appointments: Array<{
-    id: string;
-    appointmentTime: string;
-    endTime?: string;
-    status: string;
-    notes?: string;
-    serviceName?: string;
-    staffId?: string;
-  }>;
 }
 
 export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
@@ -136,11 +126,6 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId, user]);
-
-  const handleScheduleAppointment = () => {
-    // Redirect to booking page with order ID
-    router.push(`/booking?order_id=${orderId}`);
-  };
 
   const handleRetry = () => {
     setError(null);
@@ -337,28 +322,6 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
           </CardContent>
         </Card>
       </div>
-
-      {/* Schedule Appointment Button */}
-      <Card className="border-teal-200">
-        <CardContent className="pt-6">
-          <div className="text-center">
-            <h3 className="text-lg font-semibold mb-2">
-              Ready to Schedule Your Appointment?
-            </h3>
-            <p className="text-gray-600 mb-4">
-              Schedule your appointment for the ordered therapy session
-              {orderDetails.therapies.length !== 1 ? "s" : ""}.
-            </p>
-            <Button
-              onClick={handleScheduleAppointment}
-              className="bg-teal-600 hover:bg-teal-700"
-            >
-              <Calendar className="mr-2 h-4 w-4" />
-              Schedule My Appointment
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Navigation Buttons */}
       <div className="flex flex-col sm:flex-row gap-4 justify-center">

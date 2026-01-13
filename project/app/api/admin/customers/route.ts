@@ -78,7 +78,7 @@ async function getHandler(request: NextRequest) {
       where: whereConditions,
     });
 
-    // Get paginated active users for appointment scheduling
+    // Get paginated active users
     const customers = await prisma.user.findMany({
       where: whereConditions,
       select: {

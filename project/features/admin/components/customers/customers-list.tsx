@@ -437,9 +437,6 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem>
-                            {t("common_view_appointments")}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
                             {t("common_view_orders")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>

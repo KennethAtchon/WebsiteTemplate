@@ -92,13 +92,6 @@ const orderStatusSchema = z.enum(
   }
 );
 
-const appointmentStatusSchema = z.enum(
-  ["PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW"],
-  {
-    message: "Invalid appointment status",
-  }
-);
-
 const futureDateTimeSchema = z
   .iso
   .datetime()
@@ -226,54 +219,6 @@ export const updateProfileSchema = z.object({
   timezone: timezoneSchema.optional(),
 });
 
-export const createAppointmentSchema = z.object({
-  customerId: uuidSchema,
-  staffId: uuidSchema,
-  serviceName: z
-    .string()
-    .min(1, "Service name is required")
-    .max(200, "Service name cannot exceed 200 characters")
-    .trim(),
-  serviceDescription: z
-    .string()
-    .max(1000, "Service description cannot exceed 1000 characters")
-    .optional()
-    .transform((val) => val?.trim() || undefined),
-  startTime: futureDateTimeSchema,
-  duration: z
-    .number()
-    .int("Duration must be an integer")
-    .min(15, "Duration must be at least 15 minutes")
-    .max(480, "Duration cannot exceed 8 hours"),
-  customerTimezone: timezoneSchema,
-  notes: notesSchema,
-  orderId: uuidSchema.optional(),
-});
-
-export const updateAppointmentSchema = z.object({
-  id: uuidSchema,
-  status: appointmentStatusSchema.optional(),
-  startTime: futureDateTimeSchema.optional(),
-  duration: z
-    .number()
-    .int("Duration must be an integer")
-    .min(15, "Duration must be at least 15 minutes")
-    .max(480, "Duration cannot exceed 8 hours")
-    .optional(),
-  notes: notesSchema,
-  serviceName: z
-    .string()
-    .min(1, "Service name is required")
-    .max(200, "Service name cannot exceed 200 characters")
-    .trim()
-    .optional(),
-  serviceDescription: z
-    .string()
-    .max(1000, "Service description cannot exceed 1000 characters")
-    .optional()
-    .transform((val) => val?.trim() || undefined),
-});
-
 export const fileUploadSchema = z.object({
   file: z.object({
     name: z
@@ -322,7 +267,7 @@ export const contactMessageSchema = z.object({
     .min(10, "Message must be at least 10 characters")
     .max(5000, "Message cannot exceed 5000 characters"),
   category: z
-    .enum(["general", "support", "booking", "billing"], {
+    .enum(["general", "support", "billing"], {
       message: "Invalid message category",
     })
     .optional()
@@ -719,8 +664,6 @@ export const calculatorUsageQuerySchema = paginationQuerySchema.extend({
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
-export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
-export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
 export type FileUploadInput = z.infer<typeof fileUploadSchema>;
 export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
 export type CreateTimeSlotInput = z.infer<typeof createTimeSlotSchema>;

@@ -1,7 +1,7 @@
 /**
  * Contact Page Client Component - Modern SaaS Design
  *
- * Client-side contact page component without appointment booking CTA.
+ * Client-side contact page component.
  */
 
 "use client";

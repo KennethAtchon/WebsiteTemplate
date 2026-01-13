@@ -32,7 +32,6 @@ export interface Order {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod?: string;
-  appointmentId?: string;
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -41,7 +40,6 @@ export interface Order {
 export interface CreateOrderRequest {
   customerId: string;
   items: Omit<OrderItem, "id">[];
-  appointmentId?: string;
   notes?: string;
 }
 

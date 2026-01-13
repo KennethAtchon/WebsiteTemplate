@@ -53,11 +53,6 @@ interface FormattedOrder {
   status: string;
   totalAmount: string;
   createdAt: Date;
-  appointments: Array<{
-    id: string;
-    appointmentTime: Date;
-    status: string;
-  }>;
 }
 
 /**

@@ -25,7 +25,6 @@ const pathLabels: Record<string, string> = {
   therapies: "IV Therapies",
   contact: "Contact",
   faq: "FAQ",
-  booking: "Book Appointment",
   checkout: "Checkout",
   account: "My Account",
   locations: "Locations",

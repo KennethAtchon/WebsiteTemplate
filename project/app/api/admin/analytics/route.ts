@@ -16,7 +16,7 @@ const FULL_IMPROVEMENT_PERCENT = 100;
 
 /**
  * Analytics API route for admin dashboard.
- * Returns conversion rates, appointment completion metrics, and month-over-month comparisons.
+ * Returns conversion rates and month-over-month comparisons.
  */
 async function getHandler(_request: NextRequest) {
   // Verify admin authentication
@@ -127,17 +127,11 @@ async function getHandler(_request: NextRequest) {
       thisMonthConversionRate
     );
 
-    // Appointments feature removed - return 0 for compatibility
-    const totalCompletedAppointments = 0;
-    const appointmentPercentChange = null;
-
     return createSuccessResponse({
       conversionRate,
       lastMonthConversionRate,
       thisMonthConversionRate,
       percentChange,
-      totalCompleted: totalCompletedAppointments,
-      appointmentPercentChange,
     });
   } catch (error) {
     debugLog.error(

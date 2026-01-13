@@ -30,12 +30,6 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Book Appointment",
-        short_name: "Book",
-        description: "Schedule your appointment",
-        url: "/booking",
-      },
-      {
         name: "Browse Products",
         short_name: "Products",
         description: "Explore our product options",

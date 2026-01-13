@@ -362,9 +362,8 @@ export function determineRateLimitType(pathname: string): RateLimitType {
     return "auth";
   }
 
-  // Payment and booking endpoints (critical business operations)
+  // Payment endpoints (critical business operations)
   if (
-    pathname.includes("/appointments/book") ||
     pathname.includes("/orders/create") ||
     pathname.includes("/payment") ||
     pathname.includes("/checkout")

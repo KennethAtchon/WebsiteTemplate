@@ -95,33 +95,6 @@ export function reportWebVitals() {
 export function reportMedicalServicePerformance() {
   if (typeof window === "undefined") return;
 
-  // Track appointment booking performance
-  const bookingButton = document.querySelector("[data-booking-button]");
-  if (bookingButton) {
-    const observer = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        if (
-          entry.name.includes("booking") ||
-          entry.name.includes("appointment")
-        ) {
-          console.log("Booking interaction performance:", entry);
-
-          // Send booking performance data
-          if (navigator.sendBeacon) {
-            navigator.sendBeacon(
-              "/api/analytics/booking-performance",
-              JSON.stringify({
-                type: "booking_interaction",
-                duration: entry.duration,
-                startTime: entry.startTime,
-                url: window.location.href,
-                timestamp: Date.now(),
-              })
-            );
-          }
-        }
-      }
-    });
 
     observer.observe({ entryTypes: ["measure", "navigation"] });
   }

@@ -47,7 +47,7 @@ export const RATE_LIMIT_CONFIGS: Record<string, RateLimitConfig> = {
     alertOnExceed: true, // Critical security event
   },
 
-  // Payment/booking endpoints - very strict limits to prevent abuse
+  // Payment endpoints - very strict limits to prevent abuse
   payment: {
     window: 3600, // 1 hour
     maxRequests: 30,
