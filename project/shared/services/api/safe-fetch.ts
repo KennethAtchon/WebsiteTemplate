@@ -37,7 +37,7 @@ const DEFAULT_RETRY_CONFIG: RetryConfig = {
  */
 export async function safeFetch(
   url: string,
-  options: SafeFetchOptions = {}
+  safeFetchOptions: SafeFetchOptions = {}
 ): Promise<Response> {
   const {
     timeout = DEFAULT_TIMEOUT,
@@ -46,8 +46,11 @@ export async function safeFetch(
     retryOn = defaultRetryCondition,
     validateResponse = defaultResponseValidator,
     logRequests = true,
-    ...fetchOptions
-  } = options;
+    ...rest
+  } = safeFetchOptions;
+
+  /** Passed through to native fetch() — method, headers, body, etc. */
+  const requestInit: RequestInit = rest;
 
   const requestId = generateRequestId();
   const startTime = Date.now();
@@ -62,7 +65,7 @@ export async function safeFetch(
       {
         requestId,
         url: sanitizeUrl(url),
-        method: fetchOptions.method || "GET",
+        method: requestInit.method || "GET",
         timeout,
         retryAttempts,
       }
@@ -79,15 +82,15 @@ export async function safeFetch(
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
       // Combine signals if one was already provided
-      const signal = fetchOptions.signal
-        ? combineAbortSignals([fetchOptions.signal, controller.signal])
+      const signal = requestInit.signal
+        ? combineAbortSignals([requestInit.signal, controller.signal])
         : controller.signal;
 
       debugLog.debug("Request Logging", {
         service: "safe-fetch",
         operation: "request-logging",
         url,
-        method: fetchOptions.method || "GET",
+        method: requestInit.method || "GET",
         signal: signal.aborted,
         timeout: timeout,
         retryAttempts: retryAttempts,
@@ -95,12 +98,12 @@ export async function safeFetch(
         retryOn: retryOn,
         validateResponse: validateResponse,
         logRequests: logRequests,
-        fetchOptions: fetchOptions,
+        requestInit,
       });
 
       try {
         const response = await fetch(url, {
-          ...fetchOptions,
+          ...requestInit,
           signal,
         });
 
@@ -125,7 +128,7 @@ export async function safeFetch(
             {
               requestId,
               url: sanitizeUrl(url),
-              method: fetchOptions.method || "GET",
+              method: requestInit.method || "GET",
               statusCode: response.status,
               duration,
               attempt: attempt + 1,
@@ -158,7 +161,7 @@ export async function safeFetch(
           {
             requestId,
             url: sanitizeUrl(url),
-            method: fetchOptions.method || "GET",
+            method: requestInit.method || "GET",
             attempt,
             maxAttempts: retryAttempts + 1,
             error: err.message,
@@ -189,7 +192,7 @@ export async function safeFetch(
   const structuredError = reportError(finalError, {
     additionalData: {
       url: sanitizeUrl(url),
-      method: fetchOptions.method || "GET",
+      method: requestInit.method || "GET",
       attempts: attempt,
       duration,
     },
@@ -204,7 +207,7 @@ export async function safeFetch(
     {
       requestId,
       url: sanitizeUrl(url),
-      method: fetchOptions.method || "GET",
+      method: requestInit.method || "GET",
       attempts: attempt,
       duration,
       errorId: structuredError.id,

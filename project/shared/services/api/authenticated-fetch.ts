@@ -69,27 +69,26 @@ function needsCSRFToken(method: string): boolean {
  */
 export async function authenticatedFetch(
   url: string,
-  options: RequestInit = {}
+  requestInit: RequestInit = {}
 ): Promise<Response> {
   const user = auth.currentUser;
   if (!user) {
     throw new Error("User not authenticated");
   }
 
-  // Firebase does not manually send authentication tokens to backend. We have to manually send and extract it.
-  const token = await user.getIdToken();
-  const headers: Record<string, string> = {
+  // Firebase does not attach tokens to our API calls; we send the token explicitly.
+  const idToken = await user.getIdToken();
+  const requestHeaders: Record<string, string> = {
     ...DEFAULT_HEADERS,
-    Authorization: `Bearer ${token}`,
-    ...(options.headers as Record<string, string>),
+    Authorization: `Bearer ${idToken}`,
+    ...(requestInit.headers as Record<string, string>),
   };
 
-  // Add CSRF token for state-changing requests
-  const method = options.method || "GET";
+  const method = requestInit.method ?? "GET";
   if (needsCSRFToken(method)) {
     try {
       const csrfToken = await getCSRFToken();
-      headers["X-CSRF-Token"] = csrfToken;
+      requestHeaders["X-CSRF-Token"] = csrfToken;
 
       debugLog.debug(
         "Added CSRF token to request",
@@ -106,20 +105,24 @@ export async function authenticatedFetch(
     }
   }
 
+  const mergedRequestInit : RequestInit = {
+    ...requestInit,
+    headers: requestHeaders,
+  };
+
+  /** Full config for safeFetch: caller's request + auth/CSRF headers + behavior options */
   const safeFetchOptions: SafeFetchOptions = {
-    ...options,
-    headers,
+    ...mergedRequestInit,
     timeout: DEFAULT_TIMEOUT,
     retryAttempts: 2,
     retryOn: (error: Error) => {
-      // Don't retry on auth or CSRF errors
       if (
         error.message.includes("not authenticated") ||
         error.message.includes("CSRF token")
       ) {
         return false;
       }
-      return true; // Retry on network errors and 5xx
+      return true;
     },
     validateResponse: (_response: Response) => true,
     logRequests: true,
@@ -128,7 +131,6 @@ export async function authenticatedFetch(
   try {
     const response = await safeFetch(url, safeFetchOptions);
 
-    // Handle CSRF token invalidation
     if (response.status === 403) {
       try {
         const errorData = await response.clone().json();
@@ -137,22 +139,13 @@ export async function authenticatedFetch(
           throw new Error("CSRF token invalid. Please retry your request.");
         }
       } catch {
-        // If we can't parse error, continue with original response
+        // If we can't parse error, rethrow or continue with original response
       }
     }
 
     return response;
   } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error));
-
-    // Don't retry on auth/CSRF errors
-    if (
-      err.message.includes("not authenticated") ||
-      err.message.includes("CSRF token")
-    ) {
-      throw err;
-    }
-
     throw err;
   }
 }
@@ -162,9 +155,9 @@ export async function authenticatedFetch(
  */
 export async function authenticatedFetchJson<T = unknown>(
   url: string,
-  options: RequestInit = {}
+  requestInit: RequestInit = {}
 ): Promise<T> {
-  const response = await authenticatedFetch(url, options);
+  const response = await authenticatedFetch(url, requestInit);
 
   if (!response.ok) {
     const errorText = await response.text();

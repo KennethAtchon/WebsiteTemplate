@@ -48,6 +48,18 @@ export function withApiProtection(
   ): Promise<NextResponse> => {
     const pathname = request.nextUrl.pathname;
 
+    debugLog.debug("API route protection", {
+      service: "api-route-protection",
+      operation: "protection-start",
+    },
+    {
+      pathname,
+      options,
+      request,
+      context,
+      handlerName: handler.name
+    });
+
     try {
       const corsResponse = validateCORS(request, options.customCorsOrigins);
       if (corsResponse) return corsResponse;
