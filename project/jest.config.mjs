@@ -48,7 +48,7 @@ const customJestConfig = {
   moduleDirectories: ["node_modules", "<rootDir>"],
   transformIgnorePatterns: [
     // Transform ES modules in jose and jwks-rsa (used by firebase-admin)
-    // Pattern works with both npm/yarn and pnpm structures
+    // Pattern works with npm, yarn, pnpm, and bun
     "node_modules/(?!(jose|jwks-rsa))",
   ],
 };

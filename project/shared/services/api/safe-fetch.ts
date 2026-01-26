@@ -83,6 +83,21 @@ export async function safeFetch(
         ? combineAbortSignals([fetchOptions.signal, controller.signal])
         : controller.signal;
 
+      debugLog.debug("Request Logging", {
+        service: "safe-fetch",
+        operation: "request-logging",
+        url,
+        method: fetchOptions.method || "GET",
+        signal: signal.aborted,
+        timeout: timeout,
+        retryAttempts: retryAttempts,
+        retryDelay: retryDelay,
+        retryOn: retryOn,
+        validateResponse: validateResponse,
+        logRequests: logRequests,
+        fetchOptions: fetchOptions,
+      });
+
       try {
         const response = await fetch(url, {
           ...fetchOptions,

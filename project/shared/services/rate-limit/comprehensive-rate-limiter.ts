@@ -348,60 +348,31 @@ export function getClientIp(request: NextRequest): string {
   return "unknown";
 }
 
+/** Path segments used to classify routes for rate limiting (pathname.includes(segment)). Map order = match priority. */
+const RATE_LIMIT_PATH_SEGMENTS = new Map<RateLimitType, readonly string[]>([
+  ["auth", ["/auth/", "/login", "/register", "/verify"]],
+  ["payment", ["/orders/create", "/payment", "/checkout"]],
+  ["upload", ["/upload", "/upload-from-url"]],
+  ["admin", ["/admin/"]],
+  ["customer", ["/customer/"]],
+  ["health", ["/health", "/ready", "/live", "/system"]],
+  ["public", ["/public/"]],
+]);
+
+function pathMatchesSegments(
+  pathname: string,
+  segments: readonly string[]
+): boolean {
+  return segments.some((seg) => pathname.includes(seg));
+}
+
 /**
  * Determines rate limit type based on the request path
  */
 export function determineRateLimitType(pathname: string): RateLimitType {
-  // Authentication endpoints
-  if (
-    pathname.includes("/auth/") ||
-    pathname.includes("/login") ||
-    pathname.includes("/register") ||
-    pathname.includes("/verify")
-  ) {
-    return "auth";
+  for (const [rateLimitType, segments] of RATE_LIMIT_PATH_SEGMENTS) {
+    if (pathMatchesSegments(pathname, segments)) return rateLimitType;
   }
-
-  // Payment endpoints (critical business operations)
-  if (
-    pathname.includes("/orders/create") ||
-    pathname.includes("/payment") ||
-    pathname.includes("/checkout")
-  ) {
-    return "payment";
-  }
-
-  // File upload endpoints
-  if (pathname.includes("/upload") || pathname.includes("/upload-from-url")) {
-    return "upload";
-  }
-
-  // Admin endpoints
-  if (pathname.includes("/admin/")) {
-    return "admin";
-  }
-
-  // Customer endpoints
-  if (pathname.includes("/customer/")) {
-    return "customer";
-  }
-
-  // Health and system endpoints
-  if (
-    pathname.includes("/health") ||
-    pathname.includes("/ready") ||
-    pathname.includes("/live") ||
-    pathname.includes("/system")
-  ) {
-    return "health";
-  }
-
-  // Public endpoints
-  if (pathname.includes("/public/")) {
-    return "public";
-  }
-
-  // Default for any unclassified endpoint
   return "default";
 }
 

@@ -197,7 +197,9 @@ export function PricingInteractive({
                   {t("common_all_plans_include_a_14_day_free_trial")}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {t("common_try_calcpro_risk_free_for_14_days_no_credit_card_required_to")}
+                  {t(
+                    "common_try_calcpro_risk_free_for_14_days_no_credit_card_required_to"
+                  )}
                 </p>
               </div>
               <Badge className="bg-green-600 text-white px-4 py-1.5 text-sm font-semibold">

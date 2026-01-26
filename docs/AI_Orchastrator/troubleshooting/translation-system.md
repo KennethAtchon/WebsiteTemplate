@@ -302,13 +302,13 @@ The project includes several helper scripts for managing translations:
 **Usage**:
 ```bash
 # Dry run (preview changes)
-pnpm tsx scripts/inject-translations.ts --dry-run
+bunx tsx scripts/inject-translations.ts --dry-run
 
 # Apply changes
-pnpm tsx scripts/inject-translations.ts
+bunx tsx scripts/inject-translations.ts
 
 # Process specific file
-pnpm tsx scripts/inject-translations.ts app/about/page.tsx
+bunx tsx scripts/inject-translations.ts app/about/page.tsx
 ```
 
 **What it does**:
@@ -330,7 +330,7 @@ pnpm tsx scripts/inject-translations.ts app/about/page.tsx
 
 **Usage**:
 ```bash
-pnpm tsx scripts/convert-translation-keys.ts
+bunx tsx scripts/convert-translation-keys.ts
 ```
 
 **What it does**:
@@ -343,7 +343,7 @@ pnpm tsx scripts/convert-translation-keys.ts
 
 **Usage**:
 ```bash
-pnpm tsx scripts/update-translation-keys-in-code.ts
+bunx tsx scripts/update-translation-keys-in-code.ts
 ```
 
 **What it does**:

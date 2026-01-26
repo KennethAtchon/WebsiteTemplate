@@ -219,7 +219,7 @@ export function createInternalErrorResponse(
   // Only include safe, generic error information in client responses
   // Detailed errors are logged server-side via debugLog
   let sanitizedDetails: unknown = undefined;
-  
+
   if (details !== undefined) {
     // Only include error details if they're safe (not Error objects with stack traces)
     if (details instanceof Error) {
@@ -234,6 +234,6 @@ export function createInternalErrorResponse(
         typeof details === "string" ? sanitizeString(details) : details;
     }
   }
-  
+
   return createErrorResponse(message, 500, "INTERNAL_ERROR", sanitizedDetails);
 }

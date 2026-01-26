@@ -319,7 +319,6 @@ function formatOrderResponse(order: OrderWithInclude): FormattedOrder {
     status: order.status || "PENDING",
     totalAmount: order.totalAmount.toString(),
     createdAt: order.createdAt,
-    appointments: [], // Appointments feature removed - no relation in schema
   };
 }
 

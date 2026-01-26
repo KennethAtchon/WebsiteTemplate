@@ -92,8 +92,7 @@ const orderStatusSchema = z.enum(
   }
 );
 
-const futureDateTimeSchema = z
-  .iso
+const futureDateTimeSchema = z.iso
   .datetime()
   .refine((dateStr) => {
     const date = new Date(dateStr);

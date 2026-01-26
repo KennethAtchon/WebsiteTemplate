@@ -95,10 +95,6 @@ export function reportWebVitals() {
 export function reportMedicalServicePerformance() {
   if (typeof window === "undefined") return;
 
-
-    observer.observe({ entryTypes: ["measure", "navigation"] });
-  }
-
   // Track therapy page load performance
   if (window.location.pathname.includes("/therapies")) {
     const therapyLoadStart = performance.now();

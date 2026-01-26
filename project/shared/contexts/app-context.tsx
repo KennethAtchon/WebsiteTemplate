@@ -174,7 +174,7 @@ export function AppProvider({ children }: AppProviderProps) {
         { service: "app-context", operation: "onAuthStateChanged" },
         { userId: user?.uid || "anonymous", isAuthenticated: !!user }
       );
-      
+
       // Clear all user-specific SWR caches when user logs out
       if (!user) {
         // Clear all API caches to prevent data leakage between users
@@ -184,7 +184,7 @@ export function AppProvider({ children }: AppProviderProps) {
           { revalidate: false }
         );
       }
-      
+
       setUser(user);
       setAuthLoading(false);
     });
@@ -266,7 +266,7 @@ export function AppProvider({ children }: AppProviderProps) {
         undefined,
         { revalidate: false }
       );
-      
+
       await signOut(auth);
       debugLog.info("User logged out successfully", {
         service: "app-context",

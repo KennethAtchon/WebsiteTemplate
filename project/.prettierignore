@@ -26,6 +26,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+bun-debug.log*
 
 # Local env files
 .env
@@ -42,6 +43,7 @@ next-env.d.ts
 lib/generated
 
 # Lock files
+bun.lockb
 pnpm-lock.yaml
 package-lock.json
 yarn.lock

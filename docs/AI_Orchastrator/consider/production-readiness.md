@@ -16,7 +16,7 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Ensure sensitive data (passwords, tokens) is never logged ✅
   - **Firebase logging service created:** `project/shared/services/observability/firebase-logging.ts`
   - **Note:** Railway has built-in observability; Firebase logging provides additional capabilities
-  - **Install required package:** `pnpm add @google-cloud/logging`
+  - **Install required package:** `bun add @google-cloud/logging`
 
 - [ ] **Application metrics collection**
   - Response times and latency tracking

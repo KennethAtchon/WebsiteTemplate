@@ -27,7 +27,7 @@
  * 1. Uncomment the implementation below
  * 2. Enable Cloud Logging API in your Firebase project
  * 3. Set FIREBASE_PROJECT_ID environment variable
- * 4. Install: `pnpm add @google-cloud/logging`
+ * 4. Install: `bun add @google-cloud/logging`
  */
 
 import { systemLogger } from "@/shared/utils/system/system-logger";

@@ -186,7 +186,7 @@ For detailed architecture documentation, see:
 - **TypeScript:** 5.x
 - **Testing:** Vitest, Playwright
 - **Linting:** ESLint
-- **Package Manager:** pnpm
+- **Package Manager:** bun
 
 **Documentation:**
 - [Technology Stack Details](./architecture/technology-stack.md)
@@ -516,10 +516,10 @@ Static files, images, and email templates
 ### Development Setup
 ```bash
 cd project
-pnpm install
-pnpm db:generate
-pnpm db:migrate
-pnpm dev
+bun install
+bun run db:generate
+bun run db:migrate
+bun dev
 ```
 
 ### Testing
@@ -529,7 +529,7 @@ pnpm dev
 
 ### Database Management
 - Prisma migrations
-- Database studio: `pnpm db:studio`
+- Database studio: `bun run db:studio`
 
 **Documentation:**
 - [Development Setup](./architecture/development-setup.md)

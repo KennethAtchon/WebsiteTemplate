@@ -53,16 +53,16 @@ describe("API Integration", () => {
 
 ```bash
 # Run all integration tests
-pnpm test:integration
+bun run test __tests__/integration
 
 # Run specific test file
-pnpm test __tests__/integration/api/users.test.ts
+bun run test __tests__/integration/api/users.test.ts
 
 # Watch mode
-pnpm test:watch __tests__/integration
+bun run test:watch __tests__/integration
 
 # With coverage
-pnpm test:coverage
+bun run test:coverage
 ```
 
 ## Best Practices

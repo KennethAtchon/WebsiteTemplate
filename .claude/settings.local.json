@@ -1,11 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(pnpm lint:*)",
-      "Bash(pnpm test:*)",
-      "Bash(pnpm build)",
-      "Bash(pnpm dev)",
-      "Bash(pnpm type-check)",
+      "Bash(bun run lint:*)",
+      "Bash(bun run test:*)",
+      "Bash(bun run build)",
+      "Bash(bun dev)",
+      "Bash(bun run type-check)",
       "Bash(git status)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
@@ -23,16 +23,16 @@
       "Bash(mkdir:*)",
       "Bash(rm -rf node_modules)",
       "Bash(rm -rf .next)",
-      "Bash(pnpm install)",
-      "Bash(pnpm add:*)",
-      "Bash(pnpm remove:*)",
-      "Bash(pnpm prisma:*)",
+      "Bash(bun install)",
+      "Bash(bun add:*)",
+      "Bash(bun remove:*)",
+      "Bash(bunx prisma:*)",
       "Bash(docker-compose:*)",
       "Bash(docker ps:*)",
       "Bash(docker logs:*)",
-      "Bash(pnpm tsc:*)",
+      "Bash(bunx tsc:*)",
       "Read(//c/Users/kenne/Documents/Workplace/**)",
-      "Bash(pnpm test:coverage:*)"
+      "Bash(bun run test:coverage:*)"
     ],
     "deny": [
       "Bash(rm -rf /)",

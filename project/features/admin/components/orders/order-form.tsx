@@ -63,15 +63,14 @@ type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 // Schema will be created inside component to use translations
 const createOrderFormSchema = (t: (key: string) => string) =>
   z.object({
+    id: z.string().optional(),
     userId: z
       .string()
       .min(1, { message: t("admin_order_form_error_customer_required") }),
     status: z.string(),
   });
 
-type OrderFormValues = z.infer<ReturnType<typeof createOrderFormSchema>> & {
-  id?: string;
-};
+type OrderFormValues = z.infer<ReturnType<typeof createOrderFormSchema>>;
 
 interface User {
   id: string;

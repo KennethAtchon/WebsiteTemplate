@@ -98,8 +98,8 @@ query GetUser {
 
 **Installation:**
 ```bash
-pnpm add @apollo/server graphql @as-integrations/next
-pnpm add -D @graphql-codegen/cli @graphql-codegen/typescript
+bun add @apollo/server graphql @as-integrations/next
+bun add -d @graphql-codegen/cli @graphql-codegen/typescript
 ```
 
 ### Option 2: GraphQL Yoga
@@ -115,7 +115,7 @@ pnpm add -D @graphql-codegen/cli @graphql-codegen/typescript
 
 **Installation:**
 ```bash
-pnpm add graphql-yoga graphql
+bun add graphql-yoga graphql
 ```
 
 ### Option 3: Pothos (Schema Builder)
@@ -131,7 +131,7 @@ pnpm add graphql-yoga graphql
 
 **Installation:**
 ```bash
-pnpm add @pothos/core @pothos/plugin-prisma
+bun add @pothos/core @pothos/plugin-prisma
 ```
 
 ---
@@ -531,7 +531,7 @@ Content-Type: multipart/form-data
 
 ```bash
 # Generate TypeScript types from schema
-pnpm add -D @graphql-codegen/cli @graphql-codegen/typescript
+bun add -d @graphql-codegen/cli @graphql-codegen/typescript
 ```
 
 ```yaml

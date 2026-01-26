@@ -2,15 +2,10 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies (generates `bun.lockb`), then run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
@@ -41,4 +36,4 @@ First you need to cd into the right directory
 cd project
 
 Then run:
-pnpm prisma migrate dev --name init
+bunx prisma migrate dev --name init

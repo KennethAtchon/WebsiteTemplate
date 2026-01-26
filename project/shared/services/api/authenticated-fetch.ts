@@ -76,6 +76,7 @@ export async function authenticatedFetch(
     throw new Error("User not authenticated");
   }
 
+  // Firebase does not manually send authentication tokens to backend. We have to manually send and extract it.
   const token = await user.getIdToken();
   const headers: Record<string, string> = {
     ...DEFAULT_HEADERS,

@@ -1,14 +1,11 @@
 # Stage 1: Build
-FROM node:20-alpine AS builder
+FROM oven/bun:1-alpine AS builder
 
 WORKDIR /app
 
-# Install pnpm
-RUN npm install -g pnpm
-
 # Copy package files and install dependencies
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install
+COPY package.json bun.lockb ./
+RUN bun install --frozen-lockfile
 
 # Copy source code
 COPY . .
@@ -67,26 +64,25 @@ ENV NEXT_PUBLIC_DEBUG=$NEXT_PUBLIC_DEBUG
 ENV CSRF_SECRET=$CSRF_SECRET
 
 # Generate Prisma Client
-RUN pnpm exec prisma generate --schema=./infrastructure/database/prisma/schema.prisma
+RUN bunx prisma generate --schema=./infrastructure/database/prisma/schema.prisma
 
 # Build the Next.js app
-RUN pnpm run build
+RUN bun run build
 
 # Stage 2: Production
-FROM node:20-alpine
+FROM oven/bun:1-alpine
 
 WORKDIR /app
 
-# Install pnpm and runtime dependencies including timezone data
-RUN apk add --no-cache libc6-compat wget tzdata \
-    && npm install -g pnpm
+# Runtime dependencies including timezone data
+RUN apk add --no-cache libc6-compat tzdata
 
 # Copy package files
 COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=builder /app/bun.lockb ./bun.lockb
 
 # Install production dependencies
-RUN pnpm install --prod
+RUN bun install --frozen-lockfile --production
 
 # Copy built application
 COPY --from=builder /app/.next ./.next
@@ -98,4 +94,4 @@ COPY --from=builder /app/infrastructure/database/prisma ./infrastructure/databas
 EXPOSE 3000
 
 # Start the app
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy --schema=./infrastructure/database/prisma/schema.prisma && pnpm start"]
+CMD ["sh", "-c", "bunx prisma migrate deploy --schema=./infrastructure/database/prisma/schema.prisma && bun start"]

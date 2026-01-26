@@ -66,7 +66,7 @@ Railway provides:
    - **Cost:** Free tier available, $25/month for paid
 
 **Implementation Steps:**
-1. Install `prom-client` package: `pnpm add prom-client`
+1. Install `prom-client` package: `bun add prom-client`
 2. Create `/api/metrics` route that exposes Prometheus metrics
 3. Set up Grafana Cloud (or alternative) account
 4. Configure Railway to allow external scraping (or push metrics)

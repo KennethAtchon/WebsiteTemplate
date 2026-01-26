@@ -51,25 +51,10 @@ interface OrderEmailData {
   address: string;
   phone?: string;
   notes?: string;
-}
-
   zoomMeetingId?: string;
   zoomPassword?: string;
   zoomMeetingNumber?: string;
   preparationInstructions?: string;
-  // Order/product details
-  therapies?: Array<{
-    name: string;
-    quantity: number;
-    price: string;
-  }>;
-  products?: Array<{
-    name: string;
-    quantity: number;
-    price: string;
-  }>;
-  totalAmount?: string;
-  notes?: string;
 }
 
 export async function sendEmail(options: EmailOptions) {
@@ -471,4 +456,3 @@ function generateNotesSection(notes?: string): string {
        </div>`
     : "";
 }
-

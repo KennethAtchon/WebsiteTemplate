@@ -7,7 +7,7 @@ module.exports = {
         "http://localhost:3000/features",
         "http://localhost:3000/faq",
       ],
-      startServerCommand: "pnpm start",
+      startServerCommand: "bun start",
       startServerReadyPattern: "Ready in",
       startServerReadyTimeout: 30000,
       numberOfRuns: 3,

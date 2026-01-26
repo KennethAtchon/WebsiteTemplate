@@ -117,14 +117,14 @@ function isValidEmail(email: string): boolean {
 
 /**
  * Sanitizes a string by removing or redacting PII data
- * 
+ *
  * SECURITY NOTE (SEC-011): Development Mode Behavior
  * - In development mode, sanitization is DISABLED for easier debugging
  * - This means PII may be logged in development logs
  * - Production mode ALWAYS sanitizes PII
  * - Developers should be aware that test data may contain real PII
  * - Never commit logs containing real PII to version control
- * 
+ *
  * @param text - String to sanitize
  * @param config - Sanitization configuration options
  * @returns Sanitized string (or original in development)
@@ -215,14 +215,14 @@ export function sanitizeString(
 
 /**
  * Sanitizes an object by redacting sensitive fields and PII in values
- * 
+ *
  * SECURITY NOTE (SEC-011): Development Mode Behavior
  * - In development mode, sanitization is DISABLED for easier debugging
  * - This means PII may be logged in development logs
  * - Production mode ALWAYS sanitizes PII
  * - Developers should be aware that test data may contain real PII
  * - Never commit logs containing real PII to version control
- * 
+ *
  * @param obj - Object to sanitize
  * @param depth - Current recursion depth (internal use)
  * @param maxDepth - Maximum recursion depth to prevent infinite loops

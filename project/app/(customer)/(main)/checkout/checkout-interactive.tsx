@@ -67,7 +67,9 @@ export function CheckoutInteractive() {
     hasUsedFreeTrial: boolean;
     isInTrial: boolean;
   }>(
-    user && checkoutType === "subscription" ? "/api/subscriptions/trial-eligibility" : null,
+    user && checkoutType === "subscription"
+      ? "/api/subscriptions/trial-eligibility"
+      : null,
     trialFetcher
   );
 
@@ -259,7 +261,9 @@ export function CheckoutInteractive() {
                 🎉 {t("checkout_day_trial", { days: SUBSCRIPTION_TRIAL_DAYS })}
               </p>
               <p className="text-sm text-muted-foreground">
-                {t("common_try_calcpro_risk_free_for_14_days_no_credit_card_required_to")}
+                {t(
+                  "common_try_calcpro_risk_free_for_14_days_no_credit_card_required_to"
+                )}
               </p>
             </div>
             <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-2 text-base font-bold shadow-md">
