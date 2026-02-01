@@ -7,7 +7,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import useSWR, { mutate } from "swr";
 import {
   Card,
@@ -19,13 +19,13 @@ import {
 import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
-import { Loader2, Download, Package } from "lucide-react";
+import { Loader2, Download, Package, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { useTranslations } from "next-intl";
 import { Progress } from "@/shared/components/ui/progress";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
-import { useTranslations } from "next-intl";
 import {
   Table,
   TableBody,
@@ -51,10 +51,26 @@ interface CalculationHistory {
   calculationTime: number;
 }
 
+interface CalculatorHistoryPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasMore: boolean;
+}
+
+interface CalculatorHistoryResponse {
+  data: CalculationHistory[];
+  pagination: CalculatorHistoryPagination;
+}
+
+const HISTORY_PAGE_LIMIT = 10;
+
 export function UsageDashboard() {
   const t = useTranslations();
   const { user } = useApp();
   const fetcher = useSWRFetcher();
+  const [historyPage, setHistoryPage] = useState(1);
 
   // Fetch usage stats and history in parallel with SWR
   // SWR automatically handles caching, deduplication, and background revalidation
@@ -67,18 +83,33 @@ export function UsageDashboard() {
     fetcher as (url: string) => Promise<UsageStats>
   );
 
+  const historySwrKey = useMemo(() => {
+    if (!user) return null;
+    const params = new URLSearchParams({
+      page: historyPage.toString(),
+      limit: HISTORY_PAGE_LIMIT.toString(),
+    });
+    return `/api/calculator/history?${params.toString()}`;
+  }, [user, historyPage]);
+
   const {
-    data: history,
+    data: historyResponse,
     error: historyError,
     isLoading: historyLoading,
-  } = useSWR<CalculationHistory[]>(
-    user ? "/api/calculator/history?limit=10" : null,
-    fetcher as (url: string) => Promise<CalculationHistory[]>,
+  } = useSWR<CalculatorHistoryResponse>(
+    historySwrKey,
+    fetcher as (url: string) => Promise<CalculatorHistoryResponse>,
     {
-      // Don't throw on error for history - just return empty array
       onError: () => {},
     }
   );
+
+  const history = historyResponse?.data ?? [];
+  const historyPagination = historyResponse?.pagination;
+
+  const handleHistoryPageChange = (page: number): void => {
+    setHistoryPage(page);
+  };
 
   const loading = statsLoading || historyLoading;
   const error = statsError || historyError;
@@ -251,7 +282,14 @@ export function UsageDashboard() {
             <div>
               <CardTitle>{t("account_usage_recent_calculations")}</CardTitle>
               <CardDescription>
-                {t("common_your_last_10_calculations")}
+                {historyPagination
+                  ? t("common_pagination_showing", {
+                      page: historyPagination.page,
+                      totalPages: historyPagination.totalPages,
+                      total: historyPagination.total,
+                      item: t("common_pagination_calculations"),
+                    })
+                  : t("common_your_last_10_calculations")}
               </CardDescription>
             </div>
             <Button
@@ -275,38 +313,111 @@ export function UsageDashboard() {
               variant="minimal"
             />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("account_usage_type")}</TableHead>
-                  <TableHead>{t("admin_contact_messages_date")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("account_usage_time")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(history || []).map((calc) => (
-                  <TableRow key={calc.id}>
-                    <TableCell className="font-medium">
-                      {getCalculationTypeLabel(calc.type)}
-                    </TableCell>
-                    <TableCell>
-                      {new Date(calc.createdAt).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </TableCell>
-                    <TableCell className="text-right text-muted-foreground">
-                      {calc.calculationTime}ms
-                    </TableCell>
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("account_usage_type")}</TableHead>
+                    <TableHead>{t("admin_contact_messages_date")}</TableHead>
+                    <TableHead className="text-right">
+                      {t("account_usage_time")}
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {(history || []).map((calc) => (
+                    <TableRow key={calc.id}>
+                      <TableCell className="font-medium">
+                        {getCalculationTypeLabel(calc.type)}
+                      </TableCell>
+                      <TableCell>
+                        {new Date(calc.createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </TableCell>
+                      <TableCell className="text-right text-muted-foreground">
+                        {calc.calculationTime}ms
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {historyPagination && historyPagination.totalPages > 1 && (
+                <div className="flex items-center justify-between px-0 py-4 border-t mt-4">
+                  <div className="text-sm text-muted-foreground">
+                    {t("common_pagination_showing", {
+                      page: historyPagination.page,
+                      totalPages: historyPagination.totalPages,
+                      total: historyPagination.total,
+                      item: t("common_pagination_calculations"),
+                    })}
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        handleHistoryPageChange(historyPagination.page - 1)
+                      }
+                      disabled={historyPagination.page <= 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      {t("common_pagination_previous")}
+                    </Button>
+                    <div className="flex items-center space-x-1">
+                      {Array.from(
+                        {
+                          length: Math.min(
+                            5,
+                            historyPagination.totalPages
+                          ),
+                        },
+                        (_, i) => {
+                          const startPage = Math.max(
+                            1,
+                            historyPagination.page - 2
+                          );
+                          const page = startPage + i;
+                          if (page <= historyPagination.totalPages) {
+                            return (
+                              <Button
+                                key={page}
+                                variant={
+                                  historyPagination.page === page
+                                    ? "default"
+                                    : "outline"
+                                }
+                                size="sm"
+                                onClick={() => handleHistoryPageChange(page)}
+                                className="w-8 h-8 p-0"
+                              >
+                                {page}
+                              </Button>
+                            );
+                          }
+                          return null;
+                        }
+                      )}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        handleHistoryPageChange(historyPagination.page + 1)
+                      }
+                      disabled={!historyPagination.hasMore}
+                    >
+                      {t("common_pagination_next")}
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

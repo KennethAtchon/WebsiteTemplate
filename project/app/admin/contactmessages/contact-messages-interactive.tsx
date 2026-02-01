@@ -13,6 +13,8 @@ import {
   Loader2,
   AlertCircle,
   MessageSquare,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { TimeService } from "@/shared/services/timezone/TimeService";
 import { debugLog } from "@/shared/utils/debug";
@@ -56,24 +58,31 @@ interface ContactMessage {
   createdAt: string;
 }
 
+interface ContactMessagesPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasMore: boolean;
+  hasPrevious: boolean;
+}
+
 interface ContactMessagesResponse {
   messages: ContactMessage[];
-  pagination: {
-    page: number;
-    limit: number;
-    totalCount: number;
-    totalPages: number;
-  };
+  pagination: ContactMessagesPagination;
 }
 
 const DEFAULT_TIMEZONE = "UTC";
 const DATE_FORMAT = "MMM d, yyyy h:mm a zzz";
+
+const CONTACT_MESSAGES_PAGE_LIMIT = 20;
 
 export function ContactMessagesInteractive() {
   const t = useTranslations();
   const { user } = useApp();
   const fetcher = useSWRFetcher<ContactMessagesResponse>();
   const [adminTimezone, setAdminTimezone] = useState<string>(DEFAULT_TIMEZONE);
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Memoize timezone detection
   useEffect(() => {
@@ -89,14 +98,22 @@ export function ContactMessagesInteractive() {
     });
   }, [t]);
 
+  // Build SWR key with pagination - SWR caches each page
+  const swrKey = useMemo(() => {
+    if (!user) return null;
+    const params = new URLSearchParams({
+      page: currentPage.toString(),
+      limit: CONTACT_MESSAGES_PAGE_LIMIT.toString(),
+    });
+    return `/api/shared/contact-messages?${params.toString()}`;
+  }, [user, currentPage]);
+
   // Use SWR for contact messages - automatic caching and deduplication
   const {
     data: messagesResponse,
     error: messagesError,
     isLoading: loading,
-  } = useSWR<ContactMessagesResponse>(
-    user ? "/api/shared/contact-messages" : null,
-    fetcher,
+  } = useSWR<ContactMessagesResponse>(swrKey, fetcher,
     {
       onSuccess: (data) => {
         debugLog.info(t("admin_contact_messages_loaded_successfully"), {
@@ -123,6 +140,34 @@ export function ContactMessagesInteractive() {
     () => messagesResponse?.messages || [],
     [messagesResponse?.messages]
   );
+
+  // Derive pagination for UI (match API shape from helpers/pagination)
+  const pagination = useMemo(() => {
+    const p = messagesResponse?.pagination;
+    if (!p) {
+      return {
+        page: currentPage,
+        limit: CONTACT_MESSAGES_PAGE_LIMIT,
+        total: messages.length,
+        totalPages: Math.ceil(messages.length / CONTACT_MESSAGES_PAGE_LIMIT) || 1,
+        hasMore: false,
+        hasPrevious: currentPage > 1,
+      };
+    }
+    return {
+      page: p.page,
+      limit: p.limit,
+      total: p.total,
+      totalPages: p.totalPages,
+      hasMore: p.hasMore ?? p.page < p.totalPages,
+      hasPrevious: p.hasPrevious ?? p.page > 1,
+    };
+  }, [messagesResponse?.pagination, currentPage, messages.length]);
+
+  const handlePageChange = (page: number): void => {
+    setCurrentPage(page);
+  };
+
   const error = messagesError
     ? messagesError instanceof Error
       ? messagesError.message
@@ -179,9 +224,9 @@ export function ContactMessagesInteractive() {
             </CardTitle>
             <CardDescription className="mt-1">
               {t("admin_contact_messages_count", {
-                count: messages.length,
+                count: pagination.total,
                 message:
-                  messages.length === 1
+                  pagination.total === 1
                     ? t("admin_contact_messages_message_singular")
                     : t("admin_contact_messages_message_plural"),
               })}
@@ -189,7 +234,7 @@ export function ContactMessagesInteractive() {
           </div>
           <Badge variant="secondary" className="text-sm">
             <Mail className="h-3 w-3 mr-1" />
-            {messages.length} {t("admin_contact_messages_total")}
+            {pagination.total} {t("admin_contact_messages_total")}
           </Badge>
         </div>
       </CardHeader>
@@ -239,6 +284,63 @@ export function ContactMessagesInteractive() {
             </TableBody>
           </Table>
         </div>
+        {pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between px-6 py-4 border-t">
+            <div className="text-sm text-muted-foreground">
+              {t("common_pagination_showing", {
+                page: pagination.page,
+                totalPages: pagination.totalPages,
+                total: pagination.total,
+                item: t("common_pagination_messages"),
+              })}
+            </div>
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handlePageChange(pagination.page - 1)}
+                disabled={pagination.page <= 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                {t("common_pagination_previous")}
+              </Button>
+              <div className="flex items-center space-x-1">
+                {Array.from(
+                  { length: Math.min(5, pagination.totalPages) },
+                  (_, i) => {
+                    const startPage = Math.max(1, pagination.page - 2);
+                    const page = startPage + i;
+                    if (page <= pagination.totalPages) {
+                      return (
+                        <Button
+                          key={page}
+                          variant={
+                            pagination.page === page ? "default" : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handlePageChange(page)}
+                          className="w-8 h-8 p-0"
+                        >
+                          {page}
+                        </Button>
+                      );
+                    }
+                    return null;
+                  }
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handlePageChange(pagination.page + 1)}
+                disabled={!pagination.hasMore}
+              >
+                {t("common_pagination_next")}
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
