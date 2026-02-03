@@ -13,7 +13,7 @@ import {
 } from "@/shared/services/seo/structured-data";
 import { ErrorBoundary } from "@/shared/components/layout/error-boundary";
 import { WebVitalsReporter } from "@/shared/components/analytics/web-vitals-reporter";
-import { SWRProvider } from "@/shared/providers/swr-provider";
+import { QueryProvider } from "@/shared/providers/query-provider";
 import { locales, defaultLocale, type Locale } from "@/shared/i18n/config";
 import type { Metadata } from "next";
 
@@ -104,11 +104,11 @@ export default async function RootLayout({
       <body className={`${inter.variable} ${lora.variable} antialiased`}>
         <ErrorBoundary>
           <NextIntlClientProvider messages={messages}>
-            <AppProvider>
-              <SWRProvider>
+            <QueryProvider>
+              <AppProvider>
                 <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
-              </SWRProvider>
-            </AppProvider>
+              </AppProvider>
+            </QueryProvider>
             <WebVitalsReporter />
           </NextIntlClientProvider>
         </ErrorBoundary>

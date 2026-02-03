@@ -14,10 +14,11 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { useApp } from "@/shared/contexts/app-context";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { Loader2 } from "lucide-react";
-import useSWR from "swr";
 import {
   BarChart,
   Bar,
@@ -53,17 +54,17 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
 
 export function SubscriptionAnalytics() {
   const { user } = useApp();
-  const fetcher = useSWRFetcher();
+  const fetcher = useQueryFetcher<AnalyticsData>();
 
-  // Fetch analytics with SWR - automatically handles caching, deduplication, and background revalidation
   const {
     data: analytics,
     error,
     isLoading: loading,
-  } = useSWR<AnalyticsData>(
-    user ? "/api/admin/subscriptions/analytics" : null,
-    fetcher as (url: string) => Promise<AnalyticsData>
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.subscriptionAnalytics(),
+    queryFn: () => fetcher("/api/admin/subscriptions/analytics"),
+    enabled: !!user,
+  });
 
   if (loading) {
     return (

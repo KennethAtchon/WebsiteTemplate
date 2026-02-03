@@ -33,8 +33,9 @@ import {
   SUBSCRIPTION_TRIAL_DAYS,
 } from "@/shared/constants/subscription.constants";
 import { createSubscriptionCheckout } from "@/features/payments/services/stripe-checkout";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 
 interface SubscriptionCheckoutProps {
@@ -52,22 +53,18 @@ export function SubscriptionCheckout({
   const { user } = useApp();
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const fetcher = useSWRFetcher();
-  const { authenticatedFetchJson } = useAuthenticatedFetch();
-
-  // Check trial eligibility with SWR (only if user exists)
-  const { data: trialEligibilityData } = useSWR<{
+  const fetcher = useQueryFetcher<{
     isEligible: boolean;
     hasUsedFreeTrial: boolean;
     isInTrial: boolean;
-  }>(
-    user ? "/api/subscriptions/trial-eligibility" : null,
-    fetcher as (url: string) => Promise<{
-      isEligible: boolean;
-      hasUsedFreeTrial: boolean;
-      isInTrial: boolean;
-    }>
-  );
+  }>();
+  const { authenticatedFetchJson } = useAuthenticatedFetch();
+
+  const { data: trialEligibilityData } = useQuery({
+    queryKey: queryKeys.api.trialEligibility(),
+    queryFn: () => fetcher("/api/subscriptions/trial-eligibility"),
+    enabled: !!user,
+  });
 
   const trialEligible = trialEligibilityData?.isEligible ?? false;
 

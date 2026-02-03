@@ -5,12 +5,11 @@ import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import useSWR from "swr";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
 import { debugLog } from "@/shared/utils/debug";
-import { mutate } from "swr";
 
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -94,7 +93,8 @@ interface OrderFormProps {
  */
 export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
   const t = useTranslations();
-  const fetcher = useSWRFetcher();
+  const queryClient = useQueryClient();
+  const fetcher = useQueryFetcher<{ users: User[]; pagination?: unknown }>();
 
   // Customer search state
   const [customerSearchTerm, setCustomerSearchTerm] = useState("");
@@ -109,33 +109,26 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
     { value: ORDER_STATUS.CANCELLED, label: t("admin_orders_cancelled") },
   ];
 
-  // Build SWR key for user search - only fetch when popover is open or search term exists
-  const usersSwrKey = useMemo(() => {
-    if (!customerSearchOpen && !customerSearchTerm.trim()) {
-      return null; // Don't fetch until user opens popover or starts typing
-    }
-
+  const usersUrl = useMemo(() => {
     const searchQuery = customerSearchTerm.trim()
       ? `search=${encodeURIComponent(customerSearchTerm.trim())}&`
       : "";
     return `${API_ENDPOINTS.USERS}?${searchQuery}page=1&limit=50`;
-  }, [customerSearchTerm, customerSearchOpen]);
+  }, [customerSearchTerm]);
 
-  // Fetch users with SWR - automatic caching and deduplication
+  const usersEnabled = (customerSearchOpen || customerSearchTerm.trim()) !== "";
+
   const {
     data: usersData,
     error: usersError,
-    isLoading: _usersLoading,
-  } = useSWR<{ users: User[]; pagination?: any }>(
-    usersSwrKey,
-    fetcher as (url: string) => Promise<{ users: User[]; pagination?: any }>,
-    {
-      // Debounce search requests
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      dedupingInterval: 300, // 300ms deduplication matches debounce
-    }
-  );
+  } = useQuery({
+    queryKey: ["api", "users", "list", usersUrl],
+    queryFn: () => fetcher(usersUrl),
+    enabled: usersEnabled,
+    staleTime: 300,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
 
   // Extract users from SWR response
   const users = useMemo(() => {
@@ -205,12 +198,8 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
         { orderId: order?.id }
       );
 
-      // Invalidate SWR cache for orders list and customer list to refresh data
-      // This will trigger a refetch of any orders/customers list that's currently displayed
-      mutate(
-        (key) => typeof key === "string" && key.includes("/api/admin/orders")
-      );
-      mutate((key) => typeof key === "string" && key.includes("/api/users"));
+      queryClient.invalidateQueries({ queryKey: ["api", "admin", "orders"] });
+      queryClient.invalidateQueries({ queryKey: ["api", "users"] });
 
       // Trigger parent callback if provided
       if (onSubmit) {

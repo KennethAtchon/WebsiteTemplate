@@ -3,9 +3,9 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
 import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
@@ -148,7 +148,7 @@ function StatusBadge({
 export function CustomersList({ limit, search }: CustomersListProps) {
   const t = useTranslations();
   const { user } = useApp();
-  const fetcher = useSWRFetcher();
+  const fetcher = useQueryFetcher<ApiResponse>();
 
   // Edit modal state
   const [editOpen, setEditOpen] = useState(false);
@@ -165,10 +165,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const pageLimit = limit || 20;
 
-  // Build SWR key with page and search - SWR will cache each unique combination
-  const swrKey = useMemo(() => {
-    if (!user) return null;
-
+  const customersUrl = useMemo(() => {
     const params = new URLSearchParams({
       page: currentPage.toString(),
       limit: pageLimit.toString(),
@@ -179,18 +176,18 @@ export function CustomersList({ limit, search }: CustomersListProps) {
     }
 
     return `/api/users?${params.toString()}`;
-  }, [user, currentPage, pageLimit, search]);
+  }, [currentPage, pageLimit, search]);
 
-  // Fetch customers with SWR
   const {
     data: apiResponse,
     error,
     isLoading: loading,
-    mutate: refetch,
-  } = useSWR<ApiResponse>(
-    swrKey,
-    fetcher as (url: string) => Promise<ApiResponse>
-  );
+    refetch,
+  } = useQuery({
+    queryKey: ["api", "users", "customers", { page: currentPage, limit: pageLimit, search: search ?? "" }],
+    queryFn: () => fetcher(customersUrl),
+    enabled: !!user,
+  });
 
   // Extract customers and pagination from response
   const customers = apiResponse?.users || [];

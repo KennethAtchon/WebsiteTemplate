@@ -9,7 +9,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { getAuth } from "firebase/auth";
-import { mutate } from "swr";
+import { useQueryClient } from "@tanstack/react-query";
 import { debugLog } from "@/shared/utils/debug";
 
 export type SubscriptionRole = "basic" | "pro" | "enterprise" | null;
@@ -27,6 +27,7 @@ export interface SubscriptionAccess {
  * Hook to check user's subscription access based on Firebase Auth custom claims
  */
 export function useSubscription(): SubscriptionAccess {
+  const queryClient = useQueryClient();
   const [role, setRole] = useState<SubscriptionRole>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -56,14 +57,18 @@ export function useSubscription(): SubscriptionAccess {
           previousRoleRef.current !== newRole &&
           previousRoleRef.current !== null
         ) {
-          // Invalidate subscription analytics, usage stats, and related caches
-          mutate(
-            (key) =>
-              typeof key === "string" &&
-              (key.includes("/api/admin/subscriptions") ||
-                key.includes("/api/calculator/usage") ||
-                key.includes("/api/subscriptions"))
-          );
+          queryClient.invalidateQueries({
+            predicate: (query) => {
+              const key = query.queryKey;
+              if (!Array.isArray(key) || key[0] !== "api") return false;
+              const path = key.join("/");
+              return (
+                path.includes("admin/subscriptions") ||
+                path.includes("calculator/usage") ||
+                path.includes("subscriptions")
+              );
+            },
+          });
         }
 
         previousRoleRef.current = newRole;
@@ -93,7 +98,7 @@ export function useSubscription(): SubscriptionAccess {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [queryClient]);
 
   return {
     role,

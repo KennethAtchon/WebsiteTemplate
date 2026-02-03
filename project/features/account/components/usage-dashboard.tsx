@@ -8,7 +8,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import useSWR, { mutate } from "swr";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
   CardContent,
@@ -18,7 +18,8 @@ import {
 } from "@/shared/components/ui/card";
 import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { Loader2, Download, Package, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { useTranslations } from "next-intl";
@@ -69,40 +70,39 @@ const HISTORY_PAGE_LIMIT = 10;
 export function UsageDashboard() {
   const t = useTranslations();
   const { user } = useApp();
-  const fetcher = useSWRFetcher();
+  const queryClient = useQueryClient();
+  const fetcher = useQueryFetcher<UsageStats>();
   const [historyPage, setHistoryPage] = useState(1);
 
-  // Fetch usage stats and history in parallel with SWR
-  // SWR automatically handles caching, deduplication, and background revalidation
-  const {
-    data: usageStats,
-    error: statsError,
-    isLoading: statsLoading,
-  } = useSWR<UsageStats>(
-    user ? "/api/calculator/usage" : null,
-    fetcher as (url: string) => Promise<UsageStats>
-  );
-
-  const historySwrKey = useMemo(() => {
-    if (!user) return null;
+  const historyUrl = useMemo(() => {
     const params = new URLSearchParams({
       page: historyPage.toString(),
       limit: HISTORY_PAGE_LIMIT.toString(),
     });
     return `/api/calculator/history?${params.toString()}`;
-  }, [user, historyPage]);
+  }, [historyPage]);
+
+  const historyFetcher = useQueryFetcher<CalculatorHistoryResponse>();
+
+  const {
+    data: usageStats,
+    error: statsError,
+    isLoading: statsLoading,
+  } = useQuery({
+    queryKey: queryKeys.api.calculatorUsage(),
+    queryFn: () => fetcher("/api/calculator/usage"),
+    enabled: !!user,
+  });
 
   const {
     data: historyResponse,
     error: historyError,
     isLoading: historyLoading,
-  } = useSWR<CalculatorHistoryResponse>(
-    historySwrKey,
-    fetcher as (url: string) => Promise<CalculatorHistoryResponse>,
-    {
-      onError: () => {},
-    }
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.calculatorHistory({ page: historyPage, limit: HISTORY_PAGE_LIMIT }),
+    queryFn: () => historyFetcher(historyUrl),
+    enabled: !!user,
+  });
 
   const history = historyResponse?.data ?? [];
   const historyPagination = historyResponse?.pagination;
@@ -131,12 +131,15 @@ export function UsageDashboard() {
         window.open(response.url, "_blank");
       }
 
-      // Invalidate usage stats cache after export (in case export triggers any updates)
-      mutate("/api/calculator/usage");
-      mutate(
-        (key) =>
-          typeof key === "string" && key.includes("/api/calculator/history")
-      );
+      // Invalidate usage stats and history cache after export
+      queryClient.invalidateQueries({ queryKey: queryKeys.api.calculatorUsage() });
+      queryClient.invalidateQueries({
+        predicate: (q) =>
+          Array.isArray(q.queryKey) &&
+          q.queryKey[0] === "api" &&
+          q.queryKey[1] === "calculator" &&
+          q.queryKey[2] === "history",
+      });
     } catch (err) {
       setExportError(
         err instanceof Error ? err.message : "Failed to export usage data"

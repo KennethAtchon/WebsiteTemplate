@@ -6,11 +6,16 @@
 
 **NEVER use `fetch` directly.** Always follow the codebase patterns:
 
-- **For GET requests with caching:** Use `useSWR` with `useSWRFetcher` hook
+- **For GET requests with caching:** Use React Query (TanStack Query) with `useQuery` and `useQueryFetcher` hook
   ```typescript
-  const fetcher = useSWRFetcher();
-  const { data } = useSWR(url, fetcher);
+  const fetcher = useQueryFetcher();
+  const { data } = useQuery({
+    queryKey: queryKeys.api.someResource(),
+    queryFn: () => fetcher("/api/some-resource"),
+    enabled: !!user,
+  });
   ```
+  Use `queryKeys` from `@/shared/lib/query-keys` for consistent cache keys. See [React Query Migration Guide](docs/AI_Orchastrator/consider/react-query-migration-guide.md).
 
 - **For authenticated API calls:** Use `useAuthenticatedFetch` hook
   ```typescript

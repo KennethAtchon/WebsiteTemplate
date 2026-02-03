@@ -15,7 +15,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import Link from "next/link";
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 
 import { RecentOrdersList } from "@/features/admin/components/orders/recent-orders-list";
 import { Button } from "@/shared/components/ui/button";
@@ -26,7 +26,8 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { useApp } from "@/shared/contexts/app-context";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { useTranslations } from "next-intl";
 
 interface CustomersCountResponse {
@@ -156,7 +157,9 @@ function TabSection({
 export function DashboardView() {
   const t = useTranslations();
   const { user, authLoading } = useApp();
-  const fetcher = useSWRFetcher();
+  const fetcher = useQueryFetcher();
+
+  const enabled = !authLoading && !!user;
 
   const formatPercentageChange = (percentChange: number | null): string => {
     if (percentChange === null) {
@@ -170,42 +173,47 @@ export function DashboardView() {
     });
   };
 
-  // Use SWR for all metric data - automatic caching and deduplication
   const {
     data: customersData,
     error: customersError,
     isLoading: customersLoading,
-  } = useSWR<CustomersCountResponse>(
-    !authLoading && user ? "/api/users/customers-count" : null,
-    fetcher as (url: string) => Promise<CustomersCountResponse>
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.customersCount(),
+    queryFn: () => fetcher("/api/users/customers-count") as Promise<CustomersCountResponse>,
+    enabled,
+  });
 
   const {
     data: conversionData,
     error: conversionError,
     isLoading: conversionLoading,
-  } = useSWR<ConversionResponse>(
-    !authLoading && user ? "/api/admin/analytics" : null,
-    fetcher as (url: string) => Promise<ConversionResponse>
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.conversion(),
+    queryFn: () => fetcher("/api/admin/analytics") as Promise<ConversionResponse>,
+    enabled,
+  });
 
   const {
     data: revenueData,
     error: revenueError,
     isLoading: revenueLoading,
-  } = useSWR<RevenueResponse>(
-    !authLoading && user ? "/api/customer/orders/total-revenue" : null,
-    fetcher as (url: string) => Promise<RevenueResponse>
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.revenue(),
+    queryFn: () =>
+      fetcher("/api/customer/orders/total-revenue") as Promise<RevenueResponse>,
+    enabled,
+  });
 
   const {
     data: subscriptionsData,
     error: subscriptionsError,
     isLoading: subscriptionsLoading,
-  } = useSWR<SubscriptionsResponse>(
-    !authLoading && user ? "/api/admin/subscriptions/analytics" : null,
-    fetcher as (url: string) => Promise<SubscriptionsResponse>
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.subscriptionsAnalytics(),
+    queryFn: () =>
+      fetcher("/api/admin/subscriptions/analytics") as Promise<SubscriptionsResponse>,
+    enabled,
+  });
 
   return (
     <div className="space-y-6">

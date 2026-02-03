@@ -30,8 +30,19 @@ import { auth } from "@/shared/services/firebase/config";
 import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
-import useSWR, { mutate as swrMutate } from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
+import { QUERY_STALE } from "@/shared/lib/query-client";
+
+function clearApiQueryCache(queryClient: QueryClient) {
+  queryClient.removeQueries({
+    predicate: (query) => {
+      const key = query.queryKey;
+      return Array.isArray(key) && key[0] === "api";
+    },
+  });
+}
 
 /**
  * User profile data from the API
@@ -159,9 +170,10 @@ export function AppProvider({ children }: AppProviderProps) {
   // Firebase auth state
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  // User profile state - now using SWR
-  const fetcher = useSWRFetcher<{
+  // User profile state - now using React Query
+  const fetcher = useQueryFetcher<{
     profile: UserProfile;
     isOAuthUser: boolean;
   }>();
@@ -175,21 +187,16 @@ export function AppProvider({ children }: AppProviderProps) {
         { userId: user?.uid || "anonymous", isAuthenticated: !!user }
       );
 
-      // Clear all user-specific SWR caches when user logs out
+      // Clear all user-specific query caches when user logs out
       if (!user) {
-        // Clear all API caches to prevent data leakage between users
-        swrMutate(
-          (key) => typeof key === "string" && key.startsWith("/api/"),
-          undefined,
-          { revalidate: false }
-        );
+        clearApiQueryCache(queryClient);
       }
 
       setUser(user);
       setAuthLoading(false);
     });
     return unsubscribe;
-  }, []);
+  }, [queryClient]);
 
   // Firebase auth methods
   const signIn = useCallback(async (email: string, password: string) => {
@@ -260,12 +267,8 @@ export function AppProvider({ children }: AppProviderProps) {
 
   const logout = useCallback(async () => {
     try {
-      // Clear all user-specific SWR caches before signing out to prevent data leakage
-      swrMutate(
-        (key) => typeof key === "string" && key.startsWith("/api/"),
-        undefined,
-        { revalidate: false }
-      );
+      // Clear all user-specific query caches before signing out to prevent data leakage
+      clearApiQueryCache(queryClient);
 
       await signOut(auth);
       debugLog.info("User logged out successfully", {
@@ -280,7 +283,7 @@ export function AppProvider({ children }: AppProviderProps) {
       );
       throw error;
     }
-  }, []);
+  }, [queryClient]);
 
   // Helper function to fetch JSON with timezone header
   // Uses base service directly to avoid circular dependency with useAuthenticatedFetch hook
@@ -298,42 +301,21 @@ export function AppProvider({ children }: AppProviderProps) {
     [user]
   );
 
-  // Use SWR for profile fetching with 5-minute cache
+  // Use React Query for profile fetching with 5-minute cache
   const {
     data: profileResponse,
     error: profileError,
     isLoading: profileLoading,
-    mutate: mutateProfile,
-  } = useSWR<{
-    profile: UserProfile;
-    isOAuthUser: boolean;
-  }>(user && !authLoading ? "/api/customer/profile" : null, fetcher, {
-    // 5-minute cache configuration
-    revalidateIfStale: false, // Don't automatically revalidate stale data
-    revalidateOnFocus: false, // Don't revalidate on window focus (respect 5 min cache)
-    revalidateOnReconnect: false, // Don't revalidate on reconnect (respect 5 min cache)
-    refreshInterval: 300000, // Refresh every 5 minutes (300000ms)
-    dedupingInterval: 2000, // Dedupe requests within 2 seconds
-    onSuccess: (data) => {
-      if (data?.profile) {
-        debugLog.info("User profile loaded successfully", {
-          service: "app-context",
-          operation: "fetchProfile",
-          userId: data.profile.id,
-        });
-      }
-    },
-    onError: (error) => {
-      debugLog.error(
-        "Failed to fetch user profile",
-        {
-          service: "app-context",
-          operation: "fetchProfile",
-          userId: user?.uid,
-        },
-        error
-      );
-    },
+    refetch: refetchProfile,
+  } = useQuery({
+    queryKey: queryKeys.api.profile(),
+    queryFn: () => fetcher("/api/customer/profile"),
+    enabled: !!user && !authLoading,
+    staleTime: QUERY_STALE.long,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchInterval: 300000,
+    gcTime: QUERY_STALE.long,
   });
 
   // Extract profile from SWR response
@@ -363,8 +345,8 @@ export function AppProvider({ children }: AppProviderProps) {
    * Refreshes user profile data
    */
   const refreshProfile = useCallback(async () => {
-    await mutateProfile();
-  }, [mutateProfile]);
+    await refetchProfile();
+  }, [refetchProfile]);
 
   /**
    * Updates user profile data
@@ -389,15 +371,12 @@ export function AppProvider({ children }: AppProviderProps) {
           throw new Error("Profile data not found in response");
         }
 
-        // Update SWR cache with new profile data, preserving isOAuthUser
+        // Update React Query cache with new profile data, preserving isOAuthUser
         const currentIsOAuthUser = profileResponse?.isOAuthUser || false;
-        await mutateProfile(
-          {
-            profile: response.profile,
-            isOAuthUser: currentIsOAuthUser,
-          },
-          false // Don't revalidate immediately
-        );
+        queryClient.setQueryData(queryKeys.api.profile(), {
+          profile: response.profile,
+          isOAuthUser: currentIsOAuthUser,
+        });
 
         debugLog.info("User profile updated successfully", {
           service: "app-context",
@@ -417,10 +396,8 @@ export function AppProvider({ children }: AppProviderProps) {
         throw error;
       }
     },
-    [user, profile, authenticatedFetchJson, profileResponse, mutateProfile]
+    [user, profile, authenticatedFetchJson, profileResponse, queryClient]
   );
-
-  // SWR automatically handles fetching when user changes via the key dependency
 
   // Computed values
   const isAuthenticated = useMemo(() => !!user && !!profile, [user, profile]);

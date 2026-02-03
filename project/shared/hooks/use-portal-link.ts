@@ -1,13 +1,15 @@
 /**
  * Portal Link Hook
  *
- * Fetches and caches Stripe Customer Portal link using SWR.
- * Automatically handles caching, deduplication, and revalidation.
+ * Fetches and caches Stripe Customer Portal link using React Query.
+ * Automatically handles caching, deduplication, and optional revalidation.
  */
 
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { useApp } from "@/shared/contexts/app-context";
+import { queryKeys } from "@/shared/lib/query-keys";
+import { QUERY_STALE } from "@/shared/lib/query-client";
 
 interface PortalLinkResponse {
   url: string;
@@ -30,11 +32,7 @@ interface PortalLinkResponse {
 export function usePortalLink() {
   const { user } = useApp();
 
-  // SWR key - null when no user (won't fetch)
-  const key = user ? "/api/subscriptions/portal-link" : null;
-
-  // Custom fetcher for POST request
-  const fetcher = async (): Promise<string> => {
+  const queryFn = async (): Promise<string> => {
     const response = await authenticatedFetchJson<PortalLinkResponse>(
       "/api/subscriptions/portal-link",
       {
@@ -48,20 +46,21 @@ export function usePortalLink() {
     data: portalUrl,
     error,
     isLoading,
-    mutate,
-  } = useSWR(key, fetcher, {
-    // Cache for 5 minutes (portal links are typically valid for a while)
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    dedupingInterval: 300000, // 5 minutes
-    // Don't revalidate automatically - portal links are one-time use
-    revalidateIfStale: false,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.api.portalLink(),
+    queryFn,
+    enabled: !!user,
+    staleTime: QUERY_STALE.long,
+    gcTime: QUERY_STALE.long,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   return {
-    portalUrl: portalUrl || null,
+    portalUrl: portalUrl ?? null,
     isLoading,
     error,
-    refresh: mutate, // Manual refresh if needed
+    refresh: refetch,
   };
 }

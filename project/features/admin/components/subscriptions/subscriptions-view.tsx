@@ -17,8 +17,9 @@ import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { SubscriptionsList } from "./subscriptions-list";
 import { SubscriptionAnalytics } from "./subscription-analytics";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 
 interface SubscriptionStats {
   total: number;
@@ -35,17 +36,17 @@ interface SubscriptionStats {
 
 export function SubscriptionsView() {
   const { user, authLoading } = useApp();
-  const fetcher = useSWRFetcher<SubscriptionStats>();
+  const fetcher = useQueryFetcher<SubscriptionStats>();
 
-  // Use SWR for subscription analytics - automatic caching and deduplication
   const {
     data: _stats,
     error: profileError,
     isLoading: loading,
-  } = useSWR<SubscriptionStats>(
-    !authLoading && user ? "/api/admin/subscriptions/analytics" : null,
-    fetcher
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.subscriptionAnalytics(),
+    queryFn: () => fetcher("/api/admin/subscriptions/analytics"),
+    enabled: !authLoading && !!user,
+  });
 
   const error = profileError
     ? profileError instanceof Error

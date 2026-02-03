@@ -21,8 +21,9 @@ import { Progress } from "@/shared/components/ui/progress";
 import { useApp } from "@/shared/contexts/app-context";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { ManageSubscriptionButton } from "@/features/subscriptions/components/manage-subscription-button";
 import { TrendingUp, CheckCircle2 } from "lucide-react";
@@ -42,17 +43,17 @@ export function SubscriptionManagement() {
   const t = useTranslations();
   const { user } = useApp();
   const { role, isLoading: subscriptionLoading } = useSubscription();
-  const fetcher = useSWRFetcher();
+  const fetcher = useQueryFetcher<UsageStats>();
 
-  // Fetch usage stats with SWR
   const {
     data: usageStats,
     error,
     isLoading: loading,
-  } = useSWR<UsageStats>(
-    user ? "/api/calculator/usage" : null,
-    fetcher as (url: string) => Promise<UsageStats>
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.calculatorUsage(),
+    queryFn: () => fetcher("/api/calculator/usage"),
+    enabled: !!user,
+  });
 
   if (loading || subscriptionLoading) {
     return (

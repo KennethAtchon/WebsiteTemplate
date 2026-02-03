@@ -502,7 +502,17 @@ sortOrder: 'asc' or 'desc'
 
 ## Client-Side Fetch Utilities
 
-**Location:** `shared/services/api/authenticated-fetch.ts`, `shared/services/api/safe-fetch.ts`
+**Location:** `shared/services/api/authenticated-fetch.ts`, `shared/services/api/safe-fetch.ts`, `shared/hooks/use-query-fetcher.ts`, `shared/lib/query-keys.ts`
+
+### React Query (TanStack Query)
+
+For GET requests with caching, use React Query:
+
+- **useQuery + useQueryFetcher:** Cached GET requests with auth, CSRF, and timezone headers. Use `queryKeys` from `@/shared/lib/query-keys` for consistent keys and invalidation.
+- **Invalidation:** After mutations, call `queryClient.invalidateQueries({ queryKey })` or with a predicate. On logout, all API caches are cleared via `queryClient.removeQueries({ predicate })` in app-context.
+- **Provider:** `QueryProvider` in layout wraps the app; DevTools in development.
+
+See [React Query Migration Guide](../../consider/react-query-migration-guide.md) for setup and patterns.
 
 ### Authenticated Fetch
 

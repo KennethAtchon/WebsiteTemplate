@@ -7,8 +7,7 @@
 
 // External packages
 import { useState, useCallback, useMemo } from "react";
-import useSWR from "swr";
-import { mutate } from "swr";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 // Features (domain logic)
 import { useApp } from "@/shared/contexts/app-context";
@@ -25,7 +24,8 @@ import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permi
 
 // Shared (reusable code)
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { debugLog } from "@/shared/utils/debug";
 
 interface UseCalculatorResult {
@@ -46,35 +46,29 @@ interface UseCalculatorResult {
 
 export function useCalculator(): UseCalculatorResult {
   const { user } = useApp();
-  const fetcher = useSWRFetcher();
+  const queryClient = useQueryClient();
+  const fetcher = useQueryFetcher<{
+    currentUsage: number;
+    usageLimit: number | null;
+    percentageUsed: number;
+  }>();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const { role, isLoading: subscriptionLoading } = useSubscription();
 
-  // Fetch usage stats with SWR - automatic caching and background revalidation
   const {
     data: usageStatsData,
     error: usageStatsError,
-    mutate: mutateUsageStats,
-  } = useSWR<{
-    currentUsage: number;
-    usageLimit: number | null;
-    percentageUsed: number;
-  }>(
-    user && !subscriptionLoading && role ? "/api/calculator/usage" : null,
-    fetcher as (url: string) => Promise<{
-      currentUsage: number;
-      usageLimit: number | null;
-      percentageUsed: number;
-    }>,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      // Don't automatically revalidate - we'll invalidate manually after calculations
-      revalidateIfStale: false,
-    }
-  );
+    refetch: refetchUsageStats,
+  } = useQuery({
+    queryKey: queryKeys.api.calculatorUsage(),
+    queryFn: () => fetcher("/api/calculator/usage"),
+    enabled: !!user && !subscriptionLoading && !!role,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
 
   // Extract usage stats from SWR response
   const usageStats = useMemo(() => {
@@ -131,15 +125,15 @@ export function useCalculator(): UseCalculatorResult {
     }
 
     // Revalidate usage stats to get latest data
-    await mutateUsageStats();
+    const { data: freshData } = await refetchUsageStats();
 
-    if (usageStatsData) {
+    if (freshData) {
       const limitReached = usageStatsData.percentageUsed >= 100;
       return { canUse: true, limitReached };
     }
 
     return { canUse: true, limitReached: false };
-  }, [user, role, subscriptionLoading, usageStatsData, mutateUsageStats]);
+  }, [user, role, subscriptionLoading, usageStatsData, refetchUsageStats]);
 
   // Perform calculation
   const calculate = useCallback(
@@ -205,16 +199,16 @@ export function useCalculator(): UseCalculatorResult {
           return null;
         }
 
-        // Invalidate SWR cache for usage stats and history after calculation
-        // This ensures all components showing usage data get updated
-        mutate("/api/calculator/usage");
-        mutate(
-          (key) =>
-            typeof key === "string" && key.includes("/api/calculator/history")
-        );
-
-        // Also trigger local revalidation
-        await mutateUsageStats();
+        // Invalidate React Query cache for usage stats and history after calculation
+        queryClient.invalidateQueries({ queryKey: queryKeys.api.calculatorUsage() });
+        queryClient.invalidateQueries({
+          predicate: (q) =>
+            Array.isArray(q.queryKey) &&
+            q.queryKey[0] === "api" &&
+            q.queryKey[1] === "calculator" &&
+            q.queryKey[2] === "history",
+        });
+        await refetchUsageStats();
 
         setIsLoading(false);
         return result;
@@ -236,7 +230,7 @@ export function useCalculator(): UseCalculatorResult {
         return null;
       }
     },
-    [user, role, checkAccess, mutateUsageStats]
+    [user, role, checkAccess, queryClient, refetchUsageStats]
   );
 
   return {

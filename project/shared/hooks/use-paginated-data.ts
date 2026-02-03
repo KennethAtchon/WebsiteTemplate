@@ -2,7 +2,7 @@
  * usePaginatedData Hook
  *
  * Hook for managing paginated data fetching with loading, error, and pagination states.
- * Now powered by SWR for automatic caching, deduplication, and background revalidation.
+ * Powered by React Query for automatic caching, deduplication, and background revalidation.
  *
  * @example
  * // Simple usage with URL builder
@@ -25,9 +25,9 @@
  *   }
  * );
  */
-
+/* eslint-disable react-hooks/preserve-manual-memoization -- page/limit state drives url; queryFn depends on url */
 import { useState, useCallback, useMemo } from "react";
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
@@ -99,7 +99,7 @@ export interface PaginatedState<T> {
 }
 
 /**
- * Hook for managing paginated data fetching with SWR
+ * Hook for managing paginated data fetching with React Query
  *
  * @param urlBuilder - Function that builds the API URL from page and limit
  * @param options - Configuration options
@@ -123,131 +123,91 @@ export function usePaginatedData<T>(
 
   const { user, authLoading } = useApp();
 
-  // Page state management
   const [currentPage, setCurrentPage] = useState(opts.initialPage);
   const currentLimit = opts.initialLimit;
 
-  // Build SWR key from URL builder
-  const swrKey = useMemo(() => {
-    if (!opts.immediate || authLoading || !user) {
-      return null;
-    }
+  const url = useMemo(
+    () => urlBuilder(currentPage, currentLimit),
+    // urlBuilder is stable; currentPage/currentLimit are intentional deps for cache key
+    [urlBuilder, currentPage, currentLimit]
+  );
 
-    return urlBuilder(currentPage, currentLimit);
-  }, [
-    currentPage,
-    currentLimit,
-    opts.immediate,
-    authLoading,
-    user,
-    urlBuilder,
-  ]);
-
-  // Create a fetcher that handles the paginated response format
-  // Destructure opts properties to satisfy React Compiler memoization
   const { serviceName, enableLogging, transformResponse } = opts;
-  const paginatedFetcher = useCallback(
-    async (url: string): Promise<PaginatedResponse<T>> => {
+  const queryFn = useCallback(
+    async (): Promise<PaginatedResponse<T>> => {
       if (enableLogging) {
-        debugLog.info(`Fetching ${serviceName} page ${currentPage}`, {
+        debugLog.info(`Fetching ${serviceName}`, {
           service: serviceName,
           operation: "fetch-page",
-          page: currentPage,
-          limit: currentLimit,
           url,
         });
       }
 
-      // Fetch the data - authenticatedFetchJson auto-unwraps { data: ... } responses
       const rawResponse = await authenticatedFetchJson<unknown>(url);
 
-      // Transform response if transformer provided, otherwise assume it's already in the right format
       let response: PaginatedResponse<T>;
       if (transformResponse) {
         response = transformResponse(rawResponse) as PaginatedResponse<T>;
       } else {
-        // Assume response is already in PaginatedResponse format
         response = rawResponse as PaginatedResponse<T>;
       }
 
       if (enableLogging) {
-        debugLog.info(
-          `Successfully fetched ${serviceName} page ${currentPage}`,
-          {
-            service: serviceName,
-            operation: "fetch-page",
-            page: currentPage,
-            limit: currentLimit,
-            itemCount: response?.data?.length || 0,
-          }
-        );
+        debugLog.info(`Successfully fetched ${serviceName}`, {
+          service: serviceName,
+          operation: "fetch-page",
+          itemCount: response?.data?.length || 0,
+        });
       }
 
       return response;
     },
-    [currentPage, currentLimit, serviceName, enableLogging, transformResponse]
+    [url, serviceName, enableLogging, transformResponse]
   );
 
-  // Use SWR for data fetching with caching
+  const enabled = opts.immediate && !authLoading && !!user;
+
   const {
     data: response,
     error,
     isLoading,
-    mutate,
-  } = useSWR<PaginatedResponse<T>>(swrKey, paginatedFetcher, {
-    // Only fetch if immediate is true and user is authenticated
-    revalidateOnFocus: true,
-    revalidateOnReconnect: true,
-    dedupingInterval: 2000,
-    onError: (err) => {
-      if (opts.enableLogging) {
-        debugLog.error(
-          `Failed to fetch ${opts.serviceName} page ${currentPage}`,
-          {
-            service: opts.serviceName,
-            operation: "fetch-page",
-            page: currentPage,
-          },
-          err
-        );
-      }
-    },
+    refetch: refetchQuery,
+  } = useQuery({
+    queryKey: ["api", "paginated", url],
+    queryFn,
+    enabled,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    staleTime: 2000,
   });
 
-  // Extract data and pagination from response
   const data = response?.data || [];
   const pagination = response?.pagination || null;
-
-  // Format error message
   const errorMessage = error ? opts.formatError(error) : null;
 
-  // Navigation functions
   const fetchPage = useCallback(async (page: number) => {
     setCurrentPage(page);
-    // SWR will automatically refetch when the key changes
   }, []);
 
-  const fetchNext = useCallback(async () => {
+  const fetchNext = useCallback(() => {
     if (pagination?.hasMore) {
-      await fetchPage(currentPage + 1);
+      fetchPage(currentPage + 1);
     }
   }, [pagination, currentPage, fetchPage]);
 
-  const fetchPrevious = useCallback(async () => {
+  const fetchPrevious = useCallback(() => {
     if (currentPage > 1) {
-      await fetchPage(currentPage - 1);
+      fetchPage(currentPage - 1);
     }
   }, [currentPage, fetchPage]);
 
   const refetch = useCallback(async () => {
-    await mutate();
-  }, [mutate]);
+    await refetchQuery();
+  }, [refetchQuery]);
 
   const reset = useCallback(() => {
     setCurrentPage(opts.initialPage);
-    // Clear SWR cache for this key
-    mutate(undefined, { revalidate: false });
-  }, [opts.initialPage, mutate]);
+  }, [opts.initialPage]);
 
   return {
     data,

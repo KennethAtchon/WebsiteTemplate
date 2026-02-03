@@ -44,8 +44,9 @@ import {
 } from "@/shared/components/ui/table";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { useApp } from "@/shared/contexts/app-context";
 
 interface ContactMessage {
@@ -80,7 +81,7 @@ const CONTACT_MESSAGES_PAGE_LIMIT = 20;
 export function ContactMessagesInteractive() {
   const t = useTranslations();
   const { user } = useApp();
-  const fetcher = useSWRFetcher<ContactMessagesResponse>();
+  const fetcher = useQueryFetcher<ContactMessagesResponse>();
   const [adminTimezone, setAdminTimezone] = useState<string>(DEFAULT_TIMEZONE);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -98,42 +99,26 @@ export function ContactMessagesInteractive() {
     });
   }, [t]);
 
-  // Build SWR key with pagination - SWR caches each page
-  const swrKey = useMemo(() => {
-    if (!user) return null;
+  const contactMessagesUrl = useMemo(() => {
     const params = new URLSearchParams({
       page: currentPage.toString(),
       limit: CONTACT_MESSAGES_PAGE_LIMIT.toString(),
     });
     return `/api/shared/contact-messages?${params.toString()}`;
-  }, [user, currentPage]);
+  }, [currentPage]);
 
-  // Use SWR for contact messages - automatic caching and deduplication
   const {
     data: messagesResponse,
     error: messagesError,
     isLoading: loading,
-  } = useSWR<ContactMessagesResponse>(swrKey, fetcher,
-    {
-      onSuccess: (data) => {
-        debugLog.info(t("admin_contact_messages_loaded_successfully"), {
-          service: "admin-contact-messages",
-          operation: "fetchMessages",
-          count: data.messages.length,
-        });
-      },
-      onError: (err) => {
-        debugLog.error(
-          t("admin_failed_to_fetch_contact_messages"),
-          {
-            service: "admin-contact-messages",
-            operation: "fetchMessages",
-          },
-          err
-        );
-      },
-    }
-  );
+  } = useQuery({
+    queryKey: queryKeys.api.admin.contactMessages({
+      page: currentPage,
+      limit: CONTACT_MESSAGES_PAGE_LIMIT,
+    }),
+    queryFn: () => fetcher(contactMessagesUrl),
+    enabled: !!user,
+  });
 
   // Memoize messages array to prevent unnecessary re-renders
   const messages = useMemo(

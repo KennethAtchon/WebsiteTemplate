@@ -20,8 +20,9 @@ import {
 } from "@/shared/constants/subscription.constants";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getProductById,
   DEFAULT_PRODUCT,
@@ -42,11 +43,11 @@ export function CheckoutInteractive() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useApp();
-  const subscriptionFetcher = useSWRFetcher<{
+  const subscriptionFetcher = useQueryFetcher<{
     tier: string | null;
     billingCycle: "monthly" | "annual" | null;
   }>();
-  const trialFetcher = useSWRFetcher<{
+  const trialFetcher = useQueryFetcher<{
     isEligible: boolean;
     hasUsedFreeTrial: boolean;
     isInTrial: boolean;
@@ -55,23 +56,17 @@ export function CheckoutInteractive() {
     "subscription" | "order" | null
   >(null);
 
-  // Check for existing subscription when user is authenticated
-  const { data: currentSubscription } = useSWR<{
-    tier: string | null;
-    billingCycle: "monthly" | "annual" | null;
-  }>(user ? "/api/subscriptions/current" : null, subscriptionFetcher);
+  const { data: currentSubscription } = useQuery({
+    queryKey: queryKeys.api.currentSubscription(),
+    queryFn: () => subscriptionFetcher("/api/subscriptions/current"),
+    enabled: !!user,
+  });
 
-  // Check trial eligibility for subscription checkouts
-  const { data: trialEligibilityData } = useSWR<{
-    isEligible: boolean;
-    hasUsedFreeTrial: boolean;
-    isInTrial: boolean;
-  }>(
-    user && checkoutType === "subscription"
-      ? "/api/subscriptions/trial-eligibility"
-      : null,
-    trialFetcher
-  );
+  const { data: trialEligibilityData } = useQuery({
+    queryKey: queryKeys.api.trialEligibility(),
+    queryFn: () => trialFetcher("/api/subscriptions/trial-eligibility"),
+    enabled: !!user && checkoutType === "subscription",
+  });
 
   const trialEligible = trialEligibilityData?.isEligible ?? false;
   const showTrialBanner = checkoutType === "subscription" && trialEligible;

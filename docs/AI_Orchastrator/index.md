@@ -90,7 +90,7 @@ AI_Orchastrator/
 
 ### [Architecture Considerations](./consider/)
 **Proposed features and architectural decisions:**
-- [API Data Caching (SWR & React Query)](./consider/api-data-caching-swr-react-query.md) - Caching strategies for API data
+- [React Query Migration Guide](./consider/react-query-migration-guide.md) - Migrate from SWR to TanStack Query (setup, integration, file-by-file checklist)
 - [GraphQL Architecture](./consider/graphql-architecture.md) - GraphQL integration options
 - [Automatic Translation System](./consider/automatic-translation-system.md) - i18n and multi-language support
 - [Testing Implementation Plan](./consider/testing-implementation-plan.md) - Comprehensive plan for adding unit and integration tests

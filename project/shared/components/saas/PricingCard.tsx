@@ -25,8 +25,9 @@ import { cn } from "@/shared/utils/helpers/utils";
 import { useSubscription } from "@/features/subscriptions/hooks/use-subscription";
 import { usePortalLink } from "@/shared/hooks/use-portal-link";
 import { useApp } from "@/shared/contexts/app-context";
-import useSWR from "swr";
-import { useSWRFetcher } from "@/shared/hooks/use-swr-fetcher";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
+import { queryKeys } from "@/shared/lib/query-keys";
 import { useTranslations } from "next-intl";
 
 interface PricingCardProps {
@@ -45,21 +46,17 @@ export function PricingCard({
   const { portalUrl, isLoading: portalLoading } = usePortalLink();
   const { user } = useApp();
   const hasSubscription = !!role;
-  const fetcher = useSWRFetcher();
-
-  // Check trial eligibility with SWR (only if user exists and no subscription)
-  const { data: trialEligibilityData } = useSWR<{
+  const fetcher = useQueryFetcher<{
     isEligible: boolean;
     hasUsedFreeTrial: boolean;
     isInTrial: boolean;
-  }>(
-    user && !hasSubscription ? "/api/subscriptions/trial-eligibility" : null,
-    fetcher as (url: string) => Promise<{
-      isEligible: boolean;
-      hasUsedFreeTrial: boolean;
-      isInTrial: boolean;
-    }>
-  );
+  }>();
+
+  const { data: trialEligibilityData } = useQuery({
+    queryKey: queryKeys.api.trialEligibility(),
+    queryFn: () => fetcher("/api/subscriptions/trial-eligibility"),
+    enabled: !!user && !hasSubscription,
+  });
 
   const trialEligible = trialEligibilityData?.isEligible ?? false;
 
