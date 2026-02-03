@@ -105,7 +105,7 @@ export async function authenticatedFetch(
     }
   }
 
-  const mergedRequestInit : RequestInit = {
+  const mergedRequestInit: RequestInit = {
     ...requestInit,
     headers: requestHeaders,
   };

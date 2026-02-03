@@ -30,7 +30,11 @@ import { auth } from "@/shared/services/firebase/config";
 import { authenticatedFetchJson as baseAuthenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { addTimezoneHeader } from "@/shared/utils/api/add-timezone-header";
 import { debugLog } from "@/shared/utils/debug";
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
 import { queryKeys } from "@/shared/lib/query-keys";
 import { QUERY_STALE } from "@/shared/lib/query-client";

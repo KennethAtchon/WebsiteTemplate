@@ -118,10 +118,7 @@ export function OrderForm({ order, onSubmit, onClose }: OrderFormProps) {
 
   const usersEnabled = (customerSearchOpen || customerSearchTerm.trim()) !== "";
 
-  const {
-    data: usersData,
-    error: usersError,
-  } = useQuery({
+  const { data: usersData, error: usersError } = useQuery({
     queryKey: ["api", "users", "list", usersUrl],
     queryFn: () => fetcher(usersUrl),
     enabled: usersEnabled,

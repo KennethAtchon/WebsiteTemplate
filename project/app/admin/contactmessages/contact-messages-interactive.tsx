@@ -134,7 +134,8 @@ export function ContactMessagesInteractive() {
         page: currentPage,
         limit: CONTACT_MESSAGES_PAGE_LIMIT,
         total: messages.length,
-        totalPages: Math.ceil(messages.length / CONTACT_MESSAGES_PAGE_LIMIT) || 1,
+        totalPages:
+          Math.ceil(messages.length / CONTACT_MESSAGES_PAGE_LIMIT) || 1,
         hasMore: false,
         hasPrevious: currentPage > 1,
       };

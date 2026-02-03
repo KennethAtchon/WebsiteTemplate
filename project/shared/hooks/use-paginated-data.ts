@@ -133,37 +133,34 @@ export function usePaginatedData<T>(
   );
 
   const { serviceName, enableLogging, transformResponse } = opts;
-  const queryFn = useCallback(
-    async (): Promise<PaginatedResponse<T>> => {
-      if (enableLogging) {
-        debugLog.info(`Fetching ${serviceName}`, {
-          service: serviceName,
-          operation: "fetch-page",
-          url,
-        });
-      }
+  const queryFn = useCallback(async (): Promise<PaginatedResponse<T>> => {
+    if (enableLogging) {
+      debugLog.info(`Fetching ${serviceName}`, {
+        service: serviceName,
+        operation: "fetch-page",
+        url,
+      });
+    }
 
-      const rawResponse = await authenticatedFetchJson<unknown>(url);
+    const rawResponse = await authenticatedFetchJson<unknown>(url);
 
-      let response: PaginatedResponse<T>;
-      if (transformResponse) {
-        response = transformResponse(rawResponse) as PaginatedResponse<T>;
-      } else {
-        response = rawResponse as PaginatedResponse<T>;
-      }
+    let response: PaginatedResponse<T>;
+    if (transformResponse) {
+      response = transformResponse(rawResponse) as PaginatedResponse<T>;
+    } else {
+      response = rawResponse as PaginatedResponse<T>;
+    }
 
-      if (enableLogging) {
-        debugLog.info(`Successfully fetched ${serviceName}`, {
-          service: serviceName,
-          operation: "fetch-page",
-          itemCount: response?.data?.length || 0,
-        });
-      }
+    if (enableLogging) {
+      debugLog.info(`Successfully fetched ${serviceName}`, {
+        service: serviceName,
+        operation: "fetch-page",
+        itemCount: response?.data?.length || 0,
+      });
+    }
 
-      return response;
-    },
-    [url, serviceName, enableLogging, transformResponse]
-  );
+    return response;
+  }, [url, serviceName, enableLogging, transformResponse]);
 
   const enabled = opts.immediate && !authLoading && !!user;
 
@@ -189,13 +186,13 @@ export function usePaginatedData<T>(
     setCurrentPage(page);
   }, []);
 
-  const fetchNext = useCallback(() => {
+  const fetchNext = useCallback(async () => {
     if (pagination?.hasMore) {
       fetchPage(currentPage + 1);
     }
   }, [pagination, currentPage, fetchPage]);
 
-  const fetchPrevious = useCallback(() => {
+  const fetchPrevious = useCallback(async () => {
     if (currentPage > 1) {
       fetchPage(currentPage - 1);
     }

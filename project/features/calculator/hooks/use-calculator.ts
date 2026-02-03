@@ -128,12 +128,12 @@ export function useCalculator(): UseCalculatorResult {
     const { data: freshData } = await refetchUsageStats();
 
     if (freshData) {
-      const limitReached = usageStatsData.percentageUsed >= 100;
+      const limitReached = freshData.percentageUsed >= 100;
       return { canUse: true, limitReached };
     }
 
     return { canUse: true, limitReached: false };
-  }, [user, role, subscriptionLoading, usageStatsData, refetchUsageStats]);
+  }, [user, role, subscriptionLoading, refetchUsageStats]);
 
   // Perform calculation
   const calculate = useCallback(
@@ -200,7 +200,9 @@ export function useCalculator(): UseCalculatorResult {
         }
 
         // Invalidate React Query cache for usage stats and history after calculation
-        queryClient.invalidateQueries({ queryKey: queryKeys.api.calculatorUsage() });
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.api.calculatorUsage(),
+        });
         queryClient.invalidateQueries({
           predicate: (q) =>
             Array.isArray(q.queryKey) &&

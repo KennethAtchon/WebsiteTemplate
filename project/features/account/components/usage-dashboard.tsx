@@ -20,7 +20,13 @@ import { useApp } from "@/shared/contexts/app-context";
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
 import { useQueryFetcher } from "@/shared/hooks/use-query-fetcher";
 import { queryKeys } from "@/shared/lib/query-keys";
-import { Loader2, Download, Package, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Loader2,
+  Download,
+  Package,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { useTranslations } from "next-intl";
 import { Progress } from "@/shared/components/ui/progress";
@@ -99,7 +105,10 @@ export function UsageDashboard() {
     error: historyError,
     isLoading: historyLoading,
   } = useQuery({
-    queryKey: queryKeys.api.calculatorHistory({ page: historyPage, limit: HISTORY_PAGE_LIMIT }),
+    queryKey: queryKeys.api.calculatorHistory({
+      page: historyPage,
+      limit: HISTORY_PAGE_LIMIT,
+    }),
     queryFn: () => historyFetcher(historyUrl),
     enabled: !!user,
   });
@@ -132,7 +141,9 @@ export function UsageDashboard() {
       }
 
       // Invalidate usage stats and history cache after export
-      queryClient.invalidateQueries({ queryKey: queryKeys.api.calculatorUsage() });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.api.calculatorUsage(),
+      });
       queryClient.invalidateQueries({
         predicate: (q) =>
           Array.isArray(q.queryKey) &&
@@ -374,10 +385,7 @@ export function UsageDashboard() {
                     <div className="flex items-center space-x-1">
                       {Array.from(
                         {
-                          length: Math.min(
-                            5,
-                            historyPagination.totalPages
-                          ),
+                          length: Math.min(5, historyPagination.totalPages),
                         },
                         (_, i) => {
                           const startPage = Math.max(

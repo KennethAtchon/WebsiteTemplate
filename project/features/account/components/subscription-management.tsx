@@ -85,7 +85,7 @@ export function SubscriptionManagement() {
 
   return (
     <div className="space-y-6">
-      <ErrorAlert error={error} />
+      <ErrorAlert error={error?.message ?? undefined} />
 
       {/* Current Subscription */}
       <Card>

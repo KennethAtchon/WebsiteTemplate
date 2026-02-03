@@ -26,8 +26,7 @@ export function makeQueryClient() {
         refetchOnWindowFocus: true,
         refetchOnReconnect: true,
         retry: 2,
-        retryDelay: (attemptIndex) =>
-          Math.min(1000 * 2 ** attemptIndex, 30000),
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
         refetchOnMount: true,
       },
       mutations: {

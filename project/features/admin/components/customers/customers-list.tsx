@@ -184,7 +184,12 @@ export function CustomersList({ limit, search }: CustomersListProps) {
     isLoading: loading,
     refetch,
   } = useQuery({
-    queryKey: ["api", "users", "customers", { page: currentPage, limit: pageLimit, search: search ?? "" }],
+    queryKey: [
+      "api",
+      "users",
+      "customers",
+      { page: currentPage, limit: pageLimit, search: search ?? "" },
+    ],
     queryFn: () => fetcher(customersUrl),
     enabled: !!user,
   });
@@ -359,7 +364,7 @@ export function CustomersList({ limit, search }: CustomersListProps) {
                     colSpan={ERROR_COLUMN_COUNT}
                     className="h-24 text-center"
                   >
-                    <ErrorAlert error={error} />
+                    <ErrorAlert error={error?.message} />
                   </TableCell>
                 </TableRow>
               ) : displayCustomers.length > 0 ? (

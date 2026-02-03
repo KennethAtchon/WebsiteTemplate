@@ -179,7 +179,8 @@ export function DashboardView() {
     isLoading: customersLoading,
   } = useQuery({
     queryKey: queryKeys.api.admin.customersCount(),
-    queryFn: () => fetcher("/api/users/customers-count") as Promise<CustomersCountResponse>,
+    queryFn: () =>
+      fetcher("/api/users/customers-count") as Promise<CustomersCountResponse>,
     enabled,
   });
 
@@ -189,7 +190,8 @@ export function DashboardView() {
     isLoading: conversionLoading,
   } = useQuery({
     queryKey: queryKeys.api.admin.conversion(),
-    queryFn: () => fetcher("/api/admin/analytics") as Promise<ConversionResponse>,
+    queryFn: () =>
+      fetcher("/api/admin/analytics") as Promise<ConversionResponse>,
     enabled,
   });
 
@@ -211,7 +213,9 @@ export function DashboardView() {
   } = useQuery({
     queryKey: queryKeys.api.admin.subscriptionsAnalytics(),
     queryFn: () =>
-      fetcher("/api/admin/subscriptions/analytics") as Promise<SubscriptionsResponse>,
+      fetcher(
+        "/api/admin/subscriptions/analytics"
+      ) as Promise<SubscriptionsResponse>,
     enabled,
   });
 

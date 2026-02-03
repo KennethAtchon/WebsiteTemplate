@@ -9,9 +9,9 @@ export const queryKeys = {
     calculatorUsage: () => ["api", "calculator", "usage"] as const,
     calculatorHistory: (params?: { page?: number; limit?: number }) =>
       ["api", "calculator", "history", params] as const,
-    trialEligibility: () => ["api", "subscriptions", "trial-eligibility"] as const,
-    currentSubscription: () =>
-      ["api", "subscriptions", "current"] as const,
+    trialEligibility: () =>
+      ["api", "subscriptions", "trial-eligibility"] as const,
+    currentSubscription: () => ["api", "subscriptions", "current"] as const,
     portalLink: () => ["api", "subscriptions", "portal-link"] as const,
     usageStats: () => ["api", "account", "usage"] as const,
     admin: {
