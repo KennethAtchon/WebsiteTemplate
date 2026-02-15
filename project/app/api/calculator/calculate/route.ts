@@ -34,10 +34,10 @@ import {
   toSubscriptionTier,
 } from "@/shared/constants/subscription.constants";
 import {
-  hasCalculatorAccess,
-  CALCULATOR_TIER_REQUIREMENTS,
-  isCalculatorFree,
-} from "@/shared/utils/permissions/calculator-permissions";
+  hasFeatureAccess,
+  FEATURE_TIER_REQUIREMENTS,
+  isFeatureFree,
+} from "@/shared/utils/permissions/core-feature-permissions";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
@@ -132,8 +132,8 @@ async function postHandler(request: NextRequest) {
     const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
 
     // Check calculator access using centralized permission system
-    if (!hasCalculatorAccess(stripeRole, calculationType)) {
-      const requiredTier = CALCULATOR_TIER_REQUIREMENTS[calculationType];
+    if (!hasFeatureAccess(stripeRole, calculationType)) {
+      const requiredTier = FEATURE_TIER_REQUIREMENTS[calculationType];
 
       if (requiredTier === null) {
         // Mortgage - should never reach here, but handle gracefully
@@ -154,7 +154,7 @@ async function postHandler(request: NextRequest) {
     }
 
     // Check usage limit - only count gated calculators (free calculators don't count)
-    if (!isCalculatorFree(calculationType)) {
+    if (!isFeatureFree(calculationType)) {
       if (stripeRole) {
         const now = new Date();
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -167,15 +167,15 @@ async function postHandler(request: NextRequest) {
         if (usageLimit !== null) {
           // Count only gated calculators (exclude free ones)
           const freeCalculators = (
-            Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<
-              keyof typeof CALCULATOR_TIER_REQUIREMENTS
+            Object.keys(FEATURE_TIER_REQUIREMENTS) as Array<
+              keyof typeof FEATURE_TIER_REQUIREMENTS
             >
-          ).filter((calc) => isCalculatorFree(calc));
+          ).filter((calc) => isFeatureFree(calc));
 
-          const usageCount = await prisma.calculatorUsage.count({
+          const usageCount = await prisma.featureUsage.count({
             where: {
               userId: authResult.user.id,
-              calculationType: { notIn: freeCalculators },
+              featureType: { notIn: freeCalculators },
               createdAt: {
                 gte: startOfMonth,
               },
@@ -235,13 +235,13 @@ async function postHandler(request: NextRequest) {
         JSON.stringify(calculationResponse.results)
       ) as Record<string, unknown>;
 
-      await prisma.calculatorUsage.create({
+      await prisma.featureUsage.create({
         data: {
           userId: authResult.user.id,
-          calculationType: calculationType,
+          featureType: calculationType,
           inputData: calculationResponse.inputs,
           resultData: serializedResults,
-          calculationTime: calculationResponse.calculationTime,
+          usageTimeMs: calculationResponse.calculationTime,
         },
       });
     } catch (error) {

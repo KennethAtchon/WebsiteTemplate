@@ -10,11 +10,12 @@ import UserButton from "@/features/auth/components/user-button";
 import { useApp } from "@/shared/contexts/app-context";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/shared/utils/helpers/utils";
+import { APP_NAME } from "@/shared/constants/app.constants";
+import { CORE_FEATURE_PATH } from "@/shared/constants/app.constants";
 
 // Constants
 const LOGO_PATH = "/logo.png";
-// Logo alt text - could be translated but low priority (accessibility)
-const LOGO_ALT = "CalcPro Logo";
+const LOGO_ALT = `${APP_NAME} Logo`;
 
 /**
  * Navigation types for better type safety.
@@ -43,7 +44,7 @@ export default function NavBar() {
   ];
 
   const USER_ONLY_LINKS: NavigationLink[] = [
-    { href: "/calculator", label: t("account_tabs_calculator") },
+    { href: CORE_FEATURE_PATH, label: t("account_tabs_calculator") },
     { href: "/account", label: t("navigation_account") },
   ];
 
@@ -59,7 +60,7 @@ export default function NavBar() {
     if (href === "/") {
       return pathname === "/";
     }
-    if (href === "/account" || href === "/calculator") {
+    if (href === "/account" || href === CORE_FEATURE_PATH) {
       return pathname.startsWith(href);
     }
     return pathname === href;

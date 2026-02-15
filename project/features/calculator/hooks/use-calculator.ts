@@ -20,7 +20,8 @@ import {
   RetirementInputs,
   CalculationResponse,
 } from "../types/calculator.types";
-import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permissions";
+import { hasFeatureAccess } from "@/shared/utils/permissions/core-feature-permissions";
+import { CORE_FEATURE_API_PREFIX } from "@/shared/constants/app.constants";
 
 // Shared (reusable code)
 import { authenticatedFetchJson } from "@/shared/services/api/authenticated-fetch";
@@ -63,7 +64,7 @@ export function useCalculator(): UseCalculatorResult {
     refetch: refetchUsageStats,
   } = useQuery({
     queryKey: queryKeys.api.calculatorUsage(),
-    queryFn: () => fetcher("/api/calculator/usage"),
+    queryFn: () => fetcher(`${CORE_FEATURE_API_PREFIX}/usage`),
     enabled: !!user && !subscriptionLoading && !!role,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -151,7 +152,7 @@ export function useCalculator(): UseCalculatorResult {
 
       try {
         // Check calculator access using centralized permission system
-        if (!hasCalculatorAccess(role, type)) {
+        if (!hasFeatureAccess(role, type)) {
           if (!role) {
             setError("You need an active subscription to use this calculator");
             setIsLoading(false);
@@ -183,7 +184,7 @@ export function useCalculator(): UseCalculatorResult {
 
         // Perform calculation via API (single source of truth)
         const result = await authenticatedFetchJson<CalculationResponse>(
-          "/api/calculator/calculate",
+          `${CORE_FEATURE_API_PREFIX}/calculate`,
           {
             method: "POST",
             body: JSON.stringify({

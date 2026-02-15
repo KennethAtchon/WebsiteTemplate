@@ -1,9 +1,14 @@
 import { MetadataRoute } from "next";
-import { APP_NAME, APP_DESCRIPTION } from "@/shared/constants/app.constants";
+import {
+  APP_NAME,
+  APP_DESCRIPTION,
+  APP_TAGLINE,
+  CORE_FEATURE_PATH,
+} from "@/shared/constants/app.constants";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${APP_NAME} - Professional Financial Calculators`,
+    name: `${APP_NAME} - ${APP_TAGLINE}`,
     short_name: APP_NAME,
     description: APP_DESCRIPTION,
     start_url: "/",
@@ -33,7 +38,7 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Start Calculating",
         short_name: "Calculate",
         description: "Use financial calculators",
-        url: "/calculator",
+        url: CORE_FEATURE_PATH,
       },
       {
         name: "View Pricing",
@@ -51,7 +56,7 @@ export default function manifest(): MetadataRoute.Manifest {
     related_applications: [
       {
         platform: "webapp",
-        url: "https://calcpro.com/manifest.json",
+        url: "https://example.com/manifest.json",
       },
     ],
     prefer_related_applications: false,

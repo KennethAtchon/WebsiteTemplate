@@ -16,10 +16,12 @@ import { Input } from "@/shared/components/ui/input";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import {
+  APP_NAME,
+  APP_DESCRIPTION,
+  CORE_FEATURE_PATH,
+} from "@/shared/constants/app.constants";
 
-// Constants - SaaS Calculator App
-const COMPANY_NAME = "CalcPro";
-const COMPANY_FULL_NAME = "CalcPro Calculator Suite";
 // Company tagline, contact info, and business hours are now translated
 const ADMIN_VERIFY_ENDPOINT = "/api/admin/verify";
 const ADMIN_DASHBOARD_ROUTE = "/admin/dashboard";
@@ -118,7 +120,7 @@ export default function FooterCustom() {
           <div>
             <div className="flex items-center gap-2">
               <Heart className="h-6 w-6 text-teal-600" />
-              <span className="text-xl font-bold">{COMPANY_NAME}</span>
+              <span className="text-xl font-bold">{APP_NAME}</span>
             </div>
             <p className="mt-4 text-gray-700">
               {t("shared_footer_company_tagline")}
@@ -139,7 +141,7 @@ export default function FooterCustom() {
               </li>
               <li>
                 <Link
-                  href="/calculator"
+                  href={CORE_FEATURE_PATH}
                   className="text-gray-700 hover:text-teal-600"
                 >
                   {t("shared_footer_calculators")}
@@ -232,7 +234,7 @@ export default function FooterCustom() {
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row">
           <p className="text-center text-gray-700 md:text-left">
             &copy; {new Date().getFullYear()}{" "}
-            {t("shared_footer_copyright", { company: COMPANY_FULL_NAME })}
+            {t("shared_footer_copyright", { company: `${APP_NAME} - ${APP_DESCRIPTION}` })}
           </p>
           <div className="flex gap-4">
             <Link href="/privacy" className="text-gray-700 hover:text-teal-600">

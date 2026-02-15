@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { APP_NAME } from "@/shared/constants/app.constants";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -85,7 +86,7 @@ export default function AboutPage() {
           <>
             {t("navigation_about")}{" "}
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              CalcPro
+              {APP_NAME}
             </span>
           </>
         }

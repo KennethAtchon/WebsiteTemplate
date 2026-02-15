@@ -12,13 +12,14 @@ import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { CalculatorInteractive } from "./calculator-interactive";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { CORE_FEATURE_PATH } from "@/shared/constants/app.constants";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return createPageMetadata({
     title: t("common_financial_calculators"),
     description: t("metadata_calculator_description"),
-    path: "/calculator",
+    path: CORE_FEATURE_PATH,
   }).metadata;
 }
 

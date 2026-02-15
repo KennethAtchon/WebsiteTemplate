@@ -1,8 +1,10 @@
 # Calculator System - Domain Architecture
 
+**Template context:** This doc describes the **default core-feature implementation** (calculators). To build a different product (e.g. document tools), replace this module and config; see [Template roadmap](../../template-roadmap.md) and [Where to start coding](../../where-to-start-coding.md).
+
 ## Overview
 
-The CalcPro Calculator System is the core feature of the application, providing financial calculation capabilities including mortgage, loan, investment, and retirement planning. The system integrates subscription-based access control, usage tracking, and comprehensive result visualization.
+The Calculator System is the default core feature of the template, providing financial calculation capabilities including mortgage, loan, investment, and retirement planning. The system integrates subscription-based access control, usage tracking, and comprehensive result visualization.
 
 **Key Components:**
 - **Calculator Constants:** Centralized configuration for all calculators (`calculator.constants.ts`)

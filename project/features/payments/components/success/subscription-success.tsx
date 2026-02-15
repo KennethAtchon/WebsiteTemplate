@@ -20,6 +20,10 @@ import {
 import Link from "next/link";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
+import {
+  APP_NAME,
+  CORE_FEATURE_PATH,
+} from "@/shared/constants/app.constants";
 
 interface SubscriptionSuccessProps {
   sessionId: string | null;
@@ -69,7 +73,7 @@ export function SubscriptionSuccess({ sessionId }: SubscriptionSuccessProps) {
             <CheckCircle2 className="h-12 w-12 text-green-600" />
           </div>
           <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-            Welcome to CalcPro!
+            Welcome to {APP_NAME}!
           </h1>
           <p className="mb-8 text-lg text-muted-foreground">
             Your subscription has been activated successfully. You now have full
@@ -92,7 +96,7 @@ export function SubscriptionSuccess({ sessionId }: SubscriptionSuccessProps) {
           {/* Quick Actions */}
           <div className="grid gap-4 sm:grid-cols-2">
             <Button asChild size="lg" className="h-12 shadow-lg">
-              <Link href="/calculator">
+              <Link href={CORE_FEATURE_PATH}>
                 <Calculator className="mr-2 h-5 w-5" />
                 Start Calculating
                 <ArrowRight className="ml-2 h-5 w-5" />

@@ -1,6 +1,6 @@
 # AI Orchestrator Documentation Hub
 
-Welcome to the comprehensive documentation for the CalcPro financial calculator SaaS application.
+Welcome to the documentation for this **Next.js SaaS template**. The template includes auth, subscriptions, payments, and admin out of the box. The **default implementation** is a financial calculator product (CalcPro-style); you can keep it or replace it with your own core feature. See [Where to start coding](../where-to-start-coding.md) and [Template roadmap](../template-roadmap.md).
 
 ---
 
@@ -29,7 +29,7 @@ AI_Orchastrator/
     │   ├── README.md
     │   └── [Pattern docs...]
     │
-    └── domain/                 # 🎯 CalcPro-specific
+    └── domain/                 # 🎯 Template default (e.g. calculator)
         ├── README.md
         └── [Feature docs...]
 ```
@@ -41,7 +41,7 @@ AI_Orchastrator/
 ### For New Team Members
 1. Start with [**Overview**](./overview.md) - Get the big picture
 2. Read [**Architecture Guide**](./architecture-guide.md) - Learn how docs are organized
-3. Explore [**Domain Docs**](./architecture/domain/) - Understand CalcPro features
+3. Explore [**Domain Docs**](./architecture/domain/) - Understand the default (calculator) implementation
 
 ### For Developers
 1. Review [**Core Patterns**](./architecture/core/) - Learn reusable best practices
@@ -149,6 +149,9 @@ Complete payment flow diagrams for both subscription and one-time order checkout
 ### 5. [Firebase Integration](./architecture/domain/firebase-integration.md)
 How Firebase Auth, Firestore, and the Stripe Extension work together.
 
+### 6. [Template Roadmap](../template-roadmap.md)
+Plan to make this repo a **topic-agnostic SaaS template**: branding, generic core feature, usage model, permissions, routes, i18n, and docs. Use this when changing the product topic (e.g. from calculator to another subject).
+
 ---
 
 ## 🎯 Use Cases
@@ -159,14 +162,17 @@ How Firebase Auth, Firestore, and the Stripe Extension work together.
 ### "I'm building a similar SaaS application"
 → Study [**Core Architecture**](./architecture/core/)
 
-### "I'm working on a specific CalcPro feature"
-→ Check [**Domain Architecture**](./architecture/domain/)
+### "I'm working on the default feature or my own core feature"
+→ Check [**Domain Architecture**](./architecture/domain/) and [**Where to start coding**](../where-to-start-coding.md)
 
 ### "I need to find a specific document"
 → Use [**Architecture Guide**](./architecture-guide.md)
 
 ### "I want to understand architectural decisions"
 → Read [**Subscriptions vs Orders**](../../ARCHITECTURE_SUBSCRIPTIONS_VS_ORDERS.md)
+
+### "I want to make this a template or change the product topic"
+→ Follow [**Template Roadmap**](../template-roadmap.md)
 
 ---
 
@@ -198,8 +204,8 @@ How Firebase Auth, Firestore, and the Stripe Extension work together.
 **Core = Reusable**  
 Patterns and practices that work for any project. Technology-agnostic where possible.
 
-**Domain = Specific**  
-CalcPro business logic, features, and integrations. Implementation-focused.
+**Domain = Template default / your product**  
+Default implementation (e.g. calculator) or your own core feature. Implementation-focused.
 
 ### Why This Matters
 
@@ -214,7 +220,7 @@ CalcPro business logic, features, and integrations. Implementation-focused.
 
 When adding documentation:
 
-1. **Determine category:** Core (reusable) or Domain (CalcPro-specific)
+1. **Determine category:** Core (reusable) or Domain (template default / your product)
 2. **Create in appropriate folder:** `architecture/core/` or `architecture/domain/`
 3. **Update indexes:** Add links to relevant README files
 4. **Follow standards:** Use established naming and structure conventions

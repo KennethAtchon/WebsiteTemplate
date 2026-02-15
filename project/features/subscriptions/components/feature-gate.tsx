@@ -15,7 +15,7 @@
 import { ReactNode } from "react";
 import { useSubscription } from "../hooks/use-subscription";
 import { SubscriptionTier } from "@/shared/constants/subscription.constants";
-import { hasTierAccess } from "@/shared/utils/permissions/calculator-permissions";
+import { hasTierAccess } from "@/shared/utils/permissions/core-feature-permissions";
 
 interface FeatureGateProps {
   requiredTier: SubscriptionTier | null;

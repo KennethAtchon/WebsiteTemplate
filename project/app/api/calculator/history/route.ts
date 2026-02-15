@@ -33,11 +33,11 @@ async function getHandler(request: NextRequest) {
     };
 
     if (type) {
-      where.calculationType = type;
+      where.featureType = type;
     }
 
-    const [calculations, total] = await Promise.all([
-      prisma.calculatorUsage.findMany({
+    const [rows, total] = await Promise.all([
+      prisma.featureUsage.findMany({
         where,
         orderBy: {
           createdAt: "desc",
@@ -46,15 +46,26 @@ async function getHandler(request: NextRequest) {
         take: limit,
         select: {
           id: true,
-          calculationType: true,
+          featureType: true,
           inputData: true,
           resultData: true,
-          calculationTime: true,
+          usageTimeMs: true,
           createdAt: true,
         },
       }),
-      prisma.calculatorUsage.count({ where }),
+      prisma.featureUsage.count({ where }),
     ]);
+
+    // Map to response shape (backward-compatible field names for client)
+    const calculations = rows.map((r) => ({
+      id: r.id,
+      type: r.featureType,
+      calculationType: r.featureType,
+      inputData: r.inputData,
+      resultData: r.resultData,
+      calculationTime: r.usageTimeMs,
+      createdAt: r.createdAt,
+    }));
 
     debugLog.info("Calculation history fetched", {
       service: "calculator-api",

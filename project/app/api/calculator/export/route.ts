@@ -67,7 +67,7 @@ async function postHandler(request: NextRequest) {
     }
 
     // Get calculation data
-    const calculation = await prisma.calculatorUsage.findFirst({
+    const calculation = await prisma.featureUsage.findFirst({
       where: {
         id: calculationId,
         userId: authResult.user.id,

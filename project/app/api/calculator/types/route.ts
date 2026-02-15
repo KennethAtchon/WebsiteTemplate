@@ -13,7 +13,7 @@ import { requireAuth } from "@/features/auth/services/firebase-middleware";
 
 // Shared (reusable code)
 import { toSubscriptionTier } from "@/shared/constants/subscription.constants";
-import { hasCalculatorAccess } from "@/shared/utils/permissions/calculator-permissions";
+import { hasFeatureAccess } from "@/shared/utils/permissions/core-feature-permissions";
 import { getAllCalculatorConfigs } from "@/features/calculator/constants/calculator.constants";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
@@ -39,7 +39,7 @@ async function getHandler(request: NextRequest) {
       id: config.id,
       name: config.name,
       description: config.description,
-      available: hasCalculatorAccess(stripeRole, config.id),
+      available: hasFeatureAccess(stripeRole, config.id),
       requiredTier: config.tierRequirement,
     }));
 

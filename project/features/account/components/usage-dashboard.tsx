@@ -43,6 +43,7 @@ import {
 } from "@/shared/components/ui/table";
 import { CalculationType } from "@/features/calculator/types/calculator.types";
 import { getCalculatorShortName } from "@/features/calculator/constants/calculator.constants";
+import { CORE_FEATURE_API_PREFIX } from "@/shared/constants/app.constants";
 
 interface UsageStats {
   currentUsage: number;
@@ -85,7 +86,7 @@ export function UsageDashboard() {
       page: historyPage.toString(),
       limit: HISTORY_PAGE_LIMIT.toString(),
     });
-    return `/api/calculator/history?${params.toString()}`;
+    return `${CORE_FEATURE_API_PREFIX}/history?${params.toString()}`;
   }, [historyPage]);
 
   const historyFetcher = useQueryFetcher<CalculatorHistoryResponse>();
@@ -96,7 +97,7 @@ export function UsageDashboard() {
     isLoading: statsLoading,
   } = useQuery({
     queryKey: queryKeys.api.calculatorUsage(),
-    queryFn: () => fetcher("/api/calculator/usage"),
+    queryFn: () => fetcher(`${CORE_FEATURE_API_PREFIX}/usage`),
     enabled: !!user,
   });
 
@@ -129,7 +130,7 @@ export function UsageDashboard() {
 
     try {
       const response = await authenticatedFetchJson<{ url: string }>(
-        "/api/calculator/export",
+        `${CORE_FEATURE_API_PREFIX}/export`,
         {
           method: "POST",
           body: JSON.stringify({ format: "csv" }),

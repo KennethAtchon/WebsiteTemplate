@@ -30,6 +30,7 @@ import { TrendingUp, CheckCircle2 } from "lucide-react";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { CORE_FEATURE_API_PREFIX } from "@/shared/constants/app.constants";
 
 interface UsageStats {
   currentUsage: number;
@@ -51,7 +52,7 @@ export function SubscriptionManagement() {
     isLoading: loading,
   } = useQuery({
     queryKey: queryKeys.api.calculatorUsage(),
-    queryFn: () => fetcher("/api/calculator/usage"),
+    queryFn: () => fetcher(`${CORE_FEATURE_API_PREFIX}/usage`),
     enabled: !!user,
   });
 

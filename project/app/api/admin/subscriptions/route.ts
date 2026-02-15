@@ -32,9 +32,9 @@ import {
 } from "@/shared/utils/api/response-helpers";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
 import {
-  isCalculatorFree,
-  CALCULATOR_TIER_REQUIREMENTS,
-} from "@/shared/utils/permissions/calculator-permissions";
+  isFeatureFree,
+  FEATURE_TIER_REQUIREMENTS,
+} from "@/shared/utils/permissions/core-feature-permissions";
 
 async function getHandler(request: NextRequest) {
   const adminResult = await requireAdmin(request);
@@ -160,15 +160,15 @@ async function getHandler(request: NextRequest) {
 
             // Count only gated calculators (exclude free ones)
             const freeCalculators = (
-              Object.keys(CALCULATOR_TIER_REQUIREMENTS) as Array<
-                keyof typeof CALCULATOR_TIER_REQUIREMENTS
+              Object.keys(FEATURE_TIER_REQUIREMENTS) as Array<
+                keyof typeof FEATURE_TIER_REQUIREMENTS
               >
-            ).filter((calc) => isCalculatorFree(calc));
+            ).filter((calc) => isFeatureFree(calc));
 
-            usageCount = await prisma.calculatorUsage.count({
+            usageCount = await prisma.featureUsage.count({
               where: {
                 userId: dbUser.id,
-                calculationType: { notIn: freeCalculators },
+                featureType: { notIn: freeCalculators },
                 createdAt: {
                   gte: startOfMonth,
                 },

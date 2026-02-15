@@ -1,12 +1,12 @@
-# CalcPro Domain Architecture
+# Domain Architecture (Template Default)
 
 ## Overview
 
-**CalcPro-specific** business logic and feature implementations for the financial calculator SaaS application. This documentation focuses on **what makes CalcPro unique** - the subscription tiers, calculator types, pricing model, and business rules.
+**Template default** business logic and feature implementations. This documentation describes the **example implementation** (financial calculator product, CalcPro-style). You can keep it or replace it with your own core feature—see [Template roadmap](../../template-roadmap.md) and [Where to start coding](../../where-to-start-coding.md).
 
 **What's in Domain:**
-- CalcPro's specific subscription tiers (Basic/Pro/Enterprise)
-- Calculator types and their tier requirements
+- Subscription tiers (Basic/Pro/Enterprise) and tier configuration
+- Core feature types and tier requirements (default: calculator types)
 - Usage limits and pricing rules
 - Admin and customer-facing features
 

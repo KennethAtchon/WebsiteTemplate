@@ -2,11 +2,10 @@
 
 ## Introduction
 
-This is a **Next.js 15 SaaS application** for professional financial calculators. The platform provides subscription-based access to a suite of financial calculation tools including mortgage, loan, investment, and retirement planning calculators.
+This is a **Next.js 15 SaaS template** with auth, subscriptions, payments, and admin already set up. The **default implementation** is a professional financial calculator product (CalcPro-style: mortgage, loan, investment, retirement). You can keep it or replace it with your own core feature—see [Where to start coding](../where-to-start-coding.md) and [Template roadmap](../template-roadmap.md).
 
-**Project Name:** CalcPro (Professional Financial Calculators)  
 **Tech Stack:** Next.js 15, React 19, TypeScript, Prisma, PostgreSQL, Firebase, Stripe  
-**Architecture:** Full-stack SaaS with clean separation between subscriptions and orders
+**Architecture:** Full-stack SaaS with clean separation between subscriptions and orders; template-agnostic usage and permissions
 
 ---
 
@@ -41,7 +40,7 @@ project/
 
 For detailed architecture documentation, see:
 - **[Core Architecture](./architecture/core/)** - Reusable patterns for any project
-- **[Domain Architecture](./architecture/domain/)** - CalcPro-specific implementation
+- **[Domain Architecture](./architecture/domain/)** - Template default implementation (e.g. calculator)
 - [Application Architecture](./architecture/application-architecture.md)
 - [Directory Structure](./architecture/directory-structure.md)
 

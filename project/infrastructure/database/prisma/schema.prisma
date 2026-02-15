@@ -33,7 +33,7 @@ model User {
   
   // Customer relationships
   Orders          Order[]
-  CalculatorUsages CalculatorUsage[]
+  FeatureUsages   FeatureUsage[]
 
   @@index([firebaseUid])
   @@index([email])
@@ -105,21 +105,21 @@ model ContactMessage {
   @@map("contact_message")
 }
 
-model CalculatorUsage {
-  id                String    @id @default(uuid())
-  userId            String    @map("user_id")
-  user              User      @relation(fields: [userId], references: [id])
-  
-  // Usage details
-  calculationType   String    @map("calculation_type") // e.g., "mortgage", "investment", "loan"
-  inputData         Json      @map("input_data") // Store calculation inputs
-  resultData        Json      @map("result_data") // Store calculation results
-  calculationTime   Int       @map("calculation_time") // milliseconds
-  
-  createdAt         DateTime  @default(now()) @map("created_at")
-  
+// Template: generic usage for core feature (default: calculator types like mortgage, loan, etc.)
+model FeatureUsage {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id])
+
+  featureType String   @map("feature_type") // e.g. "mortgage", "loan", "investment", "retirement"
+  inputData   Json     @map("input_data")
+  resultData  Json     @map("result_data")
+  usageTimeMs Int     @map("usage_time_ms") // milliseconds
+
+  createdAt   DateTime @default(now()) @map("created_at")
+
   @@index([userId, createdAt])
-  @@map("calculator_usage")
+  @@map("feature_usage")
 }
 
 
