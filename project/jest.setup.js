@@ -170,7 +170,7 @@ process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = "test-domain.firebaseapp.com";
 process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = "test-project";
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ||
-  "postgresql://postgres:password@localhost:5432/calcpro?schema=public";
+  "postgresql://postgres:password@localhost:5432/template_test?schema=public";
 process.env.REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
 
 // Global test utilities

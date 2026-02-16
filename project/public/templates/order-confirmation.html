@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Order Confirmation - CalcPro</title>
+    <title>Order Confirmation - {{APP_NAME}}</title>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
       * {
@@ -247,7 +247,7 @@
     <div class="container">
       <div class="header">
         <h1>✓ Order Confirmed</h1>
-        <p>Thank you for choosing CalcPro!</p>
+        <p>Thank you for choosing {{APP_NAME}}!</p>
       </div>
 
       <div class="content">
@@ -320,8 +320,8 @@
             Our wellness specialists are here to help with any questions or
             concerns:
           </p>
-          <p><strong>Email:</strong> support@calcpro.com</p>
-          <p><strong>Phone:</strong> (219) 213-9100</p>
+          <p><strong>Email:</strong> {{SUPPORT_EMAIL}}</p>
+          <p><strong>Phone:</strong> {{SUPPORT_PHONE}}</p>
           <p><strong>Hours:</strong> Monday - Sunday, 8 AM - 8 PM CST</p>
           <p>
             <strong>Emergency:</strong> For urgent medical concerns, please
@@ -331,7 +331,7 @@
       </div>
 
       <div class="footer">
-        <p class="brand">CalcPro - Premium Services</p>
+        <p class="brand">{{APP_NAME}} - Premium Services</p>
         <p>This confirmation was sent to {{CUSTOMER_EMAIL}}</p>
         <p>
           If you received this email in error, please contact our support team.

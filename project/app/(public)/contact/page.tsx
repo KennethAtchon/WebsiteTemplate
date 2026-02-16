@@ -17,6 +17,7 @@ import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { FeatureCard } from "@/shared/components/custom-ui/feature-card";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
+import { SUPPORT_EMAIL } from "@/shared/constants/app.constants";
 import {
   Mail,
   Phone,
@@ -85,7 +86,7 @@ export default async function ContactPage() {
                   description={t("shared_footer_contact_email")}
                 >
                   <a
-                    href="mailto:support@calcpro.com"
+                    href={`mailto:${SUPPORT_EMAIL}`}
                     className="text-sm text-primary hover:underline flex items-center gap-1 mt-2"
                   >
                     {t("contact_send_email")}

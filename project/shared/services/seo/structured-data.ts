@@ -2,6 +2,7 @@ import {
   APP_NAME,
   APP_DESCRIPTION,
   SUPPORT_EMAIL,
+  SUPPORT_PHONE,
 } from "@/shared/constants/app.constants";
 import { BASE_URL } from "@/shared/utils/config/envUtil";
 
@@ -243,10 +244,10 @@ export const DEFAULT_BUSINESS_INFO: BusinessInfo = {
   name: APP_NAME,
   description: APP_DESCRIPTION,
   url: BASE_URL,
-  telephone: "+1-555-CALCPRO", // Update with real phone number
+  telephone: SUPPORT_PHONE,
   email: SUPPORT_EMAIL,
   address: {
-    streetAddress: "123 Financial District",
+    streetAddress: "123 Example Street",
     addressLocality: "San Francisco",
     addressRegion: "CA",
     postalCode: "94105",

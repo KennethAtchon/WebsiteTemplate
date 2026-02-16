@@ -14,6 +14,7 @@ AI_Orchastrator/
 │
 ├── roles/                      # 🤖 AI Role Definitions
 │   ├── code-organization-expert.md
+│   ├── core-feature-swap-expert.md   # Swapping core feature (e.g. calculator → resumes)
 │   ├── security-engineer.md
 │   └── UI-design-expert.md
 │
@@ -78,6 +79,7 @@ AI_Orchastrator/
 ### [AI Roles](./roles/)
 **Specialized AI role definitions:**
 - [Code Organization Expert](./roles/code-organization-expert.md) - Code structure and organization patterns
+- [Core Feature Swap Expert](./roles/core-feature-swap-expert.md) - Swap the default core feature to a different product (e.g. calculator → ResumeHelper)
 - [Security Engineer](./roles/security-engineer.md) - Security best practices and implementation
 - [UI Design Expert](./roles/UI-design-expert.md) - UI/UX design, React components, and visual aesthetics
 

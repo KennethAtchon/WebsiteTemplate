@@ -12,6 +12,7 @@ import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { SUPPORT_EMAIL } from "@/shared/constants/app.constants";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -145,10 +146,10 @@ export default async function TermsPage() {
               <p className="text-lg text-muted-foreground leading-relaxed">
                 {t("terms_contact_text")}{" "}
                 <a
-                  href="mailto:support@calcpro.com"
+                  href={`mailto:${SUPPORT_EMAIL}`}
                   className="text-primary hover:underline"
                 >
-                  support@calcpro.com
+                  {SUPPORT_EMAIL}
                 </a>
                 .
               </p>

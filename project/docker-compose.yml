@@ -2,12 +2,12 @@ services:
   # PostgreSQL Database
   db:
     image: postgres:15-alpine
-    container_name: calcpro_db
+    container_name: template_db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: ${POSTGRES_DB:-calcpro}
+      POSTGRES_DB: ${POSTGRES_DB:-template}
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
     ports:
       - "5432:5432"
@@ -17,18 +17,18 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-calcpro}",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-template}",
         ]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - calcpro-network
+      - template-network
 
   # Redis Cache
   redis:
     image: redis:7-alpine
-    container_name: calcpro_redis
+    container_name: template_redis
     restart: unless-stopped
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction --timeout 0 --tcp-keepalive 60 --tcp-backlog 511 --databases 16
     ports:
@@ -48,7 +48,7 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - calcpro-network
+      - template-network
 
   # Main Application
   app:
@@ -78,9 +78,9 @@ services:
         R2_PUBLIC_URL: ${R2_PUBLIC_URL}
         R2_ENABLED: ${R2_ENABLED}
         RESEND_API_KEY: ${RESEND_API_KEY}
-        DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-calcpro}
+        DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-template}
         CSRF_SECRET: ${CSRF_SECRET}
-    container_name: calcpro_app
+    container_name: template_app
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -88,7 +88,7 @@ services:
       - .env
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-calcpro}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-template}
       REDIS_URL: redis://redis:6379
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -106,7 +106,7 @@ services:
         reservations:
           memory: 256M
     networks:
-      - calcpro-network
+      - template-network
     healthcheck:
       test:
         [
@@ -133,5 +133,5 @@ volumes:
     driver: local
 
 networks:
-  calcpro-network:
+  template-network:
     driver: bridge

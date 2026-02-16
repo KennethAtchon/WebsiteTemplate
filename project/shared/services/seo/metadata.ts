@@ -1,7 +1,7 @@
 /**
- * SEO Metadata Generation - Modern SaaS Design
+ * SEO Metadata Generation - Template
  *
- * Generates SEO-optimized metadata for CalcPro calculator suite pages.
+ * Generates SEO-optimized metadata using app constants (APP_NAME, etc.).
  */
 
 import { Metadata } from "next";
@@ -22,7 +22,7 @@ const DEFAULT_CONFIG = {
   siteName: APP_NAME,
   baseUrl: BASE_URL,
   defaultImage: "/images/og-default.jpg",
-  twitterHandle: "@calcpro",
+  twitterHandle: `@${APP_NAME.toLowerCase().replace(/\s+/g, "")}`,
   defaultKeywords: [
     "financial calculator",
     "mortgage calculator",
@@ -61,8 +61,8 @@ export function generateMetadata(config: SEOConfig): Metadata {
     DEFAULT_CONFIG.baseUrl !== "[BASE_URL]" && DEFAULT_CONFIG.baseUrl
       ? DEFAULT_CONFIG.baseUrl
       : APP_ENV === "production"
-        ? "https://calcpro.com" // Fallback for production if BASE_URL not set
-        : "http://localhost:3000"; // Development fallback
+        ? "https://example.com" // Template fallback; set NEXT_PUBLIC_BASE_URL in production
+        : "http://localhost:3000";
 
   return {
     metadataBase: new URL(baseUrlForMetadata),

@@ -10,10 +10,11 @@ This doc points you to the places that matter when using the template: **product
 
 Set these first so your app name and tagline appear everywhere (UI, SEO, manifest, emails):
 
-- **APP_NAME** – Product name (e.g. "CalcPro", "DocFlow").
+- **APP_NAME** – Product name (e.g. "CalcPro", "ResumeHelper", "DocFlow").
 - **APP_DESCRIPTION** – Short description for metadata and listings.
 - **APP_TAGLINE** – Tagline used in manifest and marketing.
 - **SUPPORT_EMAIL** – Support/contact email.
+- **SUPPORT_PHONE** – Support phone (SEO structured data and email template).
 - **CORE_FEATURE_SLUG** – URL slug for the main app feature (default `"calculator"`). Used to build `/calculator` and `/api/calculator/*`. Change to `"tools"`, `"documents"`, etc. if you build a different product.
 - **CORE_FEATURE_PATH** – Derived: `/${CORE_FEATURE_SLUG}` (use for links).
 - **CORE_FEATURE_API_PREFIX** – Derived: `/api/${CORE_FEATURE_SLUG}` (use for API calls).
@@ -63,6 +64,8 @@ Details: [Calculator system – Adding new calculators](AI_Orchastrator/architec
 ---
 
 ## 4. Replacing the core feature (different product)
+
+**For a full step-by-step swap (e.g. to ResumeHelper), use the [Core Feature Swap Expert](AI_Orchastrator/roles/core-feature-swap-expert.md) role:** it lists every file to touch and the exact contract your new feature must fulfill.
 
 If your product is not “calculators” (e.g. document generator, image tools):
 

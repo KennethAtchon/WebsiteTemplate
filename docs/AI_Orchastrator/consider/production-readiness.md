@@ -1,12 +1,24 @@
 # Production Readiness Checklist
 
-A comprehensive checklist of items that MUST be completed before launching CalcPro to production.
+A comprehensive checklist of items that MUST be completed before launching **this template (or your product)** to production. The template provides many building blocks; production launch requires completing environment setup, security verification, backups, and monitoring for your deployment.
+
+**Last updated:** February 2026 (scan of codebase).
+
+### Already in the template (verify for your env)
+
+- **Security:** Centralized env (envUtil), rate limiting (all endpoints), CSRF, CORS, API protection (auth/admin/public), input validation (Zod), PII sanitization in logs.
+- **Health:** `/api/health` (DB, Redis, service, DB perf), `/api/ready` (readiness probe).
+- **Error handling:** Global error handler, API protection wrapper (catches and returns 500 with generic message).
+- **Observability:** Structured logging (debugLog), Web Vitals reporter and API route, optional Firebase logging; error metrics endpoint.
+- **Legal/Support:** Terms and Privacy pages (customize copy), contact form and admin contact messages, support email from app.constants; delete-account API (GDPR-style anonymization).
+- **Email:** Resend integration, order confirmation template with app name/support placeholders.
+- **Testing/quality:** Jest, Playwright scripts, ESLint, Prettier, TypeScript strict.
 
 ---
 
 ## 1. Observability & Monitoring
 
-**Status:** ⚠️ Partially planned - Firebase mentioned
+**Status:** ⚠️ Partial – structured logging and Web Vitals in place; app metrics and alerting are adopters’ responsibility.
 
 ### Logs and Metrics
 - [x] **Set up centralized logging system**
@@ -14,9 +26,8 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Implement structured logging with correlation IDs ✅
   - Set log levels appropriately (info, warn, error, debug) ✅
   - Ensure sensitive data (passwords, tokens) is never logged ✅
-  - **Firebase logging service created:** `project/shared/services/observability/firebase-logging.ts`
-  - **Note:** Railway has built-in observability; Firebase logging provides additional capabilities
-  - **Install required package:** `bun add @google-cloud/logging`
+  - **In codebase:** `project/shared/services/observability/firebase-logging.ts`, `project/shared/utils/debug/` (PII sanitized in logs)
+  - **Note:** Optional package `@google-cloud/logging` for Firebase logging; host (e.g. Railway) may provide built-in logs.
 
 - [ ] **Application metrics collection**
   - Response times and latency tracking
@@ -25,6 +36,7 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Database query performance
   - Redis cache hit/miss rates
   - API endpoint usage statistics
+  - **In codebase:** `project/app/api/health/error-monitoring/route.ts` (error metrics); DB performance monitor in `project/shared/services/db/performance-monitor.ts`. Full app metrics are not built in.
 
 - [ ] **Real-time alerting**
   - Set up alerts for error rate spikes (>1% error rate)
@@ -32,31 +44,34 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Alert on database connection failures
   - Alert on payment processing failures (Stripe webhook failures)
   - Alert on critical service outages (Firebase, Redis)
+  - **Template:** No built-in alerting; configure in your host or use Sentry/Datadog etc.
 
 - [ ] **User analytics**
   - Track user actions and feature usage
   - Monitor conversion funnel (signup → subscription)
-  - Track calculator usage patterns
+  - Track core feature usage patterns
   - Monitor subscription churn indicators
+  - **In codebase:** Feature usage stored in `FeatureUsage`; analytics routes in `app/api/analytics/` (web-vitals, form-completion, search-performance). Product analytics (e.g. conversion funnel) is adopter’s to add.
 
-- [ ] **Performance monitoring**
-  - Web Vitals tracking (LCP, FID, CLS, FCP, TTFB)
-  - Core Web Vitals dashboard
-  - Real User Monitoring (RUM) setup
+- [x] **Performance monitoring (Web Vitals)**
+  - Web Vitals tracking (LCP, FID, CLS, FCP, TTFB) ✅
+  - **In codebase:** `project/shared/components/analytics/web-vitals-reporter.tsx`, `project/shared/utils/system/web-vitals.ts`, `project/app/api/analytics/web-vitals/route.ts`
+  - [ ] Core Web Vitals dashboard / RUM: adopters set up (e.g. Vercel Analytics, Sentry)
 
 ---
 
 ## 2. Infrastructure & Scaling
 
-**Status:** ⚠️ Using Railway, planning AWS migration
+**Status:** ⚠️ Template is host-agnostic (Railway, Render, Fly.io, AWS, etc.). Verify configuration for your chosen host.
 
-### Current Infrastructure (Railway)
-- [ ] **Verify Railway production configuration**
+### Current Infrastructure (your host)
+- [ ] **Verify production configuration**
   - Ensure production environment variables are set
   - Configure resource limits (CPU, memory)
   - Set up auto-scaling rules (if available)
   - Configure health check endpoints
-  - Set up Railway monitoring and alerts
+  - **In codebase:** `/api/health` (full: DB, Redis, service, DB perf), `/api/ready` (readiness probe for load balancers/K8s). Point your host at these.
+  - Set up host monitoring and alerts
 
 - [ ] **Database scaling preparation**
   - Verify PostgreSQL connection pooling is configured
@@ -71,23 +86,12 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Set up Redis monitoring
   - Plan for Redis failover/high availability
 
-### Future Migration Planning (AWS)
-- [ ] **AWS migration strategy**
-  - Document migration plan and timeline
-  - Identify AWS services needed:
-    - ECS/EKS for containerized deployment
-    - RDS PostgreSQL (managed database)
-    - ElastiCache for Redis
-    - S3 for file storage
-    - CloudFront for CDN
-    - Route 53 for DNS
-  - Estimate AWS costs vs Railway
-  - Plan migration window and rollback strategy
-
-- [ ] **Alternative mid-tier options**
-  - Research alternatives (Render, Fly.io, DigitalOcean App Platform)
-  - Compare pricing and features
-  - Evaluate migration effort for each option
+### Migration / alternative hosts
+- [ ] **Host strategy**
+  - Document deployment target (Railway, Render, Fly.io, AWS, Vercel, etc.)
+  - Identify services needed: PostgreSQL, Redis, object storage (optional, e.g. R2/S3)
+  - **In codebase:** `docker-compose.yml` for local Postgres + Redis; production uses env vars (DATABASE_URL, REDIS_URL, etc.)
+  - Plan backup, scaling, and rollback for your host
 
 ---
 
@@ -102,20 +106,20 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Enable 2FA/MFA (if applicable)
   - Review Firebase security rules
 
-- [ ] **API security**
-  - Verify all API routes have authentication checks
-  - Ensure admin routes require admin role verification
-  - Test CSRF protection is working
-  - Verify rate limiting is enabled on all public endpoints
-  - Review and test API route authorization logic
+- [x] **API security (structure in place)**
+  - Verify all API routes have authentication checks ✅ (adopters: audit routes)
+  - Ensure admin routes require admin role verification ✅
+  - Test CSRF protection is working ✅
+  - Verify rate limiting is enabled on all public endpoints ✅
+  - **In codebase:** All API routes use `withUserProtection`, `withAdminProtection`, or `withPublicProtection` from `project/shared/middleware/api-route-protection.ts` (CORS, rate limit, CSRF, auth). Rate limits in `project/shared/constants/rate-limit.config.ts`. Review and test authorization logic before launch.
 
 ### Data Protection
-- [ ] **Secrets management**
-  - Verify all secrets are in environment variables (never in code)
-  - Use secure secret management (Railway secrets, AWS Secrets Manager, etc.)
-  - Rotate all API keys and secrets before production
-  - Never commit `.env` files or secrets to Git
-  - Verify `.env.example` has no real secrets
+- [x] **Secrets management (pattern in place)**
+  - Verify all secrets are in environment variables (never in code) ✅
+  - **In codebase:** All env access via `project/shared/utils/config/envUtil.ts`; no `process.env` in app code. `.env.example` has placeholders only.
+  - [ ] Use secure secret management in production (host secrets, AWS Secrets Manager, etc.)
+  - [ ] Rotate all API keys and secrets before production
+  - [ ] Never commit `.env`; verify `.env.example` has no real secrets
 
 - [ ] **Encryption**
   - Verify `ENCRYPTION_KEY` is set and secure (32+ characters)
@@ -132,15 +136,13 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - **Auth validation added:** `project/shared/utils/validation/auth-validation.ts`
 
 ### Network Security
-- [ ] **CORS configuration**
-  - Verify `CORS_ALLOWED_ORIGINS` only includes production domains
-  - Remove localhost and test domains from production CORS
-  - Test CORS headers are working correctly
+- [x] **CORS configuration (dynamic)**
+  - **In codebase:** CORS validated in middleware and api-route-protection via `CORS_ALLOWED_ORIGINS` from env. Defaults in envUtil: localhost and example.com.
+  - [ ] Verify production `CORS_ALLOWED_ORIGINS` only includes your production domain(s); remove localhost in production.
 
 - [ ] **Headers security**
-  - Configure security headers (CSP, HSTS, X-Frame-Options, etc.)
-  - Verify `next.config.ts` has security headers
-  - Test headers using security header checker tools
+  - **In codebase:** `next.config.ts` has `poweredByHeader: false`; security headers added per-route in `addSecurityHeaders` (api-route-protection).
+  - [ ] Configure CSP, HSTS, X-Frame-Options if required (add in next.config `headers()` or middleware). Test with security header checker tools.
 
 - [x] **DDoS protection**
   - Configure rate limiting on all endpoints ✅
@@ -156,7 +158,7 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 ### Database Migrations
 - [ ] **Migration strategy**
   - Verify all migrations are tested in staging
-  - Ensure `prisma migrate deploy` runs in production build
+  - **In codebase:** `bun run db:deploy` (Prisma migrate deploy) for production. Schema in `project/infrastructure/database/prisma/schema.prisma`.
   - Document rollback procedures for each migration
   - Test migration rollback in staging environment
 
@@ -185,11 +187,10 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 ## 5. Error Handling & Resilience
 
 ### Error Handling
-- [ ] **Global error handling**
-  - Verify `global-error-handler.ts` is properly configured
-  - Test error boundary components are in place
-  - Ensure all API routes use `withApiErrorHandling` wrapper
-  - Verify errors are logged but not exposed to users
+- [x] **Global error handling (structure in place)**
+  - **In codebase:** `project/shared/utils/error-handling/global-error-handler.ts` (reportError, error categories); `project/shared/utils/error-handling/api-error-wrapper.ts` (withApiErrorHandling, withStandardErrorHandling). API routes use `withUserProtection`/`withAdminProtection`/`withPublicProtection`, which catch errors and return 500 with generic message (see api-route-protection.ts try/catch).
+  - [ ] Verify error boundaries in app (Next.js app router: add `error.tsx` / `global-error.tsx` if needed for UI).
+  - [ ] Verify errors are logged but not exposed to users (sensitive data sanitized in debugLog).
 
 - [ ] **Error tracking**
   - Set up error tracking service (Sentry, Rollbar, etc.)
@@ -198,26 +199,27 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Set up error grouping and deduplication
 
 - [ ] **User-friendly error messages**
-  - Replace technical error messages with user-friendly ones
+  - Replace technical error messages with user-friendly ones where needed
   - Test error messages in production-like environment
   - Ensure sensitive information is never exposed in errors
 
 ### Resilience
 - [ ] **Circuit breakers**
-  - Implement circuit breakers for external services (Stripe, Firebase, etc.)
+  - Implement circuit breakers for external services (Stripe, Firebase, etc.) if needed
   - Test service degradation gracefully
   - Set up fallback mechanisms
 
 - [ ] **Retry logic**
-  - Configure retry logic for transient failures
+  - Configure retry logic for transient failures (e.g. Stripe, Firebase)
   - Set exponential backoff for retries
   - Test retry behavior under failure conditions
 
-- [ ] **Health checks**
-  - Verify `/api/health` endpoint is working
-  - Test health check includes all critical services (DB, Redis, etc.)
-  - Set up health check monitoring
-  - Configure automated restarts on health check failures
+- [x] **Health checks**
+  - Verify `/api/health` endpoint is working ✅
+  - Test health check includes all critical services (DB, Redis, etc.) ✅
+  - **In codebase:** `project/app/api/health/route.ts` (DB, Redis, service, DB performance); `project/app/api/ready/route.ts` (readiness for load balancers/K8s).
+  - [ ] Set up health check monitoring in your host
+  - [ ] Configure automated restarts on health check failures
 
 ---
 
@@ -255,6 +257,7 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Frontend Performance
 - [ ] **Next.js optimization**
+  - **In codebase:** `next.config.ts` has `optimizePackageImports` for lucide-react, radix, framer-motion, recharts; image formats (webp, avif); compression.
   - Verify static generation is used where possible
   - Test ISR (Incremental Static Regeneration) settings
   - Optimize images (Next.js Image component)
@@ -285,9 +288,9 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Test Coverage
 - [ ] **Unit tests**
-  - Achieve minimum 70% code coverage
-  - Test critical business logic (calculator functions, payment logic)
-  - Test utility functions and services
+  - **In codebase:** Jest configured; `bun run test` / `test:unit` / `test:coverage`; `__tests__/unit/` (e.g. validation tests).
+  - Achieve minimum 70% code coverage (adopter target)
+  - Test critical business logic (core feature, payment logic)
   - Run tests in CI/CD pipeline
 
 - [ ] **Integration tests**
@@ -297,7 +300,8 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Test authentication flows
 
 - [ ] **E2E tests**
-  - Test critical user flows (signup, subscription, calculator usage)
+  - **In codebase:** Playwright available (`test:e2e`, `playwright:install`).
+  - Test critical user flows (signup, subscription, core feature usage)
   - Test payment checkout flow
   - Test admin dashboard functionality
   - Run E2E tests before production deployments
@@ -314,16 +318,17 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Continuous Integration
 - [ ] **Automated testing**
-  - Run tests on every PR
+  - Run tests on every PR (`bun run test`, `bun run test:ci`)
   - Block merges if tests fail
-  - Run linter and type checking
+  - Run linter and type checking (`bun run lint`, `bunx tsc --noEmit`)
   - Run security scanning (npm audit, Snyk, etc.)
+  - **In codebase:** Scripts in package.json; no CI config committed (adopter adds GitHub Actions, etc.).
 
-- [ ] **Code quality**
-  - Enforce code formatting (Prettier)
-  - Run ESLint on all code
-  - Enforce TypeScript strict mode
-  - Set up pre-commit hooks (Husky)
+- [x] **Code quality (tooling in place)**
+  - Enforce code formatting (Prettier) ✅ – `format`, `format:check`
+  - Run ESLint on all code ✅ – `lint`
+  - Enforce TypeScript strict mode ✅ – tsconfig
+  - [ ] Set up pre-commit hooks (Husky) – adopter’s choice
 
 ### Continuous Deployment
 - [ ] **Deployment automation**
@@ -344,10 +349,10 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Environment Variables
 - [ ] **Production environment**
-  - Verify all required environment variables are set
+  - **In codebase:** `.env.example` in project root with all required vars and comments; `project/shared/utils/config/envUtil.ts` is the single source for reading env (no raw process.env in app code).
+  - Verify all required environment variables are set for production
   - Remove all test/development values
   - Verify no placeholder values remain
-  - Document all environment variables
 
 - [ ] **Environment separation**
   - Ensure production uses separate Firebase project
@@ -357,8 +362,8 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 - [ ] **Build-time variables**
   - Verify all `NEXT_PUBLIC_*` variables are set correctly
-  - Test build succeeds with production variables
-  - Verify Dockerfile build args are configured
+  - Test build succeeds with production variables (`bun run build`)
+  - Verify Dockerfile build args are configured if using Docker
 
 ---
 
@@ -366,16 +371,15 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Terms & Policies
 - [ ] **Terms of Service**
-  - Create and publish Terms of Service
-  - Link Terms of Service in footer and signup flow
+  - **In codebase:** Terms page at `app/(public)/terms/page.tsx`; content from translations. Customize for your product and get legal review.
+  - Link Terms of Service in footer and signup flow ✅ (footer links exist)
   - Get legal review if handling financial data
 
 - [ ] **Privacy Policy**
-  - Create comprehensive Privacy Policy
+  - **In codebase:** Privacy page at `app/(public)/privacy/page.tsx`; content from translations. Customize for your product.
   - Document all data collection and usage
-  - Comply with GDPR (if serving EU users)
-  - Comply with CCPA (if serving California users)
-  - Link Privacy Policy in footer and signup
+  - Comply with GDPR (if serving EU users) / CCPA (if California)
+  - Link Privacy Policy in footer and signup ✅
 
 - [ ] **Cookie Policy**
   - Document cookie usage
@@ -384,14 +388,14 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Data Protection
 - [ ] **GDPR compliance** (if applicable)
-  - Implement user data export functionality
-  - Implement user data deletion functionality
-  - Document data processing activities
-  - Set up data breach notification procedures
+  - [ ] Implement user data export functionality (template: no dedicated “export my data” API; privacy copy mentions “Export your data” – implement endpoint if required)
+  - [x] Implement user data deletion functionality ✅ – **In codebase:** `project/app/api/users/delete-account/route.ts` (anonymizes user data for GDPR)
+  - [ ] Document data processing activities
+  - [ ] Set up data breach notification procedures
 
 - [ ] **Data retention**
   - Define data retention policies
-  - Implement automatic data deletion for inactive accounts
+  - Implement automatic data deletion for inactive accounts (if required)
   - Document data archival procedures
 
 ---
@@ -400,29 +404,29 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Technical Documentation
 - [ ] **API documentation**
-  - Document all API endpoints
+  - **In codebase:** `app/(public)/api-documentation/page.tsx` is a placeholder. Document endpoints (or use OpenAPI) for your product.
   - Include request/response examples
   - Document authentication requirements
   - Document error responses
 
 - [ ] **Deployment documentation**
-  - Document deployment process
+  - Document deployment process for your host
   - Document rollback procedure
-  - Document environment setup
+  - **In codebase:** README has “Using this template”, env setup, db:migrate; `docs/where-to-start-coding.md` for feature/code layout.
   - Document troubleshooting guide
 
 - [ ] **Runbooks**
   - Create runbook for common issues
   - Document incident response procedures
   - Document escalation procedures
-  - Create on-call rotation schedule
+  - Create on-call rotation schedule (if applicable)
 
 ### User Documentation
-- [ ] **User guides**
-  - Create user documentation for calculators
-  - Document subscription management
-  - Create FAQ section
-  - Provide support contact information
+- [x] **User-facing content (partial)**
+  - **In codebase:** FAQ at `app/(public)/faq/page.tsx` (data from `features/faq/data/faq-data.ts` + translations). Replace copy for your product.
+  - Document subscription management (FAQ + Stripe customer portal link in app)
+  - Support contact: `SUPPORT_EMAIL` from `app.constants.ts` (footer, contact page)
+  - [ ] Add product-specific user guides if needed
 
 ---
 
@@ -471,10 +475,11 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Email Configuration
 - [ ] **Email service (Resend)**
-  - Verify Resend API key is set
+  - **In codebase:** `project/shared/services/email/resend.ts`; order confirmation email with template `public/templates/order-confirmation.html` (uses {{APP_NAME}}, {{SUPPORT_EMAIL}}, {{SUPPORT_PHONE}} from app.constants).
+  - Verify `RESEND_API_KEY` is set in production
   - Test email delivery
-  - Set up email templates
-  - Test transactional emails (signup, password reset, etc.)
+  - Test transactional emails (order confirmation; add signup/password reset if using Firebase email or Resend)
+  - [ ] Set up email templates for any additional flows
 
 - [ ] **Email deliverability**
   - Configure SPF records
@@ -483,7 +488,7 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Test email deliverability
 
 - [ ] **Notification system**
-  - Set up user notification preferences
+  - Set up user notification preferences (if required)
   - Test email notifications
   - Test in-app notifications (if applicable)
 
@@ -493,10 +498,10 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ### Final Checks
 - [ ] **End-to-end testing**
-  - Test complete user journey (signup → subscription → calculator usage)
+  - Test complete user journey (signup → subscription → core feature usage)
   - Test payment flow with real payment methods (small amounts)
   - Test admin dashboard functionality
-  - Test all calculator types
+  - Test all core feature types (default: calculator types; or your replacement feature)
 
 - [ ] **Cross-browser testing**
   - Test on Chrome, Firefox, Safari, Edge
@@ -507,7 +512,7 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
   - Test page load times
   - Test API response times
   - Test under moderate load
-  - Verify Core Web Vitals scores
+  - Verify Core Web Vitals scores (Web Vitals reporter is in place)
 
 - [ ] **Security testing**
   - Run security scan (OWASP ZAP, Snyk, etc.)
@@ -543,11 +548,11 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 ## 18. Support & Communication
 
 ### Support System
-- [ ] **Support channels**
-  - Set up support email (support@yourdomain.com)
-  - Configure contact form
-  - Set up support ticket system (if needed)
-  - Document support procedures
+- [x] **Support channels (structure in place)**
+  - **In codebase:** Support email from `SUPPORT_EMAIL` in `app.constants.ts` (footer, contact page, order confirmation). Contact form at `app/(public)/contact/page.tsx`; messages via `app/api/shared/contact-messages/route.ts`. Admin contact messages at `/admin/contactmessages`.
+  - [ ] Set support email to your domain (change SUPPORT_EMAIL in app.constants)
+  - [ ] Set up support ticket system (if needed)
+  - [ ] Document support procedures
 
 - [ ] **Communication plan**
   - Plan for outage communication
@@ -585,9 +590,16 @@ A comprehensive checklist of items that MUST be completed before launching CalcP
 
 ---
 
+## Template vs production
+
+- **Template:** This repo is a SaaS template. Auth, subscriptions, payments, orders, admin, usage limits, and public pages are implemented so you can focus on your core feature and branding.
+- **Production:** Launching to real users requires completing the items above for *your* environment: production env vars, live Stripe/Firebase, backups, monitoring, legal copy, and host-specific config (health checks, SSL, CI/CD). Use this checklist per deployment target.
+
+---
+
 ## Notes
 
-- Review this checklist before every major production deployment
-- Update this checklist as new requirements are identified
-- Mark items as complete with dates and notes
-- Regular review and update of this checklist
+- Review this checklist before every major production deployment.
+- Update this checklist as new requirements are identified.
+- Mark items as complete with dates and notes.
+- **Last updated:** February 2026 (full codebase scan).

@@ -297,6 +297,55 @@ Use this to track progress.
 
 ---
 
+## Double-check: 100% template-ready (Feb 2026)
+
+A full pass was done to ensure the project can be switched from “CalcPro” to another product (e.g. ResumeHelper) without leftover product-specific code:
+
+| Area | Status | Notes |
+|------|--------|--------|
+| **app.constants.ts** | ✅ | Single place for APP_NAME, APP_DESCRIPTION, APP_TAGLINE, SUPPORT_EMAIL, SUPPORT_PHONE, CORE_FEATURE_SLUG. |
+| **Components / pages** | ✅ | No hardcoded "CalcPro" or support email; use constants or i18n. |
+| **SEO / structured-data** | ✅ | Uses APP_NAME, SUPPORT_EMAIL, SUPPORT_PHONE; address is generic ("123 Example Street"). |
+| **docker-compose.yml** | ✅ | Container/network names and default DB are generic (`template_*`, `POSTGRES_DB=template`). |
+| **Order-confirmation email** | ✅ | HTML template uses `{{APP_NAME}}`, `{{SUPPORT_EMAIL}}`, `{{SUPPORT_PHONE}}`; resend.ts injects from app.constants. |
+| **Routes / API paths** | ✅ | Use CORE_FEATURE_PATH and CORE_FEATURE_API_PREFIX; no hardcoded `/calculator` in app code. |
+| **Translations (en.json)** | By design | Contains "CalcPro" and calculator copy; adopters replace for their product. |
+| **Docs** | ✅ | Describe project as template with default (calculator) implementation; [Quick swap](#quick-swap-calcpro--resumehelper-or-any-product) section added. |
+
+Result: one config file + translations + optional feature-module swap is enough to go from CalcPro to ResumeHelper (or any product).
+
+---
+
+## Templatization audit (code complete)
+
+Code-side branding and config are now driven by a single source of truth:
+
+- **`app.constants.ts`** – Only place with default "CalcPro" / support@calcpro.com / support phone; all components and pages use `APP_NAME`, `APP_DESCRIPTION`, `APP_TAGLINE`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `CORE_FEATURE_PATH`, `CORE_FEATURE_API_PREFIX` from here.
+- **Components** – `contact-info.tsx`, `order-detail-modal.tsx`, terms/privacy/contact pages use `SUPPORT_EMAIL`; no hardcoded support email in code.
+- **SEO** – `metadata.ts` uses `APP_NAME` for site/twitter; production fallback URL is `https://example.com`; adopters set `NEXT_PUBLIC_BASE_URL`. `structured-data.ts` uses `SUPPORT_PHONE` and `SUPPORT_EMAIL` from app.constants (no hardcoded phone/address).
+- **CORS** – `envUtil.ts` default origins are `http://localhost:3000` and `https://example.com`; adopters set `CORS_ALLOWED_ORIGINS`.
+- **Tests** – `jest.setup.js` uses DB name `template_test`; subscription.constants comment points to `core-feature-permissions.ts`.
+- **Docker** – `docker-compose.yml` uses generic names: `template_db`, `template_redis`, `template_app`, `template-network`, default `POSTGRES_DB=template`. No product-specific container or network names.
+- **Email** – `public/templates/order-confirmation.html` uses placeholders `{{APP_NAME}}`, `{{SUPPORT_EMAIL}}`, `{{SUPPORT_PHONE}}`; `resend.ts` injects them from `app.constants.ts`.
+
+**Translations** (`en.json`) still contain "CalcPro" and calculator copy by design; adopters replace or edit that file for their product.
+
+---
+
+## Quick swap: CalcPro → ResumeHelper (or any product)
+
+To turn this template into a different product (e.g. ResumeHelper, DocFlow) with minimal friction:
+
+1. **Identity (one file)** – In `project/shared/constants/app.constants.ts` set: `APP_NAME`, `APP_DESCRIPTION`, `APP_TAGLINE`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`. Optionally set `CORE_FEATURE_SLUG` (e.g. `"resumes"`) and add matching routes (see [Where to start coding](where-to-start-coding.md) §4).
+2. **Copy** – Replace or edit `project/translations/en.json` with your product’s name, tagline, and feature copy. Search for "CalcPro" / "calculator" in that file and update.
+3. **Core feature** – Either keep the default calculator implementation and tweak it, or replace `features/calculator/` (or add a new feature module and wire routes). Reuse the same usage model and permissions; see [Where to start coding](where-to-start-coding.md) §4.
+
+No need to hunt for brand strings in code: app constants and the email template are driven by `app.constants.ts`; the rest is translations and your feature module.
+
+**For a full file-by-file checklist and the exact “core feature contract” (what to implement when replacing the default), see the [Core Feature Swap Expert](AI_Orchastrator/roles/core-feature-swap-expert.md) role in `docs/AI_Orchastrator/roles/`.**
+
+---
+
 ## After the Roadmap
 
 Once the above is done:
@@ -308,4 +357,4 @@ Once the above is done:
 
 ---
 
-*Last updated: February 2025*
+*Last updated: February 2026*

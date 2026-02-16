@@ -16,11 +16,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { SUPPORT_EMAIL } from "@/shared/constants/app.constants";
 
 const CONTACT_INFO = {
   EMAIL: {
-    address: "support@calcpro.com",
-    href: "mailto:support@calcpro.com",
+    address: SUPPORT_EMAIL,
+    href: `mailto:${SUPPORT_EMAIL}`,
   },
   PHONE: {
     number: "(123) 456-7890",

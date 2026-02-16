@@ -15,7 +15,11 @@ import {
   RESEND_API_KEY,
   DEBUG_ENABLED,
 } from "@/shared/utils/config/envUtil";
-import { APP_NAME } from "@/shared/constants/app.constants";
+import {
+  APP_NAME,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+} from "@/shared/constants/app.constants";
 
 const SENDING_EMAIL = RESEND_FROM_EMAIL;
 const REPLY_TO_EMAIL = RESEND_REPLY_TO_EMAIL;
@@ -260,6 +264,17 @@ function populateTemplate(template: string, data: OrderEmailData): string {
     data.totalAmount
   );
 
+  // Brand placeholders (from app.constants)
+  populatedTemplate = populatedTemplate.replace(/\{\{APP_NAME\}\}/g, APP_NAME);
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{SUPPORT_EMAIL\}\}/g,
+    SUPPORT_EMAIL
+  );
+  populatedTemplate = populatedTemplate.replace(
+    /\{\{SUPPORT_PHONE\}\}/g,
+    SUPPORT_PHONE
+  );
+
   // Handle optional sections
   const phoneSection = generatePhoneSection(data.phone);
   populatedTemplate = populatedTemplate.replace(
@@ -384,8 +399,8 @@ function generateFallbackTemplate(): string {
             <div class="section">
                 <h3>Need Assistance?</h3>
                 <p>Our wellness specialists are here to help with any questions or concerns:</p>
-                <p><strong>Email:</strong> [SUPPORT_EMAIL]</p>
-                <p><strong>Phone:</strong> [SUPPORT_PHONE]</p>
+                <p><strong>Email:</strong> ${SUPPORT_EMAIL}</p>
+                <p><strong>Phone:</strong> ${SUPPORT_PHONE}</p>
             </div>
         </div>
         

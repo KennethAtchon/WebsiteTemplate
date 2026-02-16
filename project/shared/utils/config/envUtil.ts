@@ -177,9 +177,8 @@ export const R2_PUBLIC_URL = getEnvVar("R2_PUBLIC_URL", false);
 // CORS
 // ============================================================================
 export const CORS_ALLOWED_ORIGINS = getEnvVarAsArray("CORS_ALLOWED_ORIGINS", [
-  "https://calcpro.com",
-  "https://www.calcpro.com",
-  "https://calcpro-production.up.railway.app",
+  "http://localhost:3000",
+  "https://example.com",
 ]);
 
 // ============================================================================

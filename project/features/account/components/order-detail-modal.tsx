@@ -13,10 +13,10 @@ import { formatDateWithTimezone } from "@/shared/utils/helpers/date";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { debugLog } from "@/shared/utils/debug";
 import { useTranslations } from "next-intl";
+import { SUPPORT_EMAIL } from "@/shared/constants/app.constants";
 
 // Constants
 const COMPONENT_NAME = "OrderDetailModal";
-const SUPPORT_EMAIL = "support@calcpro.com";
 const SUPPORT_PHONE = "+1 (555) 123-4567";
 const DEFAULT_PRICE = 0;
 const ORDER_ID_DISPLAY_LENGTH = 8;

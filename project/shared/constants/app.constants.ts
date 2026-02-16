@@ -9,6 +9,9 @@ export const APP_TAGLINE =
   "Professional financial calculators for modern businesses";
 export const SUPPORT_EMAIL = "support@calcpro.com";
 
+/** Support phone for contact/structured data. Change for your product. */
+export const SUPPORT_PHONE = "+1-555-0100";
+
 /**
  * Slug for the main app feature (used in URLs and API paths).
  * Default: "calculator". Change to "tools", "documents", etc. when building a different product.
