@@ -111,7 +111,8 @@ async function postHandler(request: NextRequest) {
       );
     }
 
-    // Code is valid - set admin role in both Firebase and database
+    // Code is valid - set admin role. Database first (source of truth), then Firebase.
+    // This avoids a window where Firebase=admin but DB=user if the DB update failed.
     const uid = decodedToken.uid;
 
     try {
@@ -124,10 +125,7 @@ async function postHandler(request: NextRequest) {
         { email: decodedToken.email, uid }
       );
 
-      // Set Firebase custom claims
-      await adminAuth.setCustomUserClaims(uid, { role: "admin" });
-
-      // Update database role
+      // 1. Update database first (source of truth). If this fails, we never touch Firebase.
       await prisma.user.upsert({
         where: { firebaseUid: uid },
         create: {
@@ -142,6 +140,9 @@ async function postHandler(request: NextRequest) {
           lastLogin: new Date(),
         },
       });
+
+      // 2. Sync to Firebase so token claims stay in sync. If this fails, next requireAdmin will re-sync from DB.
+      await adminAuth.setCustomUserClaims(uid, { role: "admin" });
 
       debugLog.info(
         "Admin role granted successfully",

@@ -270,7 +270,7 @@ export const POST = withPublicProtection(async (request) => {
 
 ## Rate Limiting
 
-**Location:** `shared/services/rate-limit/comprehensive-rate-limiter.ts`, `shared/constants/rate-limit.config.ts`
+**Location:** `shared/services/rate-limit/comprehensive-rate-limiter.ts`, `shared/constants/rate-limit.config.ts`. IP and identity for rate-limit keys come from `shared/services/request-identity`.
 
 ### Rate Limit Configurations
 
@@ -383,21 +383,19 @@ Retry-After: 45               // Seconds to wait before retrying
 
 ### IP Blocking
 
-For repeated violations:
+IP resolution and blocking live in `shared/services/request-identity` (not rate-limit logic). For checking a request against a blocked-IP list:
 
 ```typescript
-import { blockIP, isIPBlocked } from '@/shared/services/rate-limit/comprehensive-rate-limiter';
+import { checkIpBlocking } from '@/shared/services/request-identity';
 
-// Check if IP is blocked
-if (await isIPBlocked(ip)) {
+const { shouldBlock, reason, securityInfo } = checkIpBlocking(request, blockedIps);
+
+if (shouldBlock) {
   return NextResponse.json(
     { error: 'Access denied' },
     { status: 403 }
   );
 }
-
-// Block IP for repeated violations
-await blockIP(ip, 3600); // Block for 1 hour
 ```
 
 ---

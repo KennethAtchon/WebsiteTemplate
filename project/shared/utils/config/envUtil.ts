@@ -182,6 +182,17 @@ export const CORS_ALLOWED_ORIGINS = getEnvVarAsArray("CORS_ALLOWED_ORIGINS", [
 ]);
 
 // ============================================================================
+// Observability (Metrics for Grafana Cloud / Prometheus)
+// ============================================================================
+/** Enable Prometheus metrics collection and /api/metrics endpoint. Default: true in production. */
+export const METRICS_ENABLED = getEnvVarAsBoolean(
+  "METRICS_ENABLED",
+  !IS_DEVELOPMENT
+);
+/** Optional bearer token required to access GET /api/metrics. Set in production for Grafana Cloud scraper. */
+export const METRICS_SECRET = getEnvVar("METRICS_SECRET", false);
+
+// ============================================================================
 // Debug & Logging
 // ============================================================================
 export const DEBUG_ENABLED = getEnvVarAsBoolean(
@@ -214,6 +225,12 @@ export const PACKAGE_VERSION = getEnvVar(
   false,
   "unknown"
 );
+
+// ============================================================================
+// Deployment platform (for request IP parsing)
+// ============================================================================
+/** Set by Railway; used to choose rightmost X-Forwarded-For segment (Railway appends client IP). */
+export const IS_RAILWAY = !!getEnvVar("RAILWAY_PUBLIC_DOMAIN", false);
 
 // ============================================================================
 // Testing & CI

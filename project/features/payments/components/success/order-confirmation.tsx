@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { useApp } from "@/shared/contexts/app-context";
 import { Button } from "@/shared/components/ui/button";
@@ -58,18 +57,11 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user, authLoading } = useApp();
-  const router = useRouter();
+  const { user } = useApp();
   const { authenticatedFetch } = useAuthenticatedFetch();
 
-  // Redirect if not authenticated (like account page does)
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/sign-in");
-    }
-  }, [authLoading, user, router]);
-
-  // Fetch order details - only when user exists
+  // Page is under (customer)/(main) layout with AuthGuard; user is guaranteed.
+  // Fetch order details when user is available.
   useEffect(() => {
     const fetchOrderDetails = async () => {
       if (!user) return; // Don't fetch if no authenticated user
@@ -134,25 +126,17 @@ export function OrderConfirmation({ orderId }: OrderConfirmationProps) {
     window.location.reload();
   };
 
-  if (authLoading || loading) {
+  if (loading) {
     return (
       <Card className="mb-8">
         <CardContent className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">
-              {authLoading
-                ? "Loading authentication..."
-                : "Loading order details..."}
-            </p>
+            <p className="text-gray-600">Loading order details...</p>
           </div>
         </CardContent>
       </Card>
     );
-  }
-
-  if (!user) {
-    return null; // Will redirect to sign-in
   }
 
   if (error) {

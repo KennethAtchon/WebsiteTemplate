@@ -226,7 +226,6 @@ export async function requireAdmin(
         await adminAuth.setCustomUserClaims(decodedToken.uid, {
           role: dbUser.role,
         });
-        // Use database role since it's the source of truth
         userRole = dbUser.role;
       } catch (error) {
         debugLog.warn(
@@ -236,7 +235,8 @@ export async function requireAdmin(
           },
           error
         );
-        // Use Firebase role as fallback
+        // Database is source of truth: use DB role even when sync fails
+        userRole = dbUser.role;
       }
     }
 

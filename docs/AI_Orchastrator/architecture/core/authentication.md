@@ -363,10 +363,14 @@ export async function requireAdmin(
     // If Firebase claim exists but differs from database, sync database to Firebase
     // (Database is source of truth, so database wins)
     else if (firebaseRole && dbUser.role && firebaseRole !== dbUser.role) {
-      await adminAuth.setCustomUserClaims(decodedToken.uid, {
-        role: dbUser.role,
-      })
-      userRole = dbUser.role // Use database role
+      try {
+        await adminAuth.setCustomUserClaims(decodedToken.uid, {
+          role: dbUser.role,
+        })
+      } catch {
+        // Sync failed; still use database role (source of truth)
+      }
+      userRole = dbUser.role // Always use database role
     }
 
     // Check if user has admin role
@@ -505,13 +509,13 @@ user (standard)
 import { adminAuth } from '@/shared/services/firebase/admin'
 import { prisma } from '@/shared/services/db/prisma'
 
-// Update database (source of truth)
+// Always update database first (source of truth), then sync to Firebase
 const user = await prisma.user.update({
   where: { firebaseUid: firebaseUid }, // Use firebaseUid, not id
   data: { role: 'admin' }
 })
 
-// Sync custom claim to Firebase
+// Sync custom claim to Firebase (so token reads stay fast)
 await adminAuth.setCustomUserClaims(firebaseUid, { role: 'admin' })
 
 // User must refresh token to get new claims
@@ -519,6 +523,21 @@ await adminAuth.setCustomUserClaims(firebaseUid, { role: 'admin' })
 ```
 
 **Note:** The `requireAdmin` function automatically syncs roles from database to Firebase custom claims when needed, so manual syncing is typically only needed when updating roles outside of the authentication flow.
+
+### Role Sync Robustness (Avoiding Fragility)
+
+To avoid a point-in-time where Firebase and the database disagree (e.g. user is admin in one and user in the other), the system enforces:
+
+1. **Database-first ordering**  
+   Whenever a role is written, update the **database first**, then sync to Firebase. That way we never have Firebase=admin and DB=user if the DB update fails. Implementations:
+   - **Admin promote (PATCH /api/users):** DB update, then `FirebaseUserSync.syncUserUpdate()` (including role).
+   - **Self-promote (POST /api/admin/verify):** DB upsert, then `setCustomUserClaims(uid, { role: 'admin' })`.
+
+2. **Sync failure in requireAdmin**  
+   If syncing DB → Firebase fails inside `requireAdmin`, we still **use the database role** for the authorization decision. The database is the source of truth; the next request may succeed in syncing to Firebase.
+
+3. **Client token staleness**  
+   After a role change, the client’s ID token still has the old claims until it refreshes (e.g. `user.getIdToken(true)` or the next AuthGuard check). Until then, the client may see the old role in token claims; server-side checks always use the DB (and sync) so authorization remains correct. Clients can call `refreshProfile()` and refresh the token after a role change to update UI (e.g. `isAdmin`) promptly.
 
 ### Server-Side Role Check
 
@@ -701,16 +720,38 @@ export function AuthGuard({
 - Supports public routes
 - Handles redirect URLs for user routes
 
-### Usage in Pages
+### Prefer layout-level wrapping (DRY)
+
+**Always wrap at the layout level** so all child routes are protected in one place. Do not repeat `isAdmin` / `authLoading` / "Access Denied" / "Loading..." in individual pages or components.
+
+- **Admin:** `app/admin/layout.tsx` wraps with `<AuthGuard authType="admin">`. Any page under `/admin/*` is already protected; child components should not check `isAdmin` or `authLoading` for access control.
+- **Customer:** `app/(customer)/(main)/layout.tsx` wraps with `<AuthGuard authType="user">`. Child pages/components can assume the user is authenticated.
+
+If a component needs to show different UI based on role (e.g. a nav link that only appears for admins), use `useApp().isAdmin` for that UI only—not for guarding the whole page.
+
+### Usage in layouts (recommended)
 
 ```typescript
-// app/(customer)/(main)/account/page.tsx
+// app/admin/layout.tsx
 import { AuthGuard } from '@/features/auth/components/auth-guard'
 
-export default function AccountPage() {
+export default function AdminLayout({ children }) {
   return (
-    <AuthGuard>
-      <AccountContent />
+    <AuthGuard authType="admin">
+      <DashboardLayout>{children}</DashboardLayout>
+    </AuthGuard>
+  )
+}
+```
+
+```typescript
+// app/(customer)/(main)/layout.tsx
+import { AuthGuard } from '@/features/auth/components/auth-guard'
+
+export default function MainLayout({ children }) {
+  return (
+    <AuthGuard authType="user">
+      {children}
     </AuthGuard>
   )
 }

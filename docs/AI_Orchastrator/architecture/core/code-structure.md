@@ -198,7 +198,8 @@ shared/
 │   ├── email/             # Email service (Resend)
 │   ├── firebase/          # Firebase config & admin
 │   ├── observability/     # Logging and monitoring
-│   ├── rate-limit/        # Rate limiting
+│   ├── rate-limit/        # Rate limiting (uses request-identity for keys)
+│   ├── request-identity/ # IP resolution, security IP, IP blocking, token→UID (not rate-limit logic)
 │   ├── seo/               # SEO services (metadata, structured data)
 │   ├── session/           # Session management
 │   ├── storage/           # Storage services (R2)

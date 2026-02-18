@@ -10,6 +10,7 @@ import {
   withTimeout,
   ErrorCategory as _ErrorCategory,
 } from "./global-error-handler";
+import { getClientIp } from "@/shared/services/request-identity";
 import debugLog from "@/shared/utils/debug/debug";
 
 // Standard HTTP status codes
@@ -277,18 +278,6 @@ function createErrorResponse(
   };
 
   return NextResponse.json(response, { status });
-}
-
-/**
- * Extracts client IP from request
- */
-function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    request.headers.get("cf-connecting-ip") ||
-    "unknown"
-  );
 }
 
 /**

@@ -3,6 +3,10 @@ import { type RateLimitType } from "@/shared/services/rate-limit/comprehensive-r
 import { debugLog } from "@/shared/utils/debug";
 import { z } from "zod";
 import {
+  recordHttpRequest,
+  isMetricsEnabled,
+} from "@/shared/services/observability/metrics";
+import {
   validateCORS,
   applyRateLimiting,
   validateCSRF,
@@ -47,6 +51,8 @@ export function withApiProtection(
     context?: any
   ): Promise<NextResponse> => {
     const pathname = request.nextUrl.pathname;
+    const method = request.method;
+    const startTime = isMetricsEnabled() ? Date.now() : 0;
 
     debugLog.debug(
       "API route protection",
@@ -101,6 +107,12 @@ export function withApiProtection(
 
       const response = await handler(request, context);
 
+      if (isMetricsEnabled() && startTime > 0) {
+        const durationMs = Date.now() - startTime;
+        const status = response.status;
+        recordHttpRequest(method, pathname, status, durationMs);
+      }
+
       // This is whats actually returned to the client
       return addSecurityHeaders(
         response,
@@ -110,6 +122,10 @@ export function withApiProtection(
         options.customCorsOrigins
       );
     } catch (error) {
+      if (isMetricsEnabled() && startTime > 0) {
+        const durationMs = Date.now() - startTime;
+        recordHttpRequest(method, pathname, 500, durationMs);
+      }
       debugLog.error(
         "API route protection error",
         { service: "api-route-protection" },

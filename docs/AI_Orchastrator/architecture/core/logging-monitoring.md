@@ -1218,11 +1218,29 @@ sendMetric('operation.duration', duration, {
 
 ---
 
+## Metrics and Observability
+
+Logging gives per-event visibility; **metrics** (counters, histograms, gauges) enable trend analysis and alerting—e.g. error spikes, latency percentiles, request rate.
+
+**Implemented:** The app exposes Prometheus-format metrics at `GET /api/metrics` (see `project/app/api/metrics/route.ts`). Metrics are collected in `project/shared/services/observability/metrics.ts` using `prom-client`, and are instrumented from:
+
+- **HTTP:** `withApiProtection` in `api-route-protection.ts` (request count, duration, status class per route).
+- **Errors:** `global-error-handler.ts` (`errors_total` by category/severity, plus `unhandled_rejections_total` and `uncaught_exceptions_total`).
+- **Database:** Prisma middleware in `prisma.ts` (`db_query_duration_seconds`, `db_connection_pool_*` gauges).
+
+**Environment:** `METRICS_ENABLED` (default: true in production) and optional `METRICS_SECRET` (bearer token for `/api/metrics`) are defined in `envUtil.ts`. Use Grafana Cloud (or any Prometheus scraper) to scrape the endpoint and build dashboards/alerts.
+
+For the full plan and checklist, see **[Observability Improvement Plan](../../consider/observability-improvement-plan.md)**. For tooling options (Grafana Cloud, Sentry), see [Metrics and Analytics](../../consider/metrics-and-analytics.md).
+
+---
+
 ## Related Documentation
 
 - [Error Handling](./error-handling.md)
 - [Performance Optimization](./performance-optimization.md)
 - [Security Implementation](./security.md)
+- [Observability Improvement Plan](../../consider/observability-improvement-plan.md) – plan to add metrics and alerting
+- [Metrics and Analytics](../../consider/metrics-and-analytics.md) – tooling and stack options
 
 ---
 

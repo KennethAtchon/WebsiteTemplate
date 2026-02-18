@@ -35,9 +35,10 @@ interface SubscriptionStats {
 }
 
 export function SubscriptionsView() {
-  const { user, authLoading } = useApp();
+  const { user } = useApp();
   const fetcher = useQueryFetcher<SubscriptionStats>();
 
+  // Admin layout wraps with AuthGuard; user is guaranteed when this renders.
   const {
     data: _stats,
     error: profileError,
@@ -45,7 +46,7 @@ export function SubscriptionsView() {
   } = useQuery({
     queryKey: queryKeys.api.admin.subscriptionAnalytics(),
     queryFn: () => fetcher("/api/admin/subscriptions/analytics"),
-    enabled: !authLoading && !!user,
+    enabled: !!user,
   });
 
   const error = profileError
@@ -54,7 +55,7 @@ export function SubscriptionsView() {
       : "Failed to load subscription statistics"
     : null;
 
-  if (authLoading || loading) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
         <div className="text-center space-y-4">

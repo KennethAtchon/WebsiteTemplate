@@ -10,6 +10,10 @@ import {
 } from "@/shared/utils/config/envUtil";
 import debugLog from "@/shared/utils/debug/debug";
 import { sanitizeObject } from "@/shared/utils/security/pii-sanitization";
+import {
+  recordDbQuery,
+  recordConnectionPool,
+} from "@/shared/services/observability/metrics";
 
 declare global {
   var prisma: ExtendedPrismaClient;
@@ -185,6 +189,7 @@ function createPrismaClient() {
               duration,
               timestamp: new Date(),
             });
+            recordDbQuery(model || "unknown", operation, duration, "ok");
 
             // Alert on slow queries
             if (duration > slowQueryThreshold) {
@@ -201,6 +206,7 @@ function createPrismaClient() {
               duration,
               timestamp: new Date(),
             });
+            recordDbQuery(model || "unknown", operation, duration, "error");
 
             debugLog.error(
               "Database query error",
@@ -359,6 +365,12 @@ function recordConnectionPoolMetric() {
       connectionPoolMetrics.length - maxMetricsHistory
     );
   }
+
+  recordConnectionPool(
+    metric.activeConnections,
+    metric.idleConnections,
+    CONNECTION_POOL_CONFIG.maxConnections
+  );
 
   // Alert on high connection usage
   const connectionUsagePercent =

@@ -35,7 +35,7 @@ interface OrderCreatorProps {
 }
 
 export function OrderCreator({ sessionId }: OrderCreatorProps) {
-  const { user, authLoading } = useApp();
+  const { user } = useApp();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [_isCreating, setIsCreating] = useState(true);
@@ -43,15 +43,8 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
   const orderCreationAttempted = useRef(false);
   const { authenticatedFetch } = useAuthenticatedFetch();
 
-  // Redirect if not authenticated (like account page does)
+  // Page is under (customer)/(main) layout with AuthGuard; user is guaranteed.
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/sign-in");
-    }
-  }, [authLoading, user, router]);
-
-  useEffect(() => {
-    // Don't start order creation until auth is ready and we have a user
     if (!user) return;
 
     // Prevent multiple order creation attempts
@@ -176,30 +169,7 @@ export function OrderCreator({ sessionId }: OrderCreatorProps) {
     );
   }
 
-  if (authLoading || !user) {
-    return (
-      <Card className="mb-8">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">
-              {authLoading ? "Loading authentication..." : "Loading..."}
-            </p>
-            <p className="text-sm text-gray-500 mt-2">
-              {authLoading
-                ? "Verifying your account"
-                : "Initializing payment confirmation"}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!user) {
-    return null; // Will redirect to sign-in
-  }
-
+  // AuthGuard at layout ensures user; show creating state until order is created or error.
   return (
     <Card className="mb-8">
       <CardContent className="flex items-center justify-center py-12">

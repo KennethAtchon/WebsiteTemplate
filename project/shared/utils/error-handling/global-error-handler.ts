@@ -6,6 +6,11 @@
 
 import debugLog from "@/shared/utils/debug/debug";
 import { APP_ENV } from "@/shared/utils/config/envUtil";
+import {
+  recordError,
+  recordUnhandledRejection,
+  recordUncaughtException,
+} from "@/shared/services/observability/metrics";
 
 // Error severity levels
 export enum ErrorSeverity {
@@ -239,6 +244,8 @@ function structureError(
     (errorMetrics.errorsBySeverity.get(severity) || 0) + 1
   );
 
+  recordError(category, severity);
+
   return structuredError;
 }
 
@@ -276,6 +283,7 @@ function logStructuredError(structuredError: StructuredError, source: string) {
  */
 function handleUnhandledRejection(reason: any, promise: Promise<any>) {
   errorMetrics.unhandledRejections++;
+  recordUnhandledRejection();
 
   // Convert reason to Error if it's not already
   const error = reason instanceof Error ? reason : new Error(String(reason));
@@ -312,6 +320,7 @@ function handleUnhandledRejection(reason: any, promise: Promise<any>) {
  */
 function handleUncaughtException(error: Error) {
   errorMetrics.uncaughtExceptions++;
+  recordUncaughtException();
 
   const structuredError = structureError(error);
   logStructuredError(structuredError, "uncaughtException");

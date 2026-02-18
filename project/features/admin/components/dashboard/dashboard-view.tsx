@@ -156,10 +156,11 @@ function TabSection({
 
 export function DashboardView() {
   const t = useTranslations();
-  const { user, authLoading } = useApp();
+  const { user } = useApp();
   const fetcher = useQueryFetcher();
 
-  const enabled = !authLoading && !!user;
+  // Admin layout wraps with AuthGuard; user is guaranteed when this renders.
+  const enabled = !!user;
 
   const formatPercentageChange = (percentChange: number | null): string => {
     if (percentChange === null) {

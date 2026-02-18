@@ -66,20 +66,33 @@ Railway provides:
    - **Cost:** Free tier available, $25/month for paid
 
 **Implementation Steps:**
-1. Install `prom-client` package: `bun add prom-client`
-2. Create `/api/metrics` route that exposes Prometheus metrics
+1. ~~Install `prom-client` package~~ ✅ Done: `bun add prom-client`
+2. ~~Create `/api/metrics` route~~ ✅ Done: `GET /api/metrics` in `project/app/api/metrics/route.ts`
 3. Set up Grafana Cloud (or alternative) account
-4. Configure Railway to allow external scraping (or push metrics)
+4. Configure your host to allow scraping (see **Grafana Cloud: Scraping This App** below)
 5. Create dashboards for key metrics
 
-**Metrics to Track:**
-- HTTP request duration (histogram)
-- HTTP request count (counter)
-- Error rate (counter)
-- Database query duration (histogram)
-- Redis operation duration (histogram)
-- Active users (gauge)
-- Subscription conversions (counter)
+**Grafana Cloud: Scraping This App**
+
+The app exposes Prometheus-format metrics at `GET /api/metrics`. To scrape with Grafana Cloud:
+
+1. **Environment:** Set `METRICS_SECRET` to a long random string (e.g. `openssl rand -hex 32`). In production, set `METRICS_ENABLED=true` (default when `APP_ENV=production`).
+2. **Scrape URL:** Your app’s public base URL + `/api/metrics`, e.g. `https://your-app.up.railway.app/api/metrics`.
+3. **Authentication:** In Grafana Cloud → Prometheus → Add data source (or Configure → Remote Write / Scrape), set the scrape URL and add an HTTP header: `Authorization: Bearer <METRICS_SECRET>`.
+4. **Scrape interval:** 15–60 seconds is typical. Grafana Cloud will store the metrics; create dashboards and alerts from there.
+
+If your app is not publicly reachable, use [Grafana Agent](https://grafana.com/docs/grafana-cloud/data-configuration/agent/) or push gateway in your network to scrape and forward.
+
+**Metrics to Track (implemented in this template):**
+- `http_requests_total` – counter by method, route, status_class (2xx/4xx/5xx)
+- `http_request_duration_seconds` – histogram by method, route
+- `errors_total` – counter by category, severity
+- `unhandled_rejections_total`, `uncaught_exceptions_total` – counters
+- `db_query_duration_seconds` – histogram by model, operation, status
+- `db_connection_pool_active`, `db_connection_pool_idle`, `db_connection_pool_max` – gauges
+- `app_uptime_seconds` – gauge
+
+**Optional (add as needed):** Redis latency/health gauges, active users, subscription conversion counters.
 
 #### Option 2: Application Performance Monitoring (APM)
 
