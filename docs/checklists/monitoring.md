@@ -2,16 +2,18 @@
 
 **Review Frequency:** Monthly
 
+**References:** Logging & metrics — `project/shared/services/observability/`, `project/app/api/metrics/route.ts`. [Logging & monitoring doc](../AI_Orchastrator/architecture/core/logging-monitoring.md).
+
 ## Application Monitoring
 
-- [ ] Application health checks configured
+- [x] Application health checks configured
 - [ ] Uptime monitoring configured
-- [ ] Error tracking configured
-- [ ] Performance monitoring enabled
-- [ ] Response time monitoring
-- [ ] Throughput monitoring
-- [ ] Error rate monitoring
-- [ ] Custom metrics defined
+- [x] Error tracking configured
+- [x] Performance monitoring enabled
+- [x] Response time monitoring
+- [x] Throughput monitoring
+- [x] Error rate monitoring
+- [x] Custom metrics defined
 
 ## Infrastructure Monitoring
 
@@ -19,21 +21,21 @@
 - [ ] Server memory monitoring
 - [ ] Server disk space monitoring
 - [ ] Network monitoring
-- [ ] Database performance monitoring
+- [x] Database performance monitoring
 - [ ] Redis performance monitoring
 - [ ] Load balancer monitoring (if applicable)
 - [ ] CDN monitoring (if applicable)
 
 ## Logging
 
-- [ ] Application logs configured
-- [ ] Error logs captured
+- [x] Application logs configured
+- [x] Error logs captured
 - [ ] Access logs captured
-- [ ] Security event logs captured
+- [x] Security event logs captured
 - [ ] Log aggregation configured
 - [ ] Log retention policy defined
 - [ ] Log search capabilities available
-- [ ] PII sanitization in logs verified
+- [x] PII sanitization in logs verified
 
 ## Alerting
 
@@ -57,21 +59,21 @@
 
 ## Error Tracking
 
-- [ ] Error tracking service configured
+- [x] Error tracking service configured
 - [ ] Error grouping and deduplication
 - [ ] Error notifications configured
-- [ ] Error context captured
-- [ ] Stack traces captured
-- [ ] User context captured (sanitized)
+- [x] Error context captured
+- [x] Stack traces captured
+- [x] User context captured (sanitized)
 - [ ] Error resolution tracking
 
 ## Performance Monitoring
 
-- [ ] Web Vitals tracked
-- [ ] API response times tracked
-- [ ] Database query times tracked
+- [x] Web Vitals tracked
+- [x] API response times tracked
+- [x] Database query times tracked
 - [ ] Page load times tracked
-- [ ] Custom performance metrics
+- [x] Custom performance metrics
 - [ ] Performance budgets defined
 - [ ] Performance alerts configured
 
@@ -81,15 +83,15 @@
 - [ ] Conversion metrics tracked
 - [ ] Revenue metrics tracked (if applicable)
 - [ ] Feature usage tracked
-- [ ] Custom business events tracked
+- [x] Custom business events tracked
 - [ ] Analytics dashboard available
 
 ## Security Monitoring
 
 - [ ] Failed login attempts monitored
 - [ ] Unusual access patterns detected
-- [ ] Rate limit violations monitored
-- [ ] Security event logging
+- [x] Rate limit violations monitored
+- [x] Security event logging
 - [ ] Intrusion detection (if applicable)
 - [ ] Security alerts configured
 

@@ -2,6 +2,8 @@
 
 **Review Frequency:** Quarterly or when regulations change
 
+**References:** Data handling — `project/shared/services/db/prisma.ts`, auth/subscription flows. [Logging & monitoring](../AI_Orchastrator/architecture/core/logging-monitoring.md) (PII in logs). Legal pages — app routes for privacy/terms/cookies if present.
+
 ## Privacy & Data Protection
 
 - [ ] Privacy policy up to date
@@ -19,7 +21,7 @@
 - [ ] User consent mechanism implemented
 - [ ] Right to access implemented
 - [ ] Right to rectification implemented
-- [ ] Right to erasure implemented
+- [x] Right to erasure implemented
 - [ ] Right to data portability implemented
 - [ ] Right to object implemented
 - [ ] Data breach notification procedures
@@ -29,7 +31,7 @@
 ## Data Retention
 
 - [ ] Data retention policy defined
-- [ ] Data deletion procedures implemented
+- [x] Data deletion procedures implemented
 - [ ] Automated data deletion configured
 - [ ] Backup retention policy defined
 - [ ] Log retention policy defined
@@ -38,8 +40,8 @@
 ## Security Compliance
 
 - [ ] Security policies documented
-- [ ] Access control policies implemented
-- [ ] Encryption requirements met
+- [x] Access control policies implemented
+- [x] Encryption requirements met
 - [ ] Security audit procedures
 - [ ] Vulnerability management process
 - [ ] Incident response procedures

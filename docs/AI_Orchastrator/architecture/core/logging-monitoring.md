@@ -33,6 +33,7 @@ Both systems feature structured logging, PII sanitization, and specialized loggi
 9. [Database Performance Monitoring](#database-performance-monitoring)
 10. [Real Project Examples](#real-project-examples)
 11. [Best Practices](#best-practices)
+12. [Metrics and Observability](#metrics-and-observability)
 
 ---
 
@@ -1222,15 +1223,48 @@ sendMetric('operation.duration', duration, {
 
 Logging gives per-event visibility; **metrics** (counters, histograms, gauges) enable trend analysis and alerting—e.g. error spikes, latency percentiles, request rate.
 
-**Implemented:** The app exposes Prometheus-format metrics at `GET /api/metrics` (see `project/app/api/metrics/route.ts`). Metrics are collected in `project/shared/services/observability/metrics.ts` using `prom-client`, and are instrumented from:
+### Implementation
+
+The app exposes Prometheus-format metrics at `GET /api/metrics` (`project/app/api/metrics/route.ts`). Metrics are collected in `project/shared/services/observability/metrics.ts` using `prom-client`, and are instrumented from:
 
 - **HTTP:** `withApiProtection` in `api-route-protection.ts` (request count, duration, status class per route).
 - **Errors:** `global-error-handler.ts` (`errors_total` by category/severity, plus `unhandled_rejections_total` and `uncaught_exceptions_total`).
 - **Database:** Prisma middleware in `prisma.ts` (`db_query_duration_seconds`, `db_connection_pool_*` gauges).
 
-**Environment:** `METRICS_ENABLED` (default: true in production) and optional `METRICS_SECRET` (bearer token for `/api/metrics`) are defined in `envUtil.ts`. Use Grafana Cloud (or any Prometheus scraper) to scrape the endpoint and build dashboards/alerts.
+### Metrics Exposed
 
-For the full plan and checklist, see **[Observability Improvement Plan](../../consider/observability-improvement-plan.md)**. For tooling options (Grafana Cloud, Sentry), see [Metrics and Analytics](../../consider/metrics-and-analytics.md).
+| Metric | Type | Labels | Description |
+|--------|------|--------|-------------|
+| `http_requests_total` | Counter | method, route, status_class | Total HTTP requests (status_class: 2xx, 4xx, 5xx) |
+| `http_request_duration_seconds` | Histogram | method, route | Request latency |
+| `errors_total` | Counter | category, severity | Reported errors (category/severity from global-error-handler) |
+| `unhandled_rejections_total` | Counter | — | Unhandled promise rejections |
+| `uncaught_exceptions_total` | Counter | — | Uncaught exceptions |
+| `db_query_duration_seconds` | Histogram | model, operation, status | DB query duration (status: ok, error) |
+| `db_connection_pool_active` | Gauge | — | Active DB connections |
+| `db_connection_pool_idle` | Gauge | — | Idle DB connections |
+| `db_connection_pool_max` | Gauge | — | Max pool size |
+| `app_uptime_seconds` | Gauge | — | Process uptime |
+
+Route labels are normalized (e.g. UUIDs → `:id`) to limit cardinality.
+
+### Environment
+
+- **`METRICS_ENABLED`** – Enable metrics collection and `/api/metrics`. Default: `true` in production, `false` in development. (`envUtil.ts`)
+- **`METRICS_SECRET`** – Optional. When set, `GET /api/metrics` requires `Authorization: Bearer <METRICS_SECRET>`.
+
+### Grafana Cloud (Hosted Collector)
+
+To scrape with Grafana Cloud:
+
+1. In Grafana Cloud Prometheus onboarding, choose **Collect and send** → **Custom setup options** → **Hosted Collector**.
+2. Create a scrape job:
+   - **Scrape Job URL:** `https://<your-app-domain>/api/metrics` (must be HTTPS and publicly reachable).
+   - **Scrape interval:** e.g. every minute or 30s.
+   - **Authentication:** Bearer token — paste the value of `METRICS_SECRET` (no "Bearer " prefix).
+3. Grafana Cloud will scrape the endpoint; use the Prometheus data source to build dashboards and alerts (e.g. `rate(http_requests_total[5m])`, `histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))`, `rate(errors_total[5m])`).
+
+If the app is not publicly reachable, use Grafana Alloy or another agent in your network to scrape and forward to Grafana Cloud.
 
 ---
 
@@ -1239,9 +1273,7 @@ For the full plan and checklist, see **[Observability Improvement Plan](../../co
 - [Error Handling](./error-handling.md)
 - [Performance Optimization](./performance-optimization.md)
 - [Security Implementation](./security.md)
-- [Observability Improvement Plan](../../consider/observability-improvement-plan.md) – plan to add metrics and alerting
-- [Metrics and Analytics](../../consider/metrics-and-analytics.md) – tooling and stack options
 
 ---
 
-*Last Updated: December 2025*
+*Last Updated: February 2026*

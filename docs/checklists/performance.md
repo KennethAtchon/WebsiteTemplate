@@ -2,6 +2,8 @@
 
 **Review Frequency:** Quarterly or after major changes
 
+**References:** DB — `project/shared/services/db/prisma.ts`. Caching — React Query / `project/shared/lib/query-keys.ts`. [API data caching](../AI_Orchastrator/consider/api-data-caching-swr-react-query.md).
+
 ## Frontend Performance
 
 - [ ] Page load times optimized
@@ -10,13 +12,13 @@
 - [ ] Time to Interactive (TTI) optimized
 - [ ] Cumulative Layout Shift (CLS) < 0.1
 - [ ] Images optimized and lazy-loaded
-- [ ] Code splitting implemented
+- [x] Code splitting implemented
 - [ ] Bundle size optimized
 - [ ] Unused code removed (tree-shaking)
 - [ ] Font loading optimized
 - [ ] CSS optimized and minified
 - [ ] JavaScript optimized and minified
-- [ ] Caching strategy implemented
+- [x] Caching strategy implemented
 - [ ] Service worker configured (if applicable)
 
 ## Backend Performance
@@ -25,9 +27,9 @@
 - [ ] Database queries optimized
 - [ ] Database indexes created for frequent queries
 - [ ] N+1 query problems eliminated
-- [ ] Database connection pooling configured
-- [ ] Caching implemented (Redis, etc.)
-- [ ] Rate limiting configured appropriately
+- [x] Database connection pooling configured
+- [x] Caching implemented (Redis, etc.)
+- [x] Rate limiting configured appropriately
 - [ ] Background jobs optimized
 - [ ] File uploads optimized
 - [ ] Pagination implemented for large datasets
@@ -55,11 +57,11 @@
 
 ## Monitoring & Metrics
 
-- [ ] Performance metrics tracked
-- [ ] Web Vitals monitored
-- [ ] API response times monitored
-- [ ] Database query times monitored
-- [ ] Error rates monitored
+- [x] Performance metrics tracked
+- [x] Web Vitals monitored
+- [x] API response times monitored
+- [x] Database query times monitored
+- [x] Error rates monitored
 - [ ] Performance budgets defined
 - [ ] Performance alerts configured
 - [ ] Performance dashboards available

@@ -2,15 +2,17 @@
 
 **Review Frequency:** Quarterly
 
+**References:** [AI_Orchastrator index](../AI_Orchastrator/index.md), [architecture guide](../AI_Orchastrator/architecture-guide.md), [core patterns](../AI_Orchastrator/architecture/core/). Env — `project/example.env`, `project/shared/utils/config/envUtil.ts`.
+
 ## Code Documentation
 
 - [ ] README.md up to date
-- [ ] Architecture documentation current
+- [x] Architecture documentation current
 - [ ] API documentation current
 - [ ] Code comments for complex logic
 - [ ] Function/method documentation
 - [ ] Type definitions documented
-- [ ] Configuration options documented
+- [x] Configuration options documented
 
 ## User Documentation
 
@@ -30,7 +32,7 @@
 - [ ] Code style guide
 - [ ] Testing guidelines
 - [ ] Deployment procedures
-- [ ] Environment variables documented
+- [x] Environment variables documented
 - [ ] Database schema documented
 
 ## API Documentation
@@ -70,7 +72,7 @@
 - [ ] API architecture documented
 - [ ] Data flow documented
 - [ ] Integration points documented
-- [ ] Technology stack documented
+- [x] Technology stack documented
 - [ ] Design decisions documented
 
 ## Compliance Documentation
