@@ -7,7 +7,7 @@
  * - Test XSS prevention
  * - Verify file upload validation and sanitization
  */
-
+import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import {
   contactFormValidationSchema,
@@ -30,7 +30,7 @@ import {
 describe("Input Validation Tests - Production Readiness", () => {
   describe("1. Zod Schema Validation", () => {
     describe("Contact Form Validation", () => {
-      it("should accept valid contact form data", () => {
+      test("should accept valid contact form data", () => {
         const validData = {
           name: "John Doe",
           email: "john@example.com",
@@ -47,7 +47,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         }
       });
 
-      it("should reject invalid email formats", () => {
+      test("should reject invalid email formats", () => {
         const invalidEmails = [
           "not-an-email",
           "@example.com",
@@ -72,7 +72,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         });
       });
 
-      it("should reject names with invalid characters", () => {
+      test("should reject names with invalid characters", () => {
         const invalidNames = [
           "John<script>alert('xss')</script>",
           "John'; DROP TABLE users;--",
@@ -90,7 +90,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         });
       });
 
-      it("should reject messages that are too short", () => {
+      test("should reject messages that are too short", () => {
         const result = contactFormValidationSchema.safeParse({
           name: "John Doe",
           email: "john@example.com",
@@ -106,7 +106,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         }
       });
 
-      it("should reject messages that are too long", () => {
+      test("should reject messages that are too long", () => {
         const longMessage = "a".repeat(5001); // Exceeds 5000 character limit
 
         const result = contactFormValidationSchema.safeParse({
@@ -120,7 +120,7 @@ describe("Input Validation Tests - Production Readiness", () => {
     });
 
     describe("Checkout Form Validation", () => {
-      it("should accept valid checkout data", () => {
+      test("should accept valid checkout data", () => {
         const validData = {
           name: "Jane Smith",
           email: "jane@example.com",
@@ -137,7 +137,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         expect(result.success).toBe(true);
       });
 
-      it("should reject invalid US state codes", () => {
+      test("should reject invalid US state codes", () => {
         const invalidStates = ["XX", "12", "ca", "CALIFORNIA"];
 
         invalidStates.forEach((state) => {
@@ -156,7 +156,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         });
       });
 
-      it("should reject invalid ZIP codes", () => {
+      test("should reject invalid ZIP codes", () => {
         const invalidZips = ["1234", "12345678901", "ABCDE", "12345-12345"];
 
         invalidZips.forEach((zip) => {
@@ -177,7 +177,7 @@ describe("Input Validation Tests - Production Readiness", () => {
     });
 
     describe("API Validation Schemas", () => {
-      it("should validate order creation schema", () => {
+      test("should validate order creation schema", () => {
         const validOrder = {
           therapies: [
             {
@@ -193,7 +193,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         expect(result.success).toBe(true);
       });
 
-      it("should reject orders with invalid UUIDs", () => {
+      test("should reject orders with invalid UUIDs", () => {
         const invalidOrder = {
           therapies: [
             {
@@ -207,7 +207,7 @@ describe("Input Validation Tests - Production Readiness", () => {
         expect(result.success).toBe(false);
       });
 
-      it("should reject orders with SQL injection attempts in UUIDs", () => {
+      test("should reject orders with SQL injection attempts in UUIDs", () => {
         const sqlInjectionAttempts = [
           "'; DROP TABLE orders;--",
           "1' OR '1'='1",
@@ -230,7 +230,7 @@ describe("Input Validation Tests - Production Readiness", () => {
   });
 
   describe("2. SQL Injection Prevention", () => {
-    it("should reject SQL injection attempts in name fields", () => {
+    test("should reject SQL injection attempts in name fields", () => {
       const sqlInjectionAttempts = [
         "'; DROP TABLE users;--",
         "1' OR '1'='1",
@@ -264,7 +264,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should reject SQL injection attempts in email fields", () => {
+    test("should reject SQL injection attempts in email fields", () => {
       const sqlInjectionAttempts = [
         "test@example.com'; DROP TABLE users;--",
         "test'@example.com",
@@ -281,7 +281,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should reject SQL injection attempts in message fields", () => {
+    test("should reject SQL injection attempts in message fields", () => {
       const sqlInjectionAttempts = [
         "'; DROP TABLE contact_messages;--",
         "1' OR '1'='1",
@@ -302,7 +302,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should validate that Prisma parameterized queries prevent SQL injection", () => {
+    test("should validate that Prisma parameterized queries prevent SQL injection", () => {
       // This test documents that Prisma uses parameterized queries
       // We can't directly test Prisma's internal behavior, but we verify
       // that our validation schemas reject SQL injection patterns
@@ -329,7 +329,7 @@ describe("Input Validation Tests - Production Readiness", () => {
   });
 
   describe("3. XSS Prevention", () => {
-    it("should reject XSS attempts in name fields", () => {
+    test("should reject XSS attempts in name fields", () => {
       const xssAttempts = [
         "<script>alert('XSS')</script>",
         "<img src=x onerror=alert(1)>",
@@ -365,7 +365,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should reject XSS attempts in email fields", () => {
+    test("should reject XSS attempts in email fields", () => {
       const xssAttempts = [
         "<script>alert('XSS')</script>@example.com",
         "test<script>@example.com",
@@ -382,7 +382,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should reject XSS attempts in message fields", () => {
+    test("should reject XSS attempts in message fields", () => {
       const xssAttempts = [
         "<script>alert('XSS')</script>",
         "<img src=x onerror=alert(1)>",
@@ -403,7 +403,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should sanitize and reject HTML entities used for XSS", () => {
+    test("should sanitize and reject HTML entities used for XSS", () => {
       const htmlEntityXss = [
         "&lt;script&gt;alert('XSS')&lt;/script&gt;",
         "&#60;script&#62;alert('XSS')&#60;/script&#62;",
@@ -423,7 +423,7 @@ describe("Input Validation Tests - Production Readiness", () => {
   });
 
   describe("4. File Upload Validation and Sanitization", () => {
-    it("should accept valid image files", async () => {
+    test("should accept valid image files", async () => {
       // Create a mock valid PNG file
       const pngSignature = new Uint8Array([
         0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
@@ -442,7 +442,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(result.errors.length).toBe(0);
     });
 
-    it("should reject files that are too large", async () => {
+    test("should reject files that are too large", async () => {
       const largeFile = new File(["x".repeat(11 * 1024 * 1024)], "large.jpg", {
         type: "image/jpeg",
       });
@@ -457,7 +457,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(result.errors.some((e) => e.includes("exceeds"))).toBe(true);
     });
 
-    it("should reject files with disallowed MIME types", async () => {
+    test("should reject files with disallowed MIME types", async () => {
       const maliciousFile = new File(["malicious content"], "test.exe", {
         type: "application/x-msdownload", // Executable file
       });
@@ -472,7 +472,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(result.errors.some((e) => e.includes("not allowed"))).toBe(true);
     });
 
-    it("should reject files with mismatched file signatures", async () => {
+    test("should reject files with mismatched file signatures", async () => {
       // Create a file that claims to be PNG but has JPEG signature
       const jpegSignature = new Uint8Array([0xff, 0xd8, 0xff]);
       const fakePngFile = new File([jpegSignature], "fake.png", {
@@ -493,7 +493,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       ).toBe(true);
     });
 
-    it("should sanitize dangerous filenames", async () => {
+    test("should sanitize dangerous filenames", async () => {
       const dangerousFilenames = [
         "../../../etc/passwd",
         "..\\..\\..\\windows\\system32",
@@ -525,7 +525,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       }
     });
 
-    it("should generate secure filenames", () => {
+    test("should generate secure filenames", () => {
       const dangerousNames = [
         "../../../etc/passwd",
         "<script>alert('xss')</script>.jpg",
@@ -542,7 +542,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should validate file upload schema", () => {
+    test("should validate file upload schema", () => {
       const validFileUpload = {
         file: {
           name: "test.jpg",
@@ -556,7 +556,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should reject file uploads with invalid filenames", () => {
+    test("should reject file uploads with invalid filenames", () => {
       const invalidFilenames = [
         "../../../etc/passwd",
         "<script>.jpg",
@@ -576,7 +576,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       });
     });
 
-    it("should reject file uploads that are too large", () => {
+    test("should reject file uploads that are too large", () => {
       const result = fileUploadSchema.safeParse({
         file: {
           name: "test.jpg",
@@ -589,7 +589,7 @@ describe("Input Validation Tests - Production Readiness", () => {
   });
 
   describe("5. Field-Level Validation Functions", () => {
-    it("should validate contact form fields individually", () => {
+    test("should validate contact form fields individually", () => {
       // Valid name
       const validName = validateContactField.name("John Doe");
       expect(validName.isValid).toBe(true);
@@ -611,7 +611,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(invalidEmail.isValid).toBe(false);
     });
 
-    it("should validate checkout form fields individually", () => {
+    test("should validate checkout form fields individually", () => {
       // Valid state
       const validState = validateField.state("CA");
       expect(validState.isValid).toBe(true);
@@ -631,7 +631,7 @@ describe("Input Validation Tests - Production Readiness", () => {
   });
 
   describe("6. Edge Cases and Boundary Testing", () => {
-    it("should handle maximum length inputs", () => {
+    test("should handle maximum length inputs", () => {
       const maxLengthName = "a".repeat(100); // Exactly 100 characters
       const result = contactFormValidationSchema.safeParse({
         name: maxLengthName,
@@ -651,7 +651,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(tooLongResult.success).toBe(false);
     });
 
-    it("should handle minimum length inputs", () => {
+    test("should handle minimum length inputs", () => {
       const minLengthMessage = "a".repeat(10); // Exactly 10 characters
       const result = contactFormValidationSchema.safeParse({
         name: "Test User",
@@ -671,7 +671,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(tooShortResult.success).toBe(false);
     });
 
-    it("should handle empty strings appropriately", () => {
+    test("should handle empty strings appropriately", () => {
       const result = contactFormValidationSchema.safeParse({
         name: "",
         email: "test@example.com",
@@ -680,7 +680,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       expect(result.success).toBe(false);
     });
 
-    it("should handle whitespace-only inputs", () => {
+    test("should handle whitespace-only inputs", () => {
       const result = contactFormValidationSchema.safeParse({
         name: "   ",
         email: "test@example.com",
@@ -692,7 +692,7 @@ describe("Input Validation Tests - Production Readiness", () => {
   });
 
   describe("7. validateInput Helper Function", () => {
-    it("should return success for valid input", () => {
+    test("should return success for valid input", () => {
       const schema = z.object({
         name: z.string().min(1),
         email: z.string().email(),
@@ -714,7 +714,7 @@ describe("Input Validation Tests - Production Readiness", () => {
       }
     });
 
-    it("should return detailed error information for invalid input", () => {
+    test("should return detailed error information for invalid input", () => {
       const schema = z.object({
         name: z.string().min(1),
         email: z.string().email(),

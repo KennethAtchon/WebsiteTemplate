@@ -2,25 +2,24 @@
  * Unit test for cn utility function
  * Tests the className merging utility
  */
-
-// Jest globals are available without import in Jest environment
+import { describe, expect, test } from "bun:test";
 import { cn } from "@/shared/utils/helpers/utils";
 
 describe("cn utility function", () => {
-  it("should merge class names correctly", () => {
+  test("should merge class names correctly", () => {
     const result = cn("foo", "bar");
     expect(result).toContain("foo");
     expect(result).toContain("bar");
   });
 
-  it("should handle conditional classes", () => {
+  test("should handle conditional classes", () => {
     const result = cn("foo", false && "bar", "baz");
     expect(result).toContain("foo");
     expect(result).toContain("baz");
     expect(result).not.toContain("bar");
   });
 
-  it("should merge Tailwind classes and resolve conflicts", () => {
+  test("should merge Tailwind classes and resolve conflicts", () => {
     const result = cn("px-2 py-1", "px-4");
     // The later class should override the earlier one
     expect(result).toContain("py-1");
@@ -29,12 +28,12 @@ describe("cn utility function", () => {
     expect(result).toContain("px-4");
   });
 
-  it("should handle empty inputs", () => {
+  test("should handle empty inputs", () => {
     const result = cn();
     expect(result).toBe("");
   });
 
-  it("should handle undefined and null values", () => {
+  test("should handle undefined and null values", () => {
     const result = cn("foo", undefined, null, "bar");
     expect(result).toContain("foo");
     expect(result).toContain("bar");

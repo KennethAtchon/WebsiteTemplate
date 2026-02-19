@@ -9,6 +9,8 @@ This document outlines a comprehensive plan for adding unit and integration test
 - **Phase 2 (Important):** 70%+ coverage on business logic services
 - **Phase 3 (Comprehensive):** 70%+ overall code coverage
 
+**For a plan to reach 100% test coverage,** see [Testing Plan: 100% Coverage](./testing-100-coverage-plan.md).
+
 **Testing Tools (Already Configured):**
 - Jest (unit & integration tests)
 - React Testing Library (component tests)
@@ -28,16 +30,24 @@ This document outlines a comprehensive plan for adding unit and integration test
 
 **Unit Tests:**
 - ✅ Input validation (`__tests__/unit/validation/input-validation.test.ts`)
-- ✅ Utility functions (`__tests__/unit/utils/cn.test.ts`)
+- ✅ API validation (`__tests__/unit/validation/api-validation.test.ts`)
+- ✅ Auth validation (`__tests__/unit/validation/auth-validation.test.ts`)
+- ✅ Checkout validation (`__tests__/unit/validation/checkout-validation.test.ts`)
+- ✅ Contact validation (`__tests__/unit/validation/contact-validation.test.ts`)
+- ✅ File validation (`__tests__/unit/validation/file-validation.test.ts`)
+- ✅ Search validation (`__tests__/unit/validation/search-validation.test.ts`)
+- ✅ Data validation (`__tests__/unit/utils/data-validation.test.ts`)
+- ✅ Permissions (`__tests__/unit/permissions/calculator-permissions.test.ts`, `core-feature-permissions.test.ts`)
+- ✅ Utility functions (`__tests__/unit/utils/cn.test.ts`, `date.test.ts`, `pagination.test.ts`, `encryption.test.ts`, `response-helpers.test.ts`, `add-timezone-header.test.ts`, `subscription-type-guards.test.ts`)
 - ✅ API route protection middleware (`__tests__/unit/middleware/api-route-protection.test.ts`)
 
 **Integration Tests:**
 - ✅ API security tests (`__tests__/integration/api-security.test.ts`)
 
 **Test Infrastructure:**
-- ✅ Jest configured in `package.json`
-- ✅ Test scripts available (`test`, `test:unit`, `test:coverage`, `test:ci`)
-- ✅ Testing libraries installed (@testing-library/react, @testing-library/jest-dom)
+- ✅ Bun test runner (`bun test`); config in `bunfig.toml`
+- ✅ Test scripts: `test`, `test:unit`, `test:coverage`, `test:ci`
+- ✅ Testing libraries: @testing-library/react, @testing-library/jest-dom; preload in `__tests__/setup/bun-preload.ts`
 
 ### Gaps Identified
 
@@ -666,6 +676,7 @@ Update `jest.config.js` to include:
 
 ## Related Documentation
 
+- [Testing Plan: 100% Coverage](./testing-100-coverage-plan.md) – Phased plan to reach 100% coverage
 - [Testing Strategy](../architecture/core/testing-strategy.md)
 - [Production Readiness Checklist](./production-readiness.md)
 - [Calculator System](../architecture/domain/calculator-system.md)

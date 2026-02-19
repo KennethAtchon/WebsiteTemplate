@@ -1,0 +1,347 @@
+/**
+ * Bun test preload: polyfills, env, and module mocks.
+ * Load with: bunfig.toml [test] preload = ["./__tests__/setup/bun-preload.ts"]
+ */
+import { mock } from "bun:test";
+import { TextEncoder, TextDecoder } from "util";
+
+// ---------------------------------------------------------------------------
+// Polyfills
+// ---------------------------------------------------------------------------
+(global as any).TextEncoder = TextEncoder;
+(global as any).TextDecoder = TextDecoder;
+
+(global as any).Request = class Request {
+  _url: string;
+  method: string;
+  headers: Headers;
+  body: any;
+  constructor(url: string | { url: string }, options: any = {}) {
+    this._url = typeof url === "string" ? url : (url as { url: string }).url;
+    this.method = options.method || "GET";
+    this.headers = new Headers(options.headers || {});
+    this.body = options.body;
+  }
+  get url() {
+    return this._url;
+  }
+  clone() {
+    return new (global as any).Request(this._url, {
+      method: this.method,
+      headers: this.headers,
+      body: this.body,
+    });
+  }
+  async json() {
+    return JSON.parse(this.body || "{}");
+  }
+  async text() {
+    return this.body || "";
+  }
+  async formData() {
+    const formData = new FormData();
+    if (this.body) {
+      const params = new URLSearchParams(this.body);
+      for (const [key, value] of params) {
+        formData.append(key, value);
+      }
+    }
+    return formData;
+  }
+};
+
+(global as any).Response = class Response {
+  body: any;
+  status: number;
+  statusText: string;
+  headers: Headers;
+  constructor(body: any, options: any = {}) {
+    this.body = body;
+    this.status = options.status ?? 200;
+    this.statusText = options.statusText ?? "OK";
+    this.headers = new Headers(options.headers || {});
+  }
+  static json(body: any, options: any = {}) {
+    return new (global as any).Response(JSON.stringify(body), {
+      ...options,
+      headers: { "content-type": "application/json", ...options.headers },
+    });
+  }
+  async json() {
+    return JSON.parse(this.body || "{}");
+  }
+  async text() {
+    return this.body || "";
+  }
+  clone() {
+    return new (global as any).Response(this.body, {
+      status: this.status,
+      statusText: this.statusText,
+      headers: this.headers,
+    });
+  }
+};
+
+class HeadersMap extends Map {
+  get(key: string) {
+    return super.get(key.toLowerCase()) ?? null;
+  }
+  set(key: string, value: string) {
+    return super.set(key.toLowerCase(), value);
+  }
+  has(key: string) {
+    return super.has(key.toLowerCase());
+  }
+  delete(key: string) {
+    return super.delete(key.toLowerCase());
+  }
+}
+
+(global as any).Headers = class Headers extends HeadersMap {
+  constructor(init?: any) {
+    super();
+    if (init) {
+      if (init instanceof Headers) {
+        for (const [k, v] of (init as any).entries()) this.set(k, v);
+      } else if (Array.isArray(init)) {
+        for (const [k, v] of init) this.set(k, v);
+      } else if (typeof init === "object") {
+        for (const [k, v] of Object.entries(init)) this.set(k, String(v));
+      }
+    }
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Env
+// ---------------------------------------------------------------------------
+process.env.APP_ENV = "test";
+process.env.NEXT_PUBLIC_FIREBASE_API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "test-api-key";
+process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-domain.firebaseapp.com";
+process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "test-project";
+process.env.DATABASE_URL = process.env.DATABASE_URL || "postgresql://postgres:password@localhost:5432/template_test?schema=public";
+process.env.REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
+process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "a".repeat(32);
+process.env.CSRF_SECRET = process.env.CSRF_SECRET || "test-csrf-secret-32-chars!!";
+process.env.CORS_ALLOWED_ORIGINS = process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000";
+
+// ---------------------------------------------------------------------------
+// Global mock refs for tests to override (e.g. mockResolvedValue)
+// ---------------------------------------------------------------------------
+const adminAuthMocks = {
+  verifyIdToken: mock(),
+  getUser: mock(),
+  setCustomUserClaims: mock(),
+};
+
+const prismaUserMocks = {
+  findUnique: mock(),
+  findMany: mock(),
+  count: mock(),
+  update: mock(),
+  create: mock(),
+};
+
+const debugLogMocks = {
+  info: mock(),
+  warn: mock(),
+  error: mock(),
+  debug: mock(),
+};
+
+const requireAuthMock = mock();
+const requireAdminMock = mock();
+const requireCSRFTokenMock = mock();
+const generateCSRFToken = (sessionId: string) => `csrf-${sessionId}`;
+const validateCSRFTokenMock = mock(() => true);
+const extractCSRFTokenMock = mock(async (request: any) => {
+  const headerToken = request?.headers?.get?.("X-CSRF-Token");
+  return typeof headerToken === "string" && headerToken.trim()
+    ? headerToken.trim()
+    : null;
+});
+const getCSRFTokenResponse = (firebaseUID: string) => ({
+  csrfToken: generateCSRFToken(firebaseUID),
+  expires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+});
+const applyRateLimitMock = mock();
+const determineRateLimitTypeMock = mock();
+const getRateLimitHeadersMock = mock();
+
+const timeServiceMocks = {
+  getBrowserTimezone: mock(() => "America/New_York"),
+  fromUTC: mock((utc: string) => utc),
+  formatWithLabel: mock((_d: string, _tz: string, fmt: string) => `Formatted: ${fmt}`),
+};
+
+const envUtilMocks = {
+  getAllowedCorsOrigins: mock(() => ["http://localhost:3000"]),
+  shouldUseSecureCookies: mock(() => false),
+  ENCRYPTION_KEY: "a".repeat(32),
+};
+
+const piiMocks = {
+  sanitizeObject: mock((obj: unknown) => obj),
+  sanitizeString: mock((s: string) => s),
+};
+
+const systemLoggerMocks = {
+  info: mock(),
+  warn: mock(),
+  error: mock(),
+  rateLimit: mock(),
+  security: mock(),
+};
+
+(global as any).__testMocks__ = {
+  adminAuth: adminAuthMocks,
+  prisma: { user: prismaUserMocks },
+  debugLog: debugLogMocks,
+  requireAuth: requireAuthMock,
+  requireAdmin: requireAdminMock,
+  requireCSRFToken: requireCSRFTokenMock,
+  generateCSRFToken,
+  applyRateLimit: applyRateLimitMock,
+  determineRateLimitType: determineRateLimitTypeMock,
+  getRateLimitHeaders: getRateLimitHeadersMock,
+  timeService: timeServiceMocks,
+  envUtil: envUtilMocks,
+  pii: piiMocks,
+  systemLogger: systemLoggerMocks,
+};
+
+// Default: rate limit passes
+applyRateLimitMock.mockResolvedValue(null);
+determineRateLimitTypeMock.mockReturnValue("default");
+getRateLimitHeadersMock.mockReturnValue({
+  "X-RateLimit-Limit": "30",
+  "X-RateLimit-Window": "60",
+});
+
+// ---------------------------------------------------------------------------
+// Module mocks (paths match app imports; use preload so they apply before imports)
+// ---------------------------------------------------------------------------
+mock.module("next/navigation", () => ({
+  useRouter: () => ({
+    push: mock(),
+    replace: mock(),
+    prefetch: mock(),
+    back: mock(),
+    forward: mock(),
+    refresh: mock(),
+  }),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/",
+}));
+
+mock.module("next/image", () => ({
+  __esModule: true,
+  default: (props: any) => null,
+}));
+
+mock.module("firebase-admin", () => ({
+  initializeApp: mock(),
+  getApps: mock(() => []),
+  credential: { cert: mock() },
+  auth: mock(() => ({
+    verifyIdToken: mock(),
+    getUser: mock(),
+    setCustomUserClaims: mock(),
+  })),
+}));
+
+mock.module("firebase-admin/app", () => ({
+  initializeApp: mock(),
+  getApps: mock(() => []),
+  cert: mock(),
+}));
+
+mock.module("firebase-admin/auth", () => ({
+  getAuth: mock(() => ({
+    verifyIdToken: adminAuthMocks.verifyIdToken,
+    getUser: adminAuthMocks.getUser,
+    setCustomUserClaims: adminAuthMocks.setCustomUserClaims,
+  })),
+}));
+
+mock.module("@/shared/services/firebase/admin", () => ({
+  adminAuth: adminAuthMocks,
+}));
+
+const prismaMock = { user: prismaUserMocks };
+mock.module("@/shared/services/db/prisma", () => ({
+  prisma: prismaMock,
+  default: prismaMock,
+  getQueryStats: mock(() => ({})),
+  getConnectionPoolStats: mock(() => ({})),
+}));
+
+mock.module("@/shared/utils/debug", () => ({
+  debugLog: debugLogMocks,
+}));
+
+mock.module("@/shared/utils/debug/debug", () => ({
+  debugLog: debugLogMocks,
+}));
+
+// Do not mock envUtil — use real module with process.env set above (ENCRYPTION_KEY, etc.)
+
+mock.module("@/features/auth/services/firebase-middleware", () => ({
+  requireAuth: requireAuthMock,
+  requireAdmin: requireAdminMock,
+}));
+
+mock.module("@/shared/services/csrf/csrf-protection", () => ({
+  requireCSRFToken: requireCSRFTokenMock,
+  generateCSRFToken,
+  validateCSRFToken: validateCSRFTokenMock,
+  extractCSRFToken: extractCSRFTokenMock,
+  getCSRFTokenResponse,
+}));
+
+const rateLimiterMock = () => ({
+  applyRateLimit: applyRateLimitMock,
+  determineRateLimitType: determineRateLimitTypeMock,
+  getRateLimitHeaders: getRateLimitHeadersMock,
+  RATE_LIMIT_CONFIGS: {
+    default: { window: 60, maxRequests: 30, keyPrefix: "default_rate_limit" },
+  },
+});
+mock.module("@/shared/services/rate-limit/comprehensive-rate-limiter", rateLimiterMock);
+// Bun may resolve @/ to ./ from project root
+mock.module("./shared/services/rate-limit/comprehensive-rate-limiter", rateLimiterMock);
+
+const checkRateLimitMock = mock();
+mock.module("@/shared/services/rate-limit/rate-limit-redis", () => ({
+  checkRateLimit: checkRateLimitMock,
+}));
+checkRateLimitMock.mockResolvedValue(true);
+
+// App uses TimeService.getBrowserTimezone() etc. — export as TimeService object
+mock.module("@/shared/services/timezone/TimeService", () => ({
+  TimeService: {
+    getBrowserTimezone: timeServiceMocks.getBrowserTimezone,
+    fromUTC: timeServiceMocks.fromUTC,
+    formatWithLabel: timeServiceMocks.formatWithLabel,
+  },
+}));
+
+mock.module("@/shared/utils/security/pii-sanitization", () => ({
+  sanitizeObject: piiMocks.sanitizeObject,
+  sanitizeString: piiMocks.sanitizeString,
+  safeLogError: mock(() => {}),
+  LOGGING_CONFIG: {},
+  sanitize: piiMocks.sanitizeObject,
+}));
+
+mock.module("@/shared/utils/system/system-logger", () => ({
+  systemLogger: systemLoggerMocks,
+}));
+
+// Console (optional)
+const noop = mock(() => {});
+(global as any).console = {
+  ...console,
+  error: noop,
+  warn: noop,
+};
