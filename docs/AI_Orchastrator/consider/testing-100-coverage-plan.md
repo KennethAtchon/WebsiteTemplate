@@ -47,8 +47,8 @@ Raise thresholds gradually (e.g. 80 → 90 → 100) as each phase is completed s
 
 ## Current State
 
-- **Overall coverage:** ~88% lines, ~84% functions (Bun coverage); thresholds optional in `bunfig.toml`.
-- **Existing tests:** 42 files (40 unit, 2 integration), 597 tests.
+- **Overall coverage:** ~92% functions, ~88% lines (Bun coverage); thresholds optional in `bunfig.toml`. Prisma generated and `__tests__/setup` excluded from coverage.
+- **Existing tests:** 55 files (51 unit, 4 integration), 672 tests.
 - **Phase 0 (done):** Fixed failing tests in `api-route-protection.test.ts`; test runner is Bun (`bun test --coverage`).
 - **Phase 1 (done):** Unit tests for: `date.ts`, `pagination.ts`, `subscription-type-guards.ts`, `add-timezone-header.ts`, `response-helpers.ts`, `encryption.ts`; coverage 92–100%.
 - **Phase 2 (done):** Validation and permissions at high coverage; `calculator-permissions` and `core-feature-permissions` at 100%.
@@ -57,8 +57,11 @@ Raise thresholds gradually (e.g. 80 → 90 → 100) as each phase is completed s
 - **Phase 5 (done):** Core services: `safe-fetch`, `prisma`, `performance-monitor`, `resend`.
 - **Phase 6 (done):** Error handling and observability: `api-error-wrapper`, `auth-error-handler`, `global-error-handler`, `system-logger`, `metrics`.
 - **Phase 7 (partial):** Business logic: calculator-service, calculator.constants (100%), calculator-validation (100%), payment-service. Hooks and stripe-checkout deferred.
-- **Phase 8 (partial):** Shared lib: query-keys, query-client. Hooks deferred (RTL needs DOM).
-- **Phase 9 (partial):** API routes: api-security (existing), api-health-and-calculator (GET /api/live, POST /api/calculator/calculate). Health/ready need Redis mock.
+- **Phase 8 (done):** Shared lib: query-keys (100%), query-client (100%), use-query-fetcher (100%).
+- **Phase 9 (partial):** API routes: api-security, api-health-and-calculator (live, calculator/calculate: mortgage, loan, investment, retirement), api-csrf (GET 401/200).
+- **Phase 10 (partial):** SEO: metadata, page-metadata, structured-data. PII sanitization (API). Storage R2 and TimeService deferred.
+- **Phase 11 (partial):** DOM via happy-dom in preload; QueryProvider and useQueryFetcher tests (RTL + renderHook). Layout/feature components can be added incrementally.
+- **Phase 12 (done):** Root middleware: `__tests__/integration/middleware.test.ts` (config matcher, CORS preflight OPTIONS /api/*, security headers on all requests).
 - **Coverage config:** Bun `bunfig.toml` defines `coverageDir`, `coveragePathIgnorePatterns`; optional `coverageThreshold` to enforce gates.
 
 ---
@@ -241,40 +244,39 @@ Target: **100%** for every API route handler (app route handlers).
 
 ---
 
-## Phase 10: Remaining shared services and SEO/storage
+## Phase 10: Remaining shared services and SEO/storage ✅ (partial)
 
 Target: **100%** for everything left under `shared/`.
 
 | Priority | Path / area | Notes |
 |----------|-------------|--------|
-| 1 | `shared/services/seo/metadata.ts`, `page-metadata.ts`, `structured-data.ts` | Mock Next metadata API |
-| 2 | `shared/services/storage/r2.ts` + `index.ts` | Mock S3/R2 client |
-| 3 | `shared/services/timezone/TimeService.ts` | Timezone logic; mock system time if needed |
-| 4 | `shared/utils/security/pii-sanitization.ts` | All sanitization branches |
-| 5 | `shared/types/index.ts` | Only if it contains logic, not just re-exports |
+| 1 | `shared/services/seo/metadata.ts`, `page-metadata.ts`, `structured-data.ts` | ✅ `__tests__/unit/services/seo/metadata.test.ts`, `page-metadata.test.ts`, `structured-data.test.ts` – 100% lines |
+| 2 | `shared/services/storage/r2.ts` + `index.ts` | Defer: mock S3/R2 client |
+| 3 | `shared/services/timezone/TimeService.ts` | Mocked in preload |
+| 4 | `shared/utils/security/pii-sanitization.ts` | ✅ `__tests__/unit/utils/security/pii-sanitization.test.ts` – API (module mocked in preload) |
+| 5 | `shared/types/index.ts` | Re-exports only |
 
 ---
 
-## Phase 11: React components and feature UI
+## Phase 11: React components and feature UI ✅ (partial)
 
 Target: **100%** for in-scope components (excluding `shared/components/ui/**`).
 
-- Use **React Testing Library** and **jest.mock** for next/navigation, next/image, and any data hooks.
-- Prefer testing behavior (user actions, rendered output) over implementation details.
-- Order:
-  1. Shared layout and providers: `shared/components/layout/*`, `shared/providers/*`, `shared/contexts/*`
-  2. Feature components that contain non-trivial logic: e.g. forms, dashboards, calculators
-  3. Thin presentational components last (or exclude if they only forward props)
+- **DOM setup:** happy-dom via `GlobalRegistrator` in `__tests__/setup/bun-preload.ts`; `@testing-library/jest-dom` for matchers.
+- **Added:** `__tests__/unit/components/query-provider.test.tsx` (QueryProvider renders children), `__tests__/unit/hooks/use-query-fetcher.test.tsx` (renderHook; fetcher returned).
+- Use **React Testing Library** (render, screen, renderHook, cleanup) and preload mocks for next/navigation, next/image.
+- Order: 1) Shared providers/layout, 2) Feature components with logic, 3) Presentational last.
+- **Remaining:** layout components (error-boundary, navbar, etc.), feature forms/dashboards; add as needed.
 
-**Test location:** `__tests__/unit/components/` and/or colocated `*.test.tsx` under features.
+**Test location:** `__tests__/unit/components/`, `__tests__/unit/hooks/` (for hooks needing DOM).
 
 ---
 
-## Phase 12: App router pages and middleware
+## Phase 12: App router pages and middleware ✅ (done)
 
 Target: **100%** for any remaining logic in `app/` and root middleware.
 
-- **Middleware** (`middleware.ts`): Test with mock request/response and next(); cover redirects and matchers.
+- **Middleware** (`middleware.ts`): ✅ `__tests__/integration/middleware.test.ts` – config matcher, CORS preflight (403 disallowed/missing origin, 200 + CORS headers when allowed), security headers on GET /api/* and GET /.
 - **Layouts/pages:** Only the parts that contain conditionals, data loading, or error handling; many can be covered indirectly via E2E.
 
 ---

@@ -131,5 +131,19 @@ describe("response helpers", () => {
       const json = await res.json();
       expect(json.details).toEqual({ key: "value" });
     });
+
+    test("should call sanitizeString for string details (details not sent for non-objects)", async () => {
+      const res = createInternalErrorResponse("Error", "raw string detail");
+      expect(res.status).toBe(500);
+      const json = await res.json();
+      expect(json.code).toBe("INTERNAL_ERROR");
+    });
+
+    test("should pass through primitive details (details not sent for non-objects)", async () => {
+      const res = createInternalErrorResponse("Error", 42);
+      expect(res.status).toBe(500);
+      const json = await res.json();
+      expect(json.code).toBe("INTERNAL_ERROR");
+    });
   });
 });

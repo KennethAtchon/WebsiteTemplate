@@ -56,6 +56,27 @@ describe("API Health and Calculator Integration Tests", () => {
       expect(data.uptime).toBeDefined();
       expect(data.response_time_ms).toBeDefined();
     });
+
+    test("returns 503 when memory usage exceeds 1GB (liveness fail)", async () => {
+      const orig = process.memoryUsage;
+      try {
+        process.memoryUsage = () => ({
+          rss: 2 * 1024 * 1024 * 1024,
+          heapTotal: 0,
+          heapUsed: 0,
+          external: 0,
+          arrayBuffers: 0,
+        });
+        const request = new NextRequest("http://localhost:3000/api/live", { method: "GET" });
+        const response = await LiveGET(request);
+        const data = await response.json();
+        expect(response.status).toBe(503);
+        expect(data.alive).toBe(false);
+        expect(data.memory_mb ?? data.error).toBeDefined();
+      } finally {
+        process.memoryUsage = orig;
+      }
+    });
   });
 
   describe("POST /api/calculator/calculate", () => {
@@ -144,6 +165,153 @@ describe("API Health and Calculator Integration Tests", () => {
       );
       const response = await CalculatorCalculatePOST(request);
       expect(response.status).toBe(400);
+    });
+
+    test("returns 200 for valid loan calculation", async () => {
+      const request = new NextRequest(
+        "http://localhost:3000/api/calculator/calculate",
+        {
+          method: "POST",
+          headers: { Authorization: "Bearer test-token" },
+          body: JSON.stringify({
+            type: "loan",
+            inputs: {
+              principal: 10000,
+              interestRate: 5,
+              term: 24,
+            },
+          }),
+        }
+      );
+      const response = await CalculatorCalculatePOST(request);
+      const data = await response.json();
+      expect(response.status).toBe(200);
+      expect(data.data?.type).toBe("loan");
+      expect(data.data?.results?.monthlyPayment).toBeGreaterThan(0);
+    });
+
+    test("returns 200 for valid investment calculation (pro tier)", async () => {
+      (requireAuth as any).mockResolvedValue({
+        ...mockAuthResult,
+        firebaseUser: { ...mockAuthResult.firebaseUser, stripeRole: "pro" },
+      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/calculator/calculate",
+        {
+          method: "POST",
+          headers: { Authorization: "Bearer test-token" },
+          body: JSON.stringify({
+            type: "investment",
+            inputs: {
+              initialInvestment: 5000,
+              monthlyContribution: 200,
+              annualInterestRate: 6,
+              years: 10,
+            },
+          }),
+        }
+      );
+      const response = await CalculatorCalculatePOST(request);
+      const data = await response.json();
+      expect(response.status).toBe(200);
+      expect(data.data?.type).toBe("investment");
+      expect(data.data?.results?.futureValue).toBeGreaterThan(0);
+    });
+
+    test("returns 200 for valid retirement calculation (enterprise tier)", async () => {
+      (requireAuth as any).mockResolvedValue({
+        ...mockAuthResult,
+        firebaseUser: { ...mockAuthResult.firebaseUser, stripeRole: "enterprise" },
+      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/calculator/calculate",
+        {
+          method: "POST",
+          headers: { Authorization: "Bearer test-token" },
+          body: JSON.stringify({
+            type: "retirement",
+            inputs: {
+              currentAge: 30,
+              retirementAge: 65,
+              currentSavings: 50000,
+              monthlyContribution: 500,
+              annualReturnRate: 6,
+              expectedRetirementSpending: 5000,
+            },
+          }),
+        }
+      );
+      const response = await CalculatorCalculatePOST(request);
+      const data = await response.json();
+      expect(response.status).toBe(200);
+      expect(data.data?.type).toBe("retirement");
+      expect(data.data?.results).toBeDefined();
+    });
+
+    test("returns 400 for invalid loan inputs", async () => {
+      const request = new NextRequest(
+        "http://localhost:3000/api/calculator/calculate",
+        {
+          method: "POST",
+          headers: { Authorization: "Bearer test-token" },
+          body: JSON.stringify({
+            type: "loan",
+            inputs: { principal: 10000, interestRate: 5 },
+          }),
+        }
+      );
+      const response = await CalculatorCalculatePOST(request);
+      expect(response.status).toBe(400);
+      const data = await response.json();
+      expect(data.error).toBeDefined();
+    });
+
+    test("returns 403 when subscription required (investment without pro)", async () => {
+      (requireAuth as any).mockResolvedValue({
+        ...mockAuthResult,
+        firebaseUser: { ...mockAuthResult.firebaseUser, stripeRole: "basic" },
+      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/calculator/calculate",
+        {
+          method: "POST",
+          headers: { Authorization: "Bearer test-token" },
+          body: JSON.stringify({
+            type: "investment",
+            inputs: {
+              initialInvestment: 5000,
+              annualInterestRate: 6,
+              years: 10,
+            },
+          }),
+        }
+      );
+      const response = await CalculatorCalculatePOST(request);
+      expect(response.status).toBe(403);
+      const data = await response.json();
+      expect(data.error).toMatch(/tier|subscription|upgrade/i);
+    });
+
+    test("returns 403 when no stripeRole (subscription required)", async () => {
+      (requireAuth as any).mockResolvedValue({
+        ...mockAuthResult,
+        firebaseUser: { ...mockAuthResult.firebaseUser, stripeRole: null },
+      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/calculator/calculate",
+        {
+          method: "POST",
+          headers: { Authorization: "Bearer test-token" },
+          body: JSON.stringify({
+            type: "loan",
+            inputs: { principal: 10000, interestRate: 5, term: 24 },
+          }),
+        }
+      );
+      const response = await CalculatorCalculatePOST(request);
+      expect(response.status).toBe(403);
+      const data = await response.json();
+      expect(data.error).toMatch(/subscription|Active subscription/i);
     });
   });
 });

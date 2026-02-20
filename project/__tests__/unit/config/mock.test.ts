@@ -59,5 +59,13 @@ describe("mock (config)", () => {
     test("trims outer whitespace", () => {
       expect(generateUserInitials("  Alice  ")).toBe("A");
     });
+
+    test("word with only non-word chars after leading strip uses first char of part", () => {
+      expect(generateUserInitials("a !!!")).toBe("A!");
+    });
+
+    test("hyphenated part with only punctuation uses first char of part", () => {
+      expect(generateUserInitials("a-!!!-b")).toBe("A!B");
+    });
   });
 });

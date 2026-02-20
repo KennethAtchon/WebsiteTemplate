@@ -56,6 +56,24 @@ describe("CalculatorService", () => {
       });
       expect(result.monthlyPayment).toBeDefined();
     });
+
+    it("throws with message when calculation throws", () => {
+      const orig = Math.pow;
+      (global as any).Math.pow = () => {
+        throw new Error("pow fail");
+      };
+      try {
+        expect(() =>
+          CalculatorService.calculateMortgage({
+            loanAmount: 200_000,
+            interestRate: 5,
+            loanTerm: 30,
+          })
+        ).toThrow("Failed to calculate mortgage payment");
+      } finally {
+        (global as any).Math.pow = orig;
+      }
+    });
   });
 
   describe("calculateLoan", () => {
@@ -69,6 +87,20 @@ describe("CalculatorService", () => {
       expect(result.monthlyPayment).toBeGreaterThan(0);
       expect(result.totalPayment).toBeGreaterThan(result.totalInterest);
       expect(result.amortizationSchedule).toHaveLength(24);
+    });
+
+    it("throws with message when calculation throws", () => {
+      const orig = Math.pow;
+      (global as any).Math.pow = () => {
+        throw new Error("pow fail");
+      };
+      try {
+        expect(() =>
+          CalculatorService.calculateLoan({ principal: 10_000, interestRate: 5, term: 24 })
+        ).toThrow("Failed to calculate loan payment");
+      } finally {
+        (global as any).Math.pow = orig;
+      }
     });
   });
 
@@ -96,6 +128,24 @@ describe("CalculatorService", () => {
       const result = CalculatorService.calculateInvestment(inputs);
       expect(result.futureValue).toBeGreaterThan(5000);
       expect(result.totalContributions).toBe(5000);
+    });
+
+    it("throws with message when calculation throws", () => {
+      const orig = Math.pow;
+      (global as any).Math.pow = () => {
+        throw new Error("pow fail");
+      };
+      try {
+        expect(() =>
+          CalculatorService.calculateInvestment({
+            initialInvestment: 5000,
+            annualInterestRate: 6,
+            years: 10,
+          })
+        ).toThrow("Failed to calculate investment future value");
+      } finally {
+        (global as any).Math.pow = orig;
+      }
     });
   });
 
@@ -131,6 +181,27 @@ describe("CalculatorService", () => {
       expect(result.isOnTrack).toBe(false);
       expect(result.shortfall).toBeDefined();
       expect(result.shortfall).toBeGreaterThan(0);
+    });
+
+    it("throws with message when calculation throws", () => {
+      const orig = Math.pow;
+      (global as any).Math.pow = () => {
+        throw new Error("pow fail");
+      };
+      try {
+        expect(() =>
+          CalculatorService.calculateRetirement({
+            currentAge: 30,
+            retirementAge: 65,
+            currentSavings: 50_000,
+            monthlyContribution: 500,
+            annualReturnRate: 6,
+            expectedRetirementSpending: 5000,
+          })
+        ).toThrow("Failed to calculate retirement readiness");
+      } finally {
+        (global as any).Math.pow = orig;
+      }
     });
   });
 

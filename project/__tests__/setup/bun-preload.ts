@@ -4,6 +4,12 @@
  */
 import { mock } from "bun:test";
 import { TextEncoder, TextDecoder } from "util";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+// ---------------------------------------------------------------------------
+// DOM (for React Testing Library and component tests)
+// ---------------------------------------------------------------------------
+GlobalRegistrator.register();
 
 // ---------------------------------------------------------------------------
 // Polyfills

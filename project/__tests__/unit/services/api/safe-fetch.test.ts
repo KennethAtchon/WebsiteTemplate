@@ -143,12 +143,74 @@ describe("safe-fetch", () => {
       expect(res.ok).toBe(true);
     });
 
+    test("zoom returns response", async () => {
+      globalThis.fetch = () =>
+        Promise.resolve(new Response("{}", { status: 200 })) as any;
+
+      const res = await externalServiceFetch.zoom(
+        "https://api.zoom.us/v2/users/me"
+      );
+      expect(res.ok).toBe(true);
+    });
+
+    test("firebase returns response", async () => {
+      globalThis.fetch = () =>
+        Promise.resolve(new Response("{}", { status: 200 })) as any;
+
+      const res = await externalServiceFetch.firebase(
+        "https://identitytoolkit.googleapis.com/v1/accounts"
+      );
+      expect(res.ok).toBe(true);
+    });
+
     test("general returns response", async () => {
       globalThis.fetch = () =>
         Promise.resolve(new Response("{}", { status: 200 })) as any;
 
       const res = await externalServiceFetch.general("https://api.example.com/");
       expect(res.ok).toBe(true);
+    });
+  });
+
+  describe("safeFetch retry conditions and signal", () => {
+    test("does not retry when retryOn returns false", async () => {
+      let attempts = 0;
+      globalThis.fetch = () => {
+        attempts++;
+        return Promise.reject(new Error("502 Bad Gateway"));
+      };
+
+      await expect(
+        safeFetch("https://api.example.com/", {
+          timeout: 500,
+          retryAttempts: 2,
+          retryDelay: 10,
+          logRequests: false,
+          retryOn: () => false,
+        })
+      ).rejects.toThrow();
+      expect(attempts).toBe(1);
+    });
+
+    test("retries on timeout (AbortError)", async () => {
+      let attempts = 0;
+      globalThis.fetch = () => {
+        attempts++;
+        if (attempts === 1) {
+          return Promise.reject(Object.assign(new Error("timeout"), { name: "AbortError" }));
+        }
+        return Promise.resolve(new Response("ok", { status: 200 })) as any;
+      };
+
+      const res = await safeFetch("https://api.example.com/", {
+        timeout: 500,
+        retryAttempts: 2,
+        retryDelay: 10,
+        logRequests: false,
+        retryOn: (e) => e.name === "AbortError" || e.message.includes("timeout"),
+      });
+      expect(res.status).toBe(200);
+      expect(attempts).toBe(2);
     });
   });
 });

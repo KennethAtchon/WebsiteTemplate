@@ -44,7 +44,10 @@ This document outlines a comprehensive plan for adding unit and integration test
 - ✅ Error handling & observability: api-error-wrapper, auth-error-handler, global-error-handler, system-logger, metrics
 - ✅ Business logic (Phase 7): calculator-service, calculator-constants, calculator-validation, payment-service
 - ✅ Shared lib (Phase 8): query-keys, query-client
-- ✅ Integration (Phase 9): `__tests__/integration/api-security.test.ts`, `__tests__/integration/api-health-and-calculator.test.ts` (live, calculator/calculate)
+- ✅ Integration (Phase 9): api-security, api-health-and-calculator
+- ✅ SEO & security (Phase 10): metadata, page-metadata, structured-data, pii-sanitization
+- ✅ Components & hooks with DOM (Phase 11): `__tests__/unit/components/query-provider.test.tsx`, `__tests__/unit/hooks/use-query-fetcher.test.tsx` (happy-dom in preload)
+- ✅ Phase 12 – Middleware: `__tests__/integration/middleware.test.ts` (CORS preflight, security headers, config matcher)
 - ✅ Utility functions (`__tests__/unit/utils/cn.test.ts`, `date.test.ts`, `pagination.test.ts`, `encryption.test.ts`, `response-helpers.test.ts`, `add-timezone-header.test.ts`, `subscription-type-guards.test.ts`)
 - ✅ API route protection middleware (`__tests__/unit/middleware/api-route-protection.test.ts`)
 

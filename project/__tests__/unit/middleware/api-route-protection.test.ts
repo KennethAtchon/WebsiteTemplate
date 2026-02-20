@@ -4,7 +4,11 @@
  */
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 import { NextRequest, NextResponse } from "next/server";
-import { withApiProtection } from "@/shared/middleware/api-route-protection";
+import {
+  withApiProtection,
+  withGetProtection,
+  withMutationProtection,
+} from "@/shared/middleware/api-route-protection";
 import { requireAuth, requireAdmin } from "@/features/auth/services/firebase-middleware";
 import { requireCSRFToken, generateCSRFToken } from "@/shared/services/csrf/csrf-protection";
 import { applyRateLimit } from "@/shared/services/rate-limit/comprehensive-rate-limiter";
@@ -335,6 +339,60 @@ describe("API Route Protection Middleware - Unit Tests", () => {
       expect(response.headers.get("X-Frame-Options")).toBe("DENY");
       expect(response.headers.get("X-XSS-Protection")).toBe("1; mode=block");
       expect(response.headers.get("Cache-Control")).toContain("no-store");
+    });
+  });
+
+  describe("7. Handler throws", () => {
+    test("should return 500 PROTECTION_ERROR when handler throws", async () => {
+      const mockHandler = mock(() => Promise.reject(new Error("Handler error")));
+      (requireAuth as any).mockResolvedValue({
+        firebaseUser: { uid: "test-uid" },
+        userId: "test-uid",
+        user: { id: "test-id" },
+      });
+      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "user" });
+      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const response = await protectedHandler(request);
+      const data = await response.json();
+
+      expect(response.status).toBe(500);
+      expect(data.error).toBe("Internal server error");
+      expect(data.code).toBe("PROTECTION_ERROR");
+      expect(mockHandler).toHaveBeenCalled();
+    });
+  });
+
+  describe("8. Convenience wrappers", () => {
+    test("withGetProtection wraps handler with skipCSRF true", async () => {
+      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ ok: true })));
+      const protectedHandler = withGetProtection(mockHandler as any);
+      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const response = await protectedHandler(request);
+      const data = await response.json();
+      expect(response.status).toBe(200);
+      expect(data.ok).toBe(true);
+      expect(mockHandler).toHaveBeenCalled();
+    });
+
+    test("withMutationProtection wraps handler with full protection", async () => {
+      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ created: true })));
+      (requireAuth as any).mockResolvedValue({
+        firebaseUser: { uid: "u1" },
+        userId: "u1",
+        user: { id: "1" },
+      });
+      (requireCSRFToken as any).mockResolvedValue(true);
+      const protectedHandler = withMutationProtection(mockHandler as any, { requireAuth: "user" });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": "t", Authorization: "Bearer x" },
+        body: "{}",
+      });
+      const response = await protectedHandler(request);
+      const data = await response.json();
+      expect(response.status).toBe(200);
+      expect(data.created).toBe(true);
+      expect(mockHandler).toHaveBeenCalled();
     });
   });
 });

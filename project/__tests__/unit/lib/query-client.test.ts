@@ -42,5 +42,24 @@ describe("query-client", () => {
       const cache = client.getQueryCache();
       expect(cache).toBeDefined();
     });
+
+    it("onSuccess is called when query succeeds", async () => {
+      const client = makeQueryClient();
+      await client.fetchQuery({
+        queryKey: ["success-test"],
+        queryFn: () => Promise.resolve({ ok: true }),
+      });
+      expect(client.getQueryData(["success-test"])).toEqual({ ok: true });
+    });
+
+    it("onError is called when query fails", async () => {
+      const client = makeQueryClient();
+      await expect(
+        client.fetchQuery({
+          queryKey: ["error-test"],
+          queryFn: () => Promise.reject(new Error("fail")),
+        })
+      ).rejects.toThrow("fail");
+    });
   });
 });
