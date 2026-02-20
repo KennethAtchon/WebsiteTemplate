@@ -38,6 +38,13 @@ This document outlines a comprehensive plan for adding unit and integration test
 - ✅ Search validation (`__tests__/unit/validation/search-validation.test.ts`)
 - ✅ Data validation (`__tests__/unit/utils/data-validation.test.ts`)
 - ✅ Permissions (`__tests__/unit/permissions/calculator-permissions.test.ts`, `core-feature-permissions.test.ts`)
+- ✅ Config (`__tests__/unit/config/envUtil.test.ts`, `mock.test.ts`), stripe-map-loader (`__tests__/unit/utils/stripe-map-loader.test.ts`)
+- ✅ Security/rate limit: csrf-protection, rate-limit-config, request-identity, middleware/helper
+- ✅ Core services: safe-fetch, prisma, performance-monitor, resend
+- ✅ Error handling & observability: api-error-wrapper, auth-error-handler, global-error-handler, system-logger, metrics
+- ✅ Business logic (Phase 7): calculator-service, calculator-constants, calculator-validation, payment-service
+- ✅ Shared lib (Phase 8): query-keys, query-client
+- ✅ Integration (Phase 9): `__tests__/integration/api-security.test.ts`, `__tests__/integration/api-health-and-calculator.test.ts` (live, calculator/calculate)
 - ✅ Utility functions (`__tests__/unit/utils/cn.test.ts`, `date.test.ts`, `pagination.test.ts`, `encryption.test.ts`, `response-helpers.test.ts`, `add-timezone-header.test.ts`, `subscription-type-guards.test.ts`)
 - ✅ API route protection middleware (`__tests__/unit/middleware/api-route-protection.test.ts`)
 

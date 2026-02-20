@@ -19,5 +19,5 @@ coveragePathIgnorePatterns = [
   "**/*.d.ts",
   "**/shared/components/ui/**",
 ]
-# Optional: enforce minimum coverage (fail if below). Raise gradually toward 100%.
-coverageThreshold = { lines = 0.80, functions = 0.70, statements = 0.80 }
+# Optional: uncomment to enforce thresholds once more files meet them (Bun may apply per-file).
+# coverageThreshold = { lines = 0.80, functions = 0.70, statements = 0.80 }

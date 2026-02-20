@@ -61,6 +61,9 @@ import { TextEncoder, TextDecoder } from "util";
     this.statusText = options.statusText ?? "OK";
     this.headers = new Headers(options.headers || {});
   }
+  get ok() {
+    return this.status >= 200 && this.status < 300;
+  }
   static json(body: any, options: any = {}) {
     return new (global as any).Response(JSON.stringify(body), {
       ...options,
@@ -122,7 +125,8 @@ process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_P
 process.env.DATABASE_URL = process.env.DATABASE_URL || "postgresql://postgres:password@localhost:5432/template_test?schema=public";
 process.env.REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
 process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "a".repeat(32);
-process.env.CSRF_SECRET = process.env.CSRF_SECRET || "test-csrf-secret-32-chars!!";
+// 32-byte key as 64 hex chars for AES-256-GCM (real csrf-protection tests)
+process.env.CSRF_SECRET = process.env.CSRF_SECRET || "0".repeat(64);
 process.env.CORS_ALLOWED_ORIGINS = process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000";
 
 // ---------------------------------------------------------------------------
@@ -140,6 +144,13 @@ const prismaUserMocks = {
   count: mock(),
   update: mock(),
   create: mock(),
+};
+
+const prismaFeatureUsageMocks = {
+  count: mock(),
+  create: mock(),
+  findMany: mock(),
+  findFirst: mock(),
 };
 
 const debugLogMocks = {
@@ -191,6 +202,14 @@ const systemLoggerMocks = {
   error: mock(),
   rateLimit: mock(),
   security: mock(),
+  critical: mock(),
+  memory: mock(),
+  redis: mock(),
+  database: mock(),
+  auth: mock(),
+  csrf: mock(),
+  performance: mock(),
+  lifecycle: mock(),
 };
 
 (global as any).__testMocks__ = {
@@ -268,7 +287,16 @@ mock.module("@/shared/services/firebase/admin", () => ({
   adminAuth: adminAuthMocks,
 }));
 
-const prismaMock = { user: prismaUserMocks };
+const prismaMock = {
+  user: prismaUserMocks,
+  featureUsage: prismaFeatureUsageMocks,
+  $queryRaw: mock().mockResolvedValue([{ health_check: 1 }]),
+};
+// Default featureUsage for calculator/usage/calculate routes
+prismaFeatureUsageMocks.count.mockResolvedValue(0);
+prismaFeatureUsageMocks.create.mockResolvedValue({});
+prismaFeatureUsageMocks.findMany.mockResolvedValue([]);
+prismaFeatureUsageMocks.findFirst.mockResolvedValue(null);
 mock.module("@/shared/services/db/prisma", () => ({
   prisma: prismaMock,
   default: prismaMock,
@@ -278,10 +306,12 @@ mock.module("@/shared/services/db/prisma", () => ({
 
 mock.module("@/shared/utils/debug", () => ({
   debugLog: debugLogMocks,
+  default: debugLogMocks,
 }));
 
 mock.module("@/shared/utils/debug/debug", () => ({
   debugLog: debugLogMocks,
+  default: debugLogMocks,
 }));
 
 // Do not mock envUtil — use real module with process.env set above (ENCRYPTION_KEY, etc.)
@@ -336,6 +366,17 @@ mock.module("@/shared/utils/security/pii-sanitization", () => ({
 
 mock.module("@/shared/utils/system/system-logger", () => ({
   systemLogger: systemLoggerMocks,
+  default: systemLoggerMocks,
+  logSystemMemory: (msg: string, op: string, data: any) =>
+    systemLoggerMocks.memory(msg, op, data),
+  logRedisEvent: (level: string, msg: string, op: string, data?: any) =>
+    systemLoggerMocks.redis(level, msg, op, data),
+  logSecurityEvent: (level: string, msg: string, op: string, data?: any) =>
+    systemLoggerMocks.security(level, msg, op, data),
+  logAuthEvent: (level: string, msg: string, op: string, data?: any) =>
+    systemLoggerMocks.auth(level, msg, op, data),
+  logPerformanceEvent: (msg: string, op: string, data?: any) =>
+    systemLoggerMocks.performance(msg, op, data),
 }));
 
 // Console (optional)
