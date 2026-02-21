@@ -159,6 +159,22 @@ const prismaFeatureUsageMocks = {
   findFirst: mock(),
 };
 
+const prismaOrderMocks = {
+  findUnique: mock(),
+  findFirst: mock(),
+  findMany: mock(),
+  count: mock(),
+  create: mock(),
+  update: mock(),
+  aggregate: mock(),
+};
+
+const prismaContactMessageMocks = {
+  findMany: mock(),
+  count: mock(),
+  create: mock(),
+};
+
 const debugLogMocks = {
   info: mock(),
   warn: mock(),
@@ -220,7 +236,11 @@ const systemLoggerMocks = {
 
 (global as any).__testMocks__ = {
   adminAuth: adminAuthMocks,
-  prisma: { user: prismaUserMocks },
+  prisma: {
+    user: prismaUserMocks,
+    order: prismaOrderMocks,
+    contactMessage: prismaContactMessageMocks,
+  },
   debugLog: debugLogMocks,
   requireAuth: requireAuthMock,
   requireAdmin: requireAdminMock,
@@ -296,6 +316,8 @@ mock.module("@/shared/services/firebase/admin", () => ({
 const prismaMock = {
   user: prismaUserMocks,
   featureUsage: prismaFeatureUsageMocks,
+  order: prismaOrderMocks,
+  contactMessage: prismaContactMessageMocks,
   $queryRaw: mock().mockResolvedValue([{ health_check: 1 }]),
 };
 // Default featureUsage for calculator/usage/calculate routes
@@ -303,12 +325,85 @@ prismaFeatureUsageMocks.count.mockResolvedValue(0);
 prismaFeatureUsageMocks.create.mockResolvedValue({});
 prismaFeatureUsageMocks.findMany.mockResolvedValue([]);
 prismaFeatureUsageMocks.findFirst.mockResolvedValue(null);
+// Default order mocks
+prismaOrderMocks.findMany.mockResolvedValue([]);
+prismaOrderMocks.findUnique.mockResolvedValue(null);
+prismaOrderMocks.findFirst.mockResolvedValue(null);
+prismaOrderMocks.count.mockResolvedValue(0);
+prismaOrderMocks.create.mockResolvedValue({});
+prismaOrderMocks.update.mockResolvedValue({});
+prismaOrderMocks.aggregate.mockResolvedValue({ _sum: { totalAmount: null } });
+// Default contactMessage mocks
+prismaContactMessageMocks.findMany.mockResolvedValue([]);
+prismaContactMessageMocks.count.mockResolvedValue(0);
+prismaContactMessageMocks.create.mockResolvedValue({
+  id: "msg-new",
+  name: "Test User",
+  email: "test@example.com",
+  subject: "Test Subject",
+  createdAt: new Date(),
+});
+// Mock PrismaClient constructor for routes that create their own instance
+// (e.g. contact-messages route imports PrismaClient from infrastructure path)
+mock.module("@/infrastructure/database/lib/generated/prisma", () => ({
+  PrismaClient: class MockPrismaClient {
+    contactMessage = prismaContactMessageMocks;
+    user = prismaUserMocks;
+    featureUsage = prismaFeatureUsageMocks;
+    order = prismaOrderMocks;
+    $queryRaw = mock().mockResolvedValue([{ health_check: 1 }]);
+    $connect = mock(() => Promise.resolve());
+    $disconnect = mock(() => Promise.resolve());
+  },
+  Prisma: {
+    PrismaClientKnownRequestError: class extends Error {},
+    PrismaClientInitializationError: class extends Error {},
+    dmmf: {
+      datamodel: {
+        models: [
+          {
+            name: "User",
+            fields: [
+              { name: "id", type: "String", isRequired: true, isId: true, hasDefaultValue: true, isList: false },
+              { name: "email", type: "String", isRequired: true, isId: false, hasDefaultValue: false, isList: false },
+            ],
+          },
+          {
+            name: "Order",
+            fields: [
+              { name: "id", type: "String", isRequired: true, isId: true, hasDefaultValue: true, isList: false },
+            ],
+          },
+        ],
+      },
+    },
+  },
+}));
+
 mock.module("@/shared/services/db/prisma", () => ({
   prisma: prismaMock,
   default: prismaMock,
-  getQueryStats: mock(() => ({})),
+  getQueryStats: mock(() => ({
+    totalQueries: 0,
+    averageTime: 0,
+    slowQueries: 0,
+    errorQueries: 0,
+    topSlowQueries: [],
+  })),
   getConnectionPoolStats: mock(() => ({})),
 }));
+
+const storageServiceMock = {
+  uploadFile: mock(() => Promise.resolve("https://storage.example.com/file.jpg")),
+  deleteFile: mock(() => Promise.resolve()),
+  getPublicUrl: mock((path: string) => `https://storage.example.com/${path}`),
+};
+const storageMockFactory = () => ({
+  storage: storageServiceMock,
+  getStorage: mock(() => storageServiceMock),
+});
+mock.module("@/shared/services/storage", storageMockFactory);
+mock.module("@/shared/services/storage/index", storageMockFactory);
 
 mock.module("@/shared/utils/debug", () => ({
   debugLog: debugLogMocks,
@@ -383,6 +478,52 @@ mock.module("@/shared/utils/system/system-logger", () => ({
     systemLoggerMocks.auth(level, msg, op, data),
   logPerformanceEvent: (msg: string, op: string, data?: any) =>
     systemLoggerMocks.performance(msg, op, data),
+}));
+
+mock.module("@/shared/utils/error-handling/global-error-handler", () => ({
+  reportError: mock(),
+  withTimeout: mock((fn: any) => fn),
+  withStandardErrorHandling: mock((fn: any) => fn),
+  installGlobalErrorHandlers: mock(),
+  removeGlobalErrorHandlers: mock(),
+  resetErrorMetrics: mock(),
+  withErrorHandling: mock((fn: any) => fn),
+  getErrorMetrics: mock(() => ({
+    unhandledRejections: 0,
+    uncaughtExceptions: 0,
+    errorsByCategory: {},
+  })),
+  ErrorSeverity: {
+    LOW: "low",
+    MEDIUM: "medium",
+    HIGH: "high",
+    CRITICAL: "critical",
+  },
+  ErrorCategory: {
+    AUTHENTICATION: "authentication",
+    AUTHORIZATION: "authorization",
+    VALIDATION: "validation",
+    DATABASE: "database",
+    EXTERNAL_SERVICE: "external_service",
+    RATE_LIMIT: "rate_limit",
+    INTERNAL: "internal",
+  },
+}));
+
+mock.module("@/shared/utils/error-handling/api-error-wrapper", () => ({
+  withStandardErrorHandling: mock((fn: any) => fn),
+  reportError: mock(),
+  withTimeout: mock((fn: any) => fn),
+  HTTP_STATUS: {
+    OK: 200,
+    CREATED: 201,
+    BAD_REQUEST: 400,
+    UNAUTHORIZED: 401,
+    FORBIDDEN: 403,
+    NOT_FOUND: 404,
+    UNPROCESSABLE_ENTITY: 422,
+    INTERNAL_SERVER_ERROR: 500,
+  },
 }));
 
 // Console (optional)
