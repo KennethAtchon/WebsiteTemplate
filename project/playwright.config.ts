@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
-import { IS_CI, E2E_BASE_URL } from "@/shared/utils/config/envUtil";
+
+// Read directly from process.env to avoid loading envUtil (which requires all
+// Firebase/DB env vars to be set even when just listing/running E2E tests).
+const IS_CI = process.env.CI === "true" || process.env.CI === "1";
+const E2E_BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
 /**
  * Read environment variables from file.
