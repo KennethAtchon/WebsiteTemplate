@@ -2,96 +2,123 @@
  * Prometheus metrics for Grafana Cloud (or any Prometheus-compatible scraper).
  * Used for observability: request rate, latency, error spikes, DB and pool metrics.
  * Only runs server-side; METRICS_ENABLED gates collection and /api/metrics.
+ *
+ * prom-client uses Node.js built-ins (fs, v8, cluster, perf_hooks) that do not
+ * exist in the browser.  We must NOT import it at the top level because this
+ * module is transitively imported by client components.  Instead we use a
+ * lazy require() that is only ever executed when serverOnly() returns true
+ * (i.e. inside a Node.js process), so the bundler never needs to resolve it
+ * for the browser / Edge bundle.
  */
 
-import {
-  Registry,
-  Counter,
-  Histogram,
-  Gauge,
-} from "prom-client";
 import { METRICS_ENABLED } from "@/shared/utils/config/envUtil";
 
-// Use a dedicated registry so we don't mix with default Node metrics
-const registry = new Registry();
-
 // -----------------------------------------------------------------------------
-// HTTP
+// Types (declared locally so we never import from prom-client at the top level)
 // -----------------------------------------------------------------------------
-const httpRequestsTotal = new Counter({
-  name: "http_requests_total",
-  help: "Total number of HTTP requests",
-  labelNames: ["method", "route", "status_class"] as const,
-  registers: [registry],
-});
+type PromRegistry = {
+  metrics(): Promise<string>;
+};
+type PromCounter = {
+  labels(...args: string[]): { inc(): void };
+  inc(): void;
+};
+type PromHistogram = {
+  labels(...args: string[]): { observe(v: number): void };
+};
+type PromGauge = {
+  set(v: number): void;
+};
 
-const httpRequestDurationSeconds = new Histogram({
-  name: "http_request_duration_seconds",
-  help: "HTTP request duration in seconds",
-  labelNames: ["method", "route"] as const,
-  buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
-  registers: [registry],
-});
+// Lazily-initialised singletons — only created on the server.
+let _registry: PromRegistry | null = null;
+let _httpRequestsTotal: PromCounter | null = null;
+let _httpRequestDurationSeconds: PromHistogram | null = null;
+let _errorsTotal: PromCounter | null = null;
+let _unhandledRejectionsTotal: PromCounter | null = null;
+let _uncaughtExceptionsTotal: PromCounter | null = null;
+let _dbQueryDurationSeconds: PromHistogram | null = null;
+let _dbConnectionPoolActive: PromGauge | null = null;
+let _dbConnectionPoolIdle: PromGauge | null = null;
+let _dbConnectionPoolMax: PromGauge | null = null;
+let _appUptimeSeconds: PromGauge | null = null;
+let _initialised = false;
 
-// -----------------------------------------------------------------------------
-// Errors
-// -----------------------------------------------------------------------------
-const errorsTotal = new Counter({
-  name: "errors_total",
-  help: "Total number of reported errors",
-  labelNames: ["category", "severity"] as const,
-  registers: [registry],
-});
+function init() {
+  if (_initialised) return;
+  _initialised = true;
 
-const unhandledRejectionsTotal = new Counter({
-  name: "unhandled_rejections_total",
-  help: "Total number of unhandled promise rejections",
-  registers: [registry],
-});
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { Registry, Counter, Histogram, Gauge } = require("prom-client");
 
-const uncaughtExceptionsTotal = new Counter({
-  name: "uncaught_exceptions_total",
-  help: "Total number of uncaught exceptions",
-  registers: [registry],
-});
+  _registry = new Registry();
 
-// -----------------------------------------------------------------------------
-// Database
-// -----------------------------------------------------------------------------
-const dbQueryDurationSeconds = new Histogram({
-  name: "db_query_duration_seconds",
-  help: "Database query duration in seconds",
-  labelNames: ["model", "operation", "status"] as const,
-  buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-  registers: [registry],
-});
+  _httpRequestsTotal = new Counter({
+    name: "http_requests_total",
+    help: "Total number of HTTP requests",
+    labelNames: ["method", "route", "status_class"],
+    registers: [_registry],
+  });
 
-const dbConnectionPoolActive = new Gauge({
-  name: "db_connection_pool_active",
-  help: "Number of active database connections",
-  registers: [registry],
-});
+  _httpRequestDurationSeconds = new Histogram({
+    name: "http_request_duration_seconds",
+    help: "HTTP request duration in seconds",
+    labelNames: ["method", "route"],
+    buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+    registers: [_registry],
+  });
 
-const dbConnectionPoolIdle = new Gauge({
-  name: "db_connection_pool_idle",
-  help: "Number of idle database connections",
-  registers: [registry],
-});
+  _errorsTotal = new Counter({
+    name: "errors_total",
+    help: "Total number of reported errors",
+    labelNames: ["category", "severity"],
+    registers: [_registry],
+  });
 
-const dbConnectionPoolMax = new Gauge({
-  name: "db_connection_pool_max",
-  help: "Maximum database connections in pool",
-  registers: [registry],
-});
+  _unhandledRejectionsTotal = new Counter({
+    name: "unhandled_rejections_total",
+    help: "Total number of unhandled promise rejections",
+    registers: [_registry],
+  });
 
-// -----------------------------------------------------------------------------
-// Application
-// -----------------------------------------------------------------------------
-const appUptimeSeconds = new Gauge({
-  name: "app_uptime_seconds",
-  help: "Application uptime in seconds",
-  registers: [registry],
-});
+  _uncaughtExceptionsTotal = new Counter({
+    name: "uncaught_exceptions_total",
+    help: "Total number of uncaught exceptions",
+    registers: [_registry],
+  });
+
+  _dbQueryDurationSeconds = new Histogram({
+    name: "db_query_duration_seconds",
+    help: "Database query duration in seconds",
+    labelNames: ["model", "operation", "status"],
+    buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
+    registers: [_registry],
+  });
+
+  _dbConnectionPoolActive = new Gauge({
+    name: "db_connection_pool_active",
+    help: "Number of active database connections",
+    registers: [_registry],
+  });
+
+  _dbConnectionPoolIdle = new Gauge({
+    name: "db_connection_pool_idle",
+    help: "Number of idle database connections",
+    registers: [_registry],
+  });
+
+  _dbConnectionPoolMax = new Gauge({
+    name: "db_connection_pool_max",
+    help: "Maximum database connections in pool",
+    registers: [_registry],
+  });
+
+  _appUptimeSeconds = new Gauge({
+    name: "app_uptime_seconds",
+    help: "Application uptime in seconds",
+    registers: [_registry],
+  });
+}
 
 // -----------------------------------------------------------------------------
 // Helpers
@@ -129,27 +156,29 @@ export function recordHttpRequest(
   durationMs: number
 ): void {
   if (!serverOnly()) return;
+  init();
   const routeLabel = normalizeRouteLabel(route);
   const statusLabel = statusClass(status);
-  httpRequestsTotal.labels(method, routeLabel, statusLabel).inc();
-  httpRequestDurationSeconds
-    .labels(method, routeLabel)
-    .observe(durationMs / 1000);
+  _httpRequestsTotal!.labels(method, routeLabel, statusLabel).inc();
+  _httpRequestDurationSeconds!.labels(method, routeLabel).observe(durationMs / 1000);
 }
 
 export function recordError(category: string, severity: string): void {
   if (!serverOnly()) return;
-  errorsTotal.labels(category, severity).inc();
+  init();
+  _errorsTotal!.labels(category, severity).inc();
 }
 
 export function recordUnhandledRejection(): void {
   if (!serverOnly()) return;
-  unhandledRejectionsTotal.inc();
+  init();
+  _unhandledRejectionsTotal!.inc();
 }
 
 export function recordUncaughtException(): void {
   if (!serverOnly()) return;
-  uncaughtExceptionsTotal.inc();
+  init();
+  _uncaughtExceptionsTotal!.inc();
 }
 
 export function recordDbQuery(
@@ -159,9 +188,8 @@ export function recordDbQuery(
   status: "ok" | "error"
 ): void {
   if (!serverOnly()) return;
-  dbQueryDurationSeconds
-    .labels(model, operation, status)
-    .observe(durationMs / 1000);
+  init();
+  _dbQueryDurationSeconds!.labels(model, operation, status).observe(durationMs / 1000);
 }
 
 export function recordConnectionPool(
@@ -170,26 +198,34 @@ export function recordConnectionPool(
   max: number
 ): void {
   if (!serverOnly()) return;
-  dbConnectionPoolActive.set(active);
-  dbConnectionPoolIdle.set(idle);
-  dbConnectionPoolMax.set(max);
+  init();
+  _dbConnectionPoolActive!.set(active);
+  _dbConnectionPoolIdle!.set(idle);
+  _dbConnectionPoolMax!.set(max);
 }
 
 /** Call before generating /api/metrics output to set uptime. */
 export function setUptimeSeconds(seconds: number): void {
   if (!serverOnly()) return;
-  appUptimeSeconds.set(seconds);
+  init();
+  _appUptimeSeconds!.set(seconds);
 }
 
 /** Returns Prometheus text format for GET /api/metrics. */
 export async function getMetricsContent(): Promise<string> {
   if (!serverOnly()) return "";
+  init();
   setUptimeSeconds(process.uptime());
-  return registry.metrics();
+  return _registry!.metrics();
 }
 
 export function isMetricsEnabled(): boolean {
   return typeof window === "undefined" && METRICS_ENABLED;
 }
 
-export { registry };
+/** Exposed for the /api/metrics route which needs to call registry.metrics() directly. */
+export function getRegistry(): PromRegistry | null {
+  if (!serverOnly()) return null;
+  init();
+  return _registry;
+}

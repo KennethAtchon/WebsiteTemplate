@@ -6,11 +6,26 @@
 
 import debugLog from "@/shared/utils/debug/debug";
 import { APP_ENV } from "@/shared/utils/config/envUtil";
-import {
-  recordError,
-  recordUnhandledRejection,
-  recordUncaughtException,
-} from "@/shared/services/observability/metrics";
+
+// metrics.ts uses prom-client which requires Node.js built-ins (fs, v8, cluster).
+// We must NOT statically import it here because this file is transitively
+// imported by client components (safe-fetch → authenticated-fetch → app-context).
+// Dynamic imports are tree-shaken from the browser bundle by Next.js/Turbopack.
+async function recordErrorMetric(category: string, severity: string) {
+  if (typeof window !== "undefined") return;
+  const { recordError } = await import("@/shared/services/observability/metrics");
+  recordError(category, severity);
+}
+async function recordUnhandledRejectionMetric() {
+  if (typeof window !== "undefined") return;
+  const { recordUnhandledRejection } = await import("@/shared/services/observability/metrics");
+  recordUnhandledRejection();
+}
+async function recordUncaughtExceptionMetric() {
+  if (typeof window !== "undefined") return;
+  const { recordUncaughtException } = await import("@/shared/services/observability/metrics");
+  recordUncaughtException();
+}
 
 // Error severity levels
 export enum ErrorSeverity {
@@ -244,7 +259,7 @@ function structureError(
     (errorMetrics.errorsBySeverity.get(severity) || 0) + 1
   );
 
-  recordError(category, severity);
+  recordErrorMetric(category, severity);
 
   return structuredError;
 }
@@ -283,7 +298,7 @@ function logStructuredError(structuredError: StructuredError, source: string) {
  */
 function handleUnhandledRejection(reason: any, promise: Promise<any>) {
   errorMetrics.unhandledRejections++;
-  recordUnhandledRejection();
+  recordUnhandledRejectionMetric();
 
   // Convert reason to Error if it's not already
   const error = reason instanceof Error ? reason : new Error(String(reason));
@@ -320,7 +335,7 @@ function handleUnhandledRejection(reason: any, promise: Promise<any>) {
  */
 function handleUncaughtException(error: Error) {
   errorMetrics.uncaughtExceptions++;
-  recordUncaughtException();
+  recordUncaughtExceptionMetric();
 
   const structuredError = structureError(error);
   logStructuredError(structuredError, "uncaughtException");

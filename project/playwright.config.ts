@@ -93,7 +93,9 @@ export default defineConfig({
   webServer: {
     command: "bun dev",
     url: "http://localhost:3000",
-    reuseExistingServer: !IS_CI,
+    // Always reuse an already-running server (Docker or local dev).
+    // In CI without a running server, this falls back to starting bun dev.
+    reuseExistingServer: true,
     timeout: 120000,
   },
 

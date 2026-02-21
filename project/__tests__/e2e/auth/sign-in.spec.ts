@@ -35,34 +35,34 @@ test.describe("Sign In (/sign-in)", () => {
   });
 
   test("shows error when submitted empty", async ({ page }) => {
-    const signInBtn = page.locator(
-      'button[type="submit"], [data-testid="sign-in-button"], button:has-text("Sign in"), button:has-text("Log in")'
-    ).first();
+    // Both inputs have `required` — the browser prevents submission and shows
+    // native validation UI. We verify the submit button exists and the email
+    // field reports as invalid via the Constraint Validation API.
+    const emailInput = page.locator('#email, input[type="email"]').first();
+    const signInBtn = page.locator('button[type="submit"]').first();
+
     await signInBtn.click();
 
-    const errorMessage = page.locator(
-      '[data-testid*="error"], [class*="error"], [role="alert"], text=/required|invalid|email/i'
-    ).first();
-    await expect(errorMessage).toBeVisible({ timeout: 5000 });
+    // Browser blocks the submit; the email field becomes :invalid
+    const isInvalid = await emailInput.evaluate(
+      (el) => !(el as HTMLInputElement).validity.valid
+    );
+    expect(isInvalid).toBe(true);
   });
 
   test("shows error for wrong credentials", async ({ page }) => {
-    await page.fill(
-      'input[type="email"], input[name="email"]',
-      "wrong@example.com"
-    );
-    await page.fill('input[type="password"]', "wrongpassword123");
+    await page.fill('#email, input[type="email"]', "wrong@example.com");
+    await page.fill('#password, input[type="password"]', "wrongpassword123");
 
-    const signInBtn = page.locator(
-      'button[type="submit"], [data-testid="sign-in-button"], button:has-text("Sign in"), button:has-text("Log in")'
-    ).first();
+    const signInBtn = page.locator('button[type="submit"]').first();
     await signInBtn.click();
 
-    // Firebase returns an auth error; UI should surface it
-    const errorMessage = page.locator(
-      '[data-testid*="error"], [class*="error"], [role="alert"], text=/invalid|incorrect|not found|wrong/i'
-    ).first();
-    await expect(errorMessage).toBeVisible({ timeout: 10000 });
+    // Firebase auth error surfaces as a shadcn <Alert variant="destructive">
+    // which renders as a <div> with class containing "destructive".
+    // We wait for it and check it contains some text.
+    const alert = page.locator('[class*="destructive"]').first();
+    await expect(alert).toBeVisible({ timeout: 10000 });
+    await expect(alert).not.toBeEmpty();
   });
 
   test("has a forgot password link", async ({ page }) => {

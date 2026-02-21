@@ -63,28 +63,18 @@ test.describe("Checkout page (/checkout)", () => {
 });
 
 test.describe("Payment result pages", () => {
-  test("payment success page renders", async ({ page }) => {
-    const response = await page.goto("/payment/success");
-    // Should be 200 (it's a public-ish page for landing after payment)
-    expect([200, 302]).toContain(response?.status());
-
-    if (page.url().includes("success")) {
-      const successContent = page.locator(
-        'text=/success|thank|complete|confirmed/i, [data-testid*="success"], h1, h2'
-      ).first();
-      await expect(successContent).toBeVisible({ timeout: 5000 });
-    }
+  test("payment success page redirects unauthenticated users to sign-in", async ({
+    page,
+  }) => {
+    // payment/success is under (customer)/(main) — protected route
+    await page.goto("/payment/success");
+    await expect(page).toHaveURL(/sign-in|login|auth/, { timeout: 10000 });
   });
 
-  test("payment cancel page renders", async ({ page }) => {
-    const response = await page.goto("/payment/cancel");
-    expect([200, 302]).toContain(response?.status());
-
-    if (page.url().includes("cancel")) {
-      const cancelContent = page.locator(
-        'text=/cancel|back|return/i, [data-testid*="cancel"], h1, h2'
-      ).first();
-      await expect(cancelContent).toBeVisible({ timeout: 5000 });
-    }
+  test("payment cancel page redirects unauthenticated users to sign-in", async ({
+    page,
+  }) => {
+    await page.goto("/payment/cancel");
+    await expect(page).toHaveURL(/sign-in|login|auth/, { timeout: 10000 });
   });
 });
