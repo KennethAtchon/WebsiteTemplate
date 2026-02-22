@@ -4,7 +4,7 @@
  * Covers: /api/shared/upload, /api/shared/emails, /api/shared/contact-messages
  * Mocks: requireAuth, requireAdmin, storage, Resend/email, prisma.contactMessage.
  */
-import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
 import { NextRequest, NextResponse } from "next/server";
 import {
   POST as SharedUploadPOST,
@@ -95,25 +95,19 @@ mock.module("@/shared/services/email/resend", () => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Mock file-validation to always validate (avoid real file magic bytes check)
+// file-validation mocks — defined here, registered in beforeAll so they don't
+// bleed into other test files via the module registry.
 // ---------------------------------------------------------------------------
-// Capture real module before mocking so we can restore it in afterAll,
-// preventing the mock from bleeding into unit tests that run later.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const _realFileValidation = require("../../shared/utils/validation/file-validation");
-
-mock.module("@/shared/utils/validation/file-validation", () => ({
-  validateFile: mock(() =>
-    Promise.resolve({
-      isValid: true,
-      sanitizedFilename: "image.jpg",
-      errors: [],
-    })
-  ),
-  generateSecureFilename: mock(
-    (_name: string, _prefix: string) => "secure-image-1234.jpg"
-  ),
-}));
+const validateFileMock = mock(() =>
+  Promise.resolve({
+    isValid: true,
+    sanitizedFilename: "image.jpg",
+    errors: [],
+  })
+);
+const generateSecureFilenameMock = mock(
+  (_name: string, _prefix?: string) => "secure-image-1234.jpg"
+);
 
 const mockAuthResult = {
   user: {
@@ -148,10 +142,21 @@ const mockContactMessage = {
 };
 
 describe("Shared API Integration Tests", () => {
+  beforeAll(() => {
+    // Register the file-validation mock inside beforeAll (not at module level)
+    // so it doesn't bleed into other test files via the global module registry.
+    mock.module("@/shared/utils/validation/file-validation", () => ({
+      validateFile: validateFileMock,
+      generateSecureFilename: generateSecureFilenameMock,
+    }));
+  });
+
   afterAll(() => {
     // Restore the real file-validation module so unit tests that run after this
-    // file are not affected by the mock registered at module load time.
-    mock.module("@/shared/utils/validation/file-validation", () => _realFileValidation);
+    // describe block are not affected by the mock.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const real = require("../../shared/utils/validation/file-validation");
+    mock.module("@/shared/utils/validation/file-validation", () => real);
   });
 
   beforeEach(async () => {
@@ -177,8 +182,7 @@ describe("Shared API Integration Tests", () => {
     // Reset storage and file-validation mocks to defaults for each test
     uploadFileMock.mockResolvedValue("https://storage.example.com/file.jpg");
     deleteFileMock.mockResolvedValue(undefined);
-    const { validateFile } = await import("@/shared/utils/validation/file-validation");
-    (validateFile as any).mockResolvedValue({
+    validateFileMock.mockResolvedValue({
       isValid: true,
       sanitizedFilename: "image.jpg",
       errors: [],
@@ -219,13 +223,10 @@ describe("Shared API Integration Tests", () => {
     });
 
     test("returns 400 when file validation fails", async () => {
-      const { validateFile } = await import(
-        "@/shared/utils/validation/file-validation"
-      );
-      (validateFile as any).mockResolvedValue({
+      validateFileMock.mockResolvedValueOnce({
         isValid: false,
         errors: ["File type not allowed"],
-      });
+      } as any);
 
       const file = new File(["content"], "malware.exe", {
         type: "application/x-msdownload",
@@ -244,13 +245,6 @@ describe("Shared API Integration Tests", () => {
       const response = await SharedUploadPOST(request);
 
       expect(response.status).toBe(400);
-
-      // Reset mock
-      (validateFile as any).mockResolvedValue({
-        isValid: true,
-        sanitizedFilename: "image.jpg",
-        errors: [],
-      });
     });
 
     test("returns 200 or 500 with file URL on successful upload (storage mock may not intercept)", async () => {

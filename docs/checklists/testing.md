@@ -105,11 +105,11 @@
 
 ## Test Infrastructure
 
-> Runner: Bun. Config: `bunfig.toml` (preload, coverage reporters, timeout). Scripts in `package.json`: `test`, `test:unit`, `test:watch`, `test:coverage`, `test:ci`, `test:e2e`.
+> Runner: Bun. Config: `bunfig.toml` (preload, coverage reporters, timeout, e2e excluded). Scripts in `package.json`: `test`, `test:unit`, `test:watch`, `test:coverage`, `test:ci`, `test:e2e`. **Note:** Run unit and integration tests separately (`bun test __tests__/unit && bun test __tests__/integration`) due to [Bun mock isolation bug](https://github.com/oven-sh/bun/issues/25712). `test:ci` handles this automatically.
 
-- [ ] CI/CD pipeline includes tests — no CI/CD pipeline configured
-- [ ] Tests run automatically on commits — no CI/CD pipeline configured
-- [ ] Test failures block deployment — no CI/CD pipeline configured
+- [x] CI/CD pipeline includes tests — `.github/workflows/ci.yml` created; runs unit + integration + build + security audit
+- [x] Tests run automatically on commits — CI triggers on push/PR to master, main, develop
+- [x] Test failures block deployment — lint, unit-tests, and integration-tests jobs must pass before build job runs
 - [x] Test reports generated — Bun coverage (text + lcov), Playwright HTML + JSON reporters configured
 - [x] Test environment configured — `bunfig.toml`, `bun-preload.ts`, env vars set in preload
 - [ ] Test data management in place — test fixtures are inline; no shared seed/factory layer yet
@@ -118,6 +118,6 @@
 
 - [x] Test cases documented — `__tests__/integration/README.md`, inline JSDoc in test files
 - [x] Test scenarios documented — [Integration Tests Plan](../AI_Orchastrator/consider/integration-tests-plan.md), [Testing Implementation Plan](../AI_Orchastrator/consider/testing-implementation-plan.md)
-- [ ] Known issues documented
+- [x] Known issues documented — Bun `mock.module` isolation bug (oven-sh/bun#25712): running unit+integration in a single `bun test` invocation causes mock bleed; `test:ci` runs them separately to avoid this
 - [x] Test coverage reports available — `bun test --coverage` generates `coverage/` (lcov + text)
 - [x] Testing procedures documented — [Testing Plan: 100% Coverage](../AI_Orchastrator/consider/testing-100-coverage-plan.md)

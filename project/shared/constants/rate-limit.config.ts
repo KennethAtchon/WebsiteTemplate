@@ -90,9 +90,9 @@ export const RATE_LIMIT_CONFIGS: Record<string, RateLimitConfig> = {
   // Public endpoints - more generous limits for public API access
   public: {
     window: 60, // 1 minute
-    maxRequests: 500, // Increased from 100 to 500 for development
+    maxRequests: 100,
     keyPrefix: "public_rate_limit",
-    tps: calculateTPS(60, 500),
+    tps: calculateTPS(60, 100),
     description: "Public API endpoints (no authentication required)",
     alertOnExceed: true, // Could indicate scraping or DDoS
   },

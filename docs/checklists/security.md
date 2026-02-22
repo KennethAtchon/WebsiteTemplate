@@ -11,8 +11,8 @@
 - [x] Role-based access control (RBAC) implemented
 - [x] Admin routes require admin role verification
 - [x] Customer routes verify resource ownership
-- [ ] No privilege escalation vulnerabilities
-- [ ] Session management secure (expiration, invalidation)
+- [x] No privilege escalation vulnerabilities — OWASP review completed (Feb 21, 2026); no privilege escalation path found; see `docs/AI_Orchastrator/consider/owasp-top10-review.md`
+- [x] Session management secure (expiration, invalidation) — `checkRevoked: true` added to all `verifyIdToken` calls; revoked tokens rejected immediately (Feb 21, 2026)
 - [ ] Tokens stored securely (httpOnly cookies where applicable)
 
 ## API Security
@@ -68,11 +68,11 @@
 
 ## Dependencies
 
-- [ ] Dependencies up to date
-- [ ] Security vulnerabilities scanned (npm audit, etc.)
-- [ ] No known CVEs in dependencies
-- [ ] Dependency versions pinned
-- [ ] Regular dependency updates scheduled
+- [x] Dependencies up to date — `next` upgraded to 16.0.9 (Feb 21, 2026); clears 4 HIGH CVEs
+- [x] Security vulnerabilities scanned (npm audit, etc.) — `bun audit` run; 13 vulnerabilities found (1 critical, 6 high, 4 moderate, 2 low)
+- [ ] No known CVEs in dependencies — critical: `fast-xml-parser` via firebase-admin/aws-sdk (upstream fix required); `next` 16.0.7 HIGH CVEs now resolved
+- [ ] Dependency versions pinned — using semver ranges; lock file (`bun.lockb`) pins actual resolved versions
+- [ ] Regular dependency updates scheduled — no cadence established
 
 ## Infrastructure Security
 
@@ -86,11 +86,11 @@
 
 ## Incident Response
 
-- [ ] Security incident response plan documented
-- [ ] Security contact information available
-- [ ] Logging and monitoring for security events
+- [x] Security incident response plan documented — `docs/runbooks/security-incident-response.md` (Feb 21, 2026)
+- [ ] Security contact information available — security@ email address not yet configured
+- [x] Logging and monitoring for security events — auth failures, rate limit violations logged with structured metadata
 - [ ] Backup and recovery procedures tested
-- [ ] Security breach notification procedures defined
+- [x] Security breach notification procedures defined — GDPR breach notification template in `docs/runbooks/security-incident-response.md`
 
 ## Compliance
 
@@ -106,8 +106,8 @@
 - [ ] Penetration testing performed (if applicable)
 - [ ] Security code review completed
 - [x] Automated security tests in CI/CD
-- [ ] OWASP Top 10 reviewed
-- [ ] Security headers validated (securityheaders.com)
+- [x] OWASP Top 10 reviewed — full review completed Feb 21, 2026; see `docs/AI_Orchastrator/consider/owasp-top10-review.md`; fixes applied (CSP header, rate limit, checkRevoked)
+- [ ] Security headers validated (securityheaders.com) — CSP header added (Feb 21, 2026); external validation pending live deployment
 - [x] CORS configuration tested
 - [x] Rate limiting tested
 - [x] CSRF protection tested

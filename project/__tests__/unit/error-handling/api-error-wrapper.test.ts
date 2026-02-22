@@ -13,7 +13,7 @@ import {
   safeAsyncOperation,
   withTimeout,
   reportError,
-} from "../../../shared/utils/error-handling/api-error-wrapper";
+} from "@/shared/utils/error-handling/api-error-wrapper";
 
 describe("api-error-wrapper", () => {
   describe("constants", () => {

@@ -480,51 +480,11 @@ mock.module("@/shared/utils/system/system-logger", () => ({
     systemLoggerMocks.performance(msg, op, data),
 }));
 
-mock.module("@/shared/utils/error-handling/global-error-handler", () => ({
-  reportError: mock(),
-  withTimeout: mock((fn: any) => fn),
-  withStandardErrorHandling: mock((fn: any) => fn),
-  installGlobalErrorHandlers: mock(),
-  removeGlobalErrorHandlers: mock(),
-  resetErrorMetrics: mock(),
-  withErrorHandling: mock((fn: any) => fn),
-  getErrorMetrics: mock(() => ({
-    unhandledRejections: 0,
-    uncaughtExceptions: 0,
-    errorsByCategory: {},
-  })),
-  ErrorSeverity: {
-    LOW: "low",
-    MEDIUM: "medium",
-    HIGH: "high",
-    CRITICAL: "critical",
-  },
-  ErrorCategory: {
-    AUTHENTICATION: "authentication",
-    AUTHORIZATION: "authorization",
-    VALIDATION: "validation",
-    DATABASE: "database",
-    EXTERNAL_SERVICE: "external_service",
-    RATE_LIMIT: "rate_limit",
-    INTERNAL: "internal",
-  },
-}));
-
-mock.module("@/shared/utils/error-handling/api-error-wrapper", () => ({
-  withStandardErrorHandling: mock((fn: any) => fn),
-  reportError: mock(),
-  withTimeout: mock((fn: any) => fn),
-  HTTP_STATUS: {
-    OK: 200,
-    CREATED: 201,
-    BAD_REQUEST: 400,
-    UNAUTHORIZED: 401,
-    FORBIDDEN: 403,
-    NOT_FOUND: 404,
-    UNPROCESSABLE_ENTITY: 422,
-    INTERNAL_SERVER_ERROR: 500,
-  },
-}));
+// global-error-handler and api-error-wrapper are NOT mocked in preload so that
+// unit tests in __tests__/unit/error-handling/ can test the real implementations.
+// Integration tests that need mocked versions (api-health-ready, api-analytics)
+// register their own mock.module calls in those files.
+// The real implementations safely use mocked loggers (debugLog, systemLogger).
 
 // Console (optional)
 const noop = mock(() => {});

@@ -22,13 +22,18 @@ function getTokenFromRequest(request: NextRequest): string | null {
 function handleAuthError(error: unknown): NextResponse {
   debugLog.error("Authentication error", { service: "auth-middleware" }, error);
 
-  if (
-    error &&
-    typeof error === "object" &&
-    "code" in error &&
-    error.code === "auth/id-token-expired"
-  ) {
-    return NextResponse.json({ error: "Token expired" }, { status: 401 });
+  if (error && typeof error === "object" && "code" in error) {
+    const code = error.code as string;
+    if (code === "auth/id-token-expired") {
+      return NextResponse.json({ error: "Token expired" }, { status: 401 });
+    }
+    if (code === "auth/id-token-revoked" || code === "auth/user-disabled") {
+      // Token was explicitly revoked (e.g. password change, account disable, forced sign-out)
+      return NextResponse.json(
+        { error: "Session revoked. Please sign in again." },
+        { status: 401 }
+      );
+    }
   }
 
   return NextResponse.json({ error: "Invalid token" }, { status: 401 });
@@ -112,8 +117,9 @@ export async function requireAuth(
       );
     }
 
-    // Verify the Firebase ID token
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // Verify the Firebase ID token (checkRevoked: true rejects revoked tokens
+    // immediately rather than waiting for natural 1-hour expiry)
+    const decodedToken = await adminAuth.verifyIdToken(token, true);
 
     // Detect user's timezone from headers
     const detectedTimezone = request.headers.get("x-timezone");
@@ -168,8 +174,9 @@ export async function requireAdmin(
       );
     }
 
-    // Verify the Firebase ID token
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // Verify the Firebase ID token (checkRevoked: true rejects revoked tokens
+    // immediately rather than waiting for natural 1-hour expiry)
+    const decodedToken = await adminAuth.verifyIdToken(token, true);
 
     // Detect user's timezone from headers
     const detectedTimezone = request.headers.get("x-timezone");

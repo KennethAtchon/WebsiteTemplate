@@ -12,7 +12,8 @@ async function deleteHandler(request: NextRequest) {
     }
 
     const token = authHeader.split("Bearer ")[1];
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // checkRevoked: true — account deletion is destructive and must reject revoked sessions
+    const decodedToken = await adminAuth.verifyIdToken(token, true);
     const firebaseUid = decodedToken.uid;
 
     // Find the user in our database

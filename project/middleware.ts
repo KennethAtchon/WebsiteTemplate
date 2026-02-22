@@ -147,6 +147,27 @@ function applySecurityHeaders(
   response.headers.set("X-XSS-Protection", "1; mode=block");
   response.headers.set("X-DNS-Prefetch-Control", "off");
   response.headers.set("X-Permitted-Cross-Domain-Policies", "none");
+
+  // Content-Security-Policy
+  // Allows scripts/styles/fonts from self and trusted CDNs used by the app.
+  // Firebase, Stripe, and Google APIs are explicitly allowlisted.
+  // 'unsafe-inline' is included for Next.js inline scripts (required for hydration);
+  // a nonce-based approach can replace this once Next.js nonce support is stable.
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://maps.googleapis.com https://www.googletagmanager.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.stripe.com wss://*.firebaseio.com",
+    "frame-src https://js.stripe.com https://hooks.stripe.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+
+  response.headers.set("Content-Security-Policy", csp);
 }
 
 /**

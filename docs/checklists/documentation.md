@@ -26,12 +26,12 @@
 
 ## Developer Documentation
 
-- [ ] Setup instructions
-- [ ] Development environment setup
-- [ ] Contributing guidelines
-- [ ] Code style guide
-- [ ] Testing guidelines
-- [ ] Deployment procedures
+- [x] Setup instructions — `CONTRIBUTING.md` at workspace root (Feb 21, 2026)
+- [x] Development environment setup — `CONTRIBUTING.md` covers prerequisites, .env setup, DB migrations, dev server
+- [x] Contributing guidelines — `CONTRIBUTING.md` at workspace root (Feb 21, 2026)
+- [x] Code style guide — `CONTRIBUTING.md` + `CLAUDE.md` cover code patterns
+- [x] Testing guidelines — `CONTRIBUTING.md` covers `test:ci`, unit vs integration separation
+- [x] Deployment procedures — `docs/runbooks/deployment.md` (Feb 21, 2026)
 - [x] Environment variables documented — `project/example.env` and `project/shared/utils/config/envUtil.ts`
 - [x] Database schema documented — Prisma schema at `project/infrastructure/database/prisma/schema.prisma`; architecture doc at `docs/AI_Orchastrator/architecture/core/database.md`
 
@@ -47,11 +47,11 @@
 
 ## Operations Documentation
 
-- [ ] Deployment procedures documented
-- [ ] Rollback procedures documented
+- [x] Deployment procedures documented — `docs/runbooks/deployment.md` (Feb 21, 2026)
+- [x] Rollback procedures documented — `docs/runbooks/rollback.md` (Feb 21, 2026)
 - [ ] Monitoring setup documented
 - [ ] Alerting procedures documented
-- [ ] Incident response procedures
+- [x] Incident response procedures — `docs/runbooks/incident-response.md` (Feb 21, 2026)
 - [ ] Backup and recovery procedures
 - [ ] Scaling procedures documented
 - [ ] Maintenance procedures documented

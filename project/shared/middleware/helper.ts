@@ -97,7 +97,8 @@ export async function validateCSRF(
 
   try {
     const token = authHeader.substring(7);
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // checkRevoked: true — CSRF validation must also reject revoked tokens
+    const decodedToken = await adminAuth.verifyIdToken(token, true);
     const firebaseUID = decodedToken.uid;
 
     const isValidCSRF = await requireCSRFToken(request, firebaseUID);
