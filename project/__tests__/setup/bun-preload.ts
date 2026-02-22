@@ -128,9 +128,22 @@ process.env.APP_ENV = "test";
 process.env.NEXT_PUBLIC_FIREBASE_API_KEY =
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "test-api-key";
 process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-domain.firebaseapp.com";
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-project.firebaseapp.com";
 process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID =
   process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "test-project";
+process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET =
+  process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "test-project.appspot.com";
+process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID =
+  process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "000000000000";
+process.env.NEXT_PUBLIC_FIREBASE_APP_ID =
+  process.env.NEXT_PUBLIC_FIREBASE_APP_ID ||
+  "1:000000000000:web:000000000000000000000000";
+process.env.FIREBASE_CLIENT_EMAIL =
+  process.env.FIREBASE_CLIENT_EMAIL ||
+  "test-service-account@test-project.iam.gserviceaccount.com";
+process.env.FIREBASE_PRIVATE_KEY =
+  process.env.FIREBASE_PRIVATE_KEY ||
+  "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7test\n-----END PRIVATE KEY-----\n";
 process.env.DATABASE_URL =
   process.env.DATABASE_URL ||
   "postgresql://postgres:password@localhost:5432/template_test?schema=public";
