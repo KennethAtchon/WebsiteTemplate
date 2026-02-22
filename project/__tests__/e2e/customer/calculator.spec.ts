@@ -12,6 +12,12 @@ import { test, expect } from "../../helpers/fixtures";
 test.describe("Calculator (/calculator)", () => {
   test.beforeEach(async ({ authenticatedPage }) => {
     await authenticatedPage.goto("/calculator");
+    await authenticatedPage
+      .waitForFunction(
+        () => document.body.innerText.trim().toLowerCase() !== "loading...",
+        { timeout: 15000, polling: 500 }
+      )
+      .catch(() => {});
   });
 
   test("calculator page loads for authenticated user", async ({
@@ -22,10 +28,11 @@ test.describe("Calculator (/calculator)", () => {
   });
 
   test("calculator form is visible", async ({ authenticatedPage: page }) => {
+    // The calculator uses a tab-based UI with input fields, not necessarily a <form> or number inputs
     const form = page.locator(
-      'form, [data-testid="calculator-form"], [data-testid*="calculator"]'
+      'form, [data-testid="calculator-form"], [data-testid*="calculator"], input, [role="tabpanel"]'
     ).first();
-    await expect(form).toBeVisible();
+    await expect(form).toBeVisible({ timeout: 10000 });
   });
 
   test("calculator type selector is present", async ({

@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import {
   Card,
@@ -40,8 +40,47 @@ import {
 import { ErrorAlert } from "@/shared/components/custom-ui/error-alert";
 import { EmptyState } from "@/shared/components/custom-ui/empty-state";
 import { Subscription } from "@/features/subscriptions/types/subscription.types";
-import { Search, Package, Loader2 } from "lucide-react";
+import { Search, Package, Loader2, Copy, Check } from "lucide-react";
 import Link from "next/link";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/shared/components/ui/tooltip";
+
+function UserIdCell({ userId }: { userId: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(async () => {
+    await navigator.clipboard.writeText(userId);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }, [userId]);
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            onClick={handleCopy}
+            className="flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors group"
+          >
+            <span>{userId.substring(0, 8)}...</span>
+            {copied ? (
+              <Check className="h-3 w-3 text-green-500" />
+            ) : (
+              <Copy className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="font-mono text-xs">
+          {userId}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
 
 export function SubscriptionsList() {
   const t = useTranslations();
@@ -240,7 +279,7 @@ export function SubscriptionsList() {
                     className="hover:bg-muted/50 transition-colors"
                   >
                     <TableCell className="font-medium">
-                      {sub.userId.substring(0, 8)}...
+                      <UserIdCell userId={sub.userId} />
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">

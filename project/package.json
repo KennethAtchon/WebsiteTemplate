@@ -27,6 +27,7 @@
     "test:coverage": "bun test --coverage",
     "test:ci": "bun test --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:seed": "bun __tests__/helpers/e2e-seed.ts",
     "lighthouse": "lhci autorun",
     "lighthouse:ci": "lhci autorun --upload.target=temporary-public-storage",
     "playwright:install": "playwright install"

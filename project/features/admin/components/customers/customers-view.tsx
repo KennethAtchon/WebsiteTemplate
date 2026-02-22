@@ -6,7 +6,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, Users } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
@@ -26,11 +27,24 @@ const ENTER_KEY = "Enter";
 
 export function CustomersView() {
   const t = useTranslations();
+  const searchParams = useSearchParams();
   const [listKey, setListKey] = useState(0);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const userId = searchParams.get("userId");
+    if (userId) {
+      setSelectedUserId(userId);
+      setSearch(userId);
+      setSearchInput(userId);
+      setListKey((k) => k + 1);
+    }
+  }, [searchParams]);
 
   const handleSearch = (): void => {
+    setSelectedUserId(null);
     setSearch(searchInput);
     setListKey((previousKey) => previousKey + 1);
   };
@@ -96,13 +110,13 @@ export function CustomersView() {
         </TabsList>
 
         <TabsContent value="all" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} />
+          <CustomersList key={listKey} search={search} selectedUserId={selectedUserId} />
         </TabsContent>
         <TabsContent value="active" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} />
+          <CustomersList key={listKey} search={search} selectedUserId={selectedUserId} />
         </TabsContent>
         <TabsContent value="inactive" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} />
+          <CustomersList key={listKey} search={search} selectedUserId={selectedUserId} />
         </TabsContent>
       </Tabs>
     </div>

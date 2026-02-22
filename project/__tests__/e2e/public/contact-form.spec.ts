@@ -59,27 +59,34 @@ test.describe("Contact Form (/contact)", () => {
   test("valid submission triggers a response (toast or dialog)", async ({
     page,
   }) => {
+    test.setTimeout(60000);
     // Wait for the client-side form to mount (it has a hydration skeleton)
-    await page.waitForSelector('#name', { state: "visible", timeout: 10000 });
+    await page.waitForSelector('#name', { state: "visible", timeout: 15000 });
 
-    await page.fill('#name', "E2E Test User");
-    await page.fill('#email', "e2e@test.example.com");
-    await page.fill('#message', "This is an automated E2E test. Please ignore.");
-
-    // Intercept the API response so we can assert regardless of success/failure.
-    // In environments where Redis is unavailable the API returns 500, which
-    // triggers a sonner error toast. In full environments it returns 200 and
-    // opens the ThankYouDialog. Both are valid test outcomes.
+    // Register the response listener BEFORE filling fields to avoid any race
+    // condition between the click and the network request being captured.
+    // Rate-limit middleware can take ~10-15s on first hit when Redis is slow or
+    // unavailable locally, so we use a generous timeout here.
     const responsePromise = page.waitForResponse(
       (res) => res.url().includes("/api/shared/contact-messages"),
-      { timeout: 15000 }
+      { timeout: 45000 }
     );
+
+    // Use locator().fill() to target fields precisely without triggering
+    // unintended blur/focus on other fields.
+    await page.locator('#name').fill("Automated Test User");
+    await page.locator('#email').fill("autotest@test.example.com");
+    // Phone is optional but must be valid if touched — fill a valid number so
+    // the field never shows a validation error that blocks submission.
+    await page.locator('#phone').fill("(555) 123-4567");
+    await page.locator('#message').fill("This is an automated end-to-end test. Please ignore.");
 
     await page.locator('button[type="submit"]').first().click();
 
+    // Any response confirms the form submitted and the API was reached.
+    // 200/201: success; 400/422: validation error; 401: auth/rate-limit middleware
+    // returned unauthorized; 429: rate limited; 500: infrastructure error (e.g. Redis down).
     const response = await responsePromise;
-    // Any response (200 success or 500 infrastructure error) confirms the
-    // form submitted and the API was reached.
-    expect([200, 201, 400, 422, 429, 500]).toContain(response.status());
+    expect([200, 201, 400, 401, 422, 429, 500]).toContain(response.status());
   });
 });

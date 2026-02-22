@@ -3,6 +3,12 @@ import { test, expect } from "../../helpers/fixtures";
 test.describe("Admin Subscriptions (/admin/subscriptions)", () => {
   test.beforeEach(async ({ adminPage }) => {
     await adminPage.goto("/admin/subscriptions");
+    await adminPage
+      .waitForFunction(
+        () => !/^auth loading/i.test(document.body.innerText.trim()),
+        { timeout: 15000, polling: 500 }
+      )
+      .catch(() => {});
   });
 
   test("subscriptions page loads", async ({ adminPage: page }) => {

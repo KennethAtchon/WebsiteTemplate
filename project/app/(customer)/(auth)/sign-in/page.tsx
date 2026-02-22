@@ -142,7 +142,7 @@ export default function SignInPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" data-testid="sign-in-form">
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
                     {t("admin_settings_placeholder_email")}
@@ -156,6 +156,7 @@ export default function SignInPage() {
                     required
                     disabled={loading}
                     className="h-11"
+                    data-testid="email-input"
                   />
                 </div>
 
@@ -173,6 +174,7 @@ export default function SignInPage() {
                       required
                       disabled={loading}
                       className="h-11 pr-10"
+                      data-testid="password-input"
                     />
                     <Button
                       type="button"
@@ -203,6 +205,7 @@ export default function SignInPage() {
                   type="submit"
                   className="w-full h-11 font-semibold shadow-sm"
                   disabled={loading}
+                  data-testid="sign-in-button"
                 >
                   {loading ? t("common_signing_in") : t("navigation_signIn")}
                 </Button>

@@ -86,15 +86,12 @@ test.describe("Navigation — Mobile (Pixel 5)", () => {
 
 test.describe("Navigation — Authenticated routes visible in nav", () => {
   test("sign-in page has link back to homepage", async ({ page }) => {
-    await page.goto("/sign-in");
-    const homeLink = page.locator('a[href="/"]').first();
-    const logoLink = page.locator(
-      'a[aria-label*="home" i], header a[href="/"], [data-testid="logo"]'
+    await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
+    // Wait for any link to "/" or a "Back to Home" style link
+    const homeLink = page.locator(
+      'a[href="/"], a:has-text("Home"), a:has-text("Back to Home"), [data-testid="logo"]'
     ).first();
-    const hasHomeLink =
-      (await homeLink.isVisible().catch(() => false)) ||
-      (await logoLink.isVisible().catch(() => false));
-    expect(hasHomeLink).toBe(true);
+    await expect(homeLink).toBeVisible({ timeout: 10000 });
   });
 
   test("sign-up page has link back to sign-in", async ({ page }) => {

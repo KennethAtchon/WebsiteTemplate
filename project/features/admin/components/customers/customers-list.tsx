@@ -71,6 +71,7 @@ type CustomerFormData = Omit<Customer, "id" | "role">;
 interface CustomersListProps {
   limit?: number;
   search?: string;
+  selectedUserId?: string | null;
 }
 
 interface PaginationMetadata {
@@ -145,7 +146,7 @@ function StatusBadge({
  * Customers list component that displays customer data in a table format
  * with search and filtering capabilities
  */
-export function CustomersList({ limit, search }: CustomersListProps) {
+export function CustomersList({ limit, search, selectedUserId }: CustomersListProps) {
   const t = useTranslations();
   const { user } = useApp();
   const fetcher = useQueryFetcher<ApiResponse>();
@@ -225,6 +226,15 @@ export function CustomersList({ limit, search }: CustomersListProps) {
 
     return () => clearTimeout(handler);
   }, [search]);
+
+  // Auto-open edit modal when navigated from subscriptions with a userId
+  useEffect(() => {
+    if (!selectedUserId || loading || customers.length === 0) return;
+    const match = customers.find((c) => c.id === selectedUserId);
+    if (match) {
+      handleEditCustomer(match);
+    }
+  }, [selectedUserId, loading, customers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Display customers as-is from the API response
   const displayCustomers = customers;
