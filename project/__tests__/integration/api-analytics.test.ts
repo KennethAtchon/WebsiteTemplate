@@ -31,27 +31,6 @@ mock.module("@/shared/utils/system/app-initialization", () => ({
   ),
 }));
 
-mock.module("@/shared/utils/error-handling/global-error-handler", () => ({
-  withStandardErrorHandling: (fn: any) => fn,
-  reportError: mock(),
-  withTimeout: mock((fn: any) => fn),
-  installGlobalErrorHandlers: mock(),
-  getErrorMetrics: mock(() => ({
-    unhandledRejections: 0,
-    uncaughtExceptions: 0,
-    errorsByCategory: {},
-  })),
-  ErrorCategory: {
-    AUTHENTICATION: "authentication",
-    AUTHORIZATION: "authorization",
-    VALIDATION: "validation",
-    DATABASE: "database",
-    EXTERNAL_SERVICE: "external_service",
-    RATE_LIMIT: "rate_limit",
-    INTERNAL: "internal",
-  },
-}));
-
 describe("Analytics API Integration Tests", () => {
   // ---------------------------------------------------------------------------
   // POST /api/analytics/web-vitals

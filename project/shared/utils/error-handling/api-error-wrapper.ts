@@ -165,7 +165,7 @@ export function withApiErrorHandling(
           method: request.method,
           url: request.url,
           duration,
-          errorId: structuredError.id,
+          errorId: structuredError?.id,
           error: err.message,
           stack: err.stack,
         }

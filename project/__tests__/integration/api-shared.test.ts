@@ -4,16 +4,9 @@
  * Covers: /api/shared/upload, /api/shared/emails, /api/shared/contact-messages
  * Mocks: requireAuth, requireAdmin, storage, Resend/email, prisma.contactMessage.
  */
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  mock,
-  test,
-} from "bun:test";
+import { beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
 import { NextRequest, NextResponse } from "next/server";
+import * as fileValidationModule from "@/shared/utils/validation/file-validation";
 import {
   POST as SharedUploadPOST,
   DELETE as SharedUploadDELETE,
@@ -109,20 +102,6 @@ mock.module("@/shared/services/email/resend", () => ({
   ),
 }));
 
-// ---------------------------------------------------------------------------
-// file-validation mocks — defined here, registered in beforeAll so they don't
-// bleed into other test files via the module registry.
-// ---------------------------------------------------------------------------
-const validateFileMock = mock(() =>
-  Promise.resolve({
-    isValid: true,
-    sanitizedFilename: "image.jpg",
-    errors: [],
-  })
-);
-const generateSecureFilenameMock = mock(
-  (_name: string, _prefix?: string) => "secure-image-1234.jpg"
-);
 
 const mockAuthResult = {
   user: {
@@ -157,23 +136,6 @@ const mockContactMessage = {
 };
 
 describe("Shared API Integration Tests", () => {
-  beforeAll(() => {
-    // Register the file-validation mock inside beforeAll (not at module level)
-    // so it doesn't bleed into other test files via the global module registry.
-    mock.module("@/shared/utils/validation/file-validation", () => ({
-      validateFile: validateFileMock,
-      generateSecureFilename: generateSecureFilenameMock,
-    }));
-  });
-
-  afterAll(() => {
-    // Restore the real file-validation module so unit tests that run after this
-    // describe block are not affected by the mock.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const real = require("../../shared/utils/validation/file-validation");
-    mock.module("@/shared/utils/validation/file-validation", () => real);
-  });
-
   beforeEach(async () => {
     (requireAuth as any).mockResolvedValue(mockAuthResult);
     (requireAdmin as any).mockResolvedValue(mockAdminResult);
@@ -194,14 +156,9 @@ describe("Shared API Integration Tests", () => {
       phone: null,
       createdAt: new Date(),
     });
-    // Reset storage and file-validation mocks to defaults for each test
+    // Reset storage mocks to defaults for each test
     uploadFileMock.mockResolvedValue("https://storage.example.com/file.jpg");
     deleteFileMock.mockResolvedValue(undefined);
-    validateFileMock.mockResolvedValue({
-      isValid: true,
-      sanitizedFilename: "image.jpg",
-      errors: [],
-    });
   });
 
   // ---------------------------------------------------------------------------
@@ -238,11 +195,14 @@ describe("Shared API Integration Tests", () => {
     });
 
     test("returns 400 when file validation fails", async () => {
-      validateFileMock.mockResolvedValueOnce({
+      const validateFileSpy = spyOn(
+        fileValidationModule,
+        "validateFile"
+      ).mockResolvedValue({
         isValid: false,
         errors: ["File type not allowed"],
-      } as any);
-
+        sanitizedFilename: "malware.exe",
+      });
       const file = new File(["content"], "malware.exe", {
         type: "application/x-msdownload",
       });
@@ -258,6 +218,7 @@ describe("Shared API Integration Tests", () => {
         }
       );
       const response = await SharedUploadPOST(request);
+      validateFileSpy.mockRestore();
 
       expect(response.status).toBe(400);
     });

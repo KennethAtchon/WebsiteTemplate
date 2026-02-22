@@ -7,7 +7,7 @@ preload = ["./__tests__/setup/bun-preload.ts"]
 # Only run tests in __tests__ (unit + integration)
 root = "__tests__"
 # Exclude E2E specs — they use Playwright's test runner, not Bun's
-exclude = ["**/__tests__/e2e/**"]
+exclude = ["e2e/**"]
 # Match Jest’s timeout
 timeout = 10000
 # Coverage (enable with: bun test --coverage)
