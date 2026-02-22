@@ -84,7 +84,11 @@ describe("metadata", () => {
 
   describe("generateProductMetadata", () => {
     it("returns product metadata with price when provided", () => {
-      const meta = generateProductMetadata("Mortgage Tool", "Calculate mortgages", 99);
+      const meta = generateProductMetadata(
+        "Mortgage Tool",
+        "Calculate mortgages",
+        99
+      );
       expect(meta.title).toContain("Mortgage Tool");
       expect(meta.description).toContain("$99");
     });

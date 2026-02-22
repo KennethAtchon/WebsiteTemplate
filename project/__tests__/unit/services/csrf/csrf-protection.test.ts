@@ -43,7 +43,9 @@ describe("csrf-protection", () => {
       expect(typeof requireCSRFToken).toBe("function");
       const req = new Request("http://localhost/api", { method: "GET" }) as any;
       const result = await requireCSRFToken(req, TEST_UID);
-      expect(result === true || result === false || result === undefined).toBe(true);
+      expect(result === true || result === false || result === undefined).toBe(
+        true
+      );
     });
   });
 

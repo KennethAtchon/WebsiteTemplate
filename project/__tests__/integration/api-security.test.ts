@@ -10,7 +10,10 @@ import {
   PUT as CustomerProfilePUT,
 } from "@/app/api/customer/profile/route";
 import { GET as CSRFTokenGET } from "@/app/api/csrf/route";
-import { requireAuth, requireAdmin } from "@/features/auth/services/firebase-middleware";
+import {
+  requireAuth,
+  requireAdmin,
+} from "@/features/auth/services/firebase-middleware";
 import {
   generateCSRFToken,
   validateCSRFToken,
@@ -145,7 +148,11 @@ describe("API Security Integration Tests", () => {
           updatedAt: new Date(),
         },
         userId: "admin-uid",
-        firebaseUser: { uid: "admin-uid", email: "admin@example.com", role: "admin" },
+        firebaseUser: {
+          uid: "admin-uid",
+          email: "admin@example.com",
+          role: "admin",
+        },
         dbUserId: "admin-id",
         staffId: "admin-id",
       });
@@ -175,7 +182,9 @@ describe("API Security Integration Tests", () => {
 
   describe("3. CSRF Protection Testing", () => {
     test("should require CSRF token for POST/PUT requests to sensitive endpoints", async () => {
-      adminAuth.verifyIdToken.mockResolvedValue({ uid: "test-user-uid" } as any);
+      adminAuth.verifyIdToken.mockResolvedValue({
+        uid: "test-user-uid",
+      } as any);
       (requireCSRFToken as any).mockResolvedValue(false);
 
       // Request without CSRF token

@@ -17,9 +17,11 @@ test.describe("Admin Orders (/admin/orders)", () => {
   });
 
   test("orders table or list is visible", async ({ adminPage: page }) => {
-    const table = page.locator(
-      'table, [data-testid*="orders-table"], [data-testid*="orders-list"], [class*="table"]'
-    ).first();
+    const table = page
+      .locator(
+        'table, [data-testid*="orders-table"], [data-testid*="orders-list"], [class*="table"]'
+      )
+      .first();
     await expect(table).toBeVisible({ timeout: 10000 });
   });
 
@@ -33,9 +35,11 @@ test.describe("Admin Orders (/admin/orders)", () => {
   test("pagination controls are present (if results exist)", async ({
     adminPage: page,
   }) => {
-    const pagination = page.locator(
-      '[data-testid*="pagination"], [aria-label*="pagination"], button:has-text("Next"), button:has-text("Previous")'
-    ).first();
+    const pagination = page
+      .locator(
+        '[data-testid*="pagination"], [aria-label*="pagination"], button:has-text("Next"), button:has-text("Previous")'
+      )
+      .first();
     const hasPagination = await pagination.isVisible().catch(() => false);
     // Pagination may not show if there are no orders — soft check
     if (!hasPagination) {
@@ -47,9 +51,11 @@ test.describe("Admin Orders (/admin/orders)", () => {
   });
 
   test("search or filter input is present", async ({ adminPage: page }) => {
-    const searchInput = page.locator(
-      'input[type="search"], input[placeholder*="search" i], [data-testid*="search"]'
-    ).first();
+    const searchInput = page
+      .locator(
+        'input[type="search"], input[placeholder*="search" i], [data-testid*="search"]'
+      )
+      .first();
     const hasSearch = await searchInput.isVisible().catch(() => false);
     if (!hasSearch) {
       test.info().annotations.push({

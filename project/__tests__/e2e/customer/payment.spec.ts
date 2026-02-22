@@ -67,7 +67,9 @@ test.describe("Checkout page (/checkout)", () => {
     // Either the checkout page renders or we get redirected to sign-in
     const url = page.url();
     const isCheckoutOrAuth =
-      url.includes("checkout") || url.includes("sign-in") || url.includes("login");
+      url.includes("checkout") ||
+      url.includes("sign-in") ||
+      url.includes("login");
     expect(isCheckoutOrAuth).toBe(true);
   });
 });

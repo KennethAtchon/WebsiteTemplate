@@ -96,7 +96,11 @@ describe("CalculatorService", () => {
       };
       try {
         expect(() =>
-          CalculatorService.calculateLoan({ principal: 10_000, interestRate: 5, term: 24 })
+          CalculatorService.calculateLoan({
+            principal: 10_000,
+            interestRate: 5,
+            term: 24,
+          })
         ).toThrow("Failed to calculate loan payment");
       } finally {
         (global as any).Math.pow = orig;

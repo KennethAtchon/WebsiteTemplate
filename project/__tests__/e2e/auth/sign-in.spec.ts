@@ -7,27 +7,33 @@ test.describe("Sign In (/sign-in)", () => {
 
   test("sign-in page loads", async ({ page }) => {
     // Navigate fresh (bypass cache) to capture a real response status
-    const response = await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
+    const response = await page.goto("/sign-in", {
+      waitUntil: "domcontentloaded",
+    });
     // Accept 200 (fresh) or 304 (browser cached — page still loaded correctly)
     expect([200, 304]).toContain(response?.status());
   });
 
   test("email and password fields are visible", async ({ page }) => {
-    const emailField = page.locator(
-      'input[type="email"], input[name="email"], [data-testid="email-input"]'
-    ).first();
-    const passwordField = page.locator(
-      'input[type="password"], [data-testid="password-input"]'
-    ).first();
+    const emailField = page
+      .locator(
+        'input[type="email"], input[name="email"], [data-testid="email-input"]'
+      )
+      .first();
+    const passwordField = page
+      .locator('input[type="password"], [data-testid="password-input"]')
+      .first();
 
     await expect(emailField).toBeVisible();
     await expect(passwordField).toBeVisible();
   });
 
   test("sign-in button is visible", async ({ page }) => {
-    const signInBtn = page.locator(
-      'button[type="submit"], [data-testid="sign-in-button"], button:has-text("Sign in"), button:has-text("Log in")'
-    ).first();
+    const signInBtn = page
+      .locator(
+        'button[type="submit"], [data-testid="sign-in-button"], button:has-text("Sign in"), button:has-text("Log in")'
+      )
+      .first();
     await expect(signInBtn).toBeVisible();
   });
 
@@ -68,9 +74,9 @@ test.describe("Sign In (/sign-in)", () => {
   });
 
   test("has a forgot password link", async ({ page }) => {
-    const forgotLink = page.locator(
-      'a[href*="forgot"], a[href*="reset"], text=/forgot/i'
-    ).first();
+    const forgotLink = page
+      .locator('a[href*="forgot"], a[href*="reset"], text=/forgot/i')
+      .first();
     // Not every app has this — just check if present
     const isVisible = await forgotLink.isVisible().catch(() => false);
     // This is a soft check; we just note its presence rather than failing

@@ -41,7 +41,7 @@ module.exports = {
         "first-contentful-paint": ["warn", { maxNumericValue: 1800 }],
         "cumulative-layout-shift": ["error", { maxNumericValue: 0.1 }],
         "total-blocking-time": ["warn", { maxNumericValue: 300 }],
-        "interactive": ["warn", { maxNumericValue: 3800 }],
+        interactive: ["warn", { maxNumericValue: 3800 }],
         "speed-index": ["warn", { maxNumericValue: 3400 }],
 
         // Category scores (0–1 scale)
@@ -53,8 +53,8 @@ module.exports = {
         // Specific accessibility audits
         "color-contrast": ["error", { minScore: 1 }],
         "image-alt": ["error", { minScore: 1 }],
-        "label": ["error", { minScore: 1 }],
-        "tabindex": ["error", { minScore: 1 }],
+        label: ["error", { minScore: 1 }],
+        tabindex: ["error", { minScore: 1 }],
         "html-has-lang": ["error", { minScore: 1 }],
         "meta-viewport": ["error", { minScore: 1 }],
 
@@ -62,7 +62,7 @@ module.exports = {
         "uses-optimized-images": ["warn", { minScore: 0 }],
         "uses-webp-images": ["warn", { minScore: 0 }],
         "unused-javascript": ["warn", { maxNumericValue: 100000 }], // 100 KB
-        "unused-css-rules": ["warn", { maxNumericValue: 50000 }],   // 50 KB
+        "unused-css-rules": ["warn", { maxNumericValue: 50000 }], // 50 KB
         "total-byte-weight": ["warn", { maxNumericValue: 1600000 }], // 1.6 MB
         "render-blocking-resources": ["warn", { maxNumericValue: 0 }],
       },

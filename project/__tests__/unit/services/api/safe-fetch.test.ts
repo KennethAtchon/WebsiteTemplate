@@ -45,9 +45,7 @@ describe("safe-fetch", () => {
         if (attempts < 2) {
           return Promise.reject(new Error("502 Bad Gateway"));
         }
-        return Promise.resolve(
-          new Response("ok", { status: 200 })
-        ) as any;
+        return Promise.resolve(new Response("ok", { status: 200 })) as any;
       };
 
       const res = await safeFetch("https://api.example.com/", {
@@ -62,8 +60,7 @@ describe("safe-fetch", () => {
     });
 
     test("throws when all retries fail", async () => {
-      globalThis.fetch = () =>
-        Promise.reject(new Error("Network error"));
+      globalThis.fetch = () => Promise.reject(new Error("Network error"));
 
       await expect(
         safeFetch("https://api.example.com/", {
@@ -167,7 +164,9 @@ describe("safe-fetch", () => {
       globalThis.fetch = () =>
         Promise.resolve(new Response("{}", { status: 200 })) as any;
 
-      const res = await externalServiceFetch.general("https://api.example.com/");
+      const res = await externalServiceFetch.general(
+        "https://api.example.com/"
+      );
       expect(res.ok).toBe(true);
     });
   });
@@ -197,7 +196,9 @@ describe("safe-fetch", () => {
       globalThis.fetch = () => {
         attempts++;
         if (attempts === 1) {
-          return Promise.reject(Object.assign(new Error("timeout"), { name: "AbortError" }));
+          return Promise.reject(
+            Object.assign(new Error("timeout"), { name: "AbortError" })
+          );
         }
         return Promise.resolve(new Response("ok", { status: 200 })) as any;
       };
@@ -207,7 +208,8 @@ describe("safe-fetch", () => {
         retryAttempts: 2,
         retryDelay: 10,
         logRequests: false,
-        retryOn: (e) => e.name === "AbortError" || e.message.includes("timeout"),
+        retryOn: (e) =>
+          e.name === "AbortError" || e.message.includes("timeout"),
       });
       expect(res.status).toBe(200);
       expect(attempts).toBe(2);

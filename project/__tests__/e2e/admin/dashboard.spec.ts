@@ -24,9 +24,11 @@ test.describe("Admin Dashboard (/admin/dashboard)", () => {
   });
 
   test("stats or metric cards are visible", async ({ adminPage: page }) => {
-    const statsCard = page.locator(
-      '[data-testid*="stat"], [data-testid*="metric"], [data-testid*="card"], [class*="stat"], [class*="metric"]'
-    ).first();
+    const statsCard = page
+      .locator(
+        '[data-testid*="stat"], [data-testid*="metric"], [data-testid*="card"], [class*="stat"], [class*="metric"]'
+      )
+      .first();
     const hasStats = await statsCard.isVisible().catch(() => false);
     if (!hasStats) {
       // Fall back: any number displayed on the dashboard
@@ -39,13 +41,15 @@ test.describe("Admin Dashboard (/admin/dashboard)", () => {
 
   test("admin sidebar navigation is visible", async ({ adminPage: page }) => {
     // Desktop: sidebar nav is visible; Mobile: hamburger menu button is visible
-    const sidebar = page.locator(
-      'nav, aside, [data-testid="sidebar"], [data-testid*="nav"]'
-    ).first();
-    const isSidebarVisible = await sidebar.isVisible({ timeout: 5000 }).catch(() => false);
+    const sidebar = page
+      .locator('nav, aside, [data-testid="sidebar"], [data-testid*="nav"]')
+      .first();
+    const isSidebarVisible = await sidebar
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
     if (!isSidebarVisible) {
       // Mobile viewport: look for the hamburger button that opens the sidebar
-      const menuBtn = page.locator('header button').first();
+      const menuBtn = page.locator("header button").first();
       await expect(menuBtn).toBeVisible({ timeout: 5000 });
     } else {
       await expect(sidebar).toBeVisible();

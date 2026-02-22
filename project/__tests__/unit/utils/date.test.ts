@@ -10,9 +10,19 @@ import {
 declare const global: typeof globalThis & {
   __testMocks__?: {
     timeService: {
-      getBrowserTimezone: { mockReturnValue: (v: string) => void; mock: { calls: unknown[] } };
-      fromUTC: { mockImplementation: (fn: (u: string) => string) => void; mock: { calls: unknown[] } };
-      formatWithLabel: { mockImplementation: (fn: (a: string, b: string, c: string) => string) => void };
+      getBrowserTimezone: {
+        mockReturnValue: (v: string) => void;
+        mock: { calls: unknown[] };
+      };
+      fromUTC: {
+        mockImplementation: (fn: (u: string) => string) => void;
+        mock: { calls: unknown[] };
+      };
+      formatWithLabel: {
+        mockImplementation: (
+          fn: (a: string, b: string, c: string) => string
+        ) => void;
+      };
     };
   };
 };
@@ -21,7 +31,9 @@ describe("date helpers", () => {
   beforeEach(() => {
     const t = global.__testMocks__?.timeService;
     if (t) {
-      t.formatWithLabel.mockImplementation((_d: string, _tz: string, fmt: string) => `Formatted: ${fmt}`);
+      t.formatWithLabel.mockImplementation(
+        (_d: string, _tz: string, fmt: string) => `Formatted: ${fmt}`
+      );
       t.fromUTC.mockImplementation((utc: string) => utc);
       t.getBrowserTimezone.mockReturnValue("America/New_York");
     }
@@ -73,7 +85,9 @@ describe("date helpers", () => {
         "America/New_York"
       );
       // With mock throwing: "N/A"; with real TimeService: formatted date
-      expect(["N/A", "Jun 15, 2024"].includes(result) || result.length > 0).toBe(true);
+      expect(
+        ["N/A", "Jun 15, 2024"].includes(result) || result.length > 0
+      ).toBe(true);
     });
   });
 

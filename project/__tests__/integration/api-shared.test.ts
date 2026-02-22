@@ -4,7 +4,15 @@
  * Covers: /api/shared/upload, /api/shared/emails, /api/shared/contact-messages
  * Mocks: requireAuth, requireAdmin, storage, Resend/email, prisma.contactMessage.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  test,
+} from "bun:test";
 import { NextRequest, NextResponse } from "next/server";
 import {
   POST as SharedUploadPOST,
@@ -15,10 +23,13 @@ import {
   GET as ContactMessagesGET,
   POST as ContactMessagesPOST,
 } from "@/app/api/shared/contact-messages/route";
-import { requireAuth, requireAdmin } from "@/features/auth/services/firebase-middleware";
+import {
+  requireAuth,
+  requireAdmin,
+} from "@/features/auth/services/firebase-middleware";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { requireCSRFToken } from "@/shared/services/csrf/csrf-protection";
-import { prisma } from "@/shared/services/db/prisma";
+import { prisma as _prisma } from "@/shared/services/db/prisma";
 
 // ---------------------------------------------------------------------------
 // Mock PrismaClient constructor (contact-messages route creates its own instance)
@@ -26,15 +37,17 @@ import { prisma } from "@/shared/services/db/prisma";
 const contactMessageMocks = {
   findMany: mock(() => Promise.resolve([])),
   count: mock(() => Promise.resolve(0)),
-  create: mock(() => Promise.resolve({
-    id: "msg-new",
-    name: "Jane",
-    email: "jane@example.com",
-    subject: "Question",
-    message: "Test message",
-    phone: null,
-    createdAt: new Date(),
-  })),
+  create: mock(() =>
+    Promise.resolve({
+      id: "msg-new",
+      name: "Jane",
+      email: "jane@example.com",
+      subject: "Question",
+      message: "Test message",
+      phone: null,
+      createdAt: new Date(),
+    })
+  ),
 };
 mock.module("@/infrastructure/database/lib/generated/prisma", () => ({
   PrismaClient: class MockPrismaClient {
@@ -82,7 +95,9 @@ mock.module("@/shared/services/storage/r2", () => ({
   uploadFile: uploadFileMock,
   deleteFile: deleteFileMock,
   extractKeyFromUrl: mock((url: string) => url),
-  getFileUrl: mock(() => Promise.resolve("https://storage.example.com/file.jpg")),
+  getFileUrl: mock(() =>
+    Promise.resolve("https://storage.example.com/file.jpg")
+  ),
 }));
 
 // ---------------------------------------------------------------------------
@@ -314,7 +329,10 @@ describe("Shared API Integration Tests", () => {
             Authorization: "Bearer test-token",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ fileId: "file-123", url: "https://storage.example.com/file.jpg" }),
+          body: JSON.stringify({
+            fileId: "file-123",
+            url: "https://storage.example.com/file.jpg",
+          }),
         }
       );
       const response = await SharedUploadDELETE(request);
@@ -368,9 +386,8 @@ describe("Shared API Integration Tests", () => {
     });
 
     test("returns 401 or 500 when email sending fails (CSRF or service error)", async () => {
-      const { sendOrderConfirmationEmail } = await import(
-        "@/shared/services/email/resend"
-      );
+      const { sendOrderConfirmationEmail } =
+        await import("@/shared/services/email/resend");
       (sendOrderConfirmationEmail as any).mockResolvedValue({
         success: false,
         error: "SMTP error",

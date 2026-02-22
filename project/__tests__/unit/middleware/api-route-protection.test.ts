@@ -9,12 +9,20 @@ import {
   withGetProtection,
   withMutationProtection,
 } from "@/shared/middleware/api-route-protection";
-import { requireAuth, requireAdmin } from "@/features/auth/services/firebase-middleware";
-import { requireCSRFToken, generateCSRFToken } from "@/shared/services/csrf/csrf-protection";
+import {
+  requireAuth,
+  requireAdmin,
+} from "@/features/auth/services/firebase-middleware";
+import {
+  requireCSRFToken,
+  generateCSRFToken,
+} from "@/shared/services/csrf/csrf-protection";
 import { applyRateLimit } from "@/shared/services/rate-limit/comprehensive-rate-limiter";
 import { adminAuth } from "@/shared/services/firebase/admin";
 
-declare const global: typeof globalThis & { __testMocks__?: { applyRateLimit: { mockResolvedValue: (v: null) => void } } };
+declare const global: typeof globalThis & {
+  __testMocks__?: { applyRateLimit: { mockResolvedValue: (v: null) => void } };
+};
 
 describe("API Route Protection Middleware - Unit Tests", () => {
   beforeEach(() => {
@@ -24,13 +32,19 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("1. Authentication Checks on All API Routes", () => {
     test("should require authentication when requireAuth is set to 'user'", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (requireAuth as any).mockResolvedValue(
         NextResponse.json({ error: "Authentication required" }, { status: 401 })
       );
 
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "user" });
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "user",
+      });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "GET",
+      });
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -41,14 +55,18 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should allow authenticated requests when requireAuth is set to 'user'", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (requireAuth as any).mockResolvedValue({
         firebaseUser: { uid: "test-uid" },
         userId: "test-uid",
         user: { id: "test-id", role: "user" },
       });
 
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "user" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "user",
+      });
       const request = new NextRequest("http://localhost:3000/api/test", {
         method: "GET",
         headers: { Authorization: "Bearer valid-token" },
@@ -62,9 +80,15 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should not require authentication when requireAuth is false", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: false });
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: false,
+      });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "GET",
+      });
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -77,12 +101,16 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("2. Admin Role Verification on Admin Routes", () => {
     test("should require admin role when requireAuth is set to 'admin'", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (requireAdmin as any).mockResolvedValue(
         NextResponse.json({ error: "Admin access required" }, { status: 403 })
       );
 
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "admin" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "admin",
+      });
       const request = new NextRequest("http://localhost:3000/api/admin/test", {
         method: "GET",
         headers: { Authorization: "Bearer user-token" },
@@ -97,7 +125,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should allow admin requests when requireAuth is set to 'admin'", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (requireAdmin as any).mockResolvedValue({
         firebaseUser: { uid: "admin-uid" },
         userId: "admin-uid",
@@ -106,7 +136,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         staffId: "admin-id",
       });
 
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "admin" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "admin",
+      });
       const request = new NextRequest("http://localhost:3000/api/admin/test", {
         method: "GET",
         headers: { Authorization: "Bearer admin-token" },
@@ -120,12 +152,16 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should reject regular users from admin routes", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (requireAdmin as any).mockResolvedValue(
         NextResponse.json({ error: "Admin access required" }, { status: 403 })
       );
 
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "admin" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "admin",
+      });
       const request = new NextRequest("http://localhost:3000/api/admin/test", {
         method: "GET",
         headers: { Authorization: "Bearer user-token" },
@@ -141,16 +177,26 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("3. CSRF Protection Testing", () => {
     test("should require CSRF token for POST requests to sensitive endpoints", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       adminAuth.verifyIdToken.mockResolvedValue({ uid: "test-uid" } as any);
       (requireCSRFToken as any).mockResolvedValue(false);
 
-      const protectedHandler = withApiProtection(mockHandler as any, { skipCSRF: false });
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer valid-token" },
-        body: JSON.stringify({ name: "Test" }),
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        skipCSRF: false,
       });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer valid-token",
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -161,21 +207,30 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should allow requests with valid CSRF token", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
-      adminAuth.verifyIdToken.mockResolvedValue({ uid: "test-session-id" } as any);
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
+      adminAuth.verifyIdToken.mockResolvedValue({
+        uid: "test-session-id",
+      } as any);
       (requireCSRFToken as any).mockResolvedValue(true);
 
-      const protectedHandler = withApiProtection(mockHandler as any, { skipCSRF: false });
-      const csrfToken = generateCSRFToken("test-session-id");
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": csrfToken,
-          Authorization: "Bearer valid-token",
-        },
-        body: JSON.stringify({ name: "Test" }),
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        skipCSRF: false,
       });
+      const csrfToken = generateCSRFToken("test-session-id");
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            Authorization: "Bearer valid-token",
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -185,9 +240,16 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should skip CSRF for GET requests", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
-      const protectedHandler = withApiProtection(mockHandler as any, { skipCSRF: false });
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", { method: "GET" });
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        skipCSRF: false,
+      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        { method: "GET" }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -197,13 +259,20 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should skip CSRF when skipCSRF option is true", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
-      const protectedHandler = withApiProtection(mockHandler as any, { skipCSRF: true });
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "Test" }),
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        skipCSRF: true,
       });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -215,28 +284,43 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("4. Rate Limiting on Public Endpoints", () => {
     test("should apply rate limiting to public endpoints by default", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       const protectedHandler = withApiProtection(mockHandler as any, {
         skipRateLimit: false,
         rateLimitType: "public",
       });
-      const request = new NextRequest("http://localhost:3000/api/public/system", { method: "GET" });
+      const request = new NextRequest(
+        "http://localhost:3000/api/public/system",
+        { method: "GET" }
+      );
       await protectedHandler(request);
 
-      expect(global.__testMocks__?.applyRateLimit ?? applyRateLimit).toHaveBeenCalledWith(expect.any(NextRequest), "public");
+      expect(
+        global.__testMocks__?.applyRateLimit ?? applyRateLimit
+      ).toHaveBeenCalledWith(expect.any(NextRequest), "public");
     });
 
     test("should reject requests when rate limit is exceeded", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (applyRateLimit as any).mockResolvedValue(
-        NextResponse.json({ error: "Rate limit exceeded", retryAfter: 60 }, { status: 429 })
+        NextResponse.json(
+          { error: "Rate limit exceeded", retryAfter: 60 },
+          { status: 429 }
+        )
       );
 
       const protectedHandler = withApiProtection(mockHandler as any, {
         skipRateLimit: false,
         rateLimitType: "public",
       });
-      const request = new NextRequest("http://localhost:3000/api/public/system", { method: "GET" });
+      const request = new NextRequest(
+        "http://localhost:3000/api/public/system",
+        { method: "GET" }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -246,23 +330,38 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should skip rate limiting when skipRateLimit is true", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
-      const protectedHandler = withApiProtection(mockHandler as any, { skipRateLimit: true });
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        skipRateLimit: true,
+      });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "GET",
+      });
       await protectedHandler(request);
-      expect(global.__testMocks__?.applyRateLimit ?? applyRateLimit).not.toHaveBeenCalled();
+      expect(
+        global.__testMocks__?.applyRateLimit ?? applyRateLimit
+      ).not.toHaveBeenCalled();
     });
   });
 
   describe("5. API Route Authorization Logic", () => {
     test("should enforce authentication before authorization", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (requireAuth as any).mockResolvedValue(
         NextResponse.json({ error: "Authentication required" }, { status: 401 })
       );
 
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "user" });
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", { method: "GET" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "user",
+      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        { method: "GET" }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -272,9 +371,13 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should apply all protection layers in correct order", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (applyRateLimit as any).mockResolvedValue(null);
-      adminAuth.verifyIdToken.mockResolvedValue({ uid: "test-firebase-uid" } as any);
+      adminAuth.verifyIdToken.mockResolvedValue({
+        uid: "test-firebase-uid",
+      } as any);
       (requireCSRFToken as any).mockResolvedValue(true);
       (requireAuth as any).mockResolvedValue({
         firebaseUser: { uid: "test-uid" },
@@ -288,15 +391,18 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         skipRateLimit: false,
       });
       const csrfToken = generateCSRFToken("test-firebase-uid");
-      const request = new NextRequest("http://localhost:3000/api/customer/profile", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer valid-token",
-          "X-CSRF-Token": csrfToken,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: "Test" }),
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/customer/profile",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer valid-token",
+            "X-CSRF-Token": csrfToken,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: "Test" }),
+        }
+      );
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -306,7 +412,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("should stop at first failing protection layer", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       (applyRateLimit as any).mockResolvedValue(
         NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 })
       );
@@ -316,7 +424,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
         skipCSRF: false,
         skipRateLimit: false,
       });
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "POST" });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "POST",
+      });
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -330,9 +440,13 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("6. Security Headers", () => {
     test("should add security headers to all responses", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ success: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ success: true }))
+      );
       const protectedHandler = withApiProtection(mockHandler as any, {});
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "GET",
+      });
       const response = await protectedHandler(request);
 
       expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
@@ -344,14 +458,20 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("7. Handler throws", () => {
     test("should return 500 PROTECTION_ERROR when handler throws", async () => {
-      const mockHandler = mock(() => Promise.reject(new Error("Handler error")));
+      const mockHandler = mock(() =>
+        Promise.reject(new Error("Handler error"))
+      );
       (requireAuth as any).mockResolvedValue({
         firebaseUser: { uid: "test-uid" },
         userId: "test-uid",
         user: { id: "test-id" },
       });
-      const protectedHandler = withApiProtection(mockHandler as any, { requireAuth: "user" });
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const protectedHandler = withApiProtection(mockHandler as any, {
+        requireAuth: "user",
+      });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "GET",
+      });
       const response = await protectedHandler(request);
       const data = await response.json();
 
@@ -364,9 +484,13 @@ describe("API Route Protection Middleware - Unit Tests", () => {
 
   describe("8. Convenience wrappers", () => {
     test("withGetProtection wraps handler with skipCSRF true", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ ok: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ ok: true }))
+      );
       const protectedHandler = withGetProtection(mockHandler as any);
-      const request = new NextRequest("http://localhost:3000/api/test", { method: "GET" });
+      const request = new NextRequest("http://localhost:3000/api/test", {
+        method: "GET",
+      });
       const response = await protectedHandler(request);
       const data = await response.json();
       expect(response.status).toBe(200);
@@ -375,17 +499,25 @@ describe("API Route Protection Middleware - Unit Tests", () => {
     });
 
     test("withMutationProtection wraps handler with full protection", async () => {
-      const mockHandler = mock(() => Promise.resolve(NextResponse.json({ created: true })));
+      const mockHandler = mock(() =>
+        Promise.resolve(NextResponse.json({ created: true }))
+      );
       (requireAuth as any).mockResolvedValue({
         firebaseUser: { uid: "u1" },
         userId: "u1",
         user: { id: "1" },
       });
       (requireCSRFToken as any).mockResolvedValue(true);
-      const protectedHandler = withMutationProtection(mockHandler as any, { requireAuth: "user" });
+      const protectedHandler = withMutationProtection(mockHandler as any, {
+        requireAuth: "user",
+      });
       const request = new NextRequest("http://localhost:3000/api/test", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRF-Token": "t", Authorization: "Bearer x" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": "t",
+          Authorization: "Bearer x",
+        },
         body: "{}",
       });
       const response = await protectedHandler(request);

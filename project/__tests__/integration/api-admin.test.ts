@@ -16,7 +16,10 @@ import {
 } from "@/app/api/admin/orders/route";
 import { GET as AdminOrderByIdGET } from "@/app/api/admin/orders/[id]/route";
 import { GET as AdminSubscriptionsGET } from "@/app/api/admin/subscriptions/route";
-import { GET as AdminSubscriptionByIdGET, PATCH as AdminSubscriptionPATCH } from "@/app/api/admin/subscriptions/[id]/route";
+import {
+  GET as AdminSubscriptionByIdGET,
+  PATCH as AdminSubscriptionPATCH,
+} from "@/app/api/admin/subscriptions/[id]/route";
 import { GET as AdminSubscriptionsAnalyticsGET } from "@/app/api/admin/subscriptions/analytics/route";
 import { GET as AdminAnalyticsGET } from "@/app/api/admin/analytics/route";
 import {
@@ -29,7 +32,10 @@ import {
   GET as AdminVerifyGET,
   POST as AdminVerifyPOST,
 } from "@/app/api/admin/verify/route";
-import { requireAdmin, requireAuth } from "@/features/auth/services/firebase-middleware";
+import {
+  requireAdmin,
+  requireAuth,
+} from "@/features/auth/services/firebase-middleware";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { requireCSRFToken } from "@/shared/services/csrf/csrf-protection";
 import { prisma } from "@/shared/services/db/prisma";
@@ -40,7 +46,9 @@ import { prisma } from "@/shared/services/db/prisma";
 mock.module("@/shared/services/firebase/sync", () => ({
   FirebaseUserSync: {
     syncAllUsers: mock(() => Promise.resolve([])),
-    syncUserCreate: mock(() => Promise.resolve({ success: true, firebaseUid: "new-uid" })),
+    syncUserCreate: mock(() =>
+      Promise.resolve({ success: true, firebaseUid: "new-uid" })
+    ),
     syncUserUpdate: mock(() => Promise.resolve({ success: true })),
     syncUserDelete: mock(() => Promise.resolve({ success: true })),
   },
@@ -66,7 +74,16 @@ const mockSubDoc = {
   ref: {
     collection: mock(() => ({
       get: mock(() =>
-        Promise.resolve({ docs: [{ id: "sub-1", data: () => mockSubDoc.data(), createTime: mockSubDoc.createTime, updateTime: mockSubDoc.updateTime }] })
+        Promise.resolve({
+          docs: [
+            {
+              id: "sub-1",
+              data: () => mockSubDoc.data(),
+              createTime: mockSubDoc.createTime,
+              updateTime: mockSubDoc.updateTime,
+            },
+          ],
+        })
       ),
       doc: mock(() => ({
         get: mock(() => Promise.resolve(mockSubDoc)),
@@ -232,7 +249,10 @@ describe("Admin API Integration Tests", () => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: "00000000-0000-0000-0000-000000000001", totalAmount: 100 }),
+          body: JSON.stringify({
+            userId: "00000000-0000-0000-0000-000000000001",
+            totalAmount: 100,
+          }),
         }
       );
       const response = await AdminOrdersPOST(request);
@@ -261,7 +281,10 @@ describe("Admin API Integration Tests", () => {
             Authorization: "Bearer admin-token",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ userId: "550e8400-e29b-41d4-a716-446655440001", totalAmount: 9999 }),
+          body: JSON.stringify({
+            userId: "550e8400-e29b-41d4-a716-446655440001",
+            totalAmount: 9999,
+          }),
         }
       );
       const response = await AdminOrdersPOST(request);
@@ -301,7 +324,10 @@ describe("Admin API Integration Tests", () => {
             Authorization: "Bearer admin-token",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ id: "550e8400-e29b-41d4-a716-446655440001", status: "completed" }),
+          body: JSON.stringify({
+            id: "550e8400-e29b-41d4-a716-446655440001",
+            status: "completed",
+          }),
         }
       );
       const response = await AdminOrdersPUT(request);
@@ -531,7 +557,7 @@ describe("Admin API Integration Tests", () => {
       const response = await AdminSubscriptionPATCH(request, {
         params: { id: "sub-1" },
       });
-      const data = await response.json();
+      await response.json();
 
       // 400 from handler (Stripe-managed) or 422 if schema validation runs first
       expect([400, 422]).toContain(response.status);
@@ -722,7 +748,11 @@ describe("Admin API Integration Tests", () => {
       (prisma.$queryRaw as any)
         .mockResolvedValueOnce([{ dbname: "template_test" }]) // current_database
         .mockResolvedValueOnce([
-          { total_connections: 5n, active_connections: 2n, idle_connections: 3n },
+          {
+            total_connections: 5n,
+            active_connections: 2n,
+            idle_connections: 3n,
+          },
         ]);
 
       const request = new NextRequest(

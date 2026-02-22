@@ -22,5 +22,4 @@ export const CORE_FEATURE_SLUG = "calculator";
 export const CORE_FEATURE_PATH = `/${CORE_FEATURE_SLUG}` as const;
 
 /** API prefix for the core feature (e.g. /api/calculator). Use for API calls. */
-export const CORE_FEATURE_API_PREFIX =
-  `/api/${CORE_FEATURE_SLUG}` as const;
+export const CORE_FEATURE_API_PREFIX = `/api/${CORE_FEATURE_SLUG}` as const;

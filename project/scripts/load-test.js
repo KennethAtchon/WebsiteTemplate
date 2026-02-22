@@ -29,11 +29,11 @@ const BASE_URL = __ENV.BASE_URL || "http://localhost:3000";
 // Thresholds — test FAILS if any are breached
 export const options = {
   stages: [
-    { duration: "1m", target: 10 },  // Ramp up to 10 VUs
-    { duration: "3m", target: 20 },  // Sustained load
-    { duration: "1m", target: 50 },  // Spike
-    { duration: "1m", target: 20 },  // Recover
-    { duration: "1m", target: 0 },   // Cool down
+    { duration: "1m", target: 10 }, // Ramp up to 10 VUs
+    { duration: "3m", target: 20 }, // Sustained load
+    { duration: "1m", target: 50 }, // Spike
+    { duration: "1m", target: 20 }, // Recover
+    { duration: "1m", target: 0 }, // Cool down
   ],
   thresholds: {
     // Error rate below 1%
@@ -61,7 +61,14 @@ function headers(token) {
 
 // ─── Public Page Tests ───────────────────────────────────────────────────────
 function testPublicPages() {
-  const pages = ["/", "/pricing", "/faq", "/about", "/support", "/api-documentation"];
+  const pages = [
+    "/",
+    "/pricing",
+    "/faq",
+    "/about",
+    "/support",
+    "/api-documentation",
+  ];
 
   for (const path of pages) {
     const res = http.get(`${BASE_URL}${path}`);

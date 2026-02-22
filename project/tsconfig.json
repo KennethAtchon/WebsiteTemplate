@@ -37,6 +37,8 @@
     "./lib/generated",
     ".next",
     "out",
-    "./shared/components/ui"
+    "./shared/components/ui",
+    "__tests__",
+    "scripts"
   ]
 }

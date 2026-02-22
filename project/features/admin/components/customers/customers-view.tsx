@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, Users } from "lucide-react";
 
@@ -28,20 +28,13 @@ const ENTER_KEY = "Enter";
 export function CustomersView() {
   const t = useTranslations();
   const searchParams = useSearchParams();
+  const initialUserId = searchParams.get("userId");
   const [listKey, setListKey] = useState(0);
-  const [search, setSearch] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const userId = searchParams.get("userId");
-    if (userId) {
-      setSelectedUserId(userId);
-      setSearch(userId);
-      setSearchInput(userId);
-      setListKey((k) => k + 1);
-    }
-  }, [searchParams]);
+  const [search, setSearch] = useState(initialUserId ?? "");
+  const [searchInput, setSearchInput] = useState(initialUserId ?? "");
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(
+    initialUserId
+  );
 
   const handleSearch = (): void => {
     setSelectedUserId(null);
@@ -110,13 +103,25 @@ export function CustomersView() {
         </TabsList>
 
         <TabsContent value="all" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} selectedUserId={selectedUserId} />
+          <CustomersList
+            key={listKey}
+            search={search}
+            selectedUserId={selectedUserId}
+          />
         </TabsContent>
         <TabsContent value="active" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} selectedUserId={selectedUserId} />
+          <CustomersList
+            key={listKey}
+            search={search}
+            selectedUserId={selectedUserId}
+          />
         </TabsContent>
         <TabsContent value="inactive" className="space-y-4 mt-6">
-          <CustomersList key={listKey} search={search} selectedUserId={selectedUserId} />
+          <CustomersList
+            key={listKey}
+            search={search}
+            selectedUserId={selectedUserId}
+          />
         </TabsContent>
       </Tabs>
     </div>

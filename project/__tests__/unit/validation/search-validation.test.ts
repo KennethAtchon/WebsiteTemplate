@@ -118,7 +118,9 @@ describe("search-validation", () => {
 
   describe("idSchema", () => {
     test("accepts valid UUID", () => {
-      expect(idSchema.safeParse("123e4567-e89b-12d3-a456-426614174000").success).toBe(true);
+      expect(
+        idSchema.safeParse("123e4567-e89b-12d3-a456-426614174000").success
+      ).toBe(true);
     });
     test("rejects invalid UUID", () => {
       expect(idSchema.safeParse("x").success).toBe(false);
@@ -130,7 +132,9 @@ describe("search-validation", () => {
       expect(emailSchema.safeParse("a@b.co").success).toBe(true);
     });
     test("rejects SQL injection in email", () => {
-      expect(emailSchema.safeParse("a@b.co'; DROP TABLE users;--").success).toBe(false);
+      expect(
+        emailSchema.safeParse("a@b.co'; DROP TABLE users;--").success
+      ).toBe(false);
     });
   });
 
@@ -138,7 +142,11 @@ describe("search-validation", () => {
     const schema = customerSearchSchema;
 
     test("returns success for valid input", () => {
-      const result = validateSearchInput(schema, { page: "1", limit: "20" }, "test");
+      const result = validateSearchInput(
+        schema,
+        { page: "1", limit: "20" },
+        "test"
+      );
       expect(result.success).toBe(true);
       if (result.success) expect(result.data).toBeDefined();
     });

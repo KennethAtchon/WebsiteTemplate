@@ -2,7 +2,6 @@ import { chromium, type FullConfig } from "@playwright/test";
 import { execSync } from "child_process";
 import http from "http";
 import {
-  AUTH_STATE_PATHS,
   TEST_USERS,
   loginAs,
   saveAuthState,
@@ -31,17 +30,21 @@ async function waitForServer(url: string, timeoutMs = 60000): Promise<void> {
     const ready = await new Promise<boolean>((resolve) => {
       const req = http.get(url, () => resolve(true));
       req.on("error", () => resolve(false));
-      req.setTimeout(2000, () => { req.destroy(); resolve(false); });
+      req.setTimeout(2000, () => {
+        req.destroy();
+        resolve(false);
+      });
     });
     if (ready) return;
     await new Promise((r) => setTimeout(r, 1000));
   }
-  throw new Error(`[global-setup] Server at ${url} did not become ready within ${timeoutMs}ms`);
+  throw new Error(
+    `[global-setup] Server at ${url} did not become ready within ${timeoutMs}ms`
+  );
 }
 
 async function globalSetup(config: FullConfig) {
-  const baseURL =
-    config.projects[0]?.use?.baseURL ?? "http://localhost:3000";
+  const baseURL = config.projects[0]?.use?.baseURL ?? "http://localhost:3000";
 
   const needsUser = !authStateExists("user");
   const needsAdmin = !authStateExists("admin");

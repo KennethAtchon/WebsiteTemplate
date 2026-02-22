@@ -37,10 +37,7 @@ export default async function AccessibilityPage() {
     t("accessibility_measure_6"),
   ];
 
-  const knownIssues = [
-    t("accessibility_known_1"),
-    t("accessibility_known_2"),
-  ];
+  const knownIssues = [t("accessibility_known_1"), t("accessibility_known_2")];
 
   return (
     <PageLayout variant="public">

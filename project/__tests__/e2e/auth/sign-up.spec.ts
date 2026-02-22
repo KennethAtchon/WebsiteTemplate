@@ -7,27 +7,33 @@ test.describe("Sign Up (/sign-up)", () => {
 
   test("sign-up page loads", async ({ page }) => {
     // Navigate fresh (bypass cache) to capture a real response status
-    const response = await page.goto("/sign-up", { waitUntil: "domcontentloaded" });
+    const response = await page.goto("/sign-up", {
+      waitUntil: "domcontentloaded",
+    });
     // Accept 200 (fresh) or 304 (browser cached — page still loaded correctly)
     expect([200, 304]).toContain(response?.status());
   });
 
   test("required form fields are visible", async ({ page }) => {
-    const emailField = page.locator(
-      'input[type="email"], input[name="email"], [data-testid="email-input"]'
-    ).first();
-    const passwordField = page.locator(
-      'input[type="password"], [data-testid="password-input"]'
-    ).first();
+    const emailField = page
+      .locator(
+        'input[type="email"], input[name="email"], [data-testid="email-input"]'
+      )
+      .first();
+    const passwordField = page
+      .locator('input[type="password"], [data-testid="password-input"]')
+      .first();
 
     await expect(emailField).toBeVisible();
     await expect(passwordField).toBeVisible();
   });
 
   test("sign-up submit button is visible", async ({ page }) => {
-    const submitBtn = page.locator(
-      'button[type="submit"], [data-testid="sign-up-button"], button:has-text("Sign up"), button:has-text("Create account"), button:has-text("Register")'
-    ).first();
+    const submitBtn = page
+      .locator(
+        'button[type="submit"], [data-testid="sign-up-button"], button:has-text("Sign up"), button:has-text("Create account"), button:has-text("Register")'
+      )
+      .first();
     await expect(submitBtn).toBeVisible();
   });
 
@@ -55,8 +61,8 @@ test.describe("Sign Up (/sign-up)", () => {
     // The password field has minLength=6 so use a long-enough value.
     await page.fill('#name, input[type="text"]', "Test User");
     await page.fill('#email, input[type="email"]', "test@example.com");
-    await page.fill('#password', "password123");
-    await page.fill('#confirmPassword', "differentpass");
+    await page.fill("#password", "password123");
+    await page.fill("#confirmPassword", "differentpass");
 
     const submitBtn = page.locator('button[type="submit"]').first();
     await submitBtn.click();
@@ -70,7 +76,10 @@ test.describe("Sign Up (/sign-up)", () => {
   test("has a confirm password field", async ({ page }) => {
     // The sign-up form has both password and confirmPassword fields.
     // Wait for fields to mount (form has a hydration skeleton).
-    await page.waitForSelector('#password', { state: "visible", timeout: 10000 });
+    await page.waitForSelector("#password", {
+      state: "visible",
+      timeout: 10000,
+    });
     const passwordFields = page.locator('input[type="password"]');
     const count = await passwordFields.count();
     expect(count).toBeGreaterThanOrEqual(2);

@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { METRICS_ENABLED, METRICS_SECRET } from "@/shared/utils/config/envUtil";
+import { METRICS_SECRET } from "@/shared/utils/config/envUtil";
 import {
   getMetricsContent,
   isMetricsEnabled,
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
         "Content-Type": PROMETHEUS_CONTENT_TYPE,
       },
     });
-  } catch (error) {
+  } catch {
     return new NextResponse("Error generating metrics", { status: 500 });
   }
 }

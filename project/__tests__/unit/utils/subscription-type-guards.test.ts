@@ -7,7 +7,6 @@ import {
   toSubscriptionTier,
   assertSubscriptionTier,
 } from "@/shared/utils/type-guards/subscription-type-guards";
-import { SUBSCRIPTION_TIERS } from "@/shared/constants/subscription.constants";
 
 describe("subscription type guards", () => {
   describe("isSubscriptionTier", () => {
@@ -55,13 +54,15 @@ describe("subscription type guards", () => {
     });
 
     test("should throw with custom context when invalid", () => {
-      expect(() =>
-        assertSubscriptionTier(null, "request body tier")
-      ).toThrow(/Invalid request body tier/);
+      expect(() => assertSubscriptionTier(null, "request body tier")).toThrow(
+        /Invalid request body tier/
+      );
     });
 
     test("should include expected values in error message", () => {
-      expect(() => assertSubscriptionTier("x")).toThrow(/basic.*pro.*enterprise/);
+      expect(() => assertSubscriptionTier("x")).toThrow(
+        /basic.*pro.*enterprise/
+      );
     });
   });
 });

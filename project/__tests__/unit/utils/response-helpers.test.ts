@@ -28,10 +28,7 @@ describe("response helpers", () => {
     });
 
     test("should include meta when provided", async () => {
-      const res = createSuccessResponse(
-        { id: "1" },
-        { requestId: "req-123" }
-      );
+      const res = createSuccessResponse({ id: "1" }, { requestId: "req-123" });
       const json = await res.json();
       expect(json.meta?.requestId).toBe("req-123");
     });
@@ -39,12 +36,7 @@ describe("response helpers", () => {
 
   describe("createPaginatedResponse", () => {
     test("should return paginated structure", async () => {
-      const res = createPaginatedResponse(
-        [{ id: 1 }, { id: 2 }],
-        1,
-        10,
-        50
-      );
+      const res = createPaginatedResponse([{ id: 1 }, { id: 2 }], 1, 10, 50);
       expect(res.status).toBe(200);
       const json = await res.json();
       expect(json.data).toHaveLength(2);

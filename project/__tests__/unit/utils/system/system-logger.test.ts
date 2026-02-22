@@ -47,11 +47,9 @@ describe("system-logger", () => {
 
     it("memory can be called", () => {
       systemLogger.memory("high memory", "check", { used: 100 });
-      expect(systemLogger.memory).toHaveBeenCalledWith(
-        "high memory",
-        "check",
-        { used: 100 }
-      );
+      expect(systemLogger.memory).toHaveBeenCalledWith("high memory", "check", {
+        used: 100,
+      });
     });
 
     it("redis can be called", () => {
@@ -103,11 +101,9 @@ describe("system-logger", () => {
   describe("convenience exports", () => {
     it("logSystemMemory calls through to logger", () => {
       logSystemMemory("high memory", "check", { used: 100 });
-      expect(systemLogger.memory).toHaveBeenCalledWith(
-        "high memory",
-        "check",
-        { used: 100 }
-      );
+      expect(systemLogger.memory).toHaveBeenCalledWith("high memory", "check", {
+        used: 100,
+      });
     });
 
     it("logRedisEvent calls through to logger", () => {
@@ -142,11 +138,9 @@ describe("system-logger", () => {
 
     it("logPerformanceEvent calls through to logger", () => {
       logPerformanceEvent("slow", "query", { ms: 50 });
-      expect(systemLogger.performance).toHaveBeenCalledWith(
-        "slow",
-        "query",
-        { ms: 50 }
-      );
+      expect(systemLogger.performance).toHaveBeenCalledWith("slow", "query", {
+        ms: 50,
+      });
     });
   });
 });

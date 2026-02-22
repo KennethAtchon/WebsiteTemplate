@@ -8,7 +8,9 @@ import { middleware } from "../../middleware";
 
 describe("middleware (production)", () => {
   it("sets Strict-Transport-Security when IS_PRODUCTION", async () => {
-    const request = new NextRequest("http://localhost:3000/", { method: "GET" });
+    const request = new NextRequest("http://localhost:3000/", {
+      method: "GET",
+    });
     const response = await middleware(request);
     if (process.env.APP_ENV === "production") {
       expect(response.headers.get("Strict-Transport-Security")).toBe(

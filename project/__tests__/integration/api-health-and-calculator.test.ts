@@ -67,7 +67,9 @@ describe("API Health and Calculator Integration Tests", () => {
           external: 0,
           arrayBuffers: 0,
         });
-        const request = new NextRequest("http://localhost:3000/api/live", { method: "GET" });
+        const request = new NextRequest("http://localhost:3000/api/live", {
+          method: "GET",
+        });
         const response = await LiveGET(request);
         const data = await response.json();
         expect(response.status).toBe(503);
@@ -221,7 +223,10 @@ describe("API Health and Calculator Integration Tests", () => {
     test("returns 200 for valid retirement calculation (enterprise tier)", async () => {
       (requireAuth as any).mockResolvedValue({
         ...mockAuthResult,
-        firebaseUser: { ...mockAuthResult.firebaseUser, stripeRole: "enterprise" },
+        firebaseUser: {
+          ...mockAuthResult.firebaseUser,
+          stripeRole: "enterprise",
+        },
       });
       const request = new NextRequest(
         "http://localhost:3000/api/calculator/calculate",

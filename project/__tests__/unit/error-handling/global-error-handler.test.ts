@@ -15,7 +15,6 @@ import {
   installGlobalErrorHandlers,
   removeGlobalErrorHandlers,
   ErrorCategory,
-  ErrorSeverity,
 } from "@/shared/utils/error-handling/global-error-handler";
 
 describe("global-error-handler", () => {

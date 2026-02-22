@@ -14,7 +14,7 @@ mock.module("@/shared/services/firebase/config", () => ({
 }));
 
 mock.module("@/shared/services/api/safe-fetch", () => ({
-  safeFetch: (url: string) =>
+  safeFetch: (_url: string) =>
     Promise.resolve(
       new Response(JSON.stringify({ data: { id: 1 } }), {
         status: 200,
@@ -23,9 +23,8 @@ mock.module("@/shared/services/api/safe-fetch", () => ({
     ),
 }));
 
-const { authenticatedFetch, authenticatedFetchJson } = await import(
-  "@/shared/services/api/authenticated-fetch"
-);
+const { authenticatedFetch, authenticatedFetchJson } =
+  await import("@/shared/services/api/authenticated-fetch");
 
 describe("authenticated-fetch", () => {
   it("authenticatedFetch returns response when user is authenticated", async () => {

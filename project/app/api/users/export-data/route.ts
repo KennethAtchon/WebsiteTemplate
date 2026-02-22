@@ -10,9 +10,7 @@ import { prisma } from "@/shared/services/db/prisma";
 import { requireAuth } from "@/features/auth/services/firebase-middleware";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
 import { debugLog } from "@/shared/utils/debug";
-import {
-  createInternalErrorResponse,
-} from "@/shared/utils/api/response-helpers";
+import { createInternalErrorResponse } from "@/shared/utils/api/response-helpers";
 import { APP_NAME } from "@/shared/constants/app.constants";
 
 async function getHandler(request: NextRequest) {
@@ -78,10 +76,14 @@ async function getHandler(request: NextRequest) {
       calculationHistory: featureUsages,
     };
 
-    debugLog.info("GDPR data export", {
-      service: "users",
-      operation: "EXPORT_DATA",
-    }, { userId });
+    debugLog.info(
+      "GDPR data export",
+      {
+        service: "users",
+        operation: "EXPORT_DATA",
+      },
+      { userId }
+    );
 
     return new NextResponse(JSON.stringify(exportData, null, 2), {
       status: 200,
@@ -92,10 +94,14 @@ async function getHandler(request: NextRequest) {
       },
     });
   } catch (error) {
-    debugLog.error("GDPR data export failed", {
-      service: "users",
-      operation: "EXPORT_DATA",
-    }, error);
+    debugLog.error(
+      "GDPR data export failed",
+      {
+        service: "users",
+        operation: "EXPORT_DATA",
+      },
+      error
+    );
     return createInternalErrorResponse("Failed to export data", error);
   }
 }

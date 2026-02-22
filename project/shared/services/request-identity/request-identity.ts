@@ -15,7 +15,9 @@ const tokenCache = new Map<string, { uid: string; expires: number }>();
 /**
  * Extracts Firebase UID from token (with caching)
  */
-export async function extractUserIdFromToken(token: string): Promise<string | null> {
+export async function extractUserIdFromToken(
+  token: string
+): Promise<string | null> {
   try {
     const cached = tokenCache.get(token);
     if (cached && cached.expires > Date.now()) {
@@ -66,7 +68,10 @@ type RequestWithIp = NextRequest & {
  */
 function parseXForwardedFor(headerValue: string | null): string | null {
   if (!headerValue?.trim()) return null;
-  const parts = headerValue.split(",").map((p) => p.trim()).filter(Boolean);
+  const parts = headerValue
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length === 0) return null;
   return IS_RAILWAY ? parts[parts.length - 1]! : parts[0]!;
 }
@@ -81,10 +86,14 @@ function parseXForwardedFor(headerValue: string | null): string | null {
  *
  * To verify: call getRequestIpSources(request) from a debug/internal route and log the result.
  */
-export function getRequestIpSources(request: NextRequest): Record<string, string | null> {
+export function getRequestIpSources(
+  request: NextRequest
+): Record<string, string | null> {
   const req = request as RequestWithIp;
   return {
-    "x-forwarded-for": parseXForwardedFor(request.headers.get("x-forwarded-for")),
+    "x-forwarded-for": parseXForwardedFor(
+      request.headers.get("x-forwarded-for")
+    ),
     "x-real-ip": request.headers.get("x-real-ip") || null,
     "cf-connecting-ip": request.headers.get("cf-connecting-ip") || null,
     "nextjs-ip": req.ip ?? null,
@@ -256,7 +265,9 @@ export function getClientIp(request: NextRequest): string {
     }
   }
 
-  const forwardedFor = parseXForwardedFor(request.headers.get("x-forwarded-for"));
+  const forwardedFor = parseXForwardedFor(
+    request.headers.get("x-forwarded-for")
+  );
   if (forwardedFor && forwardedFor !== "unknown") {
     systemLogger.info(
       "IP detected via x-forwarded-for",

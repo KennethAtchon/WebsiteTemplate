@@ -51,7 +51,10 @@ describe("data-validation", () => {
       expect(safeFormatTimeWithTimezone(undefined, "UTC")).toBe("Invalid time");
     });
     test("calls TimeService for valid date", () => {
-      const result = safeFormatTimeWithTimezone("2024-06-15T12:00:00Z", "America/New_York");
+      const result = safeFormatTimeWithTimezone(
+        "2024-06-15T12:00:00Z",
+        "America/New_York"
+      );
       expect(result).toBeDefined();
       expect(result).not.toBe("Invalid time");
     });

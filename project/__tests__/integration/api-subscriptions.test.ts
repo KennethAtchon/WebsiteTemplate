@@ -235,7 +235,9 @@ describe("Subscriptions API Integration Tests", () => {
       fetchMock.mockResolvedValue({
         ok: true,
         json: () =>
-          Promise.resolve({ data: { url: "https://billing.stripe.com/portal/session-123" } }),
+          Promise.resolve({
+            data: { url: "https://billing.stripe.com/portal/session-123" },
+          }),
       });
 
       const request = new NextRequest(

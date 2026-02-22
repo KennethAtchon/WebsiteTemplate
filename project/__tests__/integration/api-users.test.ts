@@ -85,10 +85,13 @@ describe("Users API Integration Tests", () => {
   // ---------------------------------------------------------------------------
   describe("GET /api/users", () => {
     test("returns 200 with paginated users", async () => {
-      const request = new NextRequest("http://localhost:3000/api/users?page=1&limit=10", {
-        method: "GET",
-        headers: { Authorization: "Bearer test-token" },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/users?page=1&limit=10",
+        {
+          method: "GET",
+          headers: { Authorization: "Bearer test-token" },
+        }
+      );
       const response = await UsersGET(request);
       const data = await response.json();
 
@@ -102,10 +105,13 @@ describe("Users API Integration Tests", () => {
       prisma.user.findMany.mockResolvedValue([]);
       prisma.user.count.mockResolvedValue(0);
 
-      const request = new NextRequest("http://localhost:3000/api/users?page=1&limit=10", {
-        method: "GET",
-        headers: { Authorization: "Bearer test-token" },
-      });
+      const request = new NextRequest(
+        "http://localhost:3000/api/users?page=1&limit=10",
+        {
+          method: "GET",
+          headers: { Authorization: "Bearer test-token" },
+        }
+      );
       const response = await UsersGET(request);
       const data = await response.json();
 
@@ -195,7 +201,10 @@ describe("Users API Integration Tests", () => {
           Authorization: "Bearer test-token",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ id: "550e8400-e29b-41d4-a716-446655440099", name: "Updated Name" }),
+        body: JSON.stringify({
+          id: "550e8400-e29b-41d4-a716-446655440099",
+          name: "Updated Name",
+        }),
       });
       const response = await UsersPATCH(request);
 
@@ -209,7 +218,10 @@ describe("Users API Integration Tests", () => {
           Authorization: "Bearer test-token",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ id: "550e8400-e29b-41d4-a716-446655440001", name: "Updated Name" }),
+        body: JSON.stringify({
+          id: "550e8400-e29b-41d4-a716-446655440001",
+          name: "Updated Name",
+        }),
       });
       const response = await UsersPATCH(request);
 
@@ -253,7 +265,10 @@ describe("Users API Integration Tests", () => {
 
     test("returns 200 on successful soft delete", async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser as any);
-      prisma.user.update.mockResolvedValue({ ...mockUser, isDeleted: true } as any);
+      prisma.user.update.mockResolvedValue({
+        ...mockUser,
+        isDeleted: true,
+      } as any);
 
       const request = new NextRequest("http://localhost:3000/api/users", {
         method: "DELETE",

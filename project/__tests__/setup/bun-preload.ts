@@ -125,15 +125,21 @@ class HeadersMap extends Map {
 // Env
 // ---------------------------------------------------------------------------
 process.env.APP_ENV = "test";
-process.env.NEXT_PUBLIC_FIREBASE_API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "test-api-key";
-process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-domain.firebaseapp.com";
-process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "test-project";
-process.env.DATABASE_URL = process.env.DATABASE_URL || "postgresql://postgres:password@localhost:5432/template_test?schema=public";
+process.env.NEXT_PUBLIC_FIREBASE_API_KEY =
+  process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "test-api-key";
+process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN =
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-domain.firebaseapp.com";
+process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID =
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "test-project";
+process.env.DATABASE_URL =
+  process.env.DATABASE_URL ||
+  "postgresql://postgres:password@localhost:5432/template_test?schema=public";
 process.env.REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
 process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "a".repeat(32);
 // 32-byte key as 64 hex chars for AES-256-GCM (real csrf-protection tests)
 process.env.CSRF_SECRET = process.env.CSRF_SECRET || "0".repeat(64);
-process.env.CORS_ALLOWED_ORIGINS = process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000";
+process.env.CORS_ALLOWED_ORIGINS =
+  process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000";
 
 // ---------------------------------------------------------------------------
 // Global mock refs for tests to override (e.g. mockResolvedValue)
@@ -204,7 +210,9 @@ const getRateLimitHeadersMock = mock();
 const timeServiceMocks = {
   getBrowserTimezone: mock(() => "America/New_York"),
   fromUTC: mock((utc: string) => utc),
-  formatWithLabel: mock((_d: string, _tz: string, fmt: string) => `Formatted: ${fmt}`),
+  formatWithLabel: mock(
+    (_d: string, _tz: string, fmt: string) => `Formatted: ${fmt}`
+  ),
 };
 
 const envUtilMocks = {
@@ -281,7 +289,7 @@ mock.module("next/navigation", () => ({
 
 mock.module("next/image", () => ({
   __esModule: true,
-  default: (props: any) => null,
+  default: (_props: any) => null,
 }));
 
 mock.module("firebase-admin", () => ({
@@ -364,14 +372,35 @@ mock.module("@/infrastructure/database/lib/generated/prisma", () => ({
           {
             name: "User",
             fields: [
-              { name: "id", type: "String", isRequired: true, isId: true, hasDefaultValue: true, isList: false },
-              { name: "email", type: "String", isRequired: true, isId: false, hasDefaultValue: false, isList: false },
+              {
+                name: "id",
+                type: "String",
+                isRequired: true,
+                isId: true,
+                hasDefaultValue: true,
+                isList: false,
+              },
+              {
+                name: "email",
+                type: "String",
+                isRequired: true,
+                isId: false,
+                hasDefaultValue: false,
+                isList: false,
+              },
             ],
           },
           {
             name: "Order",
             fields: [
-              { name: "id", type: "String", isRequired: true, isId: true, hasDefaultValue: true, isList: false },
+              {
+                name: "id",
+                type: "String",
+                isRequired: true,
+                isId: true,
+                hasDefaultValue: true,
+                isList: false,
+              },
             ],
           },
         ],
@@ -394,7 +423,9 @@ mock.module("@/shared/services/db/prisma", () => ({
 }));
 
 const storageServiceMock = {
-  uploadFile: mock(() => Promise.resolve("https://storage.example.com/file.jpg")),
+  uploadFile: mock(() =>
+    Promise.resolve("https://storage.example.com/file.jpg")
+  ),
   deleteFile: mock(() => Promise.resolve()),
   getPublicUrl: mock((path: string) => `https://storage.example.com/${path}`),
 };
@@ -438,9 +469,15 @@ const rateLimiterMock = () => ({
     default: { window: 60, maxRequests: 30, keyPrefix: "default_rate_limit" },
   },
 });
-mock.module("@/shared/services/rate-limit/comprehensive-rate-limiter", rateLimiterMock);
+mock.module(
+  "@/shared/services/rate-limit/comprehensive-rate-limiter",
+  rateLimiterMock
+);
 // Bun may resolve @/ to ./ from project root
-mock.module("./shared/services/rate-limit/comprehensive-rate-limiter", rateLimiterMock);
+mock.module(
+  "./shared/services/rate-limit/comprehensive-rate-limiter",
+  rateLimiterMock
+);
 
 const checkRateLimitMock = mock();
 mock.module("@/shared/services/rate-limit/rate-limit-redis", () => ({

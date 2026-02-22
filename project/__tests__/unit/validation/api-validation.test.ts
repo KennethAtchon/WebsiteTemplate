@@ -15,7 +15,6 @@ import {
   validateCurrencyAmount,
   sanitizeFinancialData,
   createUserSchema,
-  updateUserSchema,
   subscriptionPortalLinkSchema,
   createAdminOrderSchema,
   updateAdminOrderSchema,
@@ -68,11 +67,9 @@ describe("api-validation", () => {
     });
 
     test("returns generic error for non-ZodError throw", () => {
-      const schema = z
-        .object({ a: z.number() })
-        .transform(() => {
-          throw new Error("custom");
-        });
+      const schema = z.object({ a: z.number() }).transform(() => {
+        throw new Error("custom");
+      });
       const result = validateInput(schema, { a: 1 }, "test");
       expect(result.success).toBe(false);
       if (!result.success) expect(result.error).toBe("Invalid input format");
@@ -122,7 +119,7 @@ describe("api-validation", () => {
   describe("createOrderSchema", () => {
     test("rejects total quantity over 200", () => {
       const result = createOrderSchema.safeParse({
-        therapies: Array.from({ length: 21 }, (_, i) => ({
+        therapies: Array.from({ length: 21 }, () => ({
           therapyId: validUuid,
           quantity: 10,
         })),
@@ -302,8 +299,12 @@ describe("api-validation", () => {
 
   describe("adminVerifySchema", () => {
     test("requires non-empty adminCode", () => {
-      expect(adminVerifySchema.safeParse({ adminCode: "" }).success).toBe(false);
-      expect(adminVerifySchema.safeParse({ adminCode: "code" }).success).toBe(true);
+      expect(adminVerifySchema.safeParse({ adminCode: "" }).success).toBe(
+        false
+      );
+      expect(adminVerifySchema.safeParse({ adminCode: "code" }).success).toBe(
+        true
+      );
     });
   });
 
@@ -456,7 +457,9 @@ describe("api-validation", () => {
 
   describe("orderBySessionQuerySchema", () => {
     test("requires session_id", () => {
-      expect(orderBySessionQuerySchema.safeParse({ session_id: "cs_123" }).success).toBe(true);
+      expect(
+        orderBySessionQuerySchema.safeParse({ session_id: "cs_123" }).success
+      ).toBe(true);
       expect(orderBySessionQuerySchema.safeParse({}).success).toBe(false);
     });
   });

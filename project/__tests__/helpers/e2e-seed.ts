@@ -49,7 +49,10 @@ function initFirebaseAdmin() {
 
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(
+    /\\n/g,
+    "\n"
+  ).trim();
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(
@@ -73,12 +76,16 @@ async function upsertFirebaseUser(
   try {
     const existing = await auth.getUserByEmail(email);
     await auth.updateUser(existing.uid, { password, displayName });
-    console.log(`  [firebase] Updated existing user: ${email} (uid: ${existing.uid})`);
+    console.log(
+      `  [firebase] Updated existing user: ${email} (uid: ${existing.uid})`
+    );
     return existing.uid;
   } catch (err: unknown) {
     if ((err as { code?: string }).code === "auth/user-not-found") {
       const created = await auth.createUser({ email, password, displayName });
-      console.log(`  [firebase] Created new user: ${email} (uid: ${created.uid})`);
+      console.log(
+        `  [firebase] Created new user: ${email} (uid: ${created.uid})`
+      );
       return created.uid;
     }
     throw err;
@@ -115,7 +122,9 @@ function clearAuthStateFiles() {
   const authDir = path.resolve(process.cwd(), "test-results", "auth");
   if (fs.existsSync(authDir)) {
     fs.rmSync(authDir, { recursive: true, force: true });
-    console.log("  [seed]     Cleared cached auth state files (test-results/auth/)");
+    console.log(
+      "  [seed]     Cleared cached auth state files (test-results/auth/)"
+    );
   }
 }
 
@@ -130,7 +139,12 @@ async function seed() {
   try {
     for (const user of TEST_USERS) {
       console.log(`→ ${user.email} (role: ${user.role})`);
-      const uid = await upsertFirebaseUser(auth, user.email, user.password, user.name);
+      const uid = await upsertFirebaseUser(
+        auth,
+        user.email,
+        user.password,
+        user.name
+      );
       await upsertPrismaUser(prisma, uid, user.email, user.name, user.role);
       await setFirebaseClaims(auth, uid, user.role);
       console.log();

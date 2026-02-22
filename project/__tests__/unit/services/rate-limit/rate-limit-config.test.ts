@@ -57,7 +57,9 @@ describe("rate-limit.config", () => {
       const configs = getAllRateLimitConfigs();
       expect(Array.isArray(configs)).toBe(true);
       expect(configs.length).toBeGreaterThan(5);
-      expect(configs.every((c) => "type" in c && c.window && c.maxRequests)).toBe(true);
+      expect(
+        configs.every((c) => "type" in c && c.window && c.maxRequests)
+      ).toBe(true);
     });
   });
 
@@ -80,8 +82,10 @@ describe("rate-limit.config", () => {
   });
 
   describe("shouldAlertOnExceed", () => {
-    test("auth returns true", () => expect(shouldAlertOnExceed("auth")).toBe(true));
-    test("default returns false", () => expect(shouldAlertOnExceed("default")).toBe(false));
+    test("auth returns true", () =>
+      expect(shouldAlertOnExceed("auth")).toBe(true));
+    test("default returns false", () =>
+      expect(shouldAlertOnExceed("default")).toBe(false));
   });
 
   describe("getTPS", () => {

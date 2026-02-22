@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { MoreHorizontal, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -146,7 +146,11 @@ function StatusBadge({
  * Customers list component that displays customer data in a table format
  * with search and filtering capabilities
  */
-export function CustomersList({ limit, search, selectedUserId }: CustomersListProps) {
+export function CustomersList({
+  limit,
+  search,
+  selectedUserId,
+}: CustomersListProps) {
   const t = useTranslations();
   const { user } = useApp();
   const fetcher = useQueryFetcher<ApiResponse>();
@@ -196,7 +200,10 @@ export function CustomersList({ limit, search, selectedUserId }: CustomersListPr
   });
 
   // Extract customers and pagination from response
-  const customers = apiResponse?.users || [];
+  const customers = useMemo(
+    () => apiResponse?.users || [],
+    [apiResponse?.users]
+  );
   const paginationData = apiResponse?.pagination || {
     total: customers.length,
     page: currentPage,
@@ -227,29 +234,10 @@ export function CustomersList({ limit, search, selectedUserId }: CustomersListPr
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Auto-open edit modal when navigated from subscriptions with a userId
-  useEffect(() => {
-    if (!selectedUserId || loading || customers.length === 0) return;
-    const match = customers.find((c) => c.id === selectedUserId);
-    if (match) {
-      handleEditCustomer(match);
-    }
-  }, [selectedUserId, loading, customers]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Display customers as-is from the API response
-  const displayCustomers = customers;
-
-  /**
-   * Handle page navigation
-   */
-  const handlePageChange = (page: number): void => {
-    setCurrentPage(page);
-  };
-
   /**
    * Open edit modal and populate form with customer data
    */
-  const handleEditCustomer = (customer: Customer): void => {
+  const handleEditCustomer = useCallback((customer: Customer): void => {
     debugLog.info(
       "Opening customer edit modal",
       { component: COMPONENT_NAME },
@@ -265,6 +253,25 @@ export function CustomersList({ limit, search, selectedUserId }: CustomersListPr
       status: customer.status || STATUS_ACTIVE,
     });
     setEditOpen(true);
+  }, []);
+
+  // Auto-open edit modal when navigated from subscriptions with a userId
+  useEffect(() => {
+    if (!selectedUserId || loading || customers.length === 0) return;
+    const match = customers.find((c) => c.id === selectedUserId);
+    if (match) {
+      handleEditCustomer(match);
+    }
+  }, [selectedUserId, loading, customers, handleEditCustomer]);
+
+  // Display customers as-is from the API response
+  const displayCustomers = customers;
+
+  /**
+   * Handle page navigation
+   */
+  const handlePageChange = (page: number): void => {
+    setCurrentPage(page);
   };
 
   /**

@@ -12,11 +12,13 @@ import {
   extractUserIdFromToken,
 } from "@/shared/services/request-identity";
 
-function createRequest(overrides: {
-  url?: string;
-  headers?: Record<string, string>;
-  ip?: string;
-} = {}): any {
+function createRequest(
+  overrides: {
+    url?: string;
+    headers?: Record<string, string>;
+    ip?: string;
+  } = {}
+): any {
   const url = overrides.url ?? "http://localhost:3000/api/test";
   const headers = new Headers(overrides.headers ?? {});
   const req = new Request(url, { method: "GET", headers });

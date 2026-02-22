@@ -78,9 +78,7 @@ describe("resend", () => {
         orderId: "x",
         totalAmount: "$50.00",
         address: "Addr",
-        therapies: [
-          { name: "Therapy A", quantity: 2, price: "25.00" },
-        ],
+        therapies: [{ name: "Therapy A", quantity: 2, price: "25.00" }],
       });
       expect(html).toContain("Therapy A");
       expect(html).toContain("50.00");

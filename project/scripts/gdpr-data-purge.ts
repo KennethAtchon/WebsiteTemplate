@@ -30,12 +30,22 @@ async function runPurge(): Promise<PurgeResult> {
   const now = new Date();
 
   // Thresholds
-  const userSoftDeleteThreshold = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);   // 30 days
-  const featureUsageThreshold = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);   // 12 months
-  const contactMessageThreshold = new Date(now.getTime() - 2 * 365 * 24 * 60 * 60 * 1000); // 2 years
-  const orderSoftDeleteThreshold = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000); // 30 days
+  const userSoftDeleteThreshold = new Date(
+    now.getTime() - 30 * 24 * 60 * 60 * 1000
+  ); // 30 days
+  const featureUsageThreshold = new Date(
+    now.getTime() - 365 * 24 * 60 * 60 * 1000
+  ); // 12 months
+  const contactMessageThreshold = new Date(
+    now.getTime() - 2 * 365 * 24 * 60 * 60 * 1000
+  ); // 2 years
+  const orderSoftDeleteThreshold = new Date(
+    now.getTime() - 30 * 24 * 60 * 60 * 1000
+  ); // 30 days
 
-  console.log(`[GDPR Purge] ${isDryRun ? "DRY RUN — " : ""}Starting purge at ${now.toISOString()}`);
+  console.log(
+    `[GDPR Purge] ${isDryRun ? "DRY RUN — " : ""}Starting purge at ${now.toISOString()}`
+  );
 
   // 1. Hard-delete users that were soft-deleted > 30 days ago
   const usersToDelete = await prisma.user.findMany({
@@ -53,9 +63,13 @@ async function runPurge(): Promise<PurgeResult> {
     const userIds = usersToDelete.map((u) => u.id);
 
     // Delete related records first (FK constraints)
-    await prisma.featureUsage.deleteMany({ where: { userId: { in: userIds } } });
+    await prisma.featureUsage.deleteMany({
+      where: { userId: { in: userIds } },
+    });
     await prisma.order.deleteMany({ where: { userId: { in: userIds } } });
-    const result = await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    const result = await prisma.user.deleteMany({
+      where: { id: { in: userIds } },
+    });
     deletedUsers = result.count;
   } else {
     deletedUsers = usersToDelete.length;
@@ -66,7 +80,9 @@ async function runPurge(): Promise<PurgeResult> {
     where: { createdAt: { lt: featureUsageThreshold } },
   });
 
-  console.log(`[GDPR Purge] Feature usage records to delete (> 12 months): ${featureUsageCount}`);
+  console.log(
+    `[GDPR Purge] Feature usage records to delete (> 12 months): ${featureUsageCount}`
+  );
 
   let deletedFeatureUsage = 0;
   if (!isDryRun && featureUsageCount > 0) {
@@ -83,7 +99,9 @@ async function runPurge(): Promise<PurgeResult> {
     where: { createdAt: { lt: contactMessageThreshold } },
   });
 
-  console.log(`[GDPR Purge] Contact messages to delete (> 2 years): ${contactMessageCount}`);
+  console.log(
+    `[GDPR Purge] Contact messages to delete (> 2 years): ${contactMessageCount}`
+  );
 
   let deletedContactMessages = 0;
   if (!isDryRun && contactMessageCount > 0) {
@@ -103,7 +121,9 @@ async function runPurge(): Promise<PurgeResult> {
     },
   });
 
-  console.log(`[GDPR Purge] Soft-deleted orders to hard-delete: ${ordersToDelete}`);
+  console.log(
+    `[GDPR Purge] Soft-deleted orders to hard-delete: ${ordersToDelete}`
+  );
 
   let deletedOrders = 0;
   if (!isDryRun && ordersToDelete > 0) {
@@ -118,7 +138,12 @@ async function runPurge(): Promise<PurgeResult> {
     deletedOrders = ordersToDelete;
   }
 
-  return { deletedUsers, deletedFeatureUsage, deletedContactMessages, deletedOrders };
+  return {
+    deletedUsers,
+    deletedFeatureUsage,
+    deletedContactMessages,
+    deletedOrders,
+  };
 }
 
 async function main() {
@@ -129,7 +154,9 @@ async function main() {
     console.log("\n[GDPR Purge] Summary:");
     console.log(`  Users hard-deleted:         ${result.deletedUsers}`);
     console.log(`  Feature usage records:      ${result.deletedFeatureUsage}`);
-    console.log(`  Contact messages:           ${result.deletedContactMessages}`);
+    console.log(
+      `  Contact messages:           ${result.deletedContactMessages}`
+    );
     console.log(`  Orders hard-deleted:        ${result.deletedOrders}`);
     console.log(`  Mode: ${isDryRun ? "DRY RUN (no data deleted)" : "LIVE"}`);
     console.log("[GDPR Purge] Complete.\n");

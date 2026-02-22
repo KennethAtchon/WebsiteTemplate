@@ -14,12 +14,14 @@ import {
 } from "@/shared/middleware/helper";
 import { z } from "zod";
 
-function createRequest(init: {
-  method?: string;
-  url?: string;
-  headers?: Record<string, string>;
-  body?: string;
-} = {}): any {
+function createRequest(
+  init: {
+    method?: string;
+    url?: string;
+    headers?: Record<string, string>;
+    body?: string;
+  } = {}
+): any {
   const url = init.url ?? "http://localhost:3000/api/test";
   const req = new Request(url, {
     method: init.method ?? "GET",
@@ -51,7 +53,9 @@ describe("middleware helper", () => {
       const req = createRequest({
         headers: { origin: "https://allowed.example.com" },
       });
-      const res = await validateCORS(req as any, ["https://allowed.example.com"]);
+      const res = await validateCORS(req as any, [
+        "https://allowed.example.com",
+      ]);
       expect(res).toBeNull();
     });
 
@@ -80,7 +84,10 @@ describe("middleware helper", () => {
     });
 
     test("returns null for /csrf path", async () => {
-      const req = createRequest({ method: "POST", url: "http://localhost:3000/api/csrf" });
+      const req = createRequest({
+        method: "POST",
+        url: "http://localhost:3000/api/csrf",
+      });
       const res = await validateCSRF(req as any, "/api/csrf");
       expect(res).toBeNull();
     });

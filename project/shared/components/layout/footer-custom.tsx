@@ -234,7 +234,9 @@ export default function FooterCustom() {
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t pt-8 md:flex-row">
           <p className="text-center text-gray-700 md:text-left">
             &copy; {new Date().getFullYear()}{" "}
-            {t("shared_footer_copyright", { company: `${APP_NAME} - ${APP_DESCRIPTION}` })}
+            {t("shared_footer_copyright", {
+              company: `${APP_NAME} - ${APP_DESCRIPTION}`,
+            })}
           </p>
           <div className="flex gap-4">
             <Link href="/privacy" className="text-gray-700 hover:text-teal-600">
@@ -246,7 +248,10 @@ export default function FooterCustom() {
             <Link href="/cookies" className="text-gray-700 hover:text-teal-600">
               {t("metadata_cookies_title")}
             </Link>
-            <Link href="/accessibility" className="text-gray-700 hover:text-teal-600">
+            <Link
+              href="/accessibility"
+              className="text-gray-700 hover:text-teal-600"
+            >
               {t("metadata_accessibility_title")}
             </Link>
             <Button

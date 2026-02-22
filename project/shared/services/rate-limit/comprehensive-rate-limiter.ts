@@ -5,7 +5,6 @@ import { systemLogger } from "@/shared/utils/system/system-logger";
 import {
   getClientIp,
   getSecurityIp,
-  checkIpBlocking,
   extractUserIdFromToken,
 } from "@/shared/services/request-identity";
 import {
@@ -19,7 +18,12 @@ import {
 export type { RateLimitType };
 
 // Re-export request-identity helpers for backward compatibility (IP/blocking are not rate-limit logic)
-export { getClientIp, getSecurityIp, checkIpBlocking, cleanupTokenCache } from "@/shared/services/request-identity";
+export {
+  getClientIp,
+  getSecurityIp,
+  checkIpBlocking,
+  cleanupTokenCache,
+} from "@/shared/services/request-identity";
 
 /** Path segments used to classify routes for rate limiting (pathname.includes(segment)). Map order = match priority. */
 const RATE_LIMIT_PATH_SEGMENTS = new Map<RateLimitType, readonly string[]>([

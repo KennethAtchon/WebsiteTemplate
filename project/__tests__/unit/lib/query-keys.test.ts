@@ -8,11 +8,7 @@ import { queryKeys } from "@/shared/lib/query-keys";
 describe("query-keys", () => {
   describe("api", () => {
     it("profile returns stable key", () => {
-      expect(queryKeys.api.profile()).toEqual([
-        "api",
-        "customer",
-        "profile",
-      ]);
+      expect(queryKeys.api.profile()).toEqual(["api", "customer", "profile"]);
     });
 
     it("calculatorUsage returns stable key", () => {
@@ -70,9 +66,9 @@ describe("query-keys", () => {
     });
 
     it("paginated", () => {
-      expect(
-        queryKeys.api.paginated("orders", { page: 1, limit: 20 })
-      ).toEqual(["api", "paginated", "orders", { page: 1, limit: 20 }]);
+      expect(queryKeys.api.paginated("orders", { page: 1, limit: 20 })).toEqual(
+        ["api", "paginated", "orders", { page: 1, limit: 20 }]
+      );
     });
   });
 
@@ -93,11 +89,7 @@ describe("query-keys", () => {
     });
 
     it("users", () => {
-      expect(queryKeys.api.admin.users()).toEqual([
-        "api",
-        "admin",
-        "users",
-      ]);
+      expect(queryKeys.api.admin.users()).toEqual(["api", "admin", "users"]);
     });
 
     it("customers", () => {

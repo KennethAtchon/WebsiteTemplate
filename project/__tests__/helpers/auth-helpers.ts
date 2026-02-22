@@ -26,12 +26,7 @@ export const AUTH_STATE_PATHS = {
 } as const;
 
 export const AUTH_IDB_PATHS = {
-  user: path.join(
-    process.cwd(),
-    "test-results",
-    "auth",
-    "user-idb-state.json"
-  ),
+  user: path.join(process.cwd(), "test-results", "auth", "user-idb-state.json"),
   admin: path.join(
     process.cwd(),
     "test-results",
@@ -75,7 +70,10 @@ export async function loginAs(
   );
 
   await page.fill('#email, [data-testid="email-input"]', credentials.email);
-  await page.fill('#password, [data-testid="password-input"]', credentials.password);
+  await page.fill(
+    '#password, [data-testid="password-input"]',
+    credentials.password
+  );
   await page.click('button[type="submit"], [data-testid="sign-in-button"]');
 
   // Wait for redirect away from sign-in page after successful login
@@ -111,14 +109,16 @@ export async function saveAuthState(
   const idbData = await page.evaluate(async (): Promise<unknown[]> => {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open("firebaseLocalStorageDb");
-      req.onerror = () => reject(new Error("Failed to open firebaseLocalStorageDb"));
+      req.onerror = () =>
+        reject(new Error("Failed to open firebaseLocalStorageDb"));
       req.onsuccess = (e) => {
         const db = (e.target as IDBOpenDBRequest).result;
         // The object store may be named differently across Firebase SDK versions
         const storeNames = Array.from(db.objectStoreNames);
-        const storeName = storeNames.find(
-          (n) => n.toLowerCase().includes("firebase") || n === "keyvaluepairs"
-        ) ?? storeNames[0];
+        const storeName =
+          storeNames.find(
+            (n) => n.toLowerCase().includes("firebase") || n === "keyvaluepairs"
+          ) ?? storeNames[0];
         if (!storeName) return resolve([]);
         const tx = db.transaction(storeName, "readonly");
         const store = tx.objectStore(storeName);
@@ -153,10 +153,11 @@ export async function injectAuthState(
   // Inject as an init script so it runs before any page code
   await page.addInitScript(
     ({ entries }: { entries: typeof idbData }) => {
-      const open = indexedDB.open.bind(indexedDB);
       // Re-populate firebaseLocalStorageDb immediately after it opens
       const originalOpen = indexedDB.open.bind(indexedDB);
-      (indexedDB as typeof indexedDB & { _e2eInjected?: boolean })._e2eInjected = true;
+      (
+        indexedDB as typeof indexedDB & { _e2eInjected?: boolean }
+      )._e2eInjected = true;
 
       function populate(db: IDBDatabase) {
         const storeNames = Array.from(db.objectStoreNames);
@@ -171,18 +172,19 @@ export async function injectAuthState(
           for (const entry of entries) {
             store.put(entry);
           }
-        } catch (_) {
+        } catch {
           // Ignore — may already be populated
         }
       }
 
       const req = originalOpen("firebaseLocalStorageDb");
       req.onsuccess = (e) => populate((e.target as IDBOpenDBRequest).result);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       req.onupgradeneeded = (e: any) => {
         const db: IDBDatabase = e.target.result;
         if (!db.objectStoreNames.contains("firebaseLocalStorage")) {
-          db.createObjectStore("firebaseLocalStorage", { keyPath: "fbase_key" });
+          db.createObjectStore("firebaseLocalStorage", {
+            keyPath: "fbase_key",
+          });
         }
         populate(db);
       };

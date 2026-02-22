@@ -142,7 +142,11 @@ export default function SignInPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <form onSubmit={handleSubmit} className="space-y-4" data-testid="sign-in-form">
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-4"
+                data-testid="sign-in-form"
+              >
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-medium">
                     {t("admin_settings_placeholder_email")}

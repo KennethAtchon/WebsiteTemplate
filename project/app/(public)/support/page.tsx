@@ -125,7 +125,7 @@ export default async function SupportPage() {
         showGradient
       />
 
-      <Section maxWidth="5xl">
+      <Section maxWidth="4xl">
         <div className="space-y-10">
           {/* Category Overview */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -3,7 +3,7 @@
  * Uses preload mocks for debug and getClientIp from request-identity (real).
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect } from "bun:test";
 import { NextRequest, NextResponse } from "next/server";
 import {
   HTTP_STATUS,
@@ -237,11 +237,7 @@ describe("api-error-wrapper", () => {
 
   describe("safeAsyncOperation", () => {
     it("returns result when operation succeeds", async () => {
-      const result = await safeAsyncOperation(
-        async () => "ok",
-        "test",
-        5000
-      );
+      const result = await safeAsyncOperation(async () => "ok", "test", 5000);
       expect(result).toBe("ok");
     });
 
@@ -276,11 +272,7 @@ describe("api-error-wrapper", () => {
 
     it("rejects when promise exceeds timeout", async () => {
       await expect(
-        withTimeout(
-          new Promise((r) => setTimeout(() => r(1), 100)),
-          10,
-          "op"
-        )
+        withTimeout(new Promise((r) => setTimeout(() => r(1), 100)), 10, "op")
       ).rejects.toThrow(/op.*10ms/);
     });
 

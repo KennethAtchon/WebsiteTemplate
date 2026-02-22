@@ -17,18 +17,22 @@ test.describe("Admin Customers (/admin/customers)", () => {
   });
 
   test("customers table or list is visible", async ({ adminPage: page }) => {
-    const table = page.locator(
-      'table, [data-testid*="customers-table"], [data-testid*="customers-list"], [class*="table"]'
-    ).first();
+    const table = page
+      .locator(
+        'table, [data-testid*="customers-table"], [data-testid*="customers-list"], [class*="table"]'
+      )
+      .first();
     await expect(table).toBeVisible({ timeout: 10000 });
   });
 
   test("table has customer email or name column", async ({
     adminPage: page,
   }) => {
-    const emailOrName = page.locator(
-      'th:has-text("Email"), th:has-text("Name"), th:has-text("Customer"), [role="columnheader"]:has-text("Email")'
-    ).first();
+    const emailOrName = page
+      .locator(
+        'th:has-text("Email"), th:has-text("Name"), th:has-text("Customer"), [role="columnheader"]:has-text("Email")'
+      )
+      .first();
     const hasColumn = await emailOrName.isVisible().catch(() => false);
     if (!hasColumn) {
       // Just check there are headers at all
@@ -41,9 +45,11 @@ test.describe("Admin Customers (/admin/customers)", () => {
   });
 
   test("search input is present", async ({ adminPage: page }) => {
-    const searchInput = page.locator(
-      'input[type="search"], input[placeholder*="search" i], [data-testid*="search"]'
-    ).first();
+    const searchInput = page
+      .locator(
+        'input[type="search"], input[placeholder*="search" i], [data-testid*="search"]'
+      )
+      .first();
     const hasSearch = await searchInput.isVisible().catch(() => false);
     if (!hasSearch) {
       test.info().annotations.push({

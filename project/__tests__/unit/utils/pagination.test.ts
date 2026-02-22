@@ -8,7 +8,6 @@ import {
   createPaginatedResponse,
   createSearchConditions,
   createDateRangeConditions,
-  type PaginationParams,
 } from "@/shared/utils/helpers/pagination";
 
 describe("pagination utilities", () => {

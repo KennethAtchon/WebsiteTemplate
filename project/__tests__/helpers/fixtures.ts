@@ -1,5 +1,9 @@
 import { test as base, type Browser, type Page } from "@playwright/test";
-import { AUTH_STATE_PATHS, authStateExists, injectAuthState } from "./auth-helpers";
+import {
+  AUTH_STATE_PATHS,
+  authStateExists,
+  injectAuthState,
+} from "./auth-helpers";
 
 /**
  * Extended Playwright fixtures that provide pre-authenticated pages.

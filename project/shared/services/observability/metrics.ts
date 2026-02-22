@@ -132,7 +132,8 @@ function statusClass(status: number): string {
 }
 
 /** Normalize pathname to a route label to limit cardinality (max 4 segments, collapse IDs). */
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function normalizeRouteLabel(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean).slice(0, 4);
   const normalized = segments.map((seg) => {
@@ -160,7 +161,9 @@ export function recordHttpRequest(
   const routeLabel = normalizeRouteLabel(route);
   const statusLabel = statusClass(status);
   _httpRequestsTotal!.labels(method, routeLabel, statusLabel).inc();
-  _httpRequestDurationSeconds!.labels(method, routeLabel).observe(durationMs / 1000);
+  _httpRequestDurationSeconds!
+    .labels(method, routeLabel)
+    .observe(durationMs / 1000);
 }
 
 export function recordError(category: string, severity: string): void {
@@ -189,7 +192,9 @@ export function recordDbQuery(
 ): void {
   if (!serverOnly()) return;
   init();
-  _dbQueryDurationSeconds!.labels(model, operation, status).observe(durationMs / 1000);
+  _dbQueryDurationSeconds!
+    .labels(model, operation, status)
+    .observe(durationMs / 1000);
 }
 
 export function recordConnectionPool(

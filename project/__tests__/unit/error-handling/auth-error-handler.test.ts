@@ -2,7 +2,7 @@
  * Unit tests for auth error handler: getAuthErrorMessage mapping Firebase codes to messages.
  */
 
-import { describe, it, expect, beforeEach } from "bun:test";
+import { describe, it, expect } from "bun:test";
 import { getAuthErrorMessage } from "@/shared/utils/error-handling/auth-error-handler";
 
 // Error with code property (Firebase-style)
@@ -83,10 +83,7 @@ describe("auth-error-handler", () => {
     });
 
     it("returns translated message for auth/network-request-failed", () => {
-      const err = new ErrorWithCode(
-        "Network",
-        "auth/network-request-failed"
-      );
+      const err = new ErrorWithCode("Network", "auth/network-request-failed");
       expect(getAuthErrorMessage(err, t)).toBe(
         "translated:auth_error_network_failed"
       );
@@ -119,9 +116,7 @@ describe("auth-error-handler", () => {
       console.warn = (...args: unknown[]) => {
         called = args;
       };
-      expect(getAuthErrorMessage(err, t)).toBe(
-        "translated:auth_error_generic"
-      );
+      expect(getAuthErrorMessage(err, t)).toBe("translated:auth_error_generic");
       expect(called[0]).toBe("Unhandled Firebase error code:");
       expect(called[1]).toBe("auth/unknown-code");
       console.warn = warn;
@@ -133,9 +128,7 @@ describe("auth-error-handler", () => {
     });
 
     it("returns generic for non-Error (fallback)", () => {
-      expect(getAuthErrorMessage(42, t)).toBe(
-        "translated:auth_error_generic"
-      );
+      expect(getAuthErrorMessage(42, t)).toBe("translated:auth_error_generic");
     });
   });
 });

@@ -65,21 +65,30 @@ async function postHandler(request: NextRequest) {
       data: { notes: updatedNotes },
     });
 
-    debugLog.info("GDPR objection recorded", {
-      service: "users",
-      operation: "OBJECT_TO_PROCESSING",
-    }, { userId, processingType });
+    debugLog.info(
+      "GDPR objection recorded",
+      {
+        service: "users",
+        operation: "OBJECT_TO_PROCESSING",
+      },
+      { userId, processingType }
+    );
 
     return createSuccessResponse({
-      message: "Your objection has been recorded. We will cease the specified processing within 30 days.",
+      message:
+        "Your objection has been recorded. We will cease the specified processing within 30 days.",
       processingType,
       recordedAt: new Date().toISOString(),
     });
   } catch (error) {
-    debugLog.error("GDPR objection recording failed", {
-      service: "users",
-      operation: "OBJECT_TO_PROCESSING",
-    }, error);
+    debugLog.error(
+      "GDPR objection recording failed",
+      {
+        service: "users",
+        operation: "OBJECT_TO_PROCESSING",
+      },
+      error
+    );
     return createInternalErrorResponse("Failed to record objection", error);
   }
 }

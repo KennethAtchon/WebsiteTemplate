@@ -20,10 +20,7 @@ import {
 import Link from "next/link";
 import { useAuthenticatedFetch } from "@/features/auth/hooks/use-authenticated-fetch";
 import { debugLog } from "@/shared/utils/debug";
-import {
-  APP_NAME,
-  CORE_FEATURE_PATH,
-} from "@/shared/constants/app.constants";
+import { APP_NAME, CORE_FEATURE_PATH } from "@/shared/constants/app.constants";
 
 interface SubscriptionSuccessProps {
   sessionId: string | null;

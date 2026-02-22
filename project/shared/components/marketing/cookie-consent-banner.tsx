@@ -7,7 +7,7 @@
  * Essential cookies are always allowed; analytics cookies are opt-in.
  */
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Cookie, X } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -15,22 +15,19 @@ import { useTranslations } from "next-intl";
 
 const COOKIE_CONSENT_KEY = "cookie_consent";
 
-type ConsentValue = "all" | "essential" | null;
+function getInitialVisibility(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return !localStorage.getItem(COOKIE_CONSENT_KEY);
+  } catch {
+    // localStorage unavailable (e.g. private browsing on some browsers)
+    return false;
+  }
+}
 
 export function CookieConsentBanner() {
   const t = useTranslations();
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(COOKIE_CONSENT_KEY) as ConsentValue;
-      if (!stored) {
-        setVisible(true);
-      }
-    } catch {
-      // localStorage unavailable (e.g. private browsing on some browsers)
-    }
-  }, []);
+  const [visible, setVisible] = useState(getInitialVisibility);
 
   function saveConsent(value: "all" | "essential") {
     try {

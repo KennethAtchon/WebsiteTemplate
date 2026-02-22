@@ -13,17 +13,20 @@ import { APP_ENV } from "@/shared/utils/config/envUtil";
 // Dynamic imports are tree-shaken from the browser bundle by Next.js/Turbopack.
 async function recordErrorMetric(category: string, severity: string) {
   if (typeof window !== "undefined") return;
-  const { recordError } = await import("@/shared/services/observability/metrics");
+  const { recordError } =
+    await import("@/shared/services/observability/metrics");
   recordError(category, severity);
 }
 async function recordUnhandledRejectionMetric() {
   if (typeof window !== "undefined") return;
-  const { recordUnhandledRejection } = await import("@/shared/services/observability/metrics");
+  const { recordUnhandledRejection } =
+    await import("@/shared/services/observability/metrics");
   recordUnhandledRejection();
 }
 async function recordUncaughtExceptionMetric() {
   if (typeof window !== "undefined") return;
-  const { recordUncaughtException } = await import("@/shared/services/observability/metrics");
+  const { recordUncaughtException } =
+    await import("@/shared/services/observability/metrics");
   recordUncaughtException();
 }
 

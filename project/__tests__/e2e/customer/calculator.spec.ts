@@ -12,7 +12,9 @@ import { test, expect } from "../../helpers/fixtures";
 test.describe("Calculator (/calculator)", () => {
   test.beforeEach(async ({ authenticatedPage }) => {
     // Use domcontentloaded to avoid hanging on slow network resources
-    await authenticatedPage.goto("/calculator", { waitUntil: "domcontentloaded" });
+    await authenticatedPage.goto("/calculator", {
+      waitUntil: "domcontentloaded",
+    });
     await authenticatedPage
       .waitForFunction(
         () => document.body.innerText.trim().toLowerCase() !== "loading...",
@@ -35,28 +37,37 @@ test.describe("Calculator (/calculator)", () => {
       .isVisible({ timeout: 1000 })
       .catch(() => false);
     if (hasAppError) {
-      test.skip(true, "Skipping: client-side application error on calculator page");
+      test.skip(
+        true,
+        "Skipping: client-side application error on calculator page"
+      );
       return;
     }
     // The calculator uses a tab-based UI with input fields, not necessarily a <form> or number inputs
-    const form = page.locator(
-      'form, [data-testid="calculator-form"], [data-testid*="calculator"], input, [role="tabpanel"]'
-    ).first();
+    const form = page
+      .locator(
+        'form, [data-testid="calculator-form"], [data-testid*="calculator"], input, [role="tabpanel"]'
+      )
+      .first();
     await expect(form).toBeVisible({ timeout: 10000 });
   });
 
   test("calculator type selector is present", async ({
     authenticatedPage: page,
   }) => {
-    const typeSelector = page.locator(
-      'select, [data-testid="calculator-type"], [role="combobox"], [data-testid*="type"]'
-    ).first();
+    const typeSelector = page
+      .locator(
+        'select, [data-testid="calculator-type"], [role="combobox"], [data-testid*="type"]'
+      )
+      .first();
     const isVisible = await typeSelector.isVisible().catch(() => false);
     // Some UIs use tabs or buttons instead of a select
     if (!isVisible) {
-      const tabOrButton = page.locator(
-        '[role="tab"], [data-testid*="type"], button:has-text("Mortgage"), button:has-text("Loan")'
-      ).first();
+      const tabOrButton = page
+        .locator(
+          '[role="tab"], [data-testid*="type"], button:has-text("Mortgage"), button:has-text("Loan")'
+        )
+        .first();
       await expect(tabOrButton).toBeVisible();
     } else {
       await expect(typeSelector).toBeVisible();
@@ -71,28 +82,37 @@ test.describe("Calculator (/calculator)", () => {
       .isVisible({ timeout: 1000 })
       .catch(() => false);
     if (hasAppError) {
-      test.skip(true, "Skipping: client-side application error on calculator page");
+      test.skip(
+        true,
+        "Skipping: client-side application error on calculator page"
+      );
       return;
     }
     // Fill any visible number inputs
-    const numberInputs = page.locator('input[type="number"], input[inputmode="numeric"]');
+    const numberInputs = page.locator(
+      'input[type="number"], input[inputmode="numeric"]'
+    );
     const count = await numberInputs.count();
 
     if (count > 0) {
       await numberInputs.first().fill("100000");
     }
 
-    const calculateBtn = page.locator(
-      'button[type="submit"], [data-testid="calculate-button"], button:has-text("Calculate")'
-    ).first();
+    const calculateBtn = page
+      .locator(
+        'button[type="submit"], [data-testid="calculate-button"], button:has-text("Calculate")'
+      )
+      .first();
 
     if (await calculateBtn.isVisible()) {
       await calculateBtn.click();
       // A result section or any new content should appear
       await page.waitForTimeout(1000); // Allow calculation to complete
-      const result = page.locator(
-        '[data-testid*="result"], [class*="result"], text=/\\$|result|monthly|total/i'
-      ).first();
+      const result = page
+        .locator(
+          '[data-testid*="result"], [class*="result"], text=/\\$|result|monthly|total/i'
+        )
+        .first();
       const hasResult = await result.isVisible().catch(() => false);
       // Result should appear; if not it may require more inputs — soft assertion
       if (!hasResult) {
@@ -113,19 +133,24 @@ test.describe("Calculator (/calculator)", () => {
       .isVisible({ timeout: 1000 })
       .catch(() => false);
     if (hasAppError) {
-      test.skip(true, "Skipping: client-side application error on calculator page");
+      test.skip(
+        true,
+        "Skipping: client-side application error on calculator page"
+      );
       return;
     }
-    const calculateBtn = page.locator(
-      'button[type="submit"], [data-testid="calculate-button"], button:has-text("Calculate")'
-    ).first();
+    const calculateBtn = page
+      .locator(
+        'button[type="submit"], [data-testid="calculate-button"], button:has-text("Calculate")'
+      )
+      .first();
 
     if (await calculateBtn.isVisible()) {
       await calculateBtn.click();
       // Either validation errors or the button is disabled
-      const error = page.locator(
-        '[data-testid*="error"], [class*="error"], [role="alert"]'
-      ).first();
+      const error = page
+        .locator('[data-testid*="error"], [class*="error"], [role="alert"]')
+        .first();
       const isDisabled = await calculateBtn
         .getAttribute("disabled")
         .catch(() => null);
@@ -142,20 +167,27 @@ test.describe("Calculator (/calculator)", () => {
       .isVisible({ timeout: 1000 })
       .catch(() => false);
     if (hasAppError) {
-      test.skip(true, "Skipping: client-side application error on calculator page");
+      test.skip(
+        true,
+        "Skipping: client-side application error on calculator page"
+      );
       return;
     }
-    const historyLink = page.locator(
-      'a[href*="history"], [data-testid*="history"], [role="tab"]:has-text("History"), button:has-text("History")'
-    ).first();
+    const historyLink = page
+      .locator(
+        'a[href*="history"], [data-testid*="history"], [role="tab"]:has-text("History"), button:has-text("History")'
+      )
+      .first();
     const hasHistory = await historyLink.isVisible().catch(() => false);
     if (hasHistory) {
       await historyLink.click();
       await page.waitForTimeout(500);
       // History section should now be visible
-      const historySection = page.locator(
-        '[data-testid*="history"], [class*="history"], text=/history|previous|past/i'
-      ).first();
+      const historySection = page
+        .locator(
+          '[data-testid*="history"], [class*="history"], text=/history|previous|past/i'
+        )
+        .first();
       await expect(historySection).toBeVisible({ timeout: 5000 });
     } else {
       test.info().annotations.push({

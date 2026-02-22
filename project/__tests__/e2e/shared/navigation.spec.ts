@@ -34,9 +34,9 @@ test.describe("Navigation — Public", () => {
     expect(response?.status()).toBe(404);
     // The 404 page should have some content (not blank)
     await expect(page.locator("body")).not.toBeEmpty();
-    const notFoundText = page.locator(
-      "text=/404|not found|page not found/i"
-    ).first();
+    const notFoundText = page
+      .locator("text=/404|not found|page not found/i")
+      .first();
     await expect(notFoundText).toBeVisible({ timeout: 5000 });
   });
 
@@ -63,9 +63,11 @@ test.describe("Navigation — Mobile (Pixel 5)", () => {
   test("mobile menu toggle is present on homepage", async ({ page }) => {
     await page.goto("/");
     // Look for hamburger/menu button
-    const menuToggle = page.locator(
-      'button[aria-label*="menu" i], button[aria-label*="navigation" i], [data-testid*="menu"], button:has(svg)'
-    ).first();
+    const menuToggle = page
+      .locator(
+        'button[aria-label*="menu" i], button[aria-label*="navigation" i], [data-testid*="menu"], button:has(svg)'
+      )
+      .first();
     const hasToggle = await menuToggle.isVisible().catch(() => false);
     if (!hasToggle) {
       test.info().annotations.push({
@@ -92,9 +94,11 @@ test.describe("Navigation — Authenticated routes visible in nav", () => {
   test("sign-in page has link back to homepage", async ({ page }) => {
     await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
     // Wait for any link to "/" or a "Back to Home" style link
-    const homeLink = page.locator(
-      'a[href="/"], a:has-text("Home"), a:has-text("Back to Home"), [data-testid="logo"]'
-    ).first();
+    const homeLink = page
+      .locator(
+        'a[href="/"], a:has-text("Home"), a:has-text("Back to Home"), [data-testid="logo"]'
+      )
+      .first();
     await expect(homeLink).toBeVisible({ timeout: 10000 });
   });
 

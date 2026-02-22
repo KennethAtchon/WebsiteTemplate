@@ -22,9 +22,10 @@ test.describe("Homepage", () => {
 
   test("has a CTA link pointing to sign-up or pricing", async ({ page }) => {
     // Scope to <main> to avoid hidden nav links on mobile (nav uses hidden md:flex)
-    const ctaLink = page.locator("main").locator(
-      'a[href*="sign-up"], a[href*="pricing"], a[href*="get-started"]'
-    ).first();
+    const ctaLink = page
+      .locator("main")
+      .locator('a[href*="sign-up"], a[href*="pricing"], a[href*="get-started"]')
+      .first();
     await expect(ctaLink).toBeVisible({ timeout: 10000 });
   });
 

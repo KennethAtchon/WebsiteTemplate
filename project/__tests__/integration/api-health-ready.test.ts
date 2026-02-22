@@ -38,7 +38,6 @@ mock.module("@/shared/services/observability/metrics", () => ({
   isMetricsEnabled: isMetricsEnabledMock,
 }));
 
-
 // Mock app-initialization for error-monitoring (not needed here but avoid issues)
 mock.module("@/shared/utils/system/app-initialization", () => ({
   getApplicationHealthDetailed: mock(() =>
@@ -215,9 +214,8 @@ describe("Health & Readiness Integration Tests", () => {
       // METRICS_SECRET is a module-level import from envUtil.
       // Provide a token that matches whatever secret may be set at env load time.
       // In CI/test env without a secret, no token is needed; provide a dummy token here.
-      const { METRICS_SECRET: secret } = await import(
-        "@/shared/utils/config/envUtil"
-      );
+      const { METRICS_SECRET: secret } =
+        await import("@/shared/utils/config/envUtil");
       const headers: Record<string, string> = {};
       if (secret) {
         headers["Authorization"] = `Bearer ${secret}`;

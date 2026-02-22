@@ -24,7 +24,9 @@ describe("file-validation", () => {
       const file = new File(["x"], "test.pdf", { type: "application/pdf" });
       const result = await validateFile(file);
       expect(result.isValid).toBe(false);
-      expect(result.errors.some((e) => e.includes("type") || e.includes("extension"))).toBe(true);
+      expect(
+        result.errors.some((e) => e.includes("type") || e.includes("extension"))
+      ).toBe(true);
     });
 
     test("rejects disallowed extension", async () => {
@@ -97,7 +99,9 @@ describe("file-validation", () => {
       const file = new File([buffer], "fake.webp", { type: "image/webp" });
       const result = await validateFile(file, { maxSizeBytes: 1024 * 1024 });
       expect(result.isValid).toBe(false);
-      expect(result.errors.some((e) => e.includes("signature") || e.includes("MIME"))).toBe(true);
+      expect(
+        result.errors.some((e) => e.includes("signature") || e.includes("MIME"))
+      ).toBe(true);
     });
 
     test("sanitizes filename that would be . or .. to file", async () => {
