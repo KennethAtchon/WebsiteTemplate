@@ -8,6 +8,7 @@ import {
   generateProductMetadata,
   generatePageMetadata,
 } from "@/shared/services/seo/metadata";
+import { APP_NAME } from "@/shared/constants/app.constants";
 
 describe("metadata", () => {
   describe("generateMetadata", () => {
@@ -29,11 +30,9 @@ describe("metadata", () => {
     });
 
     it("does not duplicate site name when title already includes it", () => {
-      const meta = generateMetadata({
-        title: "CalcPro - Dashboard",
-        description: "Desc",
-      });
-      expect(meta.title).toBe("CalcPro - Dashboard");
+      const title = `${APP_NAME} - Dashboard`;
+      const meta = generateMetadata({ title, description: "Desc" });
+      expect(meta.title).toBe(title);
     });
 
     it("uses custom canonical and image when provided", () => {

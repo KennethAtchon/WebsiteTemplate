@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory contains the Architecture Decision Records for CalcPro.
+This directory contains the Architecture Decision Records for YourApp.
 
 ADRs capture significant decisions about the system's architecture — what was decided, why, and what alternatives were considered.
 

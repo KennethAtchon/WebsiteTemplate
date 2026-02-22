@@ -107,8 +107,8 @@ At the end of each rotation, the outgoing on-call engineer must:
 
 ```bash
 # Check production health
-curl https://calcpro.com/api/health
-curl https://calcpro.com/api/ready
+curl https://your-app.com/api/health
+curl https://your-app.com/api/ready
 
 # Trigger manual rollback (see rollback.md for full procedure)
 # In Railway Dashboard → Deployments → select previous deployment → Redeploy

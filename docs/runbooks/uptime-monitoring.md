@@ -6,15 +6,15 @@
 
 ## Overview
 
-CalcPro uses external uptime monitoring to alert on-call staff within minutes of any outage.
+YourApp uses external uptime monitoring to alert on-call staff within minutes of any outage.
 Two tiers of checks are configured:
 
 | Check | URL | Interval | Alert threshold |
 |-------|-----|----------|-----------------|
-| Health | `https://calcpro.com/api/health` | 1 min | 2 consecutive failures |
-| Readiness | `https://calcpro.com/api/ready` | 1 min | 2 consecutive failures |
-| Homepage | `https://calcpro.com` | 5 min | 2 consecutive failures |
-| Checkout | `https://calcpro.com/pricing` | 5 min | 2 consecutive failures |
+| Health | `https://your-app.com/api/health` | 1 min | 2 consecutive failures |
+| Readiness | `https://your-app.com/api/ready` | 1 min | 2 consecutive failures |
+| Homepage | `https://your-app.com` | 5 min | 2 consecutive failures |
+| Checkout | `https://your-app.com/pricing` | 5 min | 2 consecutive failures |
 
 ---
 
@@ -60,7 +60,7 @@ Follows incident-response.md
 ## Status Page
 
 Create a public status page (Better Uptime and UptimeRobot both provide hosted pages).
-Link it from the footer and `support@calcpro.com` email signature.
+Link it from the footer and `support@your-app.com` email signature.
 
 ---
 
@@ -68,8 +68,8 @@ Link it from the footer and `support@calcpro.com` email signature.
 
 ```bash
 # Manual health check
-curl -f https://calcpro.com/api/health
-curl -f https://calcpro.com/api/ready
+curl -f https://your-app.com/api/health
+curl -f https://your-app.com/api/ready
 
 # Expected: HTTP 200 with JSON body
 ```

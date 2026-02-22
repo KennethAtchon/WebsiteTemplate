@@ -29,12 +29,28 @@ Set your app name, tagline, and support email in one place:
 
 **File:** `project/shared/constants/app.constants.ts`
 
-- `APP_NAME` ? Your product name (used in UI, SEO, manifest).
-- `APP_DESCRIPTION` / `APP_TAGLINE` ? Short description.
-- `SUPPORT_EMAIL` ? Contact email.
-- `CORE_FEATURE_SLUG` ? URL slug for your main app feature (default `"calculator"`). Change to `"tools"`, `"documents"`, etc. if you build something else.
+- `APP_NAME` — Your product name (used in UI, SEO, manifest, GDPR export).
+- `APP_DESCRIPTION` / `APP_TAGLINE` — Short description.
+- `SUPPORT_EMAIL` — Contact email.
+- `CORE_FEATURE_SLUG` — URL slug for your main app feature (default `"calculator"`). Change to `"tools"`, `"documents"`, etc. if you build something else.
 
-### 4. Install and run
+### 4. Copy and marketing text
+
+All user-facing strings are in one file:
+
+**File:** `project/translations/en.json`
+
+Search-replace `CalcPro` and `calcpro.com` with your app name and domain. This covers landing page copy, FAQ, footer, legal pages, and email templates. You can also update descriptions and taglines here.
+
+### 5. Environment variables
+
+Copy `project/example.env` to `project/.env` and fill in your values. Key things to change:
+
+- `DATABASE_URL` / `POSTGRES_DB` — Replace `your_app` with your database name.
+- `CORS_ALLOWED_ORIGINS` — Replace `your-app.com` with your actual domain(s).
+- `PROD_URL` — Set this in your shell or CI to use `bun run load-test:prod`.
+
+### 6. Install and run
 
 ```bash
 cd project
@@ -48,7 +64,7 @@ Open [http://localhost:3000](http://localhost:3000). You should see the app with
 
 **Note:** If you have an existing database, the migration renames the usage table from `calculator_usage` to `feature_usage` (and related columns). Run `bun run db:migrate` so the schema stays in sync.
 
-### 5. Where to build your feature
+### 7. Where to build your feature
 
 - **Product identity:** `project/shared/constants/app.constants.ts`
 - **Core feature (default: calculators):** `project/features/calculator/`  

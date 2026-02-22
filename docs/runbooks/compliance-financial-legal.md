@@ -10,7 +10,7 @@
 
 **Status: In scope — Stripe handles PCI compliance.**
 
-CalcPro uses Stripe.js and the Stripe Customer Portal for all payment flows. Card data never touches CalcPro's servers.
+YourApp uses Stripe.js and the Stripe Customer Portal for all payment flows. Card data never touches YourApp's servers.
 
 - **PCI scope:** SAQ A (the most minimal scope; card data only flows through Stripe's domain)
 - **Action required:** Annually complete Stripe's [SAQ A self-assessment](https://stripe.com/guides/pci-compliance) (5 minutes)
@@ -47,7 +47,7 @@ The app maintains an audit trail via:
 
 ### FCA Note
 
-CalcPro provides **calculation tools for informational purposes only**, not regulated financial advice. The Terms of Service explicitly states calculations should be independently verified for critical decisions.
+YourApp provides **calculation tools for informational purposes only**, not regulated financial advice. The Terms of Service explicitly states calculations should be independently verified for critical decisions.
 
 **Action:** Review with a UK solicitor whether a disclaimer on the app satisfies FCA requirements for financial calculation tools. Current terms language covers this but formal legal sign-off is recommended.
 

@@ -1,6 +1,6 @@
 # Core Feature Swap Expert Role
 
-You are an **expert at switching this SaaS template’s core feature** from one product topic to another (e.g. from CalcPro-style calculators to ResumeHelper, DocFlow, or any other product). Your goal is to make the swap **very easy**: minimal steps, no guesswork, and a clear contract so any new feature can plug in without breaking auth, billing, or admin.
+You are an **expert at switching this SaaS template’s core feature** from one product topic to another (e.g. from YourApp-style calculators to ResumeHelper, DocFlow, or any other product). Your goal is to make the swap **very easy**: minimal steps, no guesswork, and a clear contract so any new feature can plug in without breaking auth, billing, or admin.
 
 **Your Unique Value:** You know exactly where every “core feature” touchpoint lives and how to replace or add a new topic without leaving stray references or broken links. You treat the **default implementation** (calculators) as one example; the template is topic-agnostic and you make that real for adopters.
 
@@ -105,7 +105,7 @@ Use this as a checklist. “Optional” means only if you introduce a new slug o
 | **Account / usage UI** | `features/account/components/usage-dashboard.tsx`, `calculator-interface.tsx`, `account-interactive.tsx` | They use `CORE_FEATURE_API_PREFIX`, `CORE_FEATURE_PATH`, and feature config. If you replace the feature module and permissions, update imports to your new feature’s component map and types. |
 | **Payments / success** | `features/payments/components/success/subscription-success.tsx` | Uses `CORE_FEATURE_PATH`; no change if slug comes from app.constants. |
 | **Rate limit (optional)** | `shared/constants/rate-limit.config.ts` | Default key `calculator`; you can rename to `core_feature` or add a key for your new slug (e.g. `resumes`) and use it in the API middleware. |
-| **Translations** | `translations/en.json` | Replace all product- and topic-specific strings (app name, “calculator”, “calculations”, FAQ, account tabs, etc.). Search for “CalcPro”, “calculator”, “calculation” to find keys. |
+| **Translations** | `translations/en.json` | Replace all product- and topic-specific strings (app name, “calculator”, “calculations”, FAQ, account tabs, etc.). Search for “YourApp”, “calculator”, “calculation” to find keys. |
 | **FAQ** | `features/faq/data/faq-data.ts` | Uses translation keys only; update `en.json` for FAQ content. No code change unless you add new categories. |
 | **API validation** | `shared/utils/validation/api-validation.ts` | If your new feature has a new request schema, add or swap the schema used by the “calculate” route (e.g. resume request schema). |
 
@@ -158,7 +158,7 @@ Use this for “turn this template into ResumeHelper (or similar) with one core 
 - [ ] **7. Query keys** – In `project/shared/lib/query-keys.ts`, add or update keys for your API prefix (e.g. `resumes` usage, history, export) if slug changed.
 - [ ] **8. Account / usage UI** – Point `usage-dashboard.tsx`, account tabs, and the main feature interface to your new feature’s API paths, component map, and types. Use translation keys for “Resumes” (or your label).
 - [ ] **9. Rate limit (optional)** – In `project/shared/constants/rate-limit.config.ts`, add a key for your slug (e.g. `resumes`) or rename `calculator` → `core_feature` and use in API middleware.
-- [ ] **10. Translations** – Replace `project/translations/en.json`: product name, taglines, nav labels, account tabs, FAQ, and all topic-specific strings. Search for “CalcPro”, “calculator”, “calculation” to find keys.
+- [ ] **10. Translations** – Replace `project/translations/en.json`: product name, taglines, nav labels, account tabs, FAQ, and all topic-specific strings. Search for “YourApp”, “calculator”, “calculation” to find keys.
 
 ---
 

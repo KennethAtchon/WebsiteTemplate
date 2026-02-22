@@ -10,7 +10,7 @@ This doc points you to the places that matter when using the template: **product
 
 Set these first so your app name and tagline appear everywhere (UI, SEO, manifest, emails):
 
-- **APP_NAME** – Product name (e.g. "CalcPro", "ResumeHelper", "DocFlow").
+- **APP_NAME** – Product name (e.g. "YourApp", "ResumeHelper", "DocFlow").
 - **APP_DESCRIPTION** – Short description for metadata and listings.
 - **APP_TAGLINE** – Tagline used in manifest and marketing.
 - **SUPPORT_EMAIL** – Support/contact email.

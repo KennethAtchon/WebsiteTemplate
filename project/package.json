@@ -33,7 +33,7 @@
     "playwright:install": "playwright install",
     "bundle-analyze": "ANALYZE=true bun run build",
     "load-test": "k6 run scripts/load-test.js",
-    "load-test:prod": "k6 run --env BASE_URL=https://calcpro.com scripts/load-test.js",
+    "load-test:prod": "k6 run --env BASE_URL=${PROD_URL:-https://your-app.com} scripts/load-test.js",
     "gdpr:purge": "bun run scripts/gdpr-data-purge.ts",
     "gdpr:purge:dry-run": "bun run scripts/gdpr-data-purge.ts --dry-run"
   },

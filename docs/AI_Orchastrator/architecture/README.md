@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-This directory contains comprehensive architectural documentation for the CalcPro financial calculator SaaS application, organized into **Core** (reusable patterns) and **Domain** (project-specific) sections.
+This directory contains comprehensive architectural documentation for the YourApp financial calculator SaaS application, organized into **Core** (reusable patterns) and **Domain** (project-specific) sections.
 
 ---
 
@@ -10,7 +10,7 @@ This directory contains comprehensive architectural documentation for the CalcPr
 architecture/
 ├── core/               # Reusable architectural patterns
 │   └── README.md      # Core patterns that apply to any project
-├── domain/            # CalcPro-specific implementations
+├── domain/            # YourApp-specific implementations
 │   └── README.md      # Domain features and business logic
 └── README.md          # This file
 ```
@@ -49,7 +49,7 @@ Reference core documentation when:
 
 **Location:** [`./domain/`](./domain/)
 
-Project-specific architectural documentation for the **CalcPro financial calculator SaaS application**.
+Project-specific architectural documentation for the **YourApp financial calculator SaaS application**.
 
 ### What's in Domain?
 - Financial calculator system
@@ -63,7 +63,7 @@ Project-specific architectural documentation for the **CalcPro financial calcula
 
 ### When to use Domain?
 Reference domain documentation when:
-- Understanding CalcPro-specific features
+- Understanding YourApp-specific features
 - Working on calculator functionality
 - Implementing subscription features
 - Integrating with Stripe or Firebase
@@ -87,7 +87,7 @@ Reference domain documentation when:
 | [Error Handling](./core/error-handling.md) | Error handling and recovery patterns |
 | [Logging & Monitoring](./core/logging-monitoring.md) | Logging strategies and observability |
 
-### Domain Features (CalcPro-Specific)
+### Domain Features (YourApp-Specific)
 | Feature | Description |
 |---------|-------------|
 | [Business Model](./domain/business-model.md) | Subscription tiers, pricing, payment flows |
@@ -109,7 +109,7 @@ Reference domain documentation when:
 - Pattern-focused
 
 **Domain = Specific**
-- CalcPro business logic
+- YourApp business logic
 - Implementation details
 - Integration specifics
 - Feature workflows
@@ -118,10 +118,10 @@ Reference domain documentation when:
 ### Example
 
 **Core:** How to implement authentication with JWT tokens  
-**Domain:** How CalcPro uses Firebase Auth with custom claims for subscription tiers
+**Domain:** How YourApp uses Firebase Auth with custom claims for subscription tiers
 
 **Core:** How to design a subscription-based SaaS architecture  
-**Domain:** How CalcPro implements three tiers (Basic, Pro, Enterprise) with specific features
+**Domain:** How YourApp implements three tiers (Basic, Pro, Enterprise) with specific features
 
 ---
 
@@ -139,7 +139,7 @@ When adding new documentation:
 
 1. **Determine if it's Core or Domain**
    - Can this be used in other projects? → Core
-   - Is this specific to CalcPro? → Domain
+   - Is this specific to YourApp? → Domain
 
 2. **Place in appropriate folder**
    - Core: `./core/your-document.md`

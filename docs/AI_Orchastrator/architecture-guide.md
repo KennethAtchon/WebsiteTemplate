@@ -36,7 +36,7 @@ docs/AI_Orchastrator/
     │   ├── deployment-architecture.md
     │   └── monitoring-logging.md
     │
-    └── domain/                          # 🎯 CalcPro-specific
+    └── domain/                          # 🎯 YourApp-specific
         ├── README.md
         ├── calculator-system.md
         ├── calculator-service.md
@@ -139,9 +139,9 @@ docs/AI_Orchastrator/
 
 ---
 
-## 🎯 Domain Architecture (CalcPro-Specific)
+## 🎯 Domain Architecture (YourApp-Specific)
 
-**Purpose:** Implementation details specific to the **CalcPro financial calculator SaaS**
+**Purpose:** Implementation details specific to the **YourApp financial calculator SaaS**
 
 ### Categories
 
@@ -220,7 +220,7 @@ You want to:
 - Implement security → Read `core/security.md`
 - Plan database schema → Read `core/database-patterns.md`
 
-### Scenario 2: Understanding CalcPro
+### Scenario 2: Understanding YourApp
 
 **Look at:** [`domain/`](./architecture/domain/)
 

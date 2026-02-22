@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document outlines a comprehensive plan for adding unit and integration tests to the CalcPro application, prioritizing critical services that impact security, business logic, and user experience. The plan follows a phased approach, starting with the most critical services and building toward comprehensive coverage.
+This document outlines a comprehensive plan for adding unit and integration tests to the YourApp application, prioritizing critical services that impact security, business logic, and user experience. The plan follows a phased approach, starting with the most critical services and building toward comprehensive coverage.
 
 **Target Coverage Goals:**
 - **Phase 1 (Critical):** 70%+ coverage on security and payment services

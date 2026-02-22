@@ -85,7 +85,7 @@ From `next.config.ts`:
 
 **Item 54 — Decision: Not applicable at this time.**
 
-CalcPro is a SaaS web application, not a Progressive Web App. PWA features (service worker, offline support, app manifest install) would only add value if:
+YourApp is a SaaS web application, not a Progressive Web App. PWA features (service worker, offline support, app manifest install) would only add value if:
 - Users need offline access to calculator results
 - Mobile install-to-homescreen is a priority
 

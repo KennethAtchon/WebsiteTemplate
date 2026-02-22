@@ -87,9 +87,9 @@ The app already exposes `/api/metrics` (Prometheus format, requires `METRICS_SEC
 ```yaml
 # prometheus.yml
 scrape_configs:
-  - job_name: calcpro
+  - job_name: your-app
     static_configs:
-      - targets: ['calcpro.com']
+      - targets: ['your-app.com']
     metrics_path: /api/metrics
     bearer_token: <METRICS_SECRET>
     scheme: https

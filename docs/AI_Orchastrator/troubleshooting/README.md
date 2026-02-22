@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-This directory contains troubleshooting guides for common issues in the CalcPro application.
+This directory contains troubleshooting guides for common issues in the YourApp application.
 
 ## Available Guides
 

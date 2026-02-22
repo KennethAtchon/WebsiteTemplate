@@ -33,7 +33,7 @@ bun add @sentry/nextjs
 # In Railway environment variables:
 SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
 SENTRY_ORG=your-org
-SENTRY_PROJECT=calcpro
+SENTRY_PROJECT=your-app
 NEXT_PUBLIC_SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
 ```
 
@@ -81,11 +81,11 @@ The `/api/metrics` endpoint exposes Prometheus metrics. Create a Grafana dashboa
 
 | Panel | Metric | Visualization |
 |-------|--------|--------------|
-| Daily active users | `calcpro_active_users_total` | Time series |
-| Calculator usage by type | `calcpro_feature_usage_total{type}` | Bar chart |
-| Subscription signups | `calcpro_subscriptions_created_total` | Counter |
-| Revenue (MRR) | `calcpro_mrr_usd` | Gauge |
-| Churn rate | `calcpro_subscriptions_cancelled_total` | Time series |
+| Daily active users | `your_app_active_users_total` | Time series |
+| Calculator usage by type | `your_app_feature_usage_total{type}` | Bar chart |
+| Subscription signups | `your_app_subscriptions_created_total` | Counter |
+| Revenue (MRR) | `your_app_mrr_usd` | Gauge |
+| Churn rate | `your_app_subscriptions_cancelled_total` | Time series |
 
 ### Option B — Stripe Dashboard
 

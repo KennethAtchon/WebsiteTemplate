@@ -32,7 +32,7 @@ The app exposes a Prometheus-format metrics endpoint at `/api/metrics`.
 
 **Verify it's working:**
 ```bash
-curl -H "Authorization: Bearer <METRICS_SECRET>" https://calcpro.com/api/metrics
+curl -H "Authorization: Bearer <METRICS_SECRET>" https://your-app.com/api/metrics
 # Should return Prometheus text format starting with # HELP ...
 ```
 
@@ -46,7 +46,7 @@ Grafana Cloud has a hosted Prometheus that can remote-write from your app. This 
 
 1. Go to [grafana.com/auth/sign-up](https://grafana.com/auth/sign-up)
 2. Create a free stack (includes 10k metrics series, 50GB logs, 14-day retention)
-3. Note your **stack slug** (e.g. `calcpro`)
+3. Note your **stack slug** (e.g. `your-app`)
 
 ### Step 2 — Get your Prometheus remote-write credentials
 
@@ -76,9 +76,9 @@ AGENT_CONFIG_PATH=/etc/agent/config.river
 Create `grafana-agent-config.river` (or set as `AGENT_CONFIG` env var):
 
 ```hcl
-prometheus.scrape "calcpro_app" {
+prometheus.scrape "your_app_db" {
   targets = [{
-    __address__ = "calcpro-app.railway.internal:3000",
+    __address__ = "your-app.railway.internal:3000",
   }]
 
   metrics_path    = "/api/metrics"
@@ -122,8 +122,8 @@ brew install grafana-agent          # macOS
 
 # Create config.river
 cat > /tmp/agent-config.river <<'EOF'
-prometheus.scrape "calcpro" {
-  targets = [{ __address__ = "calcpro.com" }]
+prometheus.scrape "your-app" {
+  targets = [{ __address__ = "your-app.com" }]
   metrics_path    = "/api/metrics"
   scheme          = "https"
   scrape_interval = "15s"
@@ -204,12 +204,12 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: calcpro
+  - job_name: your-app
     scheme: https
     metrics_path: /api/metrics
     static_configs:
       - targets:
-          - calcpro.com
+          - your-app.com
     authorization:
       type: Bearer
       credentials: <YOUR_METRICS_SECRET>
@@ -224,7 +224,7 @@ docker compose -f docker-compose.monitoring.yml up -d
 
 # Verify Prometheus is scraping
 open http://localhost:9090/targets
-# calcpro should show state=UP
+# your-app should show state=UP
 ```
 
 ### Step 4 — Add Prometheus datasource in Grafana
@@ -317,7 +317,7 @@ rule_files:
 ```yaml
 # alerts.yml
 groups:
-  - name: calcpro
+  - name: your-app
     rules:
       - alert: HighErrorRate
         expr: |
@@ -352,12 +352,12 @@ groups:
           summary: "p95 DB query latency above 2s"
 
       - alert: AppDown
-        expr: up{job="calcpro"} == 0
+        expr: up{job="your-app"} == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "CalcPro app is not being scraped"
+          summary: "YourApp app is not being scraped"
 ```
 
 ---

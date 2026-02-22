@@ -2,7 +2,7 @@
 
 ## Overview
 
-CalcPro's subscription system is a fully automated, Firebase Stripe Extension-powered subscription management system that handles recurring billing, tier management, and access control through Firebase custom claims.
+YourApp's subscription system is a fully automated, Firebase Stripe Extension-powered subscription management system that handles recurring billing, tier management, and access control through Firebase custom claims.
 
 **Key Characteristics:**
 - **Storage:** Subscriptions stored in Firestore (not Prisma/PostgreSQL)

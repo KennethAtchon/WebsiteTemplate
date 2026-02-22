@@ -1,12 +1,12 @@
 /**
- * k6 Load Test Script — CalcPro
+ * k6 Load Test Script
  *
  * Tests the critical API endpoints under realistic load.
  * Requires k6: https://k6.io/docs/getting-started/installation/
  *
  * Usage:
  *   k6 run scripts/load-test.js
- *   k6 run --env BASE_URL=https://calcpro.com scripts/load-test.js
+ *   k6 run --env BASE_URL=https://your-app.com scripts/load-test.js
  *   k6 run --vus 50 --duration 5m scripts/load-test.js
  *
  * Stages:

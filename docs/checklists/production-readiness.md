@@ -98,7 +98,7 @@
 
 ## Post-Deployment
 
-- [ ] Health checks verified — run after first deploy: `curl https://calcpro.com/api/health`
+- [ ] Health checks verified — run after first deploy: `curl https://your-app.com/api/health`
 - [ ] Key user flows tested — manual smoke test post-deploy
 - [ ] Monitoring dashboards reviewed — check Railway Metrics + uptime monitor post-deploy
 - [ ] Error logs reviewed — check Railway Observability logs post-deploy

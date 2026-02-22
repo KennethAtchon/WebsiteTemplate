@@ -1,6 +1,6 @@
 # Template Roadmap: Making This a Proper Template
 
-This document outlines the changes needed to turn the current **calculator-product template** (CalcPro) into a **topic-agnostic SaaS template**. After these changes, the main product area (e.g. “calculators”) should be swappable for another subject (e.g. “document tools”, “image tools”) with minimal structural refactors—mainly config, copy, and one feature module.
+This document outlines the changes needed to turn the current **calculator-product template** (YourApp) into a **topic-agnostic SaaS template**. After these changes, the main product area (e.g. “calculators”) should be swappable for another subject (e.g. “document tools”, “image tools”) with minimal structural refactors—mainly config, copy, and one feature module.
 
 **Priority:** The project must be **easy for users to pull and start working**. Common infrastructure (auth, billing, subscriptions, etc.) is already set up so teams can focus on **core features** and product identity.
 
@@ -15,7 +15,7 @@ This document outlines the changes needed to turn the current **calculator-produ
   3. **Know exactly where to code** their main product (one “core feature” area + branding).
   4. **Change identity in one place** (app name, tagline, support email) and have it reflect everywhere.
 - **Success:**  
-  - Product name and tagline come from a single config (no hardcoded “CalcPro”).  
+  - Product name and tagline come from a single config (no hardcoded “YourApp”).  
   - The “main app feature” is a **concept** (e.g. “core feature” / “tools”) with one **default implementation** (calculators).  
   - Routes, DB model, and permissions use generic names; only the default implementation is calculator-specific.  
   - Documentation describes the template first, then “Calculator example” as one implementation.  
@@ -82,13 +82,13 @@ These are in addition to the technical renames (generic usage model, permissions
 
 | Area | Current | Template-ready? |
 |------|---------|------------------|
-| **Branding** | `APP_NAME = "CalcPro"` in one place; many hardcoded “CalcPro” in components | Partial |
+| **Branding** | `APP_NAME = "YourApp"` in one place; many hardcoded “YourApp” in components | Partial |
 | **Main feature** | Single feature: `features/calculator/` (calculator-only) | No |
 | **Routes** | `/calculator`, `/api/calculator/*` | No (calculator-specific) |
 | **Database** | `CalculatorUsage`, `calculator_usage` | No |
 | **Permissions** | `calculator-permissions.ts`, “calculations per month” | No |
-| **Copy** | 143+ keys reference CalcPro/calculators/financial | No (needs topic-agnostic keys + example set) |
-| **Docs** | “CalcPro financial calculator SaaS” everywhere | No |
+| **Copy** | 143+ keys reference YourApp/calculators/financial | No (needs topic-agnostic keys + example set) |
+| **Docs** | “YourApp financial calculator SaaS” everywhere | No |
 
 ---
 
@@ -100,8 +100,8 @@ These are in addition to the technical renames (generic usage model, permissions
 
 | Task | Details |
 |------|---------|
-| **Expand app constants** | In `project/shared/constants/app.constants.ts`: add `APP_TAGLINE`, `SUPPORT_EMAIL`, and optionally `PRODUCT_TOPIC` (e.g. `"calculator"`). Keep defaults as CalcPro so existing behavior is unchanged. |
-| **Remove hardcoded brand** | Replace every literal `"CalcPro"` (and product-specific taglines) with `APP_NAME` / `APP_DESCRIPTION` or translation keys that resolve from config. **Files to update:** `footer-custom.tsx`, `navbar.tsx`, `subscription-success.tsx`, `about/page.tsx`, `manifest.ts`, any other components that reference the product by name. |
+| **Expand app constants** | In `project/shared/constants/app.constants.ts`: add `APP_TAGLINE`, `SUPPORT_EMAIL`, and optionally `PRODUCT_TOPIC` (e.g. `"calculator"`). Keep defaults as YourApp so existing behavior is unchanged. |
+| **Remove hardcoded brand** | Replace every literal `"YourApp"` (and product-specific taglines) with `APP_NAME` / `APP_DESCRIPTION` or translation keys that resolve from config. **Files to update:** `footer-custom.tsx`, `navbar.tsx`, `subscription-success.tsx`, `about/page.tsx`, `manifest.ts`, any other components that reference the product by name. |
 | **Use constants in SEO/manifest** | Ensure `metadata.ts`, `structured-data.ts`, and `manifest.ts` use only `app.constants` (or i18n) for site name and descriptions. |
 
 **Files to touch (examples):**
@@ -207,13 +207,13 @@ These are in addition to the technical renames (generic usage model, permissions
 
 ### 7. Copy & Internationalization (i18n)
 
-**Objective:** No product name or topic (“CalcPro”, “calculator”, “financial”) hardcoded in UI; all from config or translations so a new topic only swaps config + translation set.
+**Objective:** No product name or topic (“YourApp”, “calculator”, “financial”) hardcoded in UI; all from config or translations so a new topic only swaps config + translation set.
 
 | Task | Details |
 |------|---------|
 | **Topic-agnostic keys** | Introduce generic keys where possible, e.g. `app.name`, `app.tagline`, `core_feature.title`, `core_feature.usage_limit_label`, `core_feature.usage_units` (e.g. “calculations” vs “documents” vs “exports”). Keep existing keys as the default (calculator) set. |
 | **Use app constants in i18n** | If the build or i18n setup allows, inject `APP_NAME` / `APP_DESCRIPTION` into a small set of “brand” keys so one config change updates the whole app. Otherwise, document that “replace en.json with your topic’s copy” is the template workflow. |
-| **Audit hardcoded strings** | Search for “CalcPro”, “calculator”, “calculation”, “financial” in `project/` (TS/TSX/JSON) and replace with translation keys or constants. |
+| **Audit hardcoded strings** | Search for “YourApp”, “calculator”, “calculation”, “financial” in `project/` (TS/TSX/JSON) and replace with translation keys or constants. |
 | **Example translation set** | Provide (or document) an example `en.calculator.json` or an “example topic” so new adopters can copy and adapt for their topic. |
 
 **Files to touch (examples):**
@@ -225,12 +225,12 @@ These are in addition to the technical renames (generic usage model, permissions
 
 ### 8. Documentation
 
-**Objective:** Docs describe the project as a **template** with a **default implementation** (calculator), not as “the CalcPro product.”
+**Objective:** Docs describe the project as a **template** with a **default implementation** (calculator), not as “the YourApp product.”
 
 | Task | Details |
 |------|---------|
-| **Overview & index** | In `docs/AI_Orchastrator/overview.md` and `index.md`: lead with “SaaS template” and “configurable core feature”; then “Default implementation: financial calculators (CalcPro-style).” |
-| **Architecture guide** | In `architecture-guide.md`: change “CalcPro-specific” to “Template default / example implementation” or “Domain (example: calculator).” |
+| **Overview & index** | In `docs/AI_Orchastrator/overview.md` and `index.md`: lead with “SaaS template” and “configurable core feature”; then “Default implementation: financial calculators (YourApp-style).” |
+| **Architecture guide** | In `architecture-guide.md`: change “YourApp-specific” to “Template default / example implementation” or “Domain (example: calculator).” |
 | **Domain docs** | In `architecture/domain/README.md` and domain docs: frame as “Example domain: calculator SaaS” and point to template roadmap for “how to change the topic.” |
 | **Calculator system doc** | In `calculator-system.md`: add a short “Template context” section: “This describes the default core-feature implementation (calculators). For a different topic, replace this module and config; see [Template Roadmap](../template-roadmap.md).” |
 | **Link roadmap** | Add a link to `docs/template-roadmap.md` from the main AI_Orchastrator index and from the architecture README. |
@@ -251,7 +251,7 @@ These are in addition to the technical renames (generic usage model, permissions
 | Phase | Focus | Outcome |
 |-------|--------|---------|
 | **0. Adopter onboarding** | README “Using this template,” `.env.example`, single template config, “Where to start coding” doc (or section in README) | Pull → configure → run is clear; adopters know where to build their feature |
-| **1. Branding** | Single source of truth for app name/description; remove hardcoded “CalcPro” from UI and metadata | One config to change product identity |
+| **1. Branding** | Single source of truth for app name/description; remove hardcoded “YourApp” from UI and metadata | One config to change product identity |
 | **2. Docs** | Rewrite overview and architecture docs as “template + default implementation” | New adopters see it as a template |
 | **3. Permissions & config** | Generic permission module and “core feature” config; optional `CORE_FEATURE_SLUG` | Tier/limits and feature list are topic-agnostic in naming |
 | **4. Data model** | Rename `CalculatorUsage` → `FeatureUsage`, add migration, update all references | Usage/history works for any topic |
@@ -274,7 +274,7 @@ Use this to track progress.
   - [x] “Where to start coding” doc or README section: core feature module, identity config, how to add/replace feature types
 - [x] **Branding**
   - [x] Expand `app.constants.ts` (name, description, tagline, optional topic/slug)
-  - [x] Remove all hardcoded “CalcPro” (and product taglines) from components and pages
+  - [x] Remove all hardcoded “YourApp” (and product taglines) from components and pages
   - [x] SEO/manifest use only constants or i18n
 - [x] **Documentation**
   - [x] Overview and index describe project as template with default (calculator) implementation
@@ -299,20 +299,20 @@ Use this to track progress.
 
 ## Double-check: 100% template-ready (Feb 2026)
 
-A full pass was done to ensure the project can be switched from “CalcPro” to another product (e.g. ResumeHelper) without leftover product-specific code:
+A full pass was done to ensure the project can be switched from “YourApp” to another product (e.g. ResumeHelper) without leftover product-specific code:
 
 | Area | Status | Notes |
 |------|--------|--------|
 | **app.constants.ts** | ✅ | Single place for APP_NAME, APP_DESCRIPTION, APP_TAGLINE, SUPPORT_EMAIL, SUPPORT_PHONE, CORE_FEATURE_SLUG. |
-| **Components / pages** | ✅ | No hardcoded "CalcPro" or support email; use constants or i18n. |
+| **Components / pages** | ✅ | No hardcoded "YourApp" or support email; use constants or i18n. |
 | **SEO / structured-data** | ✅ | Uses APP_NAME, SUPPORT_EMAIL, SUPPORT_PHONE; address is generic ("123 Example Street"). |
 | **docker-compose.yml** | ✅ | Container/network names and default DB are generic (`template_*`, `POSTGRES_DB=template`). |
 | **Order-confirmation email** | ✅ | HTML template uses `{{APP_NAME}}`, `{{SUPPORT_EMAIL}}`, `{{SUPPORT_PHONE}}`; resend.ts injects from app.constants. |
 | **Routes / API paths** | ✅ | Use CORE_FEATURE_PATH and CORE_FEATURE_API_PREFIX; no hardcoded `/calculator` in app code. |
-| **Translations (en.json)** | By design | Contains "CalcPro" and calculator copy; adopters replace for their product. |
-| **Docs** | ✅ | Describe project as template with default (calculator) implementation; [Quick swap](#quick-swap-calcpro--resumehelper-or-any-product) section added. |
+| **Translations (en.json)** | By design | Contains "YourApp" and calculator copy; adopters replace for their product. |
+| **Docs** | ✅ | Describe project as template with default (calculator) implementation; [Quick swap](#quick-swap-your-app--resumehelper-or-any-product) section added. |
 
-Result: one config file + translations + optional feature-module swap is enough to go from CalcPro to ResumeHelper (or any product).
+Result: one config file + translations + optional feature-module swap is enough to go from YourApp to ResumeHelper (or any product).
 
 ---
 
@@ -320,7 +320,7 @@ Result: one config file + translations + optional feature-module swap is enough 
 
 Code-side branding and config are now driven by a single source of truth:
 
-- **`app.constants.ts`** – Only place with default "CalcPro" / support@calcpro.com / support phone; all components and pages use `APP_NAME`, `APP_DESCRIPTION`, `APP_TAGLINE`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `CORE_FEATURE_PATH`, `CORE_FEATURE_API_PREFIX` from here.
+- **`app.constants.ts`** – Only place with default "YourApp" / support@your-app.com / support phone; all components and pages use `APP_NAME`, `APP_DESCRIPTION`, `APP_TAGLINE`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `CORE_FEATURE_PATH`, `CORE_FEATURE_API_PREFIX` from here.
 - **Components** – `contact-info.tsx`, `order-detail-modal.tsx`, terms/privacy/contact pages use `SUPPORT_EMAIL`; no hardcoded support email in code.
 - **SEO** – `metadata.ts` uses `APP_NAME` for site/twitter; production fallback URL is `https://example.com`; adopters set `NEXT_PUBLIC_BASE_URL`. `structured-data.ts` uses `SUPPORT_PHONE` and `SUPPORT_EMAIL` from app.constants (no hardcoded phone/address).
 - **CORS** – `envUtil.ts` default origins are `http://localhost:3000` and `https://example.com`; adopters set `CORS_ALLOWED_ORIGINS`.
@@ -328,16 +328,16 @@ Code-side branding and config are now driven by a single source of truth:
 - **Docker** – `docker-compose.yml` uses generic names: `template_db`, `template_redis`, `template_app`, `template-network`, default `POSTGRES_DB=template`. No product-specific container or network names.
 - **Email** – `public/templates/order-confirmation.html` uses placeholders `{{APP_NAME}}`, `{{SUPPORT_EMAIL}}`, `{{SUPPORT_PHONE}}`; `resend.ts` injects them from `app.constants.ts`.
 
-**Translations** (`en.json`) still contain "CalcPro" and calculator copy by design; adopters replace or edit that file for their product.
+**Translations** (`en.json`) still contain "YourApp" and calculator copy by design; adopters replace or edit that file for their product.
 
 ---
 
-## Quick swap: CalcPro → ResumeHelper (or any product)
+## Quick swap: YourApp → ResumeHelper (or any product)
 
 To turn this template into a different product (e.g. ResumeHelper, DocFlow) with minimal friction:
 
 1. **Identity (one file)** – In `project/shared/constants/app.constants.ts` set: `APP_NAME`, `APP_DESCRIPTION`, `APP_TAGLINE`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`. Optionally set `CORE_FEATURE_SLUG` (e.g. `"resumes"`) and add matching routes (see [Where to start coding](where-to-start-coding.md) §4).
-2. **Copy** – Replace or edit `project/translations/en.json` with your product’s name, tagline, and feature copy. Search for "CalcPro" / "calculator" in that file and update.
+2. **Copy** – Replace or edit `project/translations/en.json` with your product’s name, tagline, and feature copy. Search for "YourApp" / "calculator" in that file and update.
 3. **Core feature** – Either keep the default calculator implementation and tweak it, or replace `features/calculator/` (or add a new feature module and wire routes). Reuse the same usage model and permissions; see [Where to start coding](where-to-start-coding.md) §4.
 
 No need to hunt for brand strings in code: app constants and the email template are driven by `app.constants.ts`; the rest is translations and your feature module.
@@ -351,7 +351,7 @@ No need to hunt for brand strings in code: app constants and the email template 
 Once the above is done:
 
 - **New team pulls the template:** They follow README → copy env, set app name in one file, run install/migrate/dev. They see a running app with common stuff (auth, billing, admin) ready and one obvious place to build their core feature.
-- **To ship “CalcPro” as-is:** Keep default config and calculator implementation; no further renames required.
+- **To ship “YourApp” as-is:** Keep default config and calculator implementation; no further renames required.
 - **To add a second topic:** Implement a new feature module (and optionally a new translation set), reuse `FeatureUsage`, shared permissions, and tier limits; add route(s) or swap the default slug if using Option B for routes.
 - **To replace calculator entirely:** Swap the core-feature config and component map (or feature module), update translations and app constants, and optionally point the main route to the new module.
 

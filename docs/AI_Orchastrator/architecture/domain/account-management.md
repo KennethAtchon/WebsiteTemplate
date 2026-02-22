@@ -2,7 +2,7 @@
 
 ## Overview
 
-CalcPro's account management system provides users with comprehensive control over their profile, subscription, usage statistics, calculator access, and order history. The account page is the central hub for all user-facing features.
+YourApp's account management system provides users with comprehensive control over their profile, subscription, usage statistics, calculator access, and order history. The account page is the central hub for all user-facing features.
 
 **Key Features:**
 - **Profile Management:** Edit name, email, phone, address, notes

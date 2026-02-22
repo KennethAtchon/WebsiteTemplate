@@ -1,8 +1,8 @@
-# CalcPro Business Model - Domain Architecture
+# YourApp Business Model - Domain Architecture
 
 ## Overview
 
-CalcPro's subscription-based financial calculator SaaS with three tiers (Basic, Pro, Enterprise), monthly usage limits, one-time purchases, and automated subscription management.
+YourApp's subscription-based financial calculator SaaS with three tiers (Basic, Pro, Enterprise), monthly usage limits, one-time purchases, and automated subscription management.
 
 **Business Model:**
 - Three subscription tiers with hierarchical access

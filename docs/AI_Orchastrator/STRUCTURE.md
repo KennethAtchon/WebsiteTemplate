@@ -150,17 +150,17 @@ docs/AI_Orchastrator/
 
 ---
 
-### 🎯 Domain (CalcPro-Specific)
+### 🎯 Domain (YourApp-Specific)
 **Purpose:** Implementation details for THIS project
 
 **When to use:**
-- Working on CalcPro features
+- Working on YourApp features
 - Understanding business logic
 - Integrating with project services
 - Modifying existing functionality
 
 **Examples:**
-- How CalcPro's calculator system works
+- How YourApp's calculator system works
 - How the three-tier subscription model is implemented
 - How Stripe payments are processed
 - How Firebase Extension syncs subscriptions
@@ -188,7 +188,7 @@ docs/AI_Orchastrator/
               ↓ Applied to
 ┌─────────────────────────────────────┐
 │       DOMAIN ARCHITECTURE           │
-│     (CalcPro Implementation)        │
+│     (YourApp Implementation)        │
 │                                     │
 │  • Financial calculators            │
 │  • Subscription tiers               │
@@ -210,7 +210,7 @@ docs/AI_Orchastrator/
 2. Choose specific pattern → Read core doc
 3. See implementation → Check domain doc
 
-### For Understanding CalcPro
+### For Understanding YourApp
 1. `overview.md` - Get big picture
 2. `domain/README.md` - See all features
 3. Choose feature → Read domain doc
@@ -306,7 +306,7 @@ index.md
 
 1. **Determine category:**
    - Reusable pattern? → `core/`
-   - CalcPro-specific? → `domain/`
+   - YourApp-specific? → `domain/`
 
 2. **Create document:**
    - Follow naming conventions

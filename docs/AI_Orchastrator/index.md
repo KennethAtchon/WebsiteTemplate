@@ -1,6 +1,6 @@
 # AI Orchestrator Documentation Hub
 
-Welcome to the documentation for this **Next.js SaaS template**. The template includes auth, subscriptions, payments, and admin out of the box. The **default implementation** is a financial calculator product (CalcPro-style); you can keep it or replace it with your own core feature. See [Where to start coding](../where-to-start-coding.md) and [Template roadmap](../template-roadmap.md).
+Welcome to the documentation for this **Next.js SaaS template**. The template includes auth, subscriptions, payments, and admin out of the box. The **default implementation** is a financial calculator product (YourApp-style); you can keep it or replace it with your own core feature. See [Where to start coding](../where-to-start-coding.md) and [Template roadmap](../template-roadmap.md).
 
 ---
 
@@ -123,7 +123,7 @@ Central hub for all architecture documentation with links to both Core and Domai
 - Error Handling & Monitoring
 
 ### [Domain Architecture](./architecture/domain/)
-**CalcPro-specific implementations:**
+**YourApp-specific implementations:**
 - Calculator System (mortgage, loan, investment, retirement)
 - Subscription Business Model (3 tiers, usage limits)
 - Payment Processing (Stripe integration)
@@ -212,7 +212,7 @@ Default implementation (e.g. calculator) or your own core feature. Implementatio
 ### Why This Matters
 
 - **Reusability:** Core patterns can be applied to future projects
-- **Clarity:** Domain docs focus on CalcPro-specific details
+- **Clarity:** Domain docs focus on YourApp-specific details
 - **Maintainability:** Clear separation makes updates easier
 - **Onboarding:** New team members can learn patterns and specifics separately
 

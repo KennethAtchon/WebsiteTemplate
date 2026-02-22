@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This is a **Next.js 15 SaaS template** with auth, subscriptions, payments, and admin already set up. The **default implementation** is a professional financial calculator product (CalcPro-style: mortgage, loan, investment, retirement). You can keep it or replace it with your own core feature—see [Where to start coding](../where-to-start-coding.md) and [Template roadmap](../template-roadmap.md).
+This is a **Next.js 15 SaaS template** with auth, subscriptions, payments, and admin already set up. The **default implementation** is a professional financial calculator product (YourApp-style: mortgage, loan, investment, retirement). You can keep it or replace it with your own core feature—see [Where to start coding](../where-to-start-coding.md) and [Template roadmap](../template-roadmap.md).
 
 **Tech Stack:** Next.js 15, React 19, TypeScript, Prisma, PostgreSQL, Firebase, Stripe  
 **Architecture:** Full-stack SaaS with clean separation between subscriptions and orders; template-agnostic usage and permissions
@@ -560,7 +560,7 @@ Common issues and solutions:
 - [Code Organization](./architecture/core/code-organization.md)
 - [Error Handling](./architecture/core/error-handling.md)
 
-### Domain-Specific Documentation (CalcPro)
+### Domain-Specific Documentation (YourApp)
 **Features specific to this financial calculator SaaS:**
 - [Calculator System](./architecture/domain/calculator-system.md)
 - [Calculator Service](./architecture/domain/calculator-service.md)
@@ -587,7 +587,7 @@ Common issues and solutions:
 ### Documentation Navigation
 - [Architecture Guide](./architecture-guide.md) - How to navigate the documentation
 - [Core Architecture](./architecture/core/) - Reusable patterns for any project
-- [Domain Architecture](./architecture/domain/) - CalcPro-specific features
+- [Domain Architecture](./architecture/domain/) - YourApp-specific features
 
 ### Important Documents
 - [Main README](../../README.md) - Getting started

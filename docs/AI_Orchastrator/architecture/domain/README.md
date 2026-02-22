@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Template default** business logic and feature implementations. This documentation describes the **example implementation** (financial calculator product, CalcPro-style). You can keep it or replace it with your own core feature—see [Template roadmap](../../template-roadmap.md) and [Where to start coding](../../where-to-start-coding.md).
+**Template default** business logic and feature implementations. This documentation describes the **example implementation** (financial calculator product, YourApp-style). You can keep it or replace it with your own core feature—see [Template roadmap](../../template-roadmap.md) and [Where to start coding](../../where-to-start-coding.md).
 
 **What's in Domain:**
 - Subscription tiers (Basic/Pro/Enterprise) and tier configuration
@@ -21,7 +21,7 @@
 
 ### 💰 Business Model
 
-**[Business Model](./business-model.md)** - *CalcPro's subscription & payment model*
+**[Business Model](./business-model.md)** - *YourApp's subscription & payment model*
 - Three subscription tiers (Free, Basic, Pro, Enterprise)
 - Pricing and feature matrix
 - Monthly usage limits (50/500/unlimited calculations)
@@ -66,7 +66,7 @@
 
 ### File Count: 5 files
 
-**Domain documentation:** 5 files, focused on CalcPro-specific features
+**Domain documentation:** 5 files, focused on YourApp-specific features
 - Business Model
 - Subscription System
 - Calculator System
@@ -87,7 +87,7 @@ Generic infrastructure (moved to core):
 
 ---
 
-## CalcPro Business Logic
+## YourApp Business Logic
 
 ### Subscription Tiers
 
@@ -177,4 +177,4 @@ Start with:
 ---
 
 *Last Updated: January 2026*
-*Consolidation: Reduced from 11 files to 4 CalcPro-specific documents*
+*Consolidation: Reduced from 11 files to 4 YourApp-specific documents*

@@ -52,7 +52,7 @@
 - [x] Parameterized queries only (no string interpolation)
 - [x] Database credentials secured
 - [x] Connection pooling configured
-- [x] Least privilege database users — `calcpro_app` / `calcpro_readonly` roles documented in `docs/runbooks/database-least-privilege.md`; implement post-launch
+- [x] Least privilege database users — `your_app_db` / `your_app_readonly` roles documented in `docs/runbooks/database-least-privilege.md`; implement post-launch
 - [x] Database backups configured — `docs/runbooks/database-backups.md`; enable Railway automated backups (Pro plan) post-launch
 - [ ] Database access logs monitored — requires pg_stat_statements or log aggregation setup post-launch
 

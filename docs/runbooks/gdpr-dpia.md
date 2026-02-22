@@ -2,7 +2,7 @@
 
 **Completed:** Feb 21, 2026  
 **Next review:** Feb 21, 2027  
-**Controller:** CalcPro (operator of calcpro.com)
+**Controller:** YourApp (operator of your-app.com)
 
 ---
 
@@ -36,7 +36,7 @@
 ```
 User browser
     ↓ HTTPS (TLS 1.3 via Cloudflare)
-CalcPro app (Railway, EU-West region)
+YourApp app (Railway, EU-West region)
     ↓
 PostgreSQL (Railway) — profile, orders, usage history
     ↓
@@ -73,7 +73,7 @@ Stripe — payment processing (PCI DSS Level 1 certified)
 | Right to erasure (Art 17) | ✅ | `DELETE /api/users/delete-account` soft-deletes user + Firebase deletion |
 | Right to data portability (Art 20) | ✅ | `GET /api/users/export-data` returns full JSON data export |
 | Right to object (Art 21) | ✅ | `POST /api/users/object-to-processing` records objection to marketing/analytics |
-| Right to restrict processing (Art 18) | Partial | Contact `support@calcpro.com`; manual process until automated |
+| Right to restrict processing (Art 18) | Partial | Contact `support@your-app.com`; manual process until automated |
 | Right not to be subject to automated decisions (Art 22) | N/A | No solely-automated decisions with legal effect |
 
 ---

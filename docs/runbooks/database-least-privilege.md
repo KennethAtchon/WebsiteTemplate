@@ -19,9 +19,9 @@ Create two additional PostgreSQL roles:
 
 | Role | Permissions | Used by |
 |------|-------------|---------|
-| `calcpro_app` | SELECT, INSERT, UPDATE, DELETE on all tables | App at runtime |
-| `calcpro_readonly` | SELECT on all tables | Reporting, admin queries, analytics |
-| `calcpro_owner` (existing) | Full ownership | Migrations only (`prisma migrate deploy`) |
+| `your_app_db` | SELECT, INSERT, UPDATE, DELETE on all tables | App at runtime |
+| `your_app_readonly` | SELECT on all tables | Reporting, admin queries, analytics |
+| `your_app_owner` (existing) | Full ownership | Migrations only (`prisma migrate deploy`) |
 
 ---
 
@@ -31,36 +31,36 @@ Create two additional PostgreSQL roles:
 
 ```sql
 -- Create the limited app user
-CREATE USER calcpro_app WITH PASSWORD '<strong-random-password>';
+CREATE USER your_app_db WITH PASSWORD '<strong-random-password>';
 
 -- Grant runtime permissions only
-GRANT CONNECT ON DATABASE postgres TO calcpro_app;
-GRANT USAGE ON SCHEMA public TO calcpro_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO calcpro_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO calcpro_app;
+GRANT CONNECT ON DATABASE postgres TO your_app_db;
+GRANT USAGE ON SCHEMA public TO your_app_db;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO your_app_db;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO your_app_db;
 
 -- Ensure future tables also get these grants
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO calcpro_app;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO your_app_db;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO calcpro_app;
+  GRANT USAGE, SELECT ON SEQUENCES TO your_app_db;
 
 -- Create the read-only user
-CREATE USER calcpro_readonly WITH PASSWORD '<strong-random-password>';
-GRANT CONNECT ON DATABASE postgres TO calcpro_readonly;
-GRANT USAGE ON SCHEMA public TO calcpro_readonly;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO calcpro_readonly;
+CREATE USER your_app_readonly WITH PASSWORD '<strong-random-password>';
+GRANT CONNECT ON DATABASE postgres TO your_app_readonly;
+GRANT USAGE ON SCHEMA public TO your_app_readonly;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO your_app_readonly;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT SELECT ON TABLES TO calcpro_readonly;
+  GRANT SELECT ON TABLES TO your_app_readonly;
 ```
 
 ### 2. Update Railway environment variables
 
 | Variable | Value | Used for |
 |----------|-------|----------|
-| `DATABASE_URL` | `postgresql://calcpro_app:...@host/db` | App runtime |
-| `DATABASE_MIGRATION_URL` | `postgresql://calcpro_owner:...@host/db` | Prisma migrations |
-| `DATABASE_READONLY_URL` | `postgresql://calcpro_readonly:...@host/db` | Analytics / reporting |
+| `DATABASE_URL` | `postgresql://your_app_db:...@host/db` | App runtime |
+| `DATABASE_MIGRATION_URL` | `postgresql://your_app_owner:...@host/db` | Prisma migrations |
+| `DATABASE_READONLY_URL` | `postgresql://your_app_readonly:...@host/db` | Analytics / reporting |
 
 ### 3. Update prisma schema datasource (for migration URL)
 
@@ -78,11 +78,11 @@ The `url` is used at runtime by the app (limited privileges).
 ### 4. Verify
 
 ```sql
--- Confirm calcpro_app cannot drop tables
-SET ROLE calcpro_app;
+-- Confirm your_app_db cannot drop tables
+SET ROLE your_app_db;
 DROP TABLE "user"; -- Should fail with "permission denied"
 
--- Confirm calcpro_app can read/write
+-- Confirm your_app_db can read/write
 SELECT COUNT(*) FROM "user"; -- Should succeed
 ```
 

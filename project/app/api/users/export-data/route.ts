@@ -13,6 +13,7 @@ import { debugLog } from "@/shared/utils/debug";
 import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import { APP_NAME } from "@/shared/constants/app.constants";
 
 async function getHandler(request: NextRequest) {
   const authResult = await requireAuth(request);
@@ -70,7 +71,7 @@ async function getHandler(request: NextRequest) {
 
     const exportData = {
       exportedAt: new Date().toISOString(),
-      dataController: "CalcPro",
+      dataController: APP_NAME,
       gdprBasis: "Article 20 — Right to Data Portability",
       profile: user,
       orders,
@@ -86,7 +87,7 @@ async function getHandler(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Content-Disposition": `attachment; filename="calcpro-data-export-${new Date().toISOString().split("T")[0]}.json"`,
+        "Content-Disposition": `attachment; filename="${APP_NAME.toLowerCase().replace(/\s+/g, "-")}-data-export-${new Date().toISOString().split("T")[0]}.json"`,
         "Cache-Control": "no-store",
       },
     });
