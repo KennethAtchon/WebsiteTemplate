@@ -173,6 +173,10 @@ jobs:
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
           NEXT_PUBLIC_FIREBASE_APP_ID: "1:000000000000:web:000000000000000000000000"
           NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_placeholder"
+          FIREBASE_CLIENT_EMAIL: "ci-placeholder@ci-placeholder.iam.gserviceaccount.com"
+          FIREBASE_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7placeholder\n-----END PRIVATE KEY-----\n"
+          CSRF_SECRET: "0000000000000000000000000000000000000000000000000000000000000000"
+          ENCRYPTION_KEY: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
