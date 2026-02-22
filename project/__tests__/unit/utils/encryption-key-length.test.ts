@@ -1,18 +1,24 @@
 /**
  * Covers getEncryptionKey invalid length branch.
- * Must run before encryption.test.ts so encryption loads with mocked envUtil.
+ * Uses process.env manipulation instead of mock.module to avoid leaking
+ * module mocks to subsequent test files in the same worker.
  */
-import { describe, expect, test, mock } from "bun:test";
-
-const envUtil = await import("@/shared/utils/config/envUtil");
-mock.module("@/shared/utils/config/envUtil", () => ({
-  ...envUtil,
-  ENCRYPTION_KEY: "short",
-}));
-const { encrypt } = await import("@/shared/utils/security/encryption");
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { encrypt } from "@/shared/utils/security/encryption";
 
 describe("encryption key length", () => {
+  let savedKey: string | undefined;
+
+  beforeEach(() => {
+    savedKey = process.env.ENCRYPTION_KEY;
+  });
+
+  afterEach(() => {
+    process.env.ENCRYPTION_KEY = savedKey;
+  });
+
   test("encrypt throws when ENCRYPTION_KEY length is not 32", () => {
+    process.env.ENCRYPTION_KEY = "short";
     expect(() => encrypt("x")).toThrow(
       "ENCRYPTION_KEY must be 32 characters (256 bits) for AES-256-GCM"
     );

@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { ENCRYPTION_KEY } from "@/shared/utils/config/envUtil";
 
 const ENCRYPTION_CONFIG = {
   ALGORITHM: "aes-256-gcm",
@@ -19,10 +18,12 @@ const ENCRYPTION_ERRORS = {
 } as const;
 
 /**
- * Get and validate encryption key from environment
+ * Get and validate encryption key from environment at call time.
+ * Read directly from process.env so tests can control the value via mock.module
+ * on envUtil without requiring a module re-evaluation.
  */
 function getEncryptionKey(): string {
-  const key = ENCRYPTION_KEY;
+  const key = process.env.ENCRYPTION_KEY;
   if (!key) {
     throw new Error(ENCRYPTION_ERRORS.MISSING_KEY);
   }

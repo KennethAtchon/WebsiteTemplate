@@ -1,18 +1,24 @@
 /**
- * Covers getEncryptionKey validation (missing key, invalid length).
- * Must run before encryption.test.ts so encryption loads with mocked envUtil.
+ * Covers getEncryptionKey validation (missing key).
+ * Uses process.env manipulation instead of mock.module to avoid leaking
+ * module mocks to subsequent test files in the same worker.
  */
-import { describe, expect, test, mock } from "bun:test";
-
-const envUtil = await import("@/shared/utils/config/envUtil");
-mock.module("@/shared/utils/config/envUtil", () => ({
-  ...envUtil,
-  ENCRYPTION_KEY: "",
-}));
-const { encrypt } = await import("@/shared/utils/security/encryption");
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { encrypt } from "@/shared/utils/security/encryption";
 
 describe("encryption key validation", () => {
+  let savedKey: string | undefined;
+
+  beforeEach(() => {
+    savedKey = process.env.ENCRYPTION_KEY;
+  });
+
+  afterEach(() => {
+    process.env.ENCRYPTION_KEY = savedKey;
+  });
+
   test("encrypt throws when ENCRYPTION_KEY is empty", () => {
+    process.env.ENCRYPTION_KEY = "";
     expect(() => encrypt("x")).toThrow(
       "Environment variable ENCRYPTION_KEY is required but not set"
     );

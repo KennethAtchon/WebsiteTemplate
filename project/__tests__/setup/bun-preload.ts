@@ -128,7 +128,8 @@ process.env.APP_ENV = "test";
 process.env.NEXT_PUBLIC_FIREBASE_API_KEY =
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "test-api-key";
 process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-project.firebaseapp.com";
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
+  "test-project.firebaseapp.com";
 process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID =
   process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "test-project";
 process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET =
@@ -153,6 +154,9 @@ process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "a".repeat(32);
 process.env.CSRF_SECRET = process.env.CSRF_SECRET || "0".repeat(64);
 process.env.CORS_ALLOWED_ORIGINS =
   process.env.CORS_ALLOWED_ORIGINS || "http://localhost:3000";
+// Needed for resend email validation tests to exercise the validation path
+process.env.RESEND_API_KEY =
+  process.env.RESEND_API_KEY || "re_test_placeholder";
 
 // ---------------------------------------------------------------------------
 // Global mock refs for tests to override (e.g. mockResolvedValue)
