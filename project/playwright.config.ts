@@ -63,20 +63,25 @@ export default defineConfig({
       use: { ...devices["Desktop Firefox"] },
     },
 
-    {
-      name: "webkit",
-      use: { ...devices["Desktop Safari"] },
-    },
+    // webkit (Safari) requires system libraries (libicu74, libjpeg-turbo8, gstreamer1.0-libav)
+    // that are only available on Debian/Ubuntu. Disabled on Fedora/RHEL systems.
+    // {
+    //   name: "webkit",
+    //   use: { ...devices["Desktop Safari"] },
+    // },
 
     /* Test against mobile viewports. */
     {
       name: "Mobile Chrome",
       use: { ...devices["Pixel 5"] },
     },
-    {
-      name: "Mobile Safari",
-      use: { ...devices["iPhone 12"] },
-    },
+
+    // Mobile Safari uses webkit engine which requires Debian/Ubuntu system libs.
+    // Disabled on Fedora/RHEL systems.
+    // {
+    //   name: "Mobile Safari",
+    //   use: { ...devices["iPhone 12"] },
+    // },
 
     /* Test against branded browsers. */
     // {

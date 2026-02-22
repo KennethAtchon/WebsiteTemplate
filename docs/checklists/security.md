@@ -61,8 +61,8 @@
 - [x] React escapes output by default
 - [x] DOMPurify used for user HTML content
 - [x] No `eval()` or `Function()` with user input
-- [ ] localStorage used securely (no sensitive data)
-- [ ] Sensitive tokens in httpOnly cookies
+- [x] localStorage used securely (no sensitive data) — Firebase uses IndexedDB for auth tokens, no sensitive data in localStorage
+- [ ] Sensitive tokens in httpOnly cookies — Firebase auth tokens managed by Firebase SDK (IndexedDB), not httpOnly cookies
 - [x] Client-side validation (UX) + server-side validation (security)
 - [x] XSS protection measures in place
 

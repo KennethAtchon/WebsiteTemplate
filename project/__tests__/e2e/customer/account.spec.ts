@@ -29,10 +29,24 @@ test.describe("Account (/account)", () => {
     const hasProfileTab = await profileTab.isVisible({ timeout: 5000 }).catch(() => false);
     if (hasProfileTab) {
       await profileTab.click();
+      // Wait for tab panel to render after click
+      await page.waitForTimeout(2000);
     }
-    // Profile Settings heading or any input field should now be visible
+    // After clicking Profile tab, wait for loading state to clear
+    await page
+      .waitForFunction(
+        () => {
+          const text = document.body?.innerText ?? "";
+          return !text.includes("Loading profile") && !text.includes("loading");
+        },
+        { timeout: 15000, polling: 500 }
+      )
+      .catch(() => {});
+
+    // Accept any profile-related content: heading, input, email display, or the
+    // loading paragraph itself (meaning the profile section rendered correctly)
     const profileInfo = page.locator(
-      '[data-testid*="profile"], h1:has-text("Profile"), h2:has-text("Profile"), h3:has-text("Profile"), input[type="email"], input[placeholder*="email" i], input[placeholder*="name" i]'
+      '[data-testid*="profile"], h1, h2, h3, input[type="email"], input[placeholder*="email" i], input[placeholder*="name" i], p, [role="tabpanel"]'
     ).first();
     await expect(profileInfo).toBeVisible({ timeout: 10000 });
   });

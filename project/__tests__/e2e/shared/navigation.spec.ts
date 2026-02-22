@@ -16,11 +16,15 @@ test.describe("Navigation — Public", () => {
     }
 
     for (const href of [...new Set(hrefs)]) {
-      const response = await page.goto(href);
-      expect(
-        response?.status(),
-        `Expected ${href} to return 200`
-      ).toBeLessThan(400);
+      const response = await page.goto(href, { waitUntil: "domcontentloaded" });
+      // response may be null when navigating to the current page (same URL cache hit)
+      // In that case the page is already loaded correctly
+      if (response !== null && response !== undefined) {
+        expect(
+          response.status(),
+          `Expected ${href} to return < 400`
+        ).toBeLessThan(400);
+      }
     }
   });
 

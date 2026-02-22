@@ -2,12 +2,14 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Contact Form (/contact)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/contact");
+    await page.goto("/contact", { waitUntil: "domcontentloaded" });
   });
 
   test("contact page loads", async ({ page }) => {
-    const response = await page.goto("/contact");
-    expect(response?.status()).toBe(200);
+    // Navigate fresh to capture a real response status
+    const response = await page.goto("/contact", { waitUntil: "domcontentloaded" });
+    // Accept 200 (fresh) or 304 (browser cached — page still loaded correctly)
+    expect([200, 304]).toContain(response?.status());
   });
 
   test("form fields are visible", async ({ page }) => {

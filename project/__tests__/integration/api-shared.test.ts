@@ -4,7 +4,7 @@
  * Covers: /api/shared/upload, /api/shared/emails, /api/shared/contact-messages
  * Mocks: requireAuth, requireAdmin, storage, Resend/email, prisma.contactMessage.
  */
-import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
 import { NextRequest, NextResponse } from "next/server";
 import {
   POST as SharedUploadPOST,
@@ -97,6 +97,11 @@ mock.module("@/shared/services/email/resend", () => ({
 // ---------------------------------------------------------------------------
 // Mock file-validation to always validate (avoid real file magic bytes check)
 // ---------------------------------------------------------------------------
+// Capture real module before mocking so we can restore it in afterAll,
+// preventing the mock from bleeding into unit tests that run later.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const _realFileValidation = require("../../shared/utils/validation/file-validation");
+
 mock.module("@/shared/utils/validation/file-validation", () => ({
   validateFile: mock(() =>
     Promise.resolve({
@@ -143,6 +148,12 @@ const mockContactMessage = {
 };
 
 describe("Shared API Integration Tests", () => {
+  afterAll(() => {
+    // Restore the real file-validation module so unit tests that run after this
+    // file are not affected by the mock registered at module load time.
+    mock.module("@/shared/utils/validation/file-validation", () => _realFileValidation);
+  });
+
   beforeEach(async () => {
     (requireAuth as any).mockResolvedValue(mockAuthResult);
     (requireAdmin as any).mockResolvedValue(mockAdminResult);

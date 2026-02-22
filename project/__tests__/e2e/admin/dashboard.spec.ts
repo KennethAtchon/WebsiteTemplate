@@ -38,10 +38,18 @@ test.describe("Admin Dashboard (/admin/dashboard)", () => {
   });
 
   test("admin sidebar navigation is visible", async ({ adminPage: page }) => {
+    // Desktop: sidebar nav is visible; Mobile: hamburger menu button is visible
     const sidebar = page.locator(
       'nav, aside, [data-testid="sidebar"], [data-testid*="nav"]'
     ).first();
-    await expect(sidebar).toBeVisible({ timeout: 5000 });
+    const isSidebarVisible = await sidebar.isVisible({ timeout: 5000 }).catch(() => false);
+    if (!isSidebarVisible) {
+      // Mobile viewport: look for the hamburger button that opens the sidebar
+      const menuBtn = page.locator('header button').first();
+      await expect(menuBtn).toBeVisible({ timeout: 5000 });
+    } else {
+      await expect(sidebar).toBeVisible();
+    }
   });
 
   test("sidebar has links to key admin sections", async ({

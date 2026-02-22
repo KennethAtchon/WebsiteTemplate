@@ -84,7 +84,7 @@
 
 ## Accessibility Testing
 
-> ARIA attributes used throughout components. Lighthouse CI includes accessibility auditing. No axe/aria assertion-level testing configured yet.
+> ARIA attributes used throughout components. Lighthouse CI (`@lhci/cli`) is fully configured in `.lighthouserc.cjs` with an enforced accessibility score minimum of 0.9. No axe-core assertion-level testing configured yet.
 
 - [ ] Keyboard navigation tested
 - [ ] Screen reader compatibility tested
@@ -93,7 +93,7 @@
 - [ ] Focus indicators visible
 - [ ] Alt text for images
 - [ ] Form labels associated
-- [ ] Accessibility audit performed — Lighthouse CI available but not yet run
+- [ ] Accessibility audit performed — Lighthouse CI configured (`bun run lighthouse`) but not yet run against production
 
 ## Manual Testing
 
@@ -107,9 +107,9 @@
 
 > Runner: Bun. Config: `bunfig.toml` (preload, coverage reporters, timeout). Scripts in `package.json`: `test`, `test:unit`, `test:watch`, `test:coverage`, `test:ci`, `test:e2e`.
 
-- [ ] CI/CD pipeline includes tests — no pipeline configured yet
-- [ ] Tests run automatically on commits
-- [ ] Test failures block deployment
+- [ ] CI/CD pipeline includes tests — no CI/CD pipeline configured
+- [ ] Tests run automatically on commits — no CI/CD pipeline configured
+- [ ] Test failures block deployment — no CI/CD pipeline configured
 - [x] Test reports generated — Bun coverage (text + lcov), Playwright HTML + JSON reporters configured
 - [x] Test environment configured — `bunfig.toml`, `bun-preload.ts`, env vars set in preload
 - [ ] Test data management in place — test fixtures are inline; no shared seed/factory layer yet

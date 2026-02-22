@@ -229,3 +229,8 @@ export function getRegistry(): PromRegistry | null {
   init();
   return _registry;
 }
+
+/** Named export for tests and direct consumers that need the registry instance. */
+export const registry = {
+  get: () => getRegistry(),
+};

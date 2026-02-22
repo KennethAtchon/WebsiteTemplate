@@ -15,7 +15,7 @@ End-to-end tests verify complete user flows through a real browser against a run
 | Playwright installed | ✅ | `project/node_modules` |
 | `playwright.config.ts` | ✅ | `project/playwright.config.ts` |
 | `test:e2e` npm script | ✅ | `project/package.json` |
-| Browsers: Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari | ✅ | Playwright config |
+| Browsers: Chromium, Firefox, Mobile Chrome | ✅ | Playwright config (WebKit/Mobile Safari disabled — requires Debian/Ubuntu system libs, not available on Fedora/RHEL) |
 | HTML + JSON reporters | ✅ | Playwright config |
 | Traces/screenshots/video on failure | ✅ | Playwright config |
 | `__tests__/e2e/` directory | ✅ | Created with all phase subdirs |

@@ -6,8 +6,8 @@
 
 ## Privacy & Data Protection
 
-- [ ] Privacy policy up to date
-- [ ] Terms of service up to date
+- [x] Privacy policy up to date — `app/(public)/privacy/page.tsx` fully implemented
+- [x] Terms of service up to date — `app/(public)/terms/page.tsx` fully implemented
 - [ ] Cookie policy implemented (if applicable)
 - [ ] Cookie consent mechanism (if applicable)
 - [ ] Data collection practices documented
