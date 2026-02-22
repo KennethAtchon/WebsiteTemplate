@@ -171,8 +171,10 @@ export function SubscriptionAnalytics() {
                 <XAxis dataKey="tier" />
                 <YAxis />
                 <Tooltip
-                  formatter={(value: number) =>
-                    `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                  formatter={(value: number | undefined) =>
+                    value !== undefined
+                      ? `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                      : ""
                   }
                 />
                 <Bar dataKey="revenue" fill="#8884d8" />

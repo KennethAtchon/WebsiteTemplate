@@ -277,8 +277,10 @@ export function InvestmentCalculator() {
                     <XAxis dataKey="year" />
                     <YAxis />
                     <Tooltip
-                      formatter={(value: number) =>
-                        `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                      formatter={(value: number | undefined) =>
+                        value !== undefined
+                          ? `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                          : ""
                       }
                     />
                     <Legend />
