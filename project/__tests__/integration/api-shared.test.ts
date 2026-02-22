@@ -102,7 +102,6 @@ mock.module("@/shared/services/email/resend", () => ({
   ),
 }));
 
-
 const mockAuthResult = {
   user: {
     id: "test-user-id",

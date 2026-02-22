@@ -176,6 +176,9 @@ Plan to make this repo a **topic-agnostic SaaS template**: branding, generic cor
 ### "I want to make this a template or change the product topic"
 → Follow [**Template Roadmap**](../template-roadmap.md)
 
+### "I need a map of the whole project and what to change"
+→ Read the [**Template Guide**](../TEMPLATE_GUIDE.md)
+
 ---
 
 ## 📊 Project Stats
@@ -193,6 +196,7 @@ Plan to make this repo a **topic-agnostic SaaS template**: branding, generic cor
 ## 🔗 External Links
 
 - [Project README](../../README.md) - Getting started, development setup
+- [Template Guide](../TEMPLATE_GUIDE.md) - Full project map and "make it yours" reference
 - [Main Codebase](../../project/) - Source code
 - [Tests](../../project/__tests__/) - Test files
 - [Scripts](../../project/scripts/README.md) - Bulk codebase transformation scripts and guidelines
