@@ -1,18 +1,38 @@
 /**
- * Support Page - Placeholder
+ * Support Center Page
  *
- * Support page placeholder for future implementation.
+ * Getting started guide, account & billing FAQ, and troubleshooting steps.
  */
 
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { useTranslations } from "next-intl";
-import { HelpCircle, Sparkles } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/shared/components/ui/accordion";
+import {
+  HelpCircle,
+  Rocket,
+  CreditCard,
+  Calculator,
+  Wrench,
+  CheckCircle2,
+  ArrowRight,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/shared/constants/app.constants";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -25,8 +45,69 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const revalidate = 3600;
 
-export default function SupportPage() {
-  const t = useTranslations();
+export default async function SupportPage() {
+  const t = await getTranslations();
+
+  const gettingStartedSteps = [
+    t("support_step_signup"),
+    t("support_step_choose_plan"),
+    t("support_step_pick_calculator"),
+    t("support_step_enter_inputs"),
+    t("support_step_export"),
+  ];
+
+  const accountFAQs = [
+    {
+      question: t("support_change_plan"),
+      answer: t("support_change_plan_answer"),
+    },
+    {
+      question: t("support_billing_question"),
+      answer: t("support_billing_answer"),
+    },
+    {
+      question: t("support_reset_question"),
+      answer: t("support_reset_answer"),
+    },
+    {
+      question: t("support_export_question"),
+      answer: t("support_export_answer"),
+    },
+  ];
+
+  const troubleshootingFAQs = [
+    {
+      question: t("support_calc_not_loading"),
+      answer: t("support_calc_not_loading_answer"),
+    },
+    {
+      question: t("support_payment_failed"),
+      answer: t("support_payment_failed_answer"),
+    },
+  ];
+
+  const categories = [
+    {
+      title: t("support_getting_started_title"),
+      description: t("support_getting_started_desc"),
+      icon: Rocket,
+    },
+    {
+      title: t("support_account_title"),
+      description: t("support_account_desc"),
+      icon: CreditCard,
+    },
+    {
+      title: t("support_calculators_title"),
+      description: t("support_calculators_desc"),
+      icon: Calculator,
+    },
+    {
+      title: t("support_troubleshooting_title"),
+      description: t("support_troubleshooting_desc"),
+      icon: Wrench,
+    },
+  ];
 
   return (
     <PageLayout variant="public">
@@ -34,30 +115,189 @@ export default function SupportPage() {
         badge={{ icon: HelpCircle, text: t("metadata_support_title") }}
         title={
           <>
-            {t("support_title").split(" ").slice(0, 1).join(" ")}{" "}
+            Support
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              {t("support_title").split(" ").slice(1).join(" ")}
+              Center
             </span>
           </>
         }
         description={t("support_description")}
+        showGradient
       />
 
-      {/* Placeholder Content */}
-      <Section maxWidth="2xl">
-        <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
-          <CardContent className="p-8 md:p-12 text-center">
-            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-              <Sparkles className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="mb-4 text-3xl font-bold tracking-tight">
-              {t("api_documentation_coming_soon_title")}
-            </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              {t("support_coming_soon_description")}
-            </p>
-          </CardContent>
-        </Card>
+      <Section maxWidth="5xl">
+        <div className="space-y-10">
+          {/* Category Overview */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map(({ title, description, icon: Icon }) => (
+              <div
+                key={title}
+                className="rounded-xl border bg-card p-5 shadow-sm"
+              >
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Icon className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="mb-1 font-semibold">{title}</h3>
+                <p className="text-sm text-muted-foreground">{description}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Getting Started */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Rocket className="h-5 w-5 text-primary" />
+                </div>
+                {t("support_getting_started_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ol className="space-y-3">
+                {gettingStartedSteps.map((step, i) => (
+                  <li key={step} className="flex items-start gap-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                      {i + 1}
+                    </span>
+                    <span className="text-muted-foreground pt-0.5">{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="pt-2 flex flex-col gap-2 sm:flex-row sm:gap-4">
+                <Link
+                  href="/faq"
+                  className="inline-flex items-center gap-1 text-sm text-primary hover:underline font-medium"
+                >
+                  {t("support_faq_link")}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1 text-sm text-primary hover:underline font-medium"
+                >
+                  {t("support_contact_link")}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Account & Billing FAQ */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <CreditCard className="h-5 w-5 text-primary" />
+                </div>
+                {t("support_account_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {accountFAQs.map((item, i) => (
+                  <AccordionItem
+                    key={i}
+                    value={`account-${i}`}
+                    className="border-b last:border-b-0"
+                  >
+                    <AccordionTrigger className="text-left font-semibold hover:no-underline py-4">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pb-4">
+                      {item.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+
+          {/* Calculators */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Calculator className="h-5 w-5 text-primary" />
+                </div>
+                {t("support_calculators_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {[
+                { name: "Mortgage Calculator", path: "/calculator" },
+                { name: "Loan Calculator", path: "/calculator" },
+                { name: "Investment Calculator", path: "/calculator" },
+                { name: "Retirement Calculator", path: "/calculator" },
+              ].map(({ name, path }) => (
+                <div key={name} className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
+                  <Link
+                    href={path}
+                    className="text-muted-foreground hover:text-primary hover:underline"
+                  >
+                    {name}
+                  </Link>
+                </div>
+              ))}
+              <p className="pt-2 text-sm text-muted-foreground">
+                {t("faq_support_training_answer")}
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Troubleshooting */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Wrench className="h-5 w-5 text-primary" />
+                </div>
+                {t("support_troubleshooting_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {troubleshootingFAQs.map((item, i) => (
+                  <AccordionItem
+                    key={i}
+                    value={`troubleshoot-${i}`}
+                    className="border-b last:border-b-0"
+                  >
+                    <AccordionTrigger className="text-left font-semibold hover:no-underline py-4">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground pb-4">
+                      {item.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+
+          {/* Contact CTA */}
+          <Card className="border-2 bg-gradient-to-br from-primary/5 via-purple-500/5 to-blue-500/5">
+            <CardContent className="p-8 md:p-12 text-center">
+              <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                <HelpCircle className="h-8 w-8 text-primary" />
+              </div>
+              <h2 className="mb-4 text-3xl font-bold tracking-tight">
+                {t("support_still_need_help")}
+              </h2>
+              <p className="mb-6 text-lg text-muted-foreground">
+                {t("support_reach_out")}
+              </p>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="inline-flex items-center gap-2 text-primary hover:underline font-semibold text-lg"
+              >
+                {SUPPORT_EMAIL}
+                <ArrowRight className="h-5 w-5" />
+              </a>
+            </CardContent>
+          </Card>
+        </div>
       </Section>
     </PageLayout>
   );

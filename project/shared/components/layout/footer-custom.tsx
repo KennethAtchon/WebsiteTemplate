@@ -243,6 +243,12 @@ export default function FooterCustom() {
             <Link href="/terms" className="text-gray-700 hover:text-teal-600">
               {t("metadata_terms_title")}
             </Link>
+            <Link href="/cookies" className="text-gray-700 hover:text-teal-600">
+              {t("metadata_cookies_title")}
+            </Link>
+            <Link href="/accessibility" className="text-gray-700 hover:text-teal-600">
+              {t("metadata_accessibility_title")}
+            </Link>
             <Button
               variant="outline"
               onClick={handleAdminClick}

@@ -1,16 +1,21 @@
 /**
- * API Documentation Page - Placeholder
+ * API Documentation Page
  *
- * API documentation page placeholder for future implementation.
+ * Documents all public-facing API endpoints for CalcPro.
  */
 
 import { PageLayout } from "@/shared/components/layout/page-layout";
 import { HeroSection } from "@/shared/components/layout/hero-section";
 import { Section } from "@/shared/components/custom-ui/section";
 import { createPageMetadata } from "@/shared/services/seo/page-metadata";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { useTranslations } from "next-intl";
-import { Code, Sparkles } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { Badge } from "@/shared/components/ui/badge";
+import { Code, Lock, Zap, CheckCircle2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
@@ -25,8 +30,110 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const revalidate = 3600;
 
-export default function APIDocumentationPage() {
-  const t = useTranslations();
+interface EndpointRow {
+  method: string;
+  path: string;
+  description: string;
+}
+
+interface EndpointGroup {
+  title: string;
+  endpoints: EndpointRow[];
+}
+
+export default async function APIDocumentationPage() {
+  const t = await getTranslations();
+
+  const endpointGroups: EndpointGroup[] = [
+    {
+      title: t("api_calculators_title"),
+      endpoints: [
+        {
+          method: "GET",
+          path: t("api_endpoint_types"),
+          description: t("api_endpoint_types_desc"),
+        },
+        {
+          method: "POST",
+          path: t("api_endpoint_calculate"),
+          description: t("api_endpoint_calculate_desc"),
+        },
+        {
+          method: "GET",
+          path: t("api_endpoint_history"),
+          description: t("api_endpoint_history_desc"),
+        },
+        {
+          method: "POST",
+          path: t("api_endpoint_export"),
+          description: t("api_endpoint_export_desc"),
+        },
+        {
+          method: "GET",
+          path: t("api_endpoint_usage"),
+          description: t("api_endpoint_usage_desc"),
+        },
+      ],
+    },
+    {
+      title: t("api_subscriptions_title"),
+      endpoints: [
+        {
+          method: "GET",
+          path: t("api_endpoint_subscription_current"),
+          description: t("api_endpoint_subscription_current_desc"),
+        },
+        {
+          method: "GET",
+          path: t("api_endpoint_subscription_portal"),
+          description: t("api_endpoint_subscription_portal_desc"),
+        },
+      ],
+    },
+    {
+      title: t("api_user_title"),
+      endpoints: [
+        {
+          method: "GET",
+          path: t("api_endpoint_profile"),
+          description: t("api_endpoint_profile_desc"),
+        },
+        {
+          method: "DELETE",
+          path: t("api_endpoint_delete"),
+          description: t("api_endpoint_delete_desc"),
+        },
+      ],
+    },
+    {
+      title: t("api_gdpr_title"),
+      endpoints: [
+        {
+          method: "GET",
+          path: t("api_endpoint_export_data"),
+          description: t("api_endpoint_export_data_desc"),
+        },
+        {
+          method: "POST",
+          path: t("api_endpoint_object"),
+          description: t("api_endpoint_object_desc"),
+        },
+      ],
+    },
+  ];
+
+  const methodColors: Record<string, string> = {
+    GET: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+    POST: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+    DELETE: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  };
+
+  const errorCodes = [
+    t("api_error_401"),
+    t("api_error_403"),
+    t("api_error_429"),
+    t("api_error_500"),
+  ];
 
   return (
     <PageLayout variant="public">
@@ -34,36 +141,175 @@ export default function APIDocumentationPage() {
         badge={{ icon: Code, text: t("api_documentation_badge") }}
         title={
           <>
-            {t("metadata_api_documentation_title")
-              .split(" ")
-              .slice(0, 1)
-              .join(" ")}{" "}
+            API
             <span className="block bg-gradient-to-r from-primary via-purple-600 to-blue-600 bg-clip-text text-transparent mt-2">
-              {t("metadata_api_documentation_title")
-                .split(" ")
-                .slice(1)
-                .join(" ")}
+              Documentation
             </span>
           </>
         }
         description={t("api_documentation_description")}
-      />
+        showGradient
+      >
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Lock className="w-5 h-5 text-primary" />
+            <span>{t("api_authentication_title")}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Zap className="w-5 h-5 text-primary" />
+            <span>{t("api_rate_limiting_title")}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Code className="w-5 h-5 text-primary" />
+            <span>REST / JSON</span>
+          </div>
+        </div>
+      </HeroSection>
 
-      {/* Placeholder Content */}
-      <Section maxWidth="2xl">
-        <Card className="border-2 bg-gradient-to-br from-primary/5 to-purple-500/5">
-          <CardContent className="p-8 md:p-12 text-center">
-            <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-              <Sparkles className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="mb-4 text-3xl font-bold tracking-tight">
-              {t("api_documentation_coming_soon_title")}
-            </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              {t("api_documentation_coming_soon_description")}
-            </p>
-          </CardContent>
-        </Card>
+      <Section maxWidth="4xl">
+        <div className="space-y-8">
+          {/* Base URL */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Code className="h-5 w-5 text-primary" />
+                </div>
+                {t("api_base_url_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <code className="block rounded-lg bg-muted px-4 py-3 text-sm font-mono text-foreground">
+                https://calcpro.com
+              </code>
+            </CardContent>
+          </Card>
+
+          {/* Authentication */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Lock className="h-5 w-5 text-primary" />
+                </div>
+                {t("api_authentication_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-muted-foreground leading-relaxed">
+                {t("api_authentication_text")}
+              </p>
+              <code className="block rounded-lg bg-muted px-4 py-3 text-sm font-mono text-foreground">
+                {t("api_authentication_example")}
+              </code>
+            </CardContent>
+          </Card>
+
+          {/* Rate Limiting */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Zap className="h-5 w-5 text-primary" />
+                </div>
+                {t("api_rate_limiting_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground leading-relaxed">
+                {t("api_rate_limiting_text")}
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Endpoint Groups */}
+          {endpointGroups.map((group) => (
+            <Card key={group.title} className="border-2 shadow-lg">
+              <CardHeader>
+                <CardTitle className="text-2xl flex items-center gap-2">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <Code className="h-5 w-5 text-primary" />
+                  </div>
+                  {group.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="divide-y">
+                  {group.endpoints.map((ep) => (
+                    <div
+                      key={ep.path}
+                      className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start gap-3"
+                    >
+                      <Badge
+                        className={`shrink-0 font-mono text-xs ${methodColors[ep.method] ?? "bg-muted text-muted-foreground"}`}
+                        variant="secondary"
+                      >
+                        {ep.method}
+                      </Badge>
+                      <div className="min-w-0 flex-1">
+                        <code className="text-sm font-mono text-foreground break-all">
+                          {ep.path.replace(`${ep.method} `, "")}
+                        </code>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {ep.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+
+          {/* Response Format */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Code className="h-5 w-5 text-primary" />
+                </div>
+                {t("api_responses_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-muted-foreground leading-relaxed">
+                {t("api_responses_text")}
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="mb-2 text-sm font-semibold">Success</p>
+                  <code className="block rounded-lg bg-muted px-4 py-3 text-xs font-mono text-foreground whitespace-pre">{`{ "data": { ... } }`}</code>
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-semibold">Error</p>
+                  <code className="block rounded-lg bg-muted px-4 py-3 text-xs font-mono text-foreground whitespace-pre">{`{ "error": "...", "details": "..." }`}</code>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Error Codes */}
+          <Card className="border-2 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Code className="h-5 w-5 text-primary" />
+                </div>
+                {t("api_error_codes_title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2 text-muted-foreground">
+                {errorCodes.map((code) => (
+                  <li key={code} className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                    <span>{code}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
       </Section>
     </PageLayout>
   );

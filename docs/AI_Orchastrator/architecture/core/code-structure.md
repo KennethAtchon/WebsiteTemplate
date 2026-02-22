@@ -73,7 +73,15 @@ app/
 │   ├── page.tsx           # Landing page
 │   ├── pricing/           # Pricing page
 │   ├── contact/           # Contact page
-│   └── faq/               # FAQ page
+│   ├── faq/               # FAQ page
+│   ├── about/             # About page
+│   ├── features/          # Features page
+│   ├── privacy/           # Privacy policy
+│   ├── terms/             # Terms of service
+│   ├── cookies/           # Cookie policy
+│   ├── accessibility/     # Accessibility statement (WCAG 2.1 AA)
+│   ├── api-documentation/ # REST API reference
+│   └── support/           # Support center (getting started, FAQ, troubleshooting)
 │
 ├── (customer)/            # Customer route group (auth required)
 │   ├── (main)/            # Main customer layout
@@ -161,7 +169,7 @@ shared/
 │   ├── custom-ui/         # Custom UI components (empty state, error alert)
 │   ├── forms/             # Form components
 │   ├── layout/            # Layout components (navbar, footer, error boundary)
-│   ├── marketing/         # Marketing components (structured data)
+│   ├── marketing/         # Marketing components (structured data, cookie consent banner)
 │   ├── navigation/        # Navigation components (breadcrumb)
 │   ├── saas/              # SaaS-specific components (pricing, usage meter)
 │   └── ui/                # Base UI (shadcn/ui components)

@@ -63,12 +63,15 @@ export default defineConfig({
       use: { ...devices["Desktop Firefox"] },
     },
 
-    // webkit (Safari) requires system libraries (libicu74, libjpeg-turbo8, gstreamer1.0-libav)
-    // that are only available on Debian/Ubuntu. Disabled on Fedora/RHEL systems.
-    // {
-    //   name: "webkit",
-    //   use: { ...devices["Desktop Safari"] },
-    // },
+    // webkit (Safari) — requires Debian/Ubuntu system libs; runs in CI (ubuntu-latest) only
+    ...(IS_CI
+      ? [
+          {
+            name: "webkit",
+            use: { ...devices["Desktop Safari"] },
+          },
+        ]
+      : []),
 
     /* Test against mobile viewports. */
     {
@@ -76,22 +79,25 @@ export default defineConfig({
       use: { ...devices["Pixel 5"] },
     },
 
-    // Mobile Safari uses webkit engine which requires Debian/Ubuntu system libs.
-    // Disabled on Fedora/RHEL systems.
-    // {
-    //   name: "Mobile Safari",
-    //   use: { ...devices["iPhone 12"] },
-    // },
+    // Mobile Safari — webkit engine, CI only (Debian/Ubuntu system libs required)
+    ...(IS_CI
+      ? [
+          {
+            name: "Mobile Safari",
+            use: { ...devices["iPhone 12"] },
+          },
+        ]
+      : []),
 
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    /* Microsoft Edge — CI only (requires Edge browser installed) */
+    ...(IS_CI
+      ? [
+          {
+            name: "Microsoft Edge",
+            use: { ...devices["Desktop Edge"], channel: "msedge" },
+          },
+        ]
+      : []),
   ],
 
   /* Run your local dev server before starting the tests */

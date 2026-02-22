@@ -30,7 +30,12 @@
     "test:e2e:seed": "bun __tests__/helpers/e2e-seed.ts",
     "lighthouse": "lhci autorun",
     "lighthouse:ci": "lhci autorun --upload.target=temporary-public-storage",
-    "playwright:install": "playwright install"
+    "playwright:install": "playwright install",
+    "bundle-analyze": "ANALYZE=true bun run build",
+    "load-test": "k6 run scripts/load-test.js",
+    "load-test:prod": "k6 run --env BASE_URL=https://calcpro.com scripts/load-test.js",
+    "gdpr:purge": "bun run scripts/gdpr-data-purge.ts",
+    "gdpr:purge:dry-run": "bun run scripts/gdpr-data-purge.ts --dry-run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.946.0",
@@ -107,6 +112,7 @@
   "devDependencies": {
     "@happy-dom/global-registrator": "^20.6.3",
     "@lhci/cli": "^0.15.1",
+    "@next/bundle-analyzer": "^16.1.6",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4.1.17",
     "@tanstack/react-query-devtools": "^5.91.3",

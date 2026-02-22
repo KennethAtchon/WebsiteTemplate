@@ -6,6 +6,7 @@ import ThemeProviderWrapper from "@/shared/components/layout/theme-provider-wrap
 import { AppProvider } from "@/shared/contexts/app-context";
 import { generateBusinessMetadata } from "@/shared/services/seo/metadata";
 import { StructuredDataStatic } from "@/shared/components/marketing/structured-data";
+import { CookieConsentBanner } from "@/shared/components/marketing/cookie-consent-banner";
 import {
   generateOrganizationSchema,
   generateWebsiteSchema,
@@ -110,6 +111,7 @@ export default async function RootLayout({
               </AppProvider>
             </QueryProvider>
             <WebVitalsReporter />
+            <CookieConsentBanner />
           </NextIntlClientProvider>
         </ErrorBoundary>
       </body>

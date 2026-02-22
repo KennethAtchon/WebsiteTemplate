@@ -101,7 +101,9 @@ model ContactMessage {
   subject   String
   message   String
   createdAt DateTime @default(now()) @map("created_at")
-  
+
+  @@index([createdAt])
+  @@index([email])
   @@map("contact_message")
 }
 
@@ -119,6 +121,8 @@ model FeatureUsage {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@index([userId, createdAt])
+  @@index([userId, featureType])
+  @@index([featureType, createdAt])
   @@map("feature_usage")
 }
 
