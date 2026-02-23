@@ -19,10 +19,7 @@ import {
   createNotFoundResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
-import {
-  formatOrderResponse,
-  type FormattedOrderResponse,
-} from "@/shared/utils/helpers/order-helpers";
+import { formatOrderResponse } from "@/shared/utils/helpers/order-helpers";
 
 // Constants (DEFAULT_AVATAR is now managed by shared/utils/helpers/order-helpers.ts)
 
@@ -37,16 +34,6 @@ const ERROR_MESSAGES = {
   UPDATE_FAILED: "Failed to update order",
   DELETE_FAILED: "Failed to delete order",
 } as const;
-
-// Types
-type OrderWithInclude = Prisma.OrderGetPayload<{
-  include: {
-    user: true;
-  };
-}>;
-
-// FormattedOrder shape is defined in shared/utils/helpers/order-helpers.ts as FormattedOrderResponse
-type FormattedOrder = FormattedOrderResponse;
 
 /**
  * GET /api/admin/orders
