@@ -20,8 +20,7 @@
  * No manual sync needed - Firebase Extension handles all subscription lifecycle events.
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/features/auth/services/firebase-middleware";
+import { NextRequest } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
 import { getFirestore } from "firebase-admin/firestore";
 import { debugLog } from "@/shared/utils/debug";
@@ -32,16 +31,12 @@ import {
 } from "@/shared/utils/api/response-helpers";
 import { getTierConfig } from "@/shared/constants/subscription.constants";
 import {
-  isFeatureFree,
-  FEATURE_TIER_REQUIREMENTS,
-} from "@/shared/utils/permissions/core-feature-permissions";
+  extractSubscriptionTier,
+  convertFirestoreTimestamp,
+} from "@/shared/services/firebase/subscription-helpers";
+import { getMonthlyUsageCount } from "@/features/calculator/services/usage-service";
 
 async function getHandler(request: NextRequest) {
-  const adminResult = await requireAdmin(request);
-  if (adminResult instanceof NextResponse) {
-    return adminResult;
-  }
-
   try {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1");
@@ -93,52 +88,7 @@ async function getHandler(request: NextRequest) {
           },
         });
 
-        // Extract tier from metadata or product metadata
-        const tierFromMetadata =
-          subData.metadata?.tier ||
-          subData.items?.data?.[0]?.price?.product?.metadata?.firebaseRole ||
-          "basic";
-
-        // Helper function to convert Firestore timestamp to Date
-        const convertTimestamp = (timestamp: unknown): Date | null => {
-          if (!timestamp) return null;
-          // If it's a Firestore Timestamp object with toDate method
-          if (
-            timestamp &&
-            typeof timestamp === "object" &&
-            "toDate" in timestamp &&
-            typeof timestamp.toDate === "function"
-          ) {
-            return timestamp.toDate();
-          }
-          // If it's a Firestore Timestamp object with seconds property
-          if (
-            timestamp &&
-            typeof timestamp === "object" &&
-            "seconds" in timestamp &&
-            typeof timestamp.seconds === "number"
-          ) {
-            return new Date(timestamp.seconds * 1000);
-          }
-          // If it's already a Date
-          if (timestamp instanceof Date) {
-            return timestamp;
-          }
-          // If it's a number (Unix timestamp)
-          if (typeof timestamp === "number") {
-            // Check if it's in seconds (less than year 2100 in seconds) or milliseconds
-            // Timestamps in seconds are typically < 1e12 (year ~2001-2286)
-            // Timestamps in milliseconds are typically > 1e12
-            if (timestamp < 1e12) {
-              // It's in seconds, convert to milliseconds
-              return new Date(timestamp * 1000);
-            } else {
-              // It's already in milliseconds
-              return new Date(timestamp);
-            }
-          }
-          return null;
-        };
+        const tierFromMetadata = extractSubscriptionTier(subData);
 
         // Get usage data if user exists in Prisma
         let usageCount = 0;
@@ -154,26 +104,7 @@ async function getHandler(request: NextRequest) {
                 ? null
                 : tierConfig.features.maxCalculationsPerMonth;
 
-            // Count calculations for current month
-            const now = new Date();
-            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-            // Count only gated calculators (exclude free ones)
-            const freeCalculators = (
-              Object.keys(FEATURE_TIER_REQUIREMENTS) as Array<
-                keyof typeof FEATURE_TIER_REQUIREMENTS
-              >
-            ).filter((calc) => isFeatureFree(calc));
-
-            usageCount = await prisma.featureUsage.count({
-              where: {
-                userId: dbUser.id,
-                featureType: { notIn: freeCalculators },
-                createdAt: {
-                  gte: startOfMonth,
-                },
-              },
-            });
+            usageCount = await getMonthlyUsageCount(dbUser.id);
           } catch (usageError) {
             debugLog.warn(
               "Failed to fetch usage for subscription",
@@ -200,15 +131,19 @@ async function getHandler(request: NextRequest) {
           stripeSubscriptionId: subData.id,
           usageCount,
           usageLimit,
-          currentPeriodStart: convertTimestamp(subData.current_period_start),
-          currentPeriodEnd: convertTimestamp(subData.current_period_end),
+          currentPeriodStart: convertFirestoreTimestamp(
+            subData.current_period_start
+          ),
+          currentPeriodEnd: convertFirestoreTimestamp(
+            subData.current_period_end
+          ),
           createdAt: subData.created
-            ? convertTimestamp(subData.created) ||
+            ? convertFirestoreTimestamp(subData.created) ||
               subDoc.createTime?.toDate() ||
               new Date()
             : subDoc.createTime?.toDate() || new Date(),
           updatedAt: subData.updated
-            ? convertTimestamp(subData.updated) ||
+            ? convertFirestoreTimestamp(subData.updated) ||
               subDoc.updateTime?.toDate() ||
               new Date()
             : subDoc.updateTime?.toDate() || new Date(),

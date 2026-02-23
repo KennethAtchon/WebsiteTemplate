@@ -1,19 +1,29 @@
 /**
  * API Route Error Wrapper
- * Provides standardized error handling for all API routes
- * Ensures no unhandled promise rejections can crash the server
+ *
+ * Provides standardized error handling and timeout wrapping for API routes.
+ *
+ * Division of responsibility:
+ * - `withStandardErrorHandling` — adds timeout + request logging around a handler.
+ *   Used by routes that need extra resilience (e.g. health/error-monitoring).
+ * - `withApiProtection` (api-route-protection.ts) — the primary HOF for all other
+ *   routes; handles auth, CSRF, rate limiting, CORS, and validation.
+ *
+ * NOTE: `createErrorResponse` was previously duplicated here with a different
+ * signature and response shape. It has been removed — use the canonical version
+ * from `@/shared/utils/api/response-helpers` instead.
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import {
-  reportError,
-  withTimeout,
-  ErrorCategory as _ErrorCategory,
-} from "./global-error-handler";
+import { reportError, withTimeout } from "./global-error-handler";
 import { getClientIp } from "@/shared/services/request-identity";
 import debugLog from "@/shared/utils/debug/debug";
+import {
+  createErrorResponse,
+  createInternalErrorResponse,
+} from "@/shared/utils/api/response-helpers";
 
-// Standard HTTP status codes
+// Re-export HTTP status constants so callers don't need a separate import
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,
@@ -31,7 +41,6 @@ export const HTTP_STATUS = {
   GATEWAY_TIMEOUT: 504,
 } as const;
 
-// Standard error messages
 export const ERROR_MESSAGES = {
   INTERNAL_ERROR: "An internal server error occurred",
   INVALID_REQUEST: "Invalid request data",
@@ -46,47 +55,33 @@ export const ERROR_MESSAGES = {
   EXTERNAL_SERVICE_ERROR: "External service error",
 } as const;
 
-// API route handler type
 type ApiHandler = (
   request: NextRequest,
   context?: any
 ) => Promise<NextResponse>;
 
-interface ApiWrapperOptions {
-  timeoutMs?: number;
-  allowedMethods?: string[];
-  requireAuth?: boolean;
-  rateLimit?: boolean;
-  customErrorHandler?: (
-    error: Error,
-    request: NextRequest
-  ) => NextResponse | null;
-}
-
 /**
- * Wraps an API route handler with comprehensive error handling
+ * Wraps an API route handler with request logging, timeout enforcement,
+ * and error classification. The caught error is classified by message
+ * keywords and mapped to an appropriate HTTP status.
+ *
+ * For most routes, prefer `withApiProtection` (api-route-protection.ts).
+ * Use this wrapper for routes that need explicit timeout control or custom
+ * error logging without the full protection stack.
  */
 export function withApiErrorHandling(
   handler: ApiHandler,
-  options: ApiWrapperOptions = {}
+  options: { timeoutMs?: number; allowedMethods?: string[] } = {}
 ): ApiHandler {
-  const {
-    timeoutMs = 30000, // 30 second default timeout
-    allowedMethods,
-    customErrorHandler,
-  } = options;
+  const { timeoutMs = 30000, allowedMethods } = options;
 
   return async (request: NextRequest, context?: any): Promise<NextResponse> => {
-    const requestId = generateRequestId();
+    const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
     const startTime = Date.now();
 
-    // Log request start
     debugLog.info(
       "API request started",
-      {
-        service: "api-wrapper",
-        operation: "request-start",
-      },
+      { service: "api-wrapper", operation: "request-start" },
       {
         requestId,
         method: request.method,
@@ -97,35 +92,27 @@ export function withApiErrorHandling(
     );
 
     try {
-      // Method validation
       if (allowedMethods && !allowedMethods.includes(request.method)) {
         return createErrorResponse(
           ERROR_MESSAGES.METHOD_NOT_ALLOWED,
-          HTTP_STATUS.METHOD_NOT_ALLOWED,
-          { allowedMethods }
+          405,
+          "METHOD_NOT_ALLOWED"
         );
       }
 
-      // Wrap handler with timeout
-      const responsePromise = handler(request, context);
       const response = await withTimeout(
-        responsePromise,
+        handler(request, context),
         timeoutMs,
         "API request timeout"
       );
 
-      // Log successful completion
       const duration = Date.now() - startTime;
       debugLog.info(
-        "API request completed successfully",
-        {
-          service: "api-wrapper",
-          operation: "request-success",
-        },
+        "API request completed",
+        { service: "api-wrapper", operation: "request-success" },
         {
           requestId,
           method: request.method,
-          url: request.url,
           statusCode: response.status,
           duration,
         }
@@ -136,15 +123,6 @@ export function withApiErrorHandling(
       const duration = Date.now() - startTime;
       const err = error instanceof Error ? error : new Error(String(error));
 
-      // Try custom error handler first
-      if (customErrorHandler) {
-        const customResponse = customErrorHandler(err, request);
-        if (customResponse) {
-          return customResponse;
-        }
-      }
-
-      // Report error for monitoring
       const structuredError = reportError(err, {
         requestId,
         path: new URL(request.url).pathname,
@@ -153,17 +131,11 @@ export function withApiErrorHandling(
         ip: getClientIp(request),
       });
 
-      // Log error details
       debugLog.error(
         "API request failed",
-        {
-          service: "api-wrapper",
-          operation: "request-error",
-        },
+        { service: "api-wrapper", operation: "request-error" },
         {
           requestId,
-          method: request.method,
-          url: request.url,
           duration,
           errorId: structuredError?.id,
           error: err.message,
@@ -171,19 +143,18 @@ export function withApiErrorHandling(
         }
       );
 
-      // Return appropriate error response
-      return createErrorResponseFromError(err);
+      return classifyAndRespond(err);
     }
   };
 }
 
 /**
- * Creates a standardized error response based on error type
+ * Maps an error to an appropriate HTTP response based on its message.
+ * Uses the canonical `createErrorResponse` from response-helpers.
  */
-function createErrorResponseFromError(error: Error): NextResponse {
+function classifyAndRespond(error: Error): NextResponse {
   const message = error.message.toLowerCase();
 
-  // Database errors
   if (
     message.includes("prisma") ||
     message.includes("database") ||
@@ -191,53 +162,38 @@ function createErrorResponseFromError(error: Error): NextResponse {
   ) {
     return createErrorResponse(
       ERROR_MESSAGES.DATABASE_ERROR,
-      HTTP_STATUS.SERVICE_UNAVAILABLE
+      503,
+      "DATABASE_ERROR"
     );
   }
-
-  // Authentication errors
   if (message.includes("unauthorized") || message.includes("auth")) {
     return createErrorResponse(
       ERROR_MESSAGES.UNAUTHORIZED,
-      HTTP_STATUS.UNAUTHORIZED
+      401,
+      "UNAUTHORIZED"
     );
   }
-
-  // Authorization errors
   if (message.includes("forbidden") || message.includes("access denied")) {
-    return createErrorResponse(ERROR_MESSAGES.FORBIDDEN, HTTP_STATUS.FORBIDDEN);
+    return createErrorResponse(ERROR_MESSAGES.FORBIDDEN, 403, "FORBIDDEN");
   }
-
-  // Validation errors
   if (
     message.includes("validation") ||
     message.includes("invalid") ||
     message.includes("required") ||
     message.includes("schema")
   ) {
-    return createErrorResponse(
-      error.message, // Use specific validation message
-      HTTP_STATUS.BAD_REQUEST
-    );
+    return createErrorResponse(error.message, 400, "VALIDATION_ERROR");
   }
-
-  // Rate limiting errors
   if (message.includes("rate limit") || message.includes("too many requests")) {
     return createErrorResponse(
       ERROR_MESSAGES.RATE_LIMITED,
-      HTTP_STATUS.RATE_LIMITED
+      429,
+      "RATE_LIMITED"
     );
   }
-
-  // Timeout errors
   if (message.includes("timeout") || message.includes("timed out")) {
-    return createErrorResponse(
-      ERROR_MESSAGES.TIMEOUT,
-      HTTP_STATUS.GATEWAY_TIMEOUT
-    );
+    return createErrorResponse(ERROR_MESSAGES.TIMEOUT, 504, "TIMEOUT");
   }
-
-  // External service errors
   if (
     message.includes("fetch") ||
     message.includes("network") ||
@@ -246,49 +202,30 @@ function createErrorResponseFromError(error: Error): NextResponse {
   ) {
     return createErrorResponse(
       ERROR_MESSAGES.EXTERNAL_SERVICE_ERROR,
-      HTTP_STATUS.BAD_GATEWAY
+      502,
+      "EXTERNAL_SERVICE_ERROR"
     );
   }
-
-  // Not found errors
   if (message.includes("not found") || message.includes("does not exist")) {
-    return createErrorResponse(ERROR_MESSAGES.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+    return createErrorResponse(ERROR_MESSAGES.NOT_FOUND, 404, "NOT_FOUND");
   }
 
-  // Default to internal server error
-  return createErrorResponse(
-    ERROR_MESSAGES.INTERNAL_ERROR,
-    HTTP_STATUS.INTERNAL_SERVER_ERROR
-  );
+  return createInternalErrorResponse(ERROR_MESSAGES.INTERNAL_ERROR);
 }
 
 /**
- * Creates a standardized error response
+ * Convenience wrapper: adds logging + 30s timeout to any handler.
+ * Used by health/error-monitoring — for all other routes use `withApiProtection`.
  */
-function createErrorResponse(
-  message: string,
-  status: number,
-  additionalData: Record<string, unknown> = {}
-): NextResponse {
-  const response = {
-    error: message,
-    status,
-    timestamp: new Date().toISOString(),
-    ...additionalData,
-  };
-
-  return NextResponse.json(response, { status });
+export function withStandardErrorHandling(handler: ApiHandler): ApiHandler {
+  return withApiErrorHandling(handler, {
+    timeoutMs: 30000,
+  });
 }
 
 /**
- * Generates a unique request ID for tracking
- */
-function generateRequestId(): string {
-  return `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-}
-
-/**
- * Utility for handling async operations with proper error handling
+ * Utility for running async operations with a timeout and automatic error
+ * reporting. Useful for non-request code paths (background jobs, etc.).
  */
 export async function safeAsyncOperation<T>(
   operation: () => Promise<T>,
@@ -304,32 +241,4 @@ export async function safeAsyncOperation<T>(
   }
 }
 
-/**
- * Middleware for adding error handling to existing API routes
- */
-export function withStandardErrorHandling(handler: ApiHandler) {
-  return withApiErrorHandling(handler, {
-    timeoutMs: 30000,
-    customErrorHandler: (error, request) => {
-      // Log all errors for monitoring
-      debugLog.error(
-        "Unhandled API error",
-        {
-          service: "api-error-handler",
-          operation: "unhandled-error",
-        },
-        {
-          method: request.method,
-          url: request.url,
-          error: error.message,
-          stack: error.stack,
-        }
-      );
-
-      return null; // Use default error handling
-    },
-  });
-}
-
-// Export commonly used utilities
 export { withTimeout, reportError };

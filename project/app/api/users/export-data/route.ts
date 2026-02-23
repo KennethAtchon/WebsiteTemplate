@@ -7,20 +7,18 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
 import { debugLog } from "@/shared/utils/debug";
 import { createInternalErrorResponse } from "@/shared/utils/api/response-helpers";
 import { APP_NAME } from "@/shared/constants/app.constants";
 
-async function getHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
+async function getHandler(
+  _request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
-    const userId = authResult.user.id;
+    const userId = auth.user.id;
 
     // Collect all personal data for this user
     const [user, orders, featureUsages] = await Promise.all([

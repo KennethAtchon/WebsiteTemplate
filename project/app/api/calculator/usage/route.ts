@@ -6,21 +6,17 @@
  */
 
 // External packages
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 // Features (domain logic)
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 
 // Shared (reusable code)
 import {
   getTierConfig,
   toSubscriptionTier,
 } from "@/shared/constants/subscription.constants";
-import {
-  isFeatureFree,
-  FEATURE_TIER_REQUIREMENTS,
-} from "@/shared/utils/permissions/core-feature-permissions";
-import { prisma } from "@/shared/services/db/prisma";
+import { getMonthlyUsageCount } from "@/features/calculator/services/usage-service";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
 import {
@@ -28,16 +24,14 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-async function getHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
+async function getHandler(
+  _request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     // Get subscription tier from Firebase Auth custom claims
     // Use type guard instead of unsafe type assertion
-    const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
+    const stripeRole = toSubscriptionTier(auth.firebaseUser.stripeRole);
 
     if (!stripeRole) {
       return createSuccessResponse({
@@ -54,26 +48,7 @@ async function getHandler(request: NextRequest) {
         ? null
         : tierConfig.features.maxCalculationsPerMonth;
 
-    // Count calculations for current month
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-    // Count only gated calculators (exclude free ones)
-    const freeCalculators = (
-      Object.keys(FEATURE_TIER_REQUIREMENTS) as Array<
-        keyof typeof FEATURE_TIER_REQUIREMENTS
-      >
-    ).filter((calc) => isFeatureFree(calc));
-
-    const currentUsage = await prisma.featureUsage.count({
-      where: {
-        userId: authResult.user.id,
-        featureType: { notIn: freeCalculators },
-        createdAt: {
-          gte: startOfMonth,
-        },
-      },
-    });
+    const currentUsage = await getMonthlyUsageCount(auth.user.id);
 
     const percentageUsed =
       usageLimit === null
@@ -81,7 +56,8 @@ async function getHandler(request: NextRequest) {
         : Math.min(100, (currentUsage / usageLimit) * 100);
     const limitReached = usageLimit !== null && currentUsage >= usageLimit;
 
-    // Calculate reset date (end of current month)
+    // Reset date is the first day of next month
+    const now = new Date();
     const resetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
     return createSuccessResponse({

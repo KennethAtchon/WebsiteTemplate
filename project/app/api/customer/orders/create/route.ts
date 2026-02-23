@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import {
@@ -6,7 +6,7 @@ import {
   sanitizeFinancialData,
 } from "@/shared/utils/validation/api-validation";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { sendOrderConfirmationEmail } from "@/shared/services/email/resend";
 import { createCustomerOrderSchema } from "@/shared/utils/validation/api-validation";
 import {
@@ -198,12 +198,10 @@ async function sendOrderConfirmationEmailAsync(
  * @param {Object} body - Order creation data with totalAmount and optional payment info
  * @returns {Object} Created order
  */
-async function postHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult; // Error response
-  }
-
+async function postHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const body = await request.json();
     const { totalAmount, status, stripeSessionId, skipPayment } = body;
@@ -233,7 +231,7 @@ async function postHandler(request: NextRequest) {
         operation: "POST",
       },
       {
-        customerId: authResult.user.id,
+        customerId: auth.user.id,
         totalAmount: finalTotalAmount,
       }
     );
@@ -242,7 +240,7 @@ async function postHandler(request: NextRequest) {
     if (stripeSessionId) {
       const existingOrder = await findExistingOrder(
         stripeSessionId,
-        authResult.user.id
+        auth.user.id
       );
 
       if (existingOrder) {
@@ -261,7 +259,7 @@ async function postHandler(request: NextRequest) {
 
     // Create order
     const order = await createOrder({
-      userId: authResult.user.id,
+      userId: auth.user.id,
       totalAmount: finalTotalAmount,
       status,
       stripeSessionId,
@@ -276,7 +274,7 @@ async function postHandler(request: NextRequest) {
       },
       {
         orderId: order.id,
-        customerId: authResult.user.id,
+        customerId: auth.user.id,
         totalAmount: order.totalAmount,
         skipPayment: order.skipPayment,
       }
@@ -284,7 +282,7 @@ async function postHandler(request: NextRequest) {
 
     // Send order confirmation email for paid orders
     if (!order.skipPayment) {
-      sendOrderConfirmationEmailAsync(order, authResult.user.id);
+      sendOrderConfirmationEmailAsync(order, auth.user.id);
     } else {
       debugLog.info(
         "Skipping order confirmation email for skip payment order",
@@ -308,7 +306,7 @@ async function postHandler(request: NextRequest) {
           service: "customer-orders-create",
           operation: "POST",
         },
-        { customerId: authResult.user.id, error: errorMessage }
+        { customerId: auth.user.id, error: errorMessage }
       );
 
       return createBadRequestResponse("Invalid financial data", {
@@ -323,7 +321,7 @@ async function postHandler(request: NextRequest) {
         operation: "POST",
       },
       {
-        customerId: authResult.user.id,
+        customerId: auth.user.id,
         error,
       }
     );

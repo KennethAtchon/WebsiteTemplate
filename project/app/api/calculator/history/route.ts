@@ -4,8 +4,8 @@
  * GET: Get calculation history for the authenticated user
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { NextRequest } from "next/server";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withGetProtection } from "@/shared/middleware/api-route-protection";
@@ -14,12 +14,10 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-async function getHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
+async function getHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1");
@@ -29,7 +27,7 @@ async function getHandler(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     const where: Record<string, unknown> = {
-      userId: authResult.user.id,
+      userId: auth.user.id,
     };
 
     if (type) {
@@ -70,7 +68,7 @@ async function getHandler(request: NextRequest) {
     debugLog.info("Calculation history fetched", {
       service: "calculator-api",
       operation: "GET",
-      userId: authResult.user.id,
+      userId: auth.user.id,
       count: calculations.length,
     });
 

@@ -13,8 +13,20 @@ import {
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { debugLog } from "@/shared/utils/debug";
 import { getAllowedCorsOrigins } from "@/shared/utils/config/envUtil";
+import {
+  CORS_ALLOW_METHODS,
+  CORS_ALLOW_HEADERS,
+  CORS_EXPOSE_HEADERS,
+} from "@/shared/utils/config/cors-constants";
 import { z } from "zod";
 import { validateInput } from "@/shared/utils/validation/api-validation";
+import type {
+  AuthResult,
+  AdminAuthResultWithDbUserId,
+} from "@/features/auth/types/auth.types";
+
+/** The decoded auth object forwarded to route handlers after the wrapper verifies it. */
+export type AuthContext = AuthResult | AdminAuthResultWithDbUserId | null;
 
 /**
  * Validates CORS for the request
@@ -136,39 +148,40 @@ export async function validateCSRF(
 }
 
 /**
- * Validates authentication for protected routes using Firebase middleware
+ * Validates authentication for protected routes using Firebase middleware.
+ *
+ * Returns a discriminated union so the caller receives both the error response
+ * (if auth failed) and the verified auth object (if auth passed) in one call.
+ * This lets `withApiProtection` forward the auth result to the handler, eliminating
+ * the need for handlers to call `requireAuth`/`requireAdmin` a second time.
  */
 export async function validateAuthentication(
   request: NextRequest,
   authLevel: "user" | "admin"
-): Promise<NextResponse | null> {
+): Promise<
+  { error: NextResponse; auth: null } | { error: null; auth: AuthContext }
+> {
   try {
     if (authLevel === "admin") {
-      const authResult = await requireAdmin(request);
-      if (authResult instanceof NextResponse) {
-        return authResult;
-      }
-      return null;
-    } else if (authLevel === "user") {
-      const authResult = await requireAuth(request);
-      if (authResult instanceof NextResponse) {
-        return authResult;
-      }
-      return null;
+      const result = await requireAdmin(request);
+      if (result instanceof NextResponse) return { error: result, auth: null };
+      return { error: null, auth: result };
+    } else {
+      const result = await requireAuth(request);
+      if (result instanceof NextResponse) return { error: result, auth: null };
+      return { error: null, auth: result };
     }
-
-    return null;
   } catch {
-    return new NextResponse(
-      JSON.stringify({
-        error: "Authentication validation failed",
-        code: "AUTH_VALIDATION_ERROR",
-      }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    return {
+      error: new NextResponse(
+        JSON.stringify({
+          error: "Authentication validation failed",
+          code: "AUTH_VALIDATION_ERROR",
+        }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      ),
+      auth: null,
+    };
   }
 }
 
@@ -319,9 +332,22 @@ export async function validateInputs(
 }
 
 /**
- * Adds security headers and rate limit information to the response
- * NOTE: CORS headers are also set by middleware.ts, but this allows per-route custom origins
- * SECURITY: Never use wildcard (*) with credentials enabled
+ * Adds API-specific headers to the response: CORS, rate limiting, and cache control.
+ *
+ * Division of responsibility with middleware.ts:
+ * - middleware.ts (`applySecurityHeaders`) handles broad security headers for ALL requests:
+ *   X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, CSP, HSTS, Referrer-Policy, etc.
+ * - This function handles headers that are API-route-specific or need per-route customization:
+ *   - CORS: middleware handles the OPTIONS preflight, but actual responses need CORS headers too,
+ *     and some routes require custom allowed origins (via `customCorsOrigins`)
+ *   - Rate limit headers: route-level info exposed to clients (X-Rate-Limit-*)
+ *   - Cache-Control: API responses must never be cached; pages have different caching needs
+ *
+ * NOTE: X-Frame-Options, X-Content-Type-Options, and X-XSS-Protection are intentionally
+ * NOT set here — middleware.ts already applies them to every request, so setting them again
+ * would be redundant.
+ *
+ * SECURITY: Never use wildcard (*) with credentials enabled (SEC-001)
  */
 export function addSecurityHeaders(
   response: NextResponse,
@@ -330,31 +356,27 @@ export function addSecurityHeaders(
   rateLimitType?: string,
   customCorsOrigins?: string[]
 ): NextResponse {
-  // Add CORS headers (allows custom origins per route via options.customCorsOrigins)
-  // SECURITY FIX (SEC-001): Only set origin if explicitly allowed, never use wildcard
+  // Reflect the exact requesting origin back (instead of wildcard) so cookies/auth
+  // headers are permitted. Only set if the origin is explicitly allowlisted.
+  // SECURITY FIX (SEC-001): Never use wildcard (*) with credentials enabled
   const origin = request.headers.get("origin");
   if (origin) {
-    // Use custom origins if provided, otherwise use default allowed origins
     const allowedOrigins = customCorsOrigins || getAllowedCorsOrigins();
     if (allowedOrigins.includes(origin)) {
       response.headers.set("Access-Control-Allow-Origin", origin);
+      // Allow the browser to send cookies and Authorization headers cross-origin
       response.headers.set("Access-Control-Allow-Credentials", "true");
     }
   }
 
-  response.headers.set(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-  );
-  response.headers.set(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token"
-  );
-  response.headers.set(
-    "Access-Control-Expose-Headers",
-    "X-Total-Count, X-Rate-Limit-Limit, X-Rate-Limit-Remaining, X-Rate-Limit-Reset"
-  );
+  // Declare which HTTP methods are permitted for cross-origin requests
+  response.headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
+  // Declare which request headers the browser is allowed to send cross-origin
+  response.headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
+  // Whitelist response headers that the browser JS can read (hidden by default for cross-origin)
+  response.headers.set("Access-Control-Expose-Headers", CORS_EXPOSE_HEADERS);
 
+  // Expose rate limit state to clients so they can back off before hitting a 429
   const limitType = rateLimitType || determineRateLimitType(pathname);
   const rateLimitHeaders = getRateLimitHeaders(limitType as RateLimitType);
 
@@ -362,15 +384,15 @@ export function addSecurityHeaders(
     response.headers.set(key, value);
   });
 
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("X-XSS-Protection", "1; mode=block");
-
+  // Prevent any layer (browser, CDN, proxy) from caching API responses —
+  // stale API data can leak sensitive info or serve outdated state
   response.headers.set(
     "Cache-Control",
     "no-store, no-cache, must-revalidate, proxy-revalidate"
   );
+  // Legacy HTTP/1.0 cache directive, kept for older proxy compatibility
   response.headers.set("Pragma", "no-cache");
+  // Forces proxies that ignore Cache-Control to treat the response as already expired
   response.headers.set("Expires", "0");
 
   return response;

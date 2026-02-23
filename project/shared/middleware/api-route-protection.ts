@@ -13,7 +13,14 @@ import {
   validateAuthentication,
   validateInputs,
   addSecurityHeaders,
+  type AuthContext,
 } from "@/shared/middleware/helper";
+import type {
+  AuthResult,
+  AdminAuthResultWithDbUserId,
+} from "@/features/auth/types/auth.types";
+
+export type { AuthContext };
 
 export interface ProtectionOptions {
   /** Skip rate limiting for this route */
@@ -32,15 +39,60 @@ export interface ProtectionOptions {
   querySchema?: z.ZodSchema<any>;
 }
 
+/**
+ * Context passed to every route handler by `withApiProtection`.
+ *
+ * - `auth`   — verified auth object when `requireAuth` is set, otherwise `null`.
+ *              Use `auth` directly instead of calling `requireAuth`/`requireAdmin`
+ *              inside the handler — the wrapper already verified the token once.
+ * - `params` — dynamic route params forwarded from Next.js (e.g. `{ id: "123" }`
+ *              for a `[id]` segment).
+ */
+export interface HandlerContext {
+  auth: AuthContext;
+  params?: any;
+}
+
+/** Generic handler — use `UserRouteHandler` or `AdminRouteHandler` for stronger typing. */
 export interface RouteHandler {
-  (request: NextRequest, context?: any): Promise<NextResponse> | NextResponse;
+  (
+    request: NextRequest,
+    context: HandlerContext
+  ): Promise<NextResponse> | NextResponse;
 }
 
 /**
- * Higher-order function that wraps API routes with comprehensive protection
- * including rate limiting, CSRF protection, CORS, and authentication checks
- * Arguments: handler - Next Request handler function, example: async function getHandler(request: NextRequest), options - User defined options
- * Returns: A function, protectedHandler
+ * Handler for routes wrapped with `withUserProtection`.
+ * `auth` is guaranteed to be a non-null `AuthResult`.
+ */
+export interface UserRouteHandler {
+  (
+    request: NextRequest,
+    context: { auth: AuthResult; params?: any }
+  ): Promise<NextResponse> | NextResponse;
+}
+
+/**
+ * Handler for routes wrapped with `withAdminProtection`.
+ * `auth` is guaranteed to be a non-null `AdminAuthResultWithDbUserId`.
+ */
+export interface AdminRouteHandler {
+  (
+    request: NextRequest,
+    context: { auth: AdminAuthResultWithDbUserId; params?: any }
+  ): Promise<NextResponse> | NextResponse;
+}
+
+/**
+ * Higher-order function that wraps API routes with comprehensive protection:
+ * CORS, rate limiting, CSRF, authentication, and input validation.
+ *
+ * The verified `AuthContext` is forwarded to the handler as `context.auth` so
+ * handlers never need to call `requireAuth`/`requireAdmin` themselves — the token
+ * is verified exactly once per request here, then passed through.
+ *
+ * @param handler - Route handler function (receives `HandlerContext` as second arg)
+ * @param options - Protection options (auth level, rate limit type, schemas, etc.)
  */
 export function withApiProtection(
   handler: RouteHandler,
@@ -48,7 +100,7 @@ export function withApiProtection(
 ) {
   const protectedHandler = async (
     request: NextRequest,
-    context?: any
+    nextContext?: any
   ): Promise<NextResponse> => {
     const pathname = request.nextUrl.pathname;
     const method = request.method;
@@ -64,7 +116,7 @@ export function withApiProtection(
         pathname,
         options,
         request,
-        context,
+        context: nextContext,
         handlerName: handler.name,
       }
     );
@@ -87,12 +139,16 @@ export function withApiProtection(
         if (csrfResponse) return csrfResponse;
       }
 
+      // Verify auth once and capture the result to forward to the handler.
+      // Handlers should use context.auth instead of calling requireAuth again.
+      let authContext: AuthContext = null;
       if (options.requireAuth) {
-        const authResponse = await validateAuthentication(
+        const { error, auth } = await validateAuthentication(
           request,
           options.requireAuth
         );
-        if (authResponse) return authResponse;
+        if (error) return error;
+        authContext = auth;
       }
 
       if (options.bodySchema || options.querySchema) {
@@ -105,7 +161,13 @@ export function withApiProtection(
         if (validationResponse) return validationResponse;
       }
 
-      const response = await handler(request, context);
+      // Forward auth and Next.js dynamic params to the handler
+      const handlerContext: HandlerContext = {
+        auth: authContext,
+        params: nextContext?.params,
+      };
+
+      const response = await handler(request, handlerContext);
 
       if (isMetricsEnabled() && startTime > 0) {
         const durationMs = Date.now() - startTime;
@@ -113,7 +175,7 @@ export function withApiProtection(
         recordHttpRequest(method, pathname, status, durationMs);
       }
 
-      // This is whats actually returned to the client
+      // This is what's actually returned to the client
       return addSecurityHeaders(
         response,
         request,
@@ -148,17 +210,21 @@ export function withApiProtection(
 }
 
 /**
- * Convenience wrapper for GET routes that typically don't need CSRF protection
+ * Convenience wrapper for GET routes that typically don't need CSRF protection.
+ * Accepts any handler shape (RouteHandler, UserRouteHandler, AdminRouteHandler).
  */
 export function withGetProtection(
-  handler: RouteHandler,
+  handler: RouteHandler | UserRouteHandler | AdminRouteHandler,
   options: Omit<ProtectionOptions, "skipCSRF"> = {}
 ) {
-  return withApiProtection(handler, { ...options, skipCSRF: true });
+  return withApiProtection(handler as RouteHandler, {
+    ...options,
+    skipCSRF: true,
+  });
 }
 
 /**
- * Convenience wrapper for POST/PUT/DELETE routes that need full protection
+ * Convenience wrapper for POST/PUT/DELETE routes that need full protection.
  */
 export function withMutationProtection(
   handler: RouteHandler,
@@ -168,35 +234,39 @@ export function withMutationProtection(
 }
 
 /**
- * Convenience wrapper for admin routes with stricter protection
+ * Convenience wrapper for admin routes with stricter protection.
+ * Handlers receive `context.auth` typed as `AdminAuthResultWithDbUserId` — no
+ * need to call `requireAdmin` inside the handler body.
  */
 export function withAdminProtection(
-  handler: RouteHandler,
+  handler: AdminRouteHandler,
   options: ProtectionOptions = {}
 ) {
-  return withApiProtection(handler, {
+  return withApiProtection(handler as RouteHandler, {
     ...options,
-    requireAuth: "admin", // Use admin-level authentication
+    requireAuth: "admin",
     rateLimitType: "admin",
   });
 }
 
 /**
- * Convenience wrapper for user-authenticated routes
+ * Convenience wrapper for user-authenticated routes.
+ * Handlers receive `context.auth` typed as `AuthResult` — no need to call
+ * `requireAuth` inside the handler body.
  */
 export function withUserProtection(
-  handler: RouteHandler,
+  handler: UserRouteHandler,
   options: ProtectionOptions = {}
 ) {
-  return withApiProtection(handler, {
+  return withApiProtection(handler as RouteHandler, {
     ...options,
-    requireAuth: "user", // Require user-level authentication
+    requireAuth: "user",
     rateLimitType: options.rateLimitType || "customer",
   });
 }
 
 /**
- * Convenience wrapper for public routes with basic protection
+ * Convenience wrapper for public routes with basic protection.
  */
 export function withPublicProtection(
   handler: RouteHandler,

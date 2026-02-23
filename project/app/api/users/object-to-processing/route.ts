@@ -8,9 +8,9 @@
  * This endpoint records objection to optional processing (marketing emails, analytics).
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import { debugLog } from "@/shared/utils/debug";
 import {
@@ -25,12 +25,10 @@ const objectToProcessingSchema = z.object({
   reason: z.string().max(1000).optional(),
 });
 
-async function postHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
+async function postHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const body = await request.json();
     const parsed = objectToProcessingSchema.safeParse(body);
@@ -40,7 +38,7 @@ async function postHandler(request: NextRequest) {
     }
 
     const { processingType, reason } = parsed.data;
-    const userId = authResult.user.id;
+    const userId = auth.user.id;
 
     // Store the objection in the user's notes field (extend schema for full implementation)
     // In a production system, this would update dedicated consent/objection fields

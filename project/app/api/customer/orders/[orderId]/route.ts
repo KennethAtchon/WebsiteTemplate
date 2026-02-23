@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
+import { deriveInitials } from "@/shared/utils/helpers/order-helpers";
 import {
   createSuccessResponse,
   createBadRequestResponse,
@@ -12,18 +13,12 @@ import {
 
 // GET specific customer order (PROTECTED - only authenticated customers can view their orders)
 async function getHandler(
-  request: NextRequest,
-  { params }: { params: { orderId: string } }
+  _request: NextRequest,
+  context: { auth: AuthResult; params?: { orderId: string } }
 ) {
+  const { auth } = context;
+  const { orderId } = context.params!;
   try {
-    // Get authenticated user
-    const authResult = await requireAuth(request);
-    if (authResult instanceof NextResponse) {
-      return authResult;
-    }
-
-    const { orderId } = params;
-
     if (!orderId) {
       return createBadRequestResponse("Order ID is required");
     }
@@ -32,7 +27,7 @@ async function getHandler(
     const order = await prisma.order.findUnique({
       where: {
         id: orderId,
-        userId: authResult.user.id, // Ensure customer can only access their own orders
+        userId: auth.user.id, // Ensure customer can only access their own orders
         isDeleted: false, // Only show active orders to customers
       },
       include: {
@@ -46,14 +41,6 @@ async function getHandler(
 
     // Format order for the response
     const customer = order.user;
-    const initials = customer.name
-      ? customer.name
-          .split(" ")
-          .map((n: string) => n[0])
-          .join("")
-          .toUpperCase()
-      : "";
-
     const formattedOrder = {
       id: order.id,
       customer: {
@@ -62,7 +49,7 @@ async function getHandler(
         phone: customer.phone,
         address: customer.address,
         avatar: "/placeholder-user.jpg",
-        initials,
+        initials: deriveInitials(customer.name),
       },
       products: [], // Product feature removed
       status: order.status,
@@ -76,7 +63,7 @@ async function getHandler(
   } catch (error) {
     debugLog.error(
       "Failed to fetch customer order",
-      { service: "customer-orders", operation: "GET", orderId: params.orderId },
+      { service: "customer-orders", operation: "GET", orderId: orderId },
       error
     );
     return createInternalErrorResponse("Failed to fetch order", error);

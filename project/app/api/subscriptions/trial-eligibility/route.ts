@@ -5,8 +5,8 @@
  * Users can only use free trial once.
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { NextRequest } from "next/server";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
@@ -16,13 +16,11 @@ import {
 } from "@/shared/utils/api/response-helpers";
 import { getFirestore } from "firebase-admin/firestore";
 
-async function getHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
-  const { user } = authResult;
+async function getHandler(
+  _request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
+  const { user } = auth;
 
   try {
     // Check if user has already used free trial

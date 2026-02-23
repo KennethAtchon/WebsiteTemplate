@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { prisma } from "@/shared/services/db/prisma";
 import { adminAuth } from "@/shared/services/firebase/admin";
 import { safeLogError } from "@/shared/utils/security/pii-sanitization";
 import { updateProfileSchema } from "@/shared/utils/validation/api-validation";
 import { debugLog } from "@/shared/utils/debug";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import {
   createSuccessResponse,
@@ -13,16 +13,14 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-async function getHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult; // Error response
-  }
-
+async function getHandler(
+  _request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const user = await prisma.user.findUnique({
       where: {
-        id: authResult.user.id,
+        id: auth.user.id,
         isDeleted: false, // Only allow active users to access profile
       },
       select: {
@@ -45,10 +43,8 @@ async function getHandler(request: NextRequest) {
     // Get Firebase user to check authentication provider
     let isOAuthUser = false;
     try {
-      if (authResult.firebaseUser?.uid) {
-        const firebaseUser = await adminAuth.getUser(
-          authResult.firebaseUser.uid
-        );
+      if (auth.firebaseUser?.uid) {
+        const firebaseUser = await adminAuth.getUser(auth.firebaseUser.uid);
         isOAuthUser = !firebaseUser.providerData.some(
           (provider) => provider.providerId === "password"
         );
@@ -82,12 +78,10 @@ async function getHandler(request: NextRequest) {
  * @param {UpdateProfileInput} body - Profile update data
  * @returns {Object} Updated profile information
  */
-async function putHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult; // Error response
-  }
-
+async function putHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const body = await request.json();
 
@@ -102,7 +96,7 @@ async function putHandler(request: NextRequest) {
         operation: "PUT",
       },
       {
-        customerId: authResult.user.id,
+        customerId: auth.user.id,
         fieldsToUpdate: Object.keys(body).filter(
           (key) => body[key as keyof typeof body] !== undefined
         ),
@@ -110,12 +104,10 @@ async function putHandler(request: NextRequest) {
     );
 
     // Check if email is being changed and handle Firebase auth update
-    if (email !== undefined && email !== authResult.user.email) {
+    if (email !== undefined && email !== auth.user.email) {
       try {
         // Get Firebase user to check provider
-        const firebaseUser = await adminAuth.getUser(
-          authResult.firebaseUser.uid
-        );
+        const firebaseUser = await adminAuth.getUser(auth.firebaseUser.uid);
 
         // Check if user uses email/password authentication (not OAuth)
         const hasEmailProvider = firebaseUser.providerData.some(
@@ -129,7 +121,7 @@ async function putHandler(request: NextRequest) {
               service: "customer-profile",
               operation: "PUT",
             },
-            { customerId: authResult.user.id, newEmail: email }
+            { customerId: auth.user.id, newEmail: email }
           );
 
           return createBadRequestResponse(
@@ -159,7 +151,7 @@ async function putHandler(request: NextRequest) {
         }
 
         // Update Firebase email
-        await adminAuth.updateUser(authResult.firebaseUser.uid, {
+        await adminAuth.updateUser(auth.firebaseUser.uid, {
           email: email,
         });
 
@@ -169,7 +161,7 @@ async function putHandler(request: NextRequest) {
             service: "customer-profile",
             operation: "PUT",
           },
-          { customerId: authResult.user.id }
+          { customerId: auth.user.id }
         );
       } catch (firebaseError: unknown) {
         debugLog.error(
@@ -179,7 +171,7 @@ async function putHandler(request: NextRequest) {
             operation: "PUT",
           },
           {
-            customerId: authResult.user.id,
+            customerId: auth.user.id,
             error: firebaseError,
           }
         );
@@ -228,7 +220,7 @@ async function putHandler(request: NextRequest) {
 
     // Update user profile in database
     const updatedUser = await prisma.user.update({
-      where: { id: authResult.user.id },
+      where: { id: auth.user.id },
       data: updateData,
       select: {
         id: true,
@@ -249,7 +241,7 @@ async function putHandler(request: NextRequest) {
         operation: "PUT",
       },
       {
-        customerId: authResult.user.id,
+        customerId: auth.user.id,
         updatedFields: Object.keys(updateData),
       }
     );
@@ -270,7 +262,7 @@ async function putHandler(request: NextRequest) {
         operation: "PUT",
       },
       {
-        customerId: authResult.user.id,
+        customerId: auth.user.id,
         error,
       }
     );

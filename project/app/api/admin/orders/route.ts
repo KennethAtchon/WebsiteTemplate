@@ -19,9 +19,12 @@ import {
   createNotFoundResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import {
+  formatOrderResponse,
+  type FormattedOrderResponse,
+} from "@/shared/utils/helpers/order-helpers";
 
-// Constants
-const DEFAULT_AVATAR = "/placeholder-user.jpg";
+// Constants (DEFAULT_AVATAR is now managed by shared/utils/helpers/order-helpers.ts)
 
 // Error messages
 const ERROR_MESSAGES = {
@@ -42,18 +45,8 @@ type OrderWithInclude = Prisma.OrderGetPayload<{
   };
 }>;
 
-interface FormattedOrder {
-  id: string;
-  customer: {
-    name: string;
-    email: string;
-    avatar: string;
-    initials: string;
-  };
-  status: string;
-  totalAmount: string;
-  createdAt: Date;
-}
+// FormattedOrder shape is defined in shared/utils/helpers/order-helpers.ts as FormattedOrderResponse
+type FormattedOrder = FormattedOrderResponse;
 
 /**
  * GET /api/admin/orders
@@ -298,29 +291,6 @@ async function deleteHandler(request: NextRequest) {
 /**
  * Formats order data for API response.
  */
-function formatOrderResponse(order: OrderWithInclude): FormattedOrder {
-  const customer = order.user;
-  const initials = customer.name
-    ? customer.name
-        .split(" ")
-        .map((n: string) => n[0])
-        .join("")
-        .toUpperCase()
-    : "";
-
-  return {
-    id: order.id,
-    customer: {
-      name: customer.name,
-      email: customer.email,
-      avatar: DEFAULT_AVATAR,
-      initials,
-    },
-    status: order.status || "PENDING",
-    totalAmount: order.totalAmount.toString(),
-    createdAt: order.createdAt,
-  };
-}
 
 export const GET = withAdminProtection(getHandler, {
   querySchema: adminOrdersQuerySchema,

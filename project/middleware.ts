@@ -3,6 +3,10 @@ import {
   getAllowedCorsOrigins,
   IS_PRODUCTION,
 } from "@/shared/utils/config/envUtil";
+import {
+  CORS_ALLOW_METHODS,
+  CORS_ALLOW_HEADERS,
+} from "@/shared/utils/config/cors-constants";
 
 /**
  * CORS configuration with strict origin validation
@@ -38,14 +42,8 @@ const handleCorsPreflightRequest = (request: NextRequest): NextResponse => {
     response.headers.set("Access-Control-Allow-Credentials", "true");
   }
 
-  response.headers.set(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-  );
-  response.headers.set(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, X-File-Name, X-CSRF-Token"
-  );
+  response.headers.set("Access-Control-Allow-Methods", CORS_ALLOW_METHODS);
+  response.headers.set("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS);
   response.headers.set("Access-Control-Max-Age", "86400");
 
   return response;
@@ -103,22 +101,27 @@ function applySecurityHeaders(
   response: NextResponse,
   _request: NextRequest
 ): void {
-  // Cross-Origin-Opener-Policy for popup authentication
+  // Isolates the browsing context so popup windows (e.g. OAuth flows) opened by this
+  // page can't access it via window.opener, while still allowing this page to open popups
   response.headers.set(
     "Cross-Origin-Opener-Policy",
     "same-origin-allow-popups"
   );
 
-  // Prevent clickjacking attacks
+  // Prevents the page from being embedded in an <iframe>, blocking clickjacking attacks
   response.headers.set("X-Frame-Options", "DENY");
 
-  // Prevent MIME type sniffing
+  // Stops browsers from guessing the content type from the response body —
+  // prevents attacks where a file upload is served as a different MIME type
   response.headers.set("X-Content-Type-Options", "nosniff");
 
-  // Control referrer information
+  // Controls how much referrer info is sent with outgoing requests:
+  // sends full URL for same-origin, only the origin (no path) for cross-origin
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
-  // Force HTTPS (only in production)
+  // Tells browsers to only connect via HTTPS for the next year, including subdomains.
+  // Submitted to the browser preload list so it applies even on the first visit.
+  // Only enabled in production — dev needs plain HTTP.
   if (IS_PRODUCTION) {
     response.headers.set(
       "Strict-Transport-Security",
@@ -126,12 +129,13 @@ function applySecurityHeaders(
     );
   }
 
-  // Permissions policy to restrict dangerous features
+  // Restricts access to browser APIs on a per-feature basis.
+  // Empty () means blocked entirely; (self) means only this origin can use it.
   const permissionsPolicy = [
     "camera=()",
     "microphone=()",
     "geolocation=()",
-    "interest-cohort=()",
+    "interest-cohort=()", // Blocks FLoC tracking
     "payment=(self)",
     "usb=()",
     "serial=()",
@@ -143,27 +147,44 @@ function applySecurityHeaders(
 
   response.headers.set("Permissions-Policy", permissionsPolicy);
 
-  // Additional security headers
+  // Legacy XSS filter built into older browsers (IE/early Chrome/Safari).
+  // Modern browsers have removed it, but kept here for broad compatibility.
   response.headers.set("X-XSS-Protection", "1; mode=block");
+
+  // Prevents browsers from pre-resolving DNS for links on the page,
+  // which can leak browsing intent to third-party DNS servers
   response.headers.set("X-DNS-Prefetch-Control", "off");
+
+  // Prevents Adobe Flash and PDF readers from making cross-domain requests
+  // on behalf of this domain (largely historical, but low-cost to include)
   response.headers.set("X-Permitted-Cross-Domain-Policies", "none");
 
-  // Content-Security-Policy
-  // Allows scripts/styles/fonts from self and trusted CDNs used by the app.
-  // Firebase, Stripe, and Google APIs are explicitly allowlisted.
-  // 'unsafe-inline' is included for Next.js inline scripts (required for hydration);
+  // Content-Security-Policy: declares which sources are trusted for each resource type.
+  // Anything not listed is blocked by the browser before it even loads.
+  // 'unsafe-inline' is required for Next.js hydration scripts and CSS-in-JS;
   // a nonce-based approach can replace this once Next.js nonce support is stable.
   const csp = [
+    // Fallback for any resource type not explicitly listed below
     "default-src 'self'",
+    // Scripts: self + Next.js inline + Stripe (payment widget) + Google Maps + GTM
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://maps.googleapis.com https://www.googletagmanager.com",
+    // Styles: self + inline (CSS-in-JS/Tailwind) + Google Fonts stylesheet
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    // Fonts: self + Google Fonts CDN serving the actual font files
     "font-src 'self' https://fonts.gstatic.com",
+    // Images: self + data URIs (base64) + blob URLs + any HTTPS source (avatars, CDN assets)
     "img-src 'self' data: blob: https:",
+    // Fetch/XHR/WebSocket: self + Firebase + Google APIs + Stripe API
     "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.stripe.com wss://*.firebaseio.com",
+    // Iframes: only Stripe's payment and webhook iframes are allowed
     "frame-src https://js.stripe.com https://hooks.stripe.com",
+    // Blocks Flash, Java applets, and other plugins entirely
     "object-src 'none'",
+    // Restricts <base> tag to same origin, preventing base-tag injection attacks
     "base-uri 'self'",
+    // Restricts where forms can submit to, preventing form hijacking
     "form-action 'self'",
+    // Instructs the browser to upgrade any remaining http:// sub-requests to https://
     "upgrade-insecure-requests",
   ].join("; ");
 

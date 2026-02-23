@@ -5,8 +5,8 @@
  * Uses Firebase Extension's createPortalLink function via HTTP call.
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import { NextRequest } from "next/server";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import {
@@ -20,12 +20,10 @@ import {
   FIREBASE_PROJECT_ID,
 } from "@/shared/utils/config/envUtil";
 
-async function postHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult; // Error response
-  }
-
+async function postHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     // Get Firebase ID token from the authenticated user
     // Note: Plan switching during trial is enabled. Users can switch tiers during trial,
@@ -98,7 +96,7 @@ async function postHandler(request: NextRequest) {
     debugLog.info("Firebase Extension response received", {
       service: "subscriptions-portal",
       operation: "POST",
-      userId: authResult.user.id,
+      userId: auth.user.id,
       responseKeys: Object.keys(result),
       hasData: !!result.data,
       hasUrl: !!result.url,
@@ -147,7 +145,7 @@ async function postHandler(request: NextRequest) {
     debugLog.info("Portal link created successfully", {
       service: "subscriptions-portal",
       operation: "POST",
-      userId: authResult.user.id,
+      userId: auth.user.id,
     });
 
     return createSuccessResponse({

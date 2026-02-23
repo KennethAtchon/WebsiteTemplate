@@ -6,10 +6,10 @@
  */
 
 // External packages
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 // Features (domain logic)
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 
 // Shared (reusable code)
 import {
@@ -28,12 +28,10 @@ import {
 } from "@/shared/utils/api/response-helpers";
 import { calculatorExportSchema } from "@/shared/utils/validation/api-validation";
 
-async function postHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
+async function postHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const body = await request.json();
     const { calculationId, format } = body;
@@ -49,7 +47,7 @@ async function postHandler(request: NextRequest) {
     // Check subscription tier from Firebase Auth custom claims
     // Firebase Extension sets stripeRole custom claim based on subscription
     // Use type guard instead of unsafe type assertion
-    const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
+    const stripeRole = toSubscriptionTier(auth.firebaseUser.stripeRole);
 
     if (!stripeRole) {
       return createForbiddenResponse(
@@ -70,7 +68,7 @@ async function postHandler(request: NextRequest) {
     const calculation = await prisma.featureUsage.findFirst({
       where: {
         id: calculationId,
-        userId: authResult.user.id,
+        userId: auth.user.id,
       },
     });
 
@@ -83,7 +81,7 @@ async function postHandler(request: NextRequest) {
     debugLog.info("Export requested", {
       service: "calculator-api",
       operation: "POST",
-      userId: authResult.user.id,
+      userId: auth.user.id,
       calculationId,
       format,
     });

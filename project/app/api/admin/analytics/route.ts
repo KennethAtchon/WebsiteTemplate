@@ -6,13 +6,16 @@ import {
   createSuccessResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import {
+  getMonthBoundaries,
+  calculatePercentChange,
+} from "@/shared/utils/helpers/date";
 
 // Constants
 const USER_ROLE = "user";
 const PAID_ORDER_STATUS = "paid";
 // Appointments feature removed
 const PERCENT_MULTIPLIER = 100;
-const FULL_IMPROVEMENT_PERCENT = 100;
 
 /**
  * Analytics API route for admin dashboard.
@@ -22,9 +25,8 @@ async function getHandler(_request: NextRequest) {
   // Verify admin authentication
   try {
     const now = new Date();
-    const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfLastMonth = new Date(startOfThisMonth.getTime() - 1);
+    const { startOfThisMonth, startOfLastMonth, endOfLastMonth } =
+      getMonthBoundaries();
 
     // Total customers (all time)
     const totalCustomers = await prisma.user.count({
@@ -141,22 +143,6 @@ async function getHandler(_request: NextRequest) {
     );
     return createInternalErrorResponse("Failed to fetch analytics data", error);
   }
-}
-
-/**
- * Calculates percent change between two values.
- * @param oldValue Previous period value
- * @param newValue Current period value
- * @returns Percent change or appropriate value for edge cases
- */
-function calculatePercentChange(oldValue: number, newValue: number): number {
-  if (oldValue > 0) {
-    return ((newValue - oldValue) / oldValue) * PERCENT_MULTIPLIER;
-  }
-  if (newValue > 0) {
-    return FULL_IMPROVEMENT_PERCENT;
-  }
-  return 0;
 }
 
 export const GET = withAdminProtection(getHandler, {

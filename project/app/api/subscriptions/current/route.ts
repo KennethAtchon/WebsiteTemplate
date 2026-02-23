@@ -5,9 +5,9 @@
  * including tier and billing cycle.
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { getFirestore } from "firebase-admin/firestore";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { debugLog } from "@/shared/utils/debug";
 import { STRIPE_MAP } from "@/shared/constants/stripe.constants";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
@@ -18,13 +18,11 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-async function getHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
-  const { user } = authResult;
+async function getHandler(
+  _request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
+  const { user } = auth;
 
   try {
     if (!user.firebaseUid) {

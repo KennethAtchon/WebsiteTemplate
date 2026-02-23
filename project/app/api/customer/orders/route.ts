@@ -15,28 +15,27 @@
  *   - Subscriptions → Firestore (managed by Firebase Extension)
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import {
   createSuccessResponse,
   createInternalErrorResponse,
   createNotFoundResponse,
 } from "@/shared/utils/api/response-helpers";
+import { formatOrderResponse } from "@/shared/utils/helpers/order-helpers";
 import {
   createCustomerOrderSchema,
   ordersQuerySchema,
 } from "@/shared/utils/validation/api-validation";
 
-async function getHandler(request: NextRequest) {
+async function getHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
-    const authResult = await requireAuth(request);
-    if (authResult instanceof NextResponse) {
-      return authResult;
-    }
-
     const url = new URL(request.url);
     const orderId = url.searchParams.get("id");
     const includeDeleted = url.searchParams.get("includeDeleted") === "true";
@@ -45,7 +44,7 @@ async function getHandler(request: NextRequest) {
       const order = await prisma.order.findUnique({
         where: {
           id: orderId,
-          userId: authResult.user.id,
+          userId: auth.user.id,
           ...(includeDeleted ? {} : { isDeleted: false }),
         },
         include: {
@@ -57,27 +56,9 @@ async function getHandler(request: NextRequest) {
         return createNotFoundResponse("Order not found");
       }
 
-      const customer = order.user;
-      const initials = customer.name
-        ? customer.name
-            .split(" ")
-            .map((n: string) => n[0])
-            .join("")
-            .toUpperCase()
-        : "";
-
       const formattedOrder = {
-        id: order.id,
-        customer: {
-          name: customer.name,
-          email: customer.email,
-          avatar: "/placeholder-user.jpg",
-          initials,
-        },
+        ...formatOrderResponse(order),
         products: [], // Product feature removed
-        status: order.status,
-        totalAmount: order.totalAmount.toString(),
-        createdAt: order.createdAt,
         appointments: [], // Appointments feature removed
       };
 
@@ -110,7 +91,7 @@ async function getHandler(request: NextRequest) {
         "createdAt"
       );
       const whereConditions = {
-        userId: authResult.user.id,
+        userId: auth.user.id,
         ...(includeDeleted ? {} : { isDeleted: false }),
         ...dateConditions,
         ...(status && { status }),
@@ -132,31 +113,11 @@ async function getHandler(request: NextRequest) {
         skip: skip,
       });
 
-      const formattedOrders = orders.map((order) => {
-        const customer = order.user;
-        const initials = customer.name
-          ? customer.name
-              .split(" ")
-              .map((n: string) => n[0])
-              .join("")
-              .toUpperCase()
-          : "";
-
-        return {
-          id: order.id,
-          customer: {
-            name: customer.name,
-            email: customer.email,
-            avatar: "/placeholder-user.jpg",
-            initials,
-          },
-          products: [], // Product feature removed
-          status: order.status,
-          totalAmount: order.totalAmount.toString(),
-          createdAt: order.createdAt,
-          appointments: [], // Appointments feature removed
-        };
-      });
+      const formattedOrders = orders.map((order) => ({
+        ...formatOrderResponse(order),
+        products: [], // Product feature removed
+        appointments: [], // Appointments feature removed
+      }));
 
       return createSuccessResponse({
         orders: formattedOrders,
@@ -179,21 +140,18 @@ async function getHandler(request: NextRequest) {
   }
 }
 
-async function postHandler(request: NextRequest) {
+async function postHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
-    // SECURITY FIX (SEC-010): Get authenticated user ID, never trust userId from request body
-    const authResult = await requireAuth(request);
-    if (authResult instanceof NextResponse) {
-      return authResult; // Error response
-    }
-
     const body = await request.json();
     const { totalAmount, status = "pending", stripeSessionId } = body;
 
-    // Use authenticated user's ID, not userId from body (prevents privilege escalation)
+    // SECURITY (SEC-010): Use authenticated user's ID, never trust userId from body (prevents privilege escalation)
     const order = await prisma.order.create({
       data: {
-        userId: authResult.user.id, // Always use authenticated user's ID
+        userId: auth.user.id, // Always use authenticated user's ID
         totalAmount,
         status,
         stripeSessionId,
@@ -203,27 +161,9 @@ async function postHandler(request: NextRequest) {
       },
     });
 
-    const customer = order.user;
-    const initials = customer.name
-      ? customer.name
-          .split(" ")
-          .map((n: string) => n[0])
-          .join("")
-          .toUpperCase()
-      : "";
-
     const formattedOrder = {
-      id: order.id,
-      customer: {
-        name: customer.name,
-        email: customer.email,
-        avatar: "/placeholder-user.jpg",
-        initials,
-      },
+      ...formatOrderResponse(order),
       therapies: [], // OrderTherapy feature removed
-      status: order.status,
-      totalAmount: order.totalAmount.toString(),
-      createdAt: order.createdAt,
       appointments: [], // Appointments feature removed
     };
 

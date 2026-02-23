@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import prisma from "@/shared/services/db/prisma";
 import debugLog from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { orderBySessionQuerySchema } from "@/shared/utils/validation/api-validation";
 import {
   createSuccessResponse,
@@ -10,14 +10,13 @@ import {
   createNotFoundResponse,
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
+import { formatOrderResponse } from "@/shared/utils/helpers/order-helpers";
 
-async function getHandler(request: NextRequest) {
+async function getHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
-    const authResult = await requireAuth(request);
-    if (authResult instanceof NextResponse) {
-      return authResult;
-    }
-
     const url = new URL(request.url);
     const sessionId = url.searchParams.get("session_id");
 
@@ -28,7 +27,7 @@ async function getHandler(request: NextRequest) {
     const order = await prisma.order.findFirst({
       where: {
         stripeSessionId: sessionId,
-        userId: authResult.user.id,
+        userId: auth.user.id,
         isDeleted: false,
       },
       include: {
@@ -40,27 +39,9 @@ async function getHandler(request: NextRequest) {
       return createNotFoundResponse("Order not found");
     }
 
-    const customer = order.user;
-    const initials = customer.name
-      ? customer.name
-          .split(" ")
-          .map((n: string) => n[0])
-          .join("")
-          .toUpperCase()
-      : "";
-
     const formattedOrder = {
-      id: order.id,
-      customer: {
-        name: customer.name,
-        email: customer.email,
-        avatar: "/placeholder-user.jpg",
-        initials,
-      },
+      ...formatOrderResponse(order),
       orderProducts: [], // Product feature removed
-      status: order.status,
-      totalAmount: order.totalAmount,
-      createdAt: order.createdAt,
       stripeSessionId: order.stripeSessionId,
     };
 

@@ -42,9 +42,9 @@ interface DetailedOrder {
  */
 async function getHandler(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  context: { auth?: unknown; params?: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
+  const { id } = await context.params!;
 
   try {
     if (!id) {

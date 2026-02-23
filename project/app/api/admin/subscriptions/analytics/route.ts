@@ -5,8 +5,7 @@
  * Queries Firestore subscriptions collection managed by Firebase Stripe Extension
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/features/auth/services/firebase-middleware";
+import { NextRequest } from "next/server";
 import { getFirestore } from "firebase-admin/firestore";
 import {
   getTierConfig,
@@ -19,12 +18,7 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-async function getHandler(request: NextRequest) {
-  const adminResult = await requireAdmin(request);
-  if (adminResult instanceof NextResponse) {
-    return adminResult;
-  }
-
+async function getHandler(_request: NextRequest) {
   try {
     const db = getFirestore();
     const customersRef = db.collection("customers");

@@ -5,10 +5,10 @@
  */
 
 // External packages
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 // Features (domain logic)
-import { requireAuth } from "@/features/auth/services/firebase-middleware";
+import type { AuthResult } from "@/features/auth/types/auth.types";
 import { CalculatorService } from "@/features/calculator/services/calculator-service";
 import {
   CalculationType,
@@ -36,9 +36,9 @@ import {
 import {
   hasFeatureAccess,
   FEATURE_TIER_REQUIREMENTS,
-  isFeatureFree,
 } from "@/shared/utils/permissions/core-feature-permissions";
 import { prisma } from "@/shared/services/db/prisma";
+import { getMonthlyUsageCount } from "@/features/calculator/services/usage-service";
 import { debugLog } from "@/shared/utils/debug";
 import { withUserProtection } from "@/shared/middleware/api-route-protection";
 import {
@@ -48,12 +48,10 @@ import {
   createInternalErrorResponse,
 } from "@/shared/utils/api/response-helpers";
 
-async function postHandler(request: NextRequest) {
-  const authResult = await requireAuth(request);
-  if (authResult instanceof NextResponse) {
-    return authResult;
-  }
-
+async function postHandler(
+  request: NextRequest,
+  { auth }: { auth: AuthResult }
+) {
   try {
     const body = await request.json();
     const { type, inputs } = body;
@@ -129,7 +127,7 @@ async function postHandler(request: NextRequest) {
 
     // Centralized permission check using single source of truth
     // Use type guard instead of unsafe type assertion
-    const stripeRole = toSubscriptionTier(authResult.firebaseUser.stripeRole);
+    const stripeRole = toSubscriptionTier(auth.firebaseUser.stripeRole);
 
     // Check calculator access using centralized permission system
     if (!hasFeatureAccess(stripeRole, calculationType)) {
@@ -154,39 +152,19 @@ async function postHandler(request: NextRequest) {
     }
 
     // Check usage limit - only count gated calculators (free calculators don't count)
-    if (!isFeatureFree(calculationType)) {
-      if (stripeRole) {
-        const now = new Date();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        const tierConfig = getTierConfig(stripeRole);
-        const usageLimit =
-          tierConfig.features.maxCalculationsPerMonth === -1
-            ? null
-            : tierConfig.features.maxCalculationsPerMonth;
+    if (FEATURE_TIER_REQUIREMENTS[calculationType] !== null && stripeRole) {
+      const tierConfig = getTierConfig(stripeRole);
+      const usageLimit =
+        tierConfig.features.maxCalculationsPerMonth === -1
+          ? null
+          : tierConfig.features.maxCalculationsPerMonth;
 
-        if (usageLimit !== null) {
-          // Count only gated calculators (exclude free ones)
-          const freeCalculators = (
-            Object.keys(FEATURE_TIER_REQUIREMENTS) as Array<
-              keyof typeof FEATURE_TIER_REQUIREMENTS
-            >
-          ).filter((calc) => isFeatureFree(calc));
-
-          const usageCount = await prisma.featureUsage.count({
-            where: {
-              userId: authResult.user.id,
-              featureType: { notIn: freeCalculators },
-              createdAt: {
-                gte: startOfMonth,
-              },
-            },
-          });
-
-          if (usageCount >= usageLimit) {
-            return createForbiddenResponse(
-              "Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle."
-            );
-          }
+      if (usageLimit !== null) {
+        const usageCount = await getMonthlyUsageCount(auth.user.id);
+        if (usageCount >= usageLimit) {
+          return createForbiddenResponse(
+            "Monthly calculation limit reached. Please upgrade your plan or wait for the next billing cycle."
+          );
         }
       }
     }
@@ -237,7 +215,7 @@ async function postHandler(request: NextRequest) {
 
       await prisma.featureUsage.create({
         data: {
-          userId: authResult.user.id,
+          userId: auth.user.id,
           featureType: calculationType,
           inputData: calculationResponse.inputs,
           resultData: serializedResults,
@@ -259,7 +237,7 @@ async function postHandler(request: NextRequest) {
     debugLog.info("Calculation performed", {
       service: "calculator-api",
       operation: "POST",
-      userId: authResult.user.id,
+      userId: auth.user.id,
       type: calculationType,
       calculationTime: calculationResponse.calculationTime,
     });

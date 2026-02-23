@@ -8,8 +8,7 @@
  * Admin updates should be done through Stripe Dashboard or Stripe API.
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/features/auth/services/firebase-middleware";
+import { NextRequest } from "next/server";
 import { getFirestore } from "firebase-admin/firestore";
 import { prisma } from "@/shared/services/db/prisma";
 import { debugLog } from "@/shared/utils/debug";
@@ -23,14 +22,10 @@ import {
 } from "@/shared/utils/api/response-helpers";
 
 async function getHandler(
-  request: NextRequest,
-  { params }: { params: { id: string } }
+  _request: NextRequest,
+  context: { auth?: unknown; params?: { id: string } }
 ) {
-  const adminResult = await requireAdmin(request);
-  if (adminResult instanceof NextResponse) {
-    return adminResult;
-  }
-
+  const params = context.params!;
   try {
     const db = getFirestore();
     const customersRef = db.collection("customers");
@@ -124,16 +119,9 @@ async function getHandler(
 }
 
 async function patchHandler(
-  request: NextRequest,
-  { params }: { params: { id: string } }
+  _request: NextRequest,
+  _context: { auth?: unknown; params?: { id: string } }
 ) {
-  // params.id is available but not used in this handler
-  void params.id;
-  const adminResult = await requireAdmin(request);
-  if (adminResult instanceof NextResponse) {
-    return adminResult;
-  }
-
   // Subscriptions are managed by Stripe and synced via Firebase Extension
   // Admin updates should be done through Stripe Dashboard or Stripe API
   return createBadRequestResponse(

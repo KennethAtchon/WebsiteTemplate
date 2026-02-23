@@ -4,7 +4,7 @@ import { adminAuth } from "@/shared/services/firebase/admin";
 import { prisma } from "@/shared/services/db/prisma";
 import { ADMIN_SPECIAL_CODE_HASH } from "@/shared/utils/config/envUtil";
 import { debugLog } from "@/shared/utils/debug/debug";
-import { requireAdmin } from "@/features/auth/services/firebase-middleware";
+import type { AdminAuthResultWithDbUserId } from "@/features/auth/types/auth.types";
 import {
   withAdminProtection,
   withUserProtection,
@@ -187,13 +187,11 @@ async function postHandler(request: NextRequest) {
  *
  * @returns {Object} Admin verification status and user information
  */
-async function getHandler(request: NextRequest) {
+async function getHandler(
+  _request: NextRequest,
+  { auth }: { auth: AdminAuthResultWithDbUserId }
+) {
   try {
-    const adminSession = await requireAdmin(request);
-    if (adminSession instanceof NextResponse) {
-      return adminSession;
-    }
-
     debugLog.info("Admin access verification check", {
       service: "admin-verify",
       operation: "GET",
@@ -205,13 +203,13 @@ async function getHandler(request: NextRequest) {
         service: "admin-verify",
         operation: "GET",
       },
-      { userId: adminSession.user.id }
+      { userId: auth.user.id }
     );
 
     return NextResponse.json({
       success: true,
       message: "Admin access verified",
-      user: adminSession.user,
+      user: auth.user,
     });
   } catch (error) {
     debugLog.error(
