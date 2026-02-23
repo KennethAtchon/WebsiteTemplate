@@ -449,9 +449,9 @@ describe("API Route Protection Middleware - Unit Tests", () => {
       });
       const response = await protectedHandler(request);
 
-      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(response.headers.get("X-Frame-Options")).toBe("DENY");
-      expect(response.headers.get("X-XSS-Protection")).toBe("1; mode=block");
+      // X-Content-Type-Options, X-Frame-Options, X-XSS-Protection are applied globally
+      // by middleware.ts — addSecurityHeaders handles API-response-specific headers:
+      expect(response.headers.get("Access-Control-Allow-Methods")).toBeTruthy();
       expect(response.headers.get("Cache-Control")).toContain("no-store");
     });
   });

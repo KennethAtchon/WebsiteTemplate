@@ -61,6 +61,13 @@ type ApiHandler = (
 ) => Promise<NextResponse>;
 
 /**
+ * Optional hook to intercept errors before default classification.
+ * Return a `NextResponse` to short-circuit the default handler, or `null`
+ * to fall through to the standard `classifyAndRespond` logic.
+ */
+type CustomErrorHandler = (error: Error) => NextResponse | null;
+
+/**
  * Wraps an API route handler with request logging, timeout enforcement,
  * and error classification. The caught error is classified by message
  * keywords and mapped to an appropriate HTTP status.
@@ -71,9 +78,14 @@ type ApiHandler = (
  */
 export function withApiErrorHandling(
   handler: ApiHandler,
-  options: { timeoutMs?: number; allowedMethods?: string[] } = {}
+  options: {
+    timeoutMs?: number;
+    allowedMethods?: string[];
+    /** Called before default error classification. Return a response to override, or null to use defaults. */
+    customErrorHandler?: CustomErrorHandler;
+  } = {}
 ): ApiHandler {
-  const { timeoutMs = 30000, allowedMethods } = options;
+  const { timeoutMs = 30000, allowedMethods, customErrorHandler } = options;
 
   return async (request: NextRequest, context?: any): Promise<NextResponse> => {
     const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
@@ -93,10 +105,13 @@ export function withApiErrorHandling(
 
     try {
       if (allowedMethods && !allowedMethods.includes(request.method)) {
-        return createErrorResponse(
-          ERROR_MESSAGES.METHOD_NOT_ALLOWED,
-          405,
-          "METHOD_NOT_ALLOWED"
+        return NextResponse.json(
+          {
+            error: ERROR_MESSAGES.METHOD_NOT_ALLOWED,
+            code: "METHOD_NOT_ALLOWED",
+            allowedMethods,
+          },
+          { status: 405 }
         );
       }
 
@@ -142,6 +157,11 @@ export function withApiErrorHandling(
           stack: err.stack,
         }
       );
+
+      if (customErrorHandler) {
+        const customResponse = customErrorHandler(err);
+        if (customResponse !== null) return customResponse;
+      }
 
       return classifyAndRespond(err);
     }

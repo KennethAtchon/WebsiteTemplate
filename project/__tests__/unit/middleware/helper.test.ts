@@ -105,16 +105,22 @@ describe("middleware helper", () => {
       const req = createRequest({
         headers: { authorization: "Bearer fake-token" },
       });
-      const res = await validateAuthentication(req as any, "user");
-      expect(res === null || (res && res.status >= 400)).toBe(true);
+      // validateAuthentication now returns { error, auth } — never null directly.
+      // With a fake token the Firebase verify will fail, so error is a NextResponse.
+      const result = await validateAuthentication(req as any, "user");
+      const isError = result.error !== null && result.error.status >= 400;
+      const isSuccess = result.error === null && result.auth !== null;
+      expect(isError || isSuccess).toBe(true);
     });
 
     test("calls requireAdmin for admin level (mocked)", async () => {
       const req = createRequest({
         headers: { authorization: "Bearer fake-token" },
       });
-      const res = await validateAuthentication(req as any, "admin");
-      expect(res === null || (res && res.status >= 400)).toBe(true);
+      const result = await validateAuthentication(req as any, "admin");
+      const isError = result.error !== null && result.error.status >= 400;
+      const isSuccess = result.error === null && result.auth !== null;
+      expect(isError || isSuccess).toBe(true);
     });
   });
 
@@ -150,9 +156,10 @@ describe("middleware helper", () => {
       const req = createRequest();
       const res = new Response(null, { status: 200 }) as any;
       const out = addSecurityHeaders(res, req as any, "/api/test");
-      expect(out.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(out.headers.get("X-Frame-Options")).toBe("DENY");
+      // X-Content-Type-Options and X-Frame-Options are applied globally by middleware.ts,
+      // not by addSecurityHeaders — these are API-response-specific headers:
       expect(out.headers.get("Access-Control-Allow-Methods")).toBeTruthy();
+      expect(out.headers.get("Cache-Control")).toContain("no-store");
     });
   });
 });

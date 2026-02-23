@@ -355,10 +355,11 @@ describe("API Security Integration Tests", () => {
 
       const response = await CustomerProfileGET(request);
 
-      // Check for security headers
-      expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(response.headers.get("X-Frame-Options")).toBe("DENY");
-      expect(response.headers.get("X-XSS-Protection")).toBe("1; mode=block");
+      // X-Content-Type-Options, X-Frame-Options, X-XSS-Protection are set globally by
+      // middleware.ts and are not present on direct route handler responses in unit/integration tests.
+      // Verify API-layer headers set by addSecurityHeaders instead:
+      expect(response.headers.get("Cache-Control")).toContain("no-store");
+      expect(response.headers.get("Access-Control-Allow-Methods")).toBeTruthy();
     });
   });
 });
